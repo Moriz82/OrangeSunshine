@@ -5,6 +5,8 @@
 
 package moriz.orangesunshine.world.gen;
 
+import java.util.List;
+
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.config.BiomeSelector;
 import moriz.orangesunshine.config.PSConfig;
@@ -35,6 +37,27 @@ public class PSWorldGen {
     public static final ResourceKey<ConfiguredFeature<?, ?>> JUNIPER_TREE_CONFIG = createConfiguredFeature("juniper_tree");
     public static final ResourceKey<PlacedFeature> JUNIPER_TREE_PLACEMENT = createPlacement("juniper_tree_checked");
 
+    /** Every placed feature that {@link #bootstrap()} can add to biomes (whether the config enables it or not). */
+    public static final List<ResourceKey<PlacedFeature>> ALL_PLACED = List.of(
+            JUNIPER_TREE_PLACEMENT,
+            tilledPatch("cannabis"),
+            tilledPatch("hop"),
+            tilledPatch("tobacco"),
+            tilledPatch("coffea"),
+            tilledPatch("coca"),
+            tilledPatch("salvia"),
+            tilledPatch("kratom"),
+            patch("morning_glory"),
+            patch("belladonna"),
+            patch("jimsonweed"),
+            patch("tomato"),
+            patch("peyote"),
+            patch("agave"),
+            ModPlacedFeatures.SULFUR_ORE_PLACED_KEY,
+            ModPlacedFeatures.SALT_DEPOSIT_PLACED_KEY,
+            ModPlacedFeatures.PYROLUSITE_PLACED_KEY,
+            ModPlacedFeatures.PHOSPHORUS_PLACED_KEY);
+
     private static final TagKey<Biome> JUNIPER_TREE_BIOMES = BiomeSelector.tag("has_feature/juniper_tree");
     private static final TagKey<Biome> TILLED_PATCH_BIOMES = BiomeSelector.tag("has_feature/tilled_patch");
     private static final TagKey<Biome> PEYOTE_PATCH_BIOMES = BiomeSelector.tag("has_feature/peyote_patch");
@@ -48,6 +71,14 @@ public class PSWorldGen {
         return ResourceKey.create(Registries.PLACED_FEATURE, OrangeSunshine.id(id));
     }
 
+    private static ResourceKey<PlacedFeature> tilledPatch(String id) {
+        return createPlacement(id + "_tilled_patch_checked");
+    }
+
+    private static ResourceKey<PlacedFeature> patch(String id) {
+        return createPlacement(id + "_patch_checked");
+    }
+
     private static void addVegetation(ResourceKey<PlacedFeature> placement, BiomeFilter builtinFilter, PSConfig.Balancing.Generation.FeatureConfig config) {
         config.ifEnabled(spawnableBiomes -> {
             Services.worldgen().addFeature(
@@ -59,11 +90,11 @@ public class PSWorldGen {
     }
 
     private static void registerTilledPatch(String id, PSConfig.Balancing.Generation.FeatureConfig config) {
-        addVegetation(createPlacement(id + "_tilled_patch_checked"), BiomeFilter.tag(TILLED_PATCH_BIOMES, true), config);
+        addVegetation(tilledPatch(id), BiomeFilter.tag(TILLED_PATCH_BIOMES, true), config);
     }
 
     private static void registerUnTilledPatch(String id, BiomeFilter builtinFilter, PSConfig.Balancing.Generation.FeatureConfig config) {
-        addVegetation(createPlacement(id + "_patch_checked"), builtinFilter, config);
+        addVegetation(patch(id), builtinFilter, config);
     }
 
     public static void bootstrap() {

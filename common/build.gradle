@@ -26,6 +26,10 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    // NeoForgeDataMapsTest compares the NeoForge data maps with the common lists.
+    inputs.dir(rootProject.file('neoforge/src/main/resources/data/neoforge/data_maps'))
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+            .withPropertyName('neoforgeDataMaps')
 }
 
 configurations {

@@ -35,6 +35,10 @@ public final class Services {
         return get(NetworkHelper.class);
     }
 
+    public static GameplayRegistryHelper gameplay() {
+        return get(GameplayRegistryHelper.class);
+    }
+
     /**
      * Replaces the implementation of {@code type}. Only GameTests call this (for example to install
      * {@code moriz.orangesunshine.test.RecordingNetworkHelper}), and they restore the previous

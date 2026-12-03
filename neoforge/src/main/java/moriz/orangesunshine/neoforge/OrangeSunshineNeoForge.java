@@ -2,6 +2,7 @@ package moriz.orangesunshine.neoforge;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.PSGameRules;
+import moriz.orangesunshine.PSGameplay;
 import moriz.orangesunshine.PSTags;
 import moriz.orangesunshine.advancement.PSCriteria;
 import moriz.orangesunshine.block.PSBlocks;
@@ -16,6 +17,7 @@ import moriz.orangesunshine.item.RiftJarItem;
 import moriz.orangesunshine.fluid.ChemicalExtractFluid;
 import moriz.orangesunshine.fluid.container.FluidContainer;
 import moriz.orangesunshine.network.Channel;
+import moriz.orangesunshine.neoforge.platform.NeoForgeGameplayRegistryHelper;
 import moriz.orangesunshine.neoforge.platform.NeoForgeNetworkHelper;
 import moriz.orangesunshine.neoforge.platform.NeoForgePlatformHelper;
 import moriz.orangesunshine.particle.PSParticles;
@@ -40,6 +42,7 @@ public final class OrangeSunshineNeoForge {
         modEventBus.addListener(this::onBuildCreativeTab);
         NeoForgeNetworkHelper.register(modEventBus);
         NeoForgePlatformHelper.register(modEventBus);
+        NeoForgeGameplayRegistryHelper.register();
         NeoForgeGameTests.register(modEventBus);
     }
 
@@ -51,6 +54,8 @@ public final class OrangeSunshineNeoForge {
         PSCriteria.bootstrap();
         PSWorldGen.bootstrap();
         PSCommands.bootstrap();
+        // NeoForgeGameplayRegistryHelper changes FireBlock's maps, which are not thread-safe.
+        event.enqueueWork(PSGameplay::bootstrap);
     }
 
     private void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {

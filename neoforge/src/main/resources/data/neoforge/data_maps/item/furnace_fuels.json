@@ -1,0 +1,25 @@
+{
+  "values": {
+    "orangesunshine:lattice": {
+      "burn_time": 700
+    },
+    "orangesunshine:smoking_pipe": {
+      "burn_time": 200
+    },
+    "orangesunshine:joint": {
+      "burn_time": 20
+    },
+    "orangesunshine:peyote_joint": {
+      "burn_time": 20
+    },
+    "orangesunshine:cigar": {
+      "burn_time": 80
+    },
+    "orangesunshine:cigarette": {
+      "burn_time": 50
+    },
+    "orangesunshine:wooden_mug": {
+      "burn_time": 50
+    }
+  }
+}

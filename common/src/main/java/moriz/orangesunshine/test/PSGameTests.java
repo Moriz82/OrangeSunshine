@@ -15,6 +15,7 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.PSGameRules;
+import moriz.orangesunshine.PSGameplay;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.block.PSWoodTypes;
 import moriz.orangesunshine.entity.PSTradeOffers;
@@ -26,6 +27,7 @@ import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.fluid.container.FluidContainer;
 import moriz.orangesunshine.fluid.container.MutableFluidContainer;
 import moriz.orangesunshine.item.PSItems;
+import moriz.orangesunshine.mixin.FireBlockInvoker;
 import moriz.orangesunshine.network.MsgDrugProperties;
 import moriz.orangesunshine.network.MsgHallucinate;
 import moriz.orangesunshine.platform.NetworkHelper;
@@ -35,8 +37,13 @@ import moriz.orangesunshine.recipe.FillRecepticalRecipe;
 import moriz.orangesunshine.recipe.FluidAwareShapelessRecipe;
 import moriz.orangesunshine.recipe.FluidIngredient;
 import moriz.orangesunshine.recipe.OptionalFluidIngredient;
+import moriz.orangesunshine.world.gen.ModPlacedFeatures;
+import moriz.orangesunshine.world.gen.PSWorldGen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -55,6 +62,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
@@ -70,14 +78,24 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
@@ -162,7 +180,15 @@ public final class PSGameTests {
             new Entry("sleep_deprivation_game_rule_registered", PSGameTests::sleepDeprivationGameRuleRegistered),
             new Entry("juniper_signs_have_block_entities", PSGameTests::juniperSignsHaveBlockEntities),
             new Entry("drug_dealer_poi_matches_drying_tables", PSGameTests::drugDealerPoiMatchesDryingTables),
-            new Entry("drug_addict_keeps_profession_without_job_site", PSGameTests::drugAddictKeepsProfessionWithoutJobSite));
+            new Entry("drug_addict_keeps_profession_without_job_site", PSGameTests::drugAddictKeepsProfessionWithoutJobSite),
+            new Entry("drug_command_registered", PSGameTests::drugCommandRegistered),
+            new Entry("fuel_registered", PSGameTests::fuelRegistered),
+            new Entry("compost_registered", PSGameTests::compostRegistered),
+            new Entry("flammable_blocks_registered", PSGameTests::flammableBlocksRegistered),
+            new Entry("strippable_logs_registered", PSGameTests::strippableLogsRegistered),
+            new Entry("placed_features_exist", PSGameTests::placedFeaturesExist),
+            new Entry("plains_has_sulfur_ore", PSGameTests::plainsHasSulfurOre),
+            new Entry("dealer_trades_present", PSGameTests::dealerTradesPresent));
 
     private PSGameTests() {
     }
@@ -518,6 +544,124 @@ public final class PSGameTests {
                     "villager is still a drug addict, got " + villager.getVillagerData().profession().getRegisteredName());
             helper.succeed();
         });
+    }
+
+    /** The mod's commands are registered on the server. */
+    static void drugCommandRegistered(GameTestHelper helper) {
+        helper.assertTrue(helper.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild("drug") != null,
+                "command /drug is registered");
+        helper.succeed();
+    }
+
+    /**
+     * Every item of {@link PSGameplay#FUELS} burns for its time. Fabric builds the level's fuel
+     * values through its fuel event, NeoForge from the {@code neoforge:furnace_fuels} data map.
+     */
+    // NeoForge deprecates burnDuration in favour of ItemStack.getBurnTime, which common code cannot
+    // call. Its default implementation returns burnDuration.
+    @SuppressWarnings("deprecation")
+    static void fuelRegistered(GameTestHelper helper) {
+        FuelValues fuelValues = helper.getLevel().fuelValues();
+        List<String> problems = new ArrayList<>();
+        for (PSGameplay.Fuel fuel : PSGameplay.FUELS) {
+            int burnTicks = fuelValues.burnDuration(new ItemStack(PSGameplay.item(fuel.item())));
+            if (burnTicks != fuel.burnTicks()) {
+                problems.add(fuel.item() + " burns " + burnTicks + " ticks, expected " + fuel.burnTicks());
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /**
+     * A player who uses an item of {@link PSGameplay#COMPOSTABLES} on an empty composter raises it
+     * to level 1 (the first item always counts if its chance is above 0). The composter reads
+     * vanilla's compost chances on Fabric and the {@code neoforge:compostables} data map on NeoForge.
+     */
+    static void compostRegistered(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (PSGameplay.Compostable compostable : PSGameplay.COMPOSTABLES) {
+            helper.setBlock(pos, Blocks.COMPOSTER);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PSGameplay.item(compostable.item())));
+            helper.useBlock(pos, player);
+            helper.assertValueEqual(1, helper.getBlockState(pos).getValue(ComposterBlock.LEVEL),
+                    "composter level after composting " + compostable.item());
+        }
+        helper.succeed();
+    }
+
+    /** Every block of {@link PSGameplay#flammables()} has its fire odds. */
+    static void flammableBlocksRegistered(GameTestHelper helper) {
+        FireBlockInvoker fire = (FireBlockInvoker) Blocks.FIRE;
+        List<String> problems = new ArrayList<>();
+        for (PSGameplay.Flammable flammable : PSGameplay.flammables()) {
+            BlockState state = flammable.block().defaultBlockState();
+            int igniteOdds = fire.orangesunshine$getIgniteOdds(state);
+            int burnOdds = fire.orangesunshine$getBurnOdds(state);
+            if (igniteOdds != flammable.igniteOdds() || burnOdds != flammable.burnOdds()) {
+                problems.add(BuiltInRegistries.BLOCK.getKey(flammable.block()) + " has ignite/burn odds " + igniteOdds + "/" + burnOdds
+                        + ", expected " + flammable.igniteOdds() + "/" + flammable.burnOdds());
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /** A player's axe strips every log of {@link PSGameplay#strippables()} and keeps its axis. */
+    static void strippableLogsRegistered(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (PSGameplay.Strippable strippable : PSGameplay.strippables()) {
+            helper.setBlock(pos, strippable.log().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+            helper.useBlock(pos, player);
+            helper.assertBlockState(pos, strippable.stripped().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        }
+        helper.succeed();
+    }
+
+    /** Every placed feature that the mod can add to biomes is loaded from the data pack. */
+    static void placedFeaturesExist(GameTestHelper helper) {
+        Registry<PlacedFeature> placedFeatures = helper.getLevel().registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
+        List<ResourceKey<PlacedFeature>> missing = PSWorldGen.ALL_PLACED.stream()
+                .filter(key -> placedFeatures.get(key).isEmpty())
+                .toList();
+        helper.assertTrue(missing.isEmpty(), "placed features that did not load: " + missing);
+        helper.succeed();
+    }
+
+    /**
+     * The loader's biome API added the sulfur ore to plains. Fabric's biome modifications and
+     * NeoForge's biome modifiers both change what {@link Biome#getGenerationSettings()} returns.
+     */
+    static void plainsHasSulfurOre(GameTestHelper helper) {
+        Biome plains = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getValueOrThrow(Biomes.PLAINS);
+        List<HolderSet<PlacedFeature>> steps = plains.getGenerationSettings().features();
+        int ores = GenerationStep.Decoration.UNDERGROUND_ORES.ordinal();
+        helper.assertTrue(steps.size() > ores
+                && steps.get(ores).stream().anyMatch(feature -> feature.is(ModPlacedFeatures.SULFUR_ORE_PLACED_KEY)),
+                "plains generates " + ModPlacedFeatures.SULFUR_ORE_PLACED_KEY.identifier() + " in step UNDERGROUND_ORES");
+        helper.succeed();
+    }
+
+    /**
+     * A level 1 drug dealer gets trades that sell the mod's items. The villager reads the trade
+     * table that the loader merged: Fabric API changes it at once, NeoForge rebuilds it from
+     * {@code VillagerTradesEvent} when the server loads its data.
+     */
+    static void dealerTradesPresent(GameTestHelper helper) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        villager.setVillagerData(villager.getVillagerData()
+                .withProfession(helper.getLevel().registryAccess(), PSTradeOffers.DRUG_DEALER_PROFESSION)
+                .withLevel(1));
+        MerchantOffers offers = villager.getOffers();
+        helper.assertTrue(!offers.isEmpty(), "a level 1 drug dealer has trades");
+        for (MerchantOffer offer : offers) {
+            helper.assertTrue(isOurs(BuiltInRegistries.ITEM.getKey(offer.getResult().getItem())),
+                    "a level 1 drug dealer sells " + offer.getResult());
+        }
+        helper.succeed();
     }
 
     private static ItemStack cupOfMorningGloryExtract(int distillation) {

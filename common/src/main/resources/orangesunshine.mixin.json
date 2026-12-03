@@ -8,6 +8,7 @@
     },
     "mixins": [
       "BlockSetTypeInvoker",
+      "FireBlockInvoker",
       "LootTableAccessor",
       "MixinAbstractFurnaceBlockEntity",
       "MixinEntity",
