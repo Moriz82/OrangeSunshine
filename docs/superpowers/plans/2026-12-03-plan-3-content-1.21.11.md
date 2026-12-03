@@ -453,27 +453,27 @@ FS 6.1 holds the rules (owner addition 2026-12-03). Tabs tear off with sneak + u
 
 **Files:**
 - Modify: `item/PSDataComponents.java`: add `DataComponentType<Integer> BLOTTER_TABS` (`orangesunshine:blotter_tabs`, codec `ExtraCodecs.intRange(0, 16)`, stream codec `ByteBufCodecs.VAR_INT`).
-- Create: `item/BlotterTabs.java` (no Minecraft imports, so JUnit can load it): `static final int FULL = 16`; `static int stage(int tabsLeft)` returns 1 for 13 to 16, 2 for 9 to 12, 3 for 5 to 8 and 4 for 1 to 4.
+- Create: `item/BlotterTabs.java` (no Minecraft imports, so JUnit can load it): `static final int FULL = 16`; `static String modelSuffix(int tabsLeft)` returns `_tabs_<tabsLeft>` for 1 to 16 (owner: one visible tab square per use) and throws for values outside 1 to 16. Tear order: bottom-right first, row by row right-to-left, bottom row upward.
 - Create: `item/BlotterSheetItem.java`: `BlotterSheetItem(Item.Properties properties, Supplier<Item> tab)`; `static int tabs(ItemStack)`; `static void setTabs(ItemStack, int)` writes `BLOTTER_TABS` and `DataComponents.CUSTOM_MODEL_DATA` (floats `[tabs]`) together. `use`: when the player is sneaking, remove one tab and give one `tab` item (drop it at the player when the inventory is full); the last tab removes the sheet. Without sneak, send the action-bar hint and tear nothing.
 - Modify: `item/PSItems.java`: `blotter_sheet` (plain item, stack 64); `lsd_blotter_sheet`, `orangesunshine_blotter_sheet` and `nbome_blotter_sheet` as `BlotterSheetItem` with tab items `lsd_blotter`, `orangesunshine_blotter` and `nbome_blotter`, stack size 1, default components `BLOTTER_TABS` 16 and `CUSTOM_MODEL_DATA` `[16]`, no `consumable` component.
-- Create: `assets/orangesunshine/items/<sheet>.json` for the three printed sheets: `minecraft:range_dispatch` on `minecraft:custom_model_data` index 0 with thresholds 1, 5, 9 and 13 selecting `item/<sheet>_stage4`, `_stage3`, `_stage2` and `_stage1`, fallback `_stage1`. Create the 12 stage models, the `blotter_sheet` item definition and model, and the lang names and hint keys (`item.orangesunshine.blotter_sheet.tear_hint` = `Sneak and use to tear off a tab`, used on the action bar and as the sheet tooltip line). Use the art stream's sprites when they land, placeholders before.
+- Create: `assets/orangesunshine/items/<sheet>.json` for the three printed sheets: `minecraft:range_dispatch` on `minecraft:custom_model_data` index 0 with thresholds 1 to 16 selecting `item/<sheet>_tabs_1` to `item/<sheet>_tabs_16`, fallback `_tabs_16`. Create the 48 per-tab models (16 per printed sheet), the `blotter_sheet` item definition and model, and the lang names and hint keys (`item.orangesunshine.blotter_sheet.tear_hint` = `Sneak and use to tear off a tab`, used on the action bar and as the sheet tooltip line). Use the art stream's sprites when they land, placeholders before.
 - Recipes: the four FS 9.2 rows marked "blotter sheets" (`blotter_sheet`, `lsd_blotter_sheet`, `orangesunshine_blotter_sheet`, `nbome_blotter_sheet`).
 - Test: `common/src/test/java/moriz/orangesunshine/item/BlotterSheetModelTest.java`, GameTests.
 
 **Interfaces:**
 - Consumes: `PSDataComponents` (Task 6), `nbome_blotter` (Task 11), the tab dose path through `EdibleItem` (Task 5).
-- Produces: `PSDataComponents.BLOTTER_TABS`, `BlotterSheetItem.tabs/setTabs`, `BlotterTabs.stage`.
+- Produces: `PSDataComponents.BLOTTER_TABS`, `BlotterSheetItem.tabs/setTabs`, `BlotterTabs.modelSuffix`.
 
 - [ ] **Step 1: Write the failing tests.**
 
 ```java
-@Test void stageBands() { assertEquals(1, BlotterTabs.stage(16)); assertEquals(1, BlotterTabs.stage(13)); assertEquals(2, BlotterTabs.stage(12)); assertEquals(3, BlotterTabs.stage(8)); assertEquals(4, BlotterTabs.stage(4)); assertEquals(4, BlotterTabs.stage(1)); }
-@Test void itemModelThresholdsMatchStages() { /* for each printed sheet: parse assets/orangesunshine/items/<id>.json; for tabs 1..16 pick the entry with the highest threshold <= tabs; assert its model is orangesunshine:item/<id>_stage + BlotterTabs.stage(tabs) */ }
+@Test void suffixPerTab() { assertEquals("_tabs_16", BlotterTabs.modelSuffix(16)); assertEquals("_tabs_15", BlotterTabs.modelSuffix(15)); assertEquals("_tabs_1", BlotterTabs.modelSuffix(1)); assertThrows(IllegalArgumentException.class, () -> BlotterTabs.modelSuffix(0)); }
+@Test void itemModelThresholdsMatchStages() { /* for each printed sheet: parse assets/orangesunshine/items/<id>.json; for tabs 1..16 pick the entry with the highest threshold <= tabs; assert its model is orangesunshine:item/<id> + BlotterTabs.modelSuffix(tabs) */ }
 ```
 
 ```java
 static void tearingTabLowersCount(GameTestHelper h) { /* sneaking mock player holds a new lsd_blotter_sheet; use; assert tabs(sheet) == 15 and the inventory holds 1 lsd_blotter */ }
-static void sheetModelStageMatchesCount(GameTestHelper h) { /* tear 4, 8 and 12 tabs; assert CUSTOM_MODEL_DATA floats[0] == tabs (12, 8, 4) and BlotterTabs.stage(tabs) == 2, 3, 4 */ }
+static void sheetModelStageMatchesCount(GameTestHelper h) { /* tear 1, then 3 more, then 11 more tabs; assert CUSTOM_MODEL_DATA floats[0] == tabs (15, 12, 1) and the resolved model suffix is _tabs_15, _tabs_12, _tabs_1; tearing the last tab consumes the sheet */ }
 static void lastTabRemovesSheet(GameTestHelper h) { /* setTabs(sheet, 1); tear; main hand empty; 1 tab given */ }
 static void tabGivesCommonPotency(GameTestHelper h) { /* tear one tab from each printed sheet and eat it (finishUsingItem); assert lsd, ald52 and 25b_nbome tier COMMON */ }
 static void sheetCannotBeEaten(GameTestHelper h) { /* printed sheet has no CONSUMABLE component; use without sneak leaves 16 tabs and doses nothing; SubstanceIndex.forItem(sheet, EMPTY) is empty */ }
