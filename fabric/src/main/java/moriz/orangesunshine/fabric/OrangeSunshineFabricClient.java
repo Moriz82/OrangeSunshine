@@ -30,10 +30,10 @@ public final class OrangeSunshineFabricClient implements ClientModInitializer {
             OrangeSunshine.LOGGER.info("[OrangeSunshine] DEV env — visualDebugLogging forced ON");
         }
 
-        // F7 drug debug HUD
+        // Drug debug HUD. Unbound by default: F7 is already the key.orangesunshine.debug key.
         drugDebugKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.orangesunshine.drug_debug",
-                InputConstants.KEY_F7,
+                InputConstants.UNKNOWN.getValue(),
                 KeyMapping.Category.MISC
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
