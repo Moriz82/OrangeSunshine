@@ -7,7 +7,8 @@ in its mods folder, starts it with "nogui" and watches the log:
 - exit 0 when "Done (" appears within the timeout (default 300 s),
 - exit 1 when "Exception", "Mixin apply failed" or "NoClassDefFoundError" appears first,
   when the server exits early, or on timeout,
-- exit 2 when the setup (download, install) fails.
+- exit 2 when the setup (download, install) fails,
+- exit 128 + signal number on SIGTERM or SIGHUP (the server is stopped first).
 
 Sources:
 - Fabric: server launcher from meta.fabricmc.net, Fabric API from Modrinth (SHA-512 checked).
@@ -198,24 +199,64 @@ def prepare_neoforge(args, server_dir, cache, java):
     return ["@user_jvm_args.txt", "@" + args_file.as_posix()]
 
 
-def stop_process(process):
-    if process.poll() is not None:
-        return
+def exit_on_signal(signum, frame):
+    """Turns SIGTERM and SIGHUP into SystemExit, so the finally block in run_server stops the server."""
+    raise SystemExit(128 + signum)
+
+
+def group_alive(group):
     try:
-        if os.name == "nt":
-            process.terminate()
-        else:
-            os.killpg(process.pid, signal.SIGTERM)
-        process.wait(timeout=30)
-    except (subprocess.TimeoutExpired, ProcessLookupError):
+        os.killpg(group, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def signal_group(group, signum):
+    try:
+        os.killpg(group, signum)
+    except ProcessLookupError:
         pass
-    if process.poll() is None:
-        log("server did not stop, killing it")
-        if os.name == "nt":
-            process.kill()
-        else:
-            os.killpg(process.pid, signal.SIGKILL)
-        process.wait(timeout=30)
+
+
+def stop_process(process):
+    """Stops the server and every process in its process group.
+
+    The group is signalled even when the lead process already exited, because a child it
+    started can still hold the port.
+    """
+    # A second SIGTERM or SIGHUP must not interrupt the cleanup. Every wait below is bounded.
+    for name in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), signal.SIG_IGN)
+    if os.name == "nt":
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                log("server did not stop, killing it")
+                process.kill()
+                process.wait(timeout=30)
+        return
+
+    # start_new_session=True made the server the leader of process group process.pid.
+    group = process.pid
+    signal_group(group, signal.SIGTERM)
+    deadline = time.monotonic() + 30
+    # poll() reaps the exited leader, so a zombie leader does not keep the group alive.
+    while process.poll() is None or group_alive(group):
+        if time.monotonic() >= deadline:
+            log("server did not stop, killing its process group")
+            signal_group(group, signal.SIGKILL)
+            try:
+                process.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                pass
+            break
+        time.sleep(0.2)
 
 
 def run_server(command, server_dir, timeout):
@@ -224,15 +265,15 @@ def run_server(command, server_dir, timeout):
     process = subprocess.Popen(
         command, cwd=server_dir, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         text=True, encoding="utf-8", errors="replace", bufsize=1, start_new_session=(os.name != "nt"))
-    lines = queue.Queue()
-
-    def read_output():
-        for output_line in process.stdout:
-            lines.put(output_line)
-        lines.put(None)
-
-    threading.Thread(target=read_output, daemon=True).start()
     try:
+        lines = queue.Queue()
+
+        def read_output():
+            for output_line in process.stdout:
+                lines.put(output_line)
+            lines.put(None)
+
+        threading.Thread(target=read_output, daemon=True).start()
         with open(log_path, "w", encoding="utf-8") as server_log:
             def echo(text):
                 server_log.write(text)
@@ -303,6 +344,9 @@ def main():
     parser.add_argument("--xmx", default="2G", help="server heap size (default 2G)")
     parser.add_argument("--work-dir", type=Path, default=ROOT / "build" / "prod-smoke")
     args = parser.parse_args()
+    for name in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), exit_on_signal)
 
     jar = args.jar.resolve()
     if not jar.is_file():
