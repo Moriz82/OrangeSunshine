@@ -11,7 +11,11 @@ import moriz.orangesunshine.platform.PlatformHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -25,6 +29,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 
 public final class NeoForgePlatformHelper implements PlatformHelper {
@@ -71,6 +76,22 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
     @Override
     public <T extends AbstractContainerMenu> MenuType<T> createMenuType(BiFunction<Integer, Inventory, T> factory) {
         return new MenuType<>(factory::apply, FeatureFlagSet.of());
+    }
+
+    @Override
+    public <T extends AbstractContainerMenu, D> MenuType<T> createMenuType(MenuFactory<T, D> factory, StreamCodec<? super RegistryFriendlyByteBuf, D> codec) {
+        return IMenuTypeExtension.create((syncId, inventory, buf) -> factory.create(syncId, inventory, codec.decode(buf)));
+    }
+
+    @Override
+    public <D> void openMenu(ServerPlayer player, MenuProvider provider, StreamCodec<? super RegistryFriendlyByteBuf, D> codec, D data) {
+        player.openMenu(provider, buf -> codec.encode(buf, data));
+    }
+
+    /** The same call as NeoForge's client handler of the advanced open-screen payload. */
+    @Override
+    public <T extends AbstractContainerMenu> T createClientMenu(MenuType<T> type, int syncId, Inventory inventory, RegistryFriendlyByteBuf buf) {
+        return type.create(syncId, inventory, buf);
     }
 
     @Override

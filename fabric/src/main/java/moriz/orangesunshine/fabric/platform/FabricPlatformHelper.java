@@ -8,11 +8,19 @@ import moriz.orangesunshine.fluid.physical.PhysicalFluid;
 import moriz.orangesunshine.platform.PlatformHelper;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.world.poi.PointOfInterestHelper;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -45,6 +53,45 @@ public final class FabricPlatformHelper implements PlatformHelper {
     @Override
     public <T extends AbstractContainerMenu> MenuType<T> createMenuType(BiFunction<Integer, Inventory, T> factory) {
         return new MenuType<>(factory::apply, FeatureFlagSet.of());
+    }
+
+    @Override
+    public <T extends AbstractContainerMenu, D> MenuType<T> createMenuType(MenuFactory<T, D> factory, StreamCodec<? super RegistryFriendlyByteBuf, D> codec) {
+        return new ExtendedScreenHandlerType<>(factory::create, codec);
+    }
+
+    /** Fabric API writes the data with the codec of the menu type, so {@code codec} is not needed here. */
+    @Override
+    public <D> void openMenu(ServerPlayer player, MenuProvider provider, StreamCodec<? super RegistryFriendlyByteBuf, D> codec, D data) {
+        player.openMenu(new ExtendedScreenHandlerFactory<D>() {
+            @Override
+            public Component getDisplayName() {
+                return provider.getDisplayName();
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int syncId, Inventory inventory, Player openingPlayer) {
+                return provider.createMenu(syncId, inventory, openingPlayer);
+            }
+
+            @Override
+            public D getScreenOpeningData(ServerPlayer openingPlayer) {
+                return data;
+            }
+        });
+    }
+
+    /** The same steps as Fabric API's client networking when the open-screen payload arrives. */
+    @Override
+    public <T extends AbstractContainerMenu> T createClientMenu(MenuType<T> type, int syncId, Inventory inventory, RegistryFriendlyByteBuf buf) {
+        if (type instanceof ExtendedScreenHandlerType<T, ?> extended) {
+            return createExtended(extended, syncId, inventory, buf);
+        }
+        return type.create(syncId, inventory);
+    }
+
+    private static <T extends AbstractContainerMenu, D> T createExtended(ExtendedScreenHandlerType<T, D> type, int syncId, Inventory inventory, RegistryFriendlyByteBuf buf) {
+        return type.create(syncId, inventory, type.getPacketCodec().decode(buf));
     }
 
     // Fabric API widens the BlockEntityType constructor only for itself (not transitively), so its

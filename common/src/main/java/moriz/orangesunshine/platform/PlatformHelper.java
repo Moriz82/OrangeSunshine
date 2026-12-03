@@ -6,7 +6,11 @@ import java.util.function.BiFunction;
 
 import moriz.orangesunshine.fluid.physical.PhysicalFluid;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -30,6 +34,34 @@ public interface PlatformHelper {
      * Vanilla keeps the {@link MenuType} constructor private. Both loaders make it public.
      */
     <T extends AbstractContainerMenu> MenuType<T> createMenuType(BiFunction<Integer, Inventory, T> factory);
+
+    /**
+     * Creates a menu type whose client menu needs data from the server, for example the
+     * position of the block. Open it with {@link #openMenu}, which writes the data with the same
+     * {@code codec}. The client reads the data and calls {@code factory}. Fabric uses an
+     * {@code ExtendedScreenHandlerType}, NeoForge {@code IMenuTypeExtension.create}.
+     */
+    <T extends AbstractContainerMenu, D> MenuType<T> createMenuType(MenuFactory<T, D> factory, StreamCodec<? super RegistryFriendlyByteBuf, D> codec);
+
+    /**
+     * Opens a menu of a type from {@link #createMenuType(MenuFactory, StreamCodec)} and sends
+     * {@code data} to the client with the open-screen packet. {@code codec} must be the codec of
+     * the menu type.
+     */
+    <D> void openMenu(ServerPlayer player, MenuProvider provider, StreamCodec<? super RegistryFriendlyByteBuf, D> codec, D data);
+
+    /**
+     * Builds a menu the way the client does when the open-screen packet arrives: it reads the
+     * data that {@link #openMenu} wrote from {@code buf} and calls the client factory of the type.
+     * A menu type without data ignores {@code buf}. GameTests use it to check the client path.
+     */
+    <T extends AbstractContainerMenu> T createClientMenu(MenuType<T> type, int syncId, Inventory inventory, RegistryFriendlyByteBuf buf);
+
+    /** Builds the client menu of a menu type from {@link #createMenuType(MenuFactory, StreamCodec)}. */
+    @FunctionalInterface
+    interface MenuFactory<T extends AbstractContainerMenu, D> {
+        T create(int syncId, Inventory inventory, D data);
+    }
 
     /**
      * Creates (does not register) a block entity type for the given blocks.
