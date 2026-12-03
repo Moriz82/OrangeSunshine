@@ -31,6 +31,11 @@ neoForge {
             gameDirectory = project.file('build/gametest/run')
         }
     }
+    // -PmixinCountInjections: Mixin fails on every injector of every mod that applies fewer times
+    // than expected. The mod's own mixin config already sets defaultRequire 1.
+    if (project.hasProperty('mixinCountInjections')) {
+        runs.configureEach { systemProperty 'mixin.debug.countInjections', 'true' }
+    }
 }
 
 // Release-jar checks (moriz.build.JarVerifier), part of check.

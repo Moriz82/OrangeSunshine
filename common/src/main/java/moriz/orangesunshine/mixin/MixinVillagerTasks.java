@@ -23,7 +23,16 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 
 @Mixin(ResetProfession.class)
 abstract class MixinLoseJobOnSiteLossTask {
-    @Inject(method = "lambda$create$0", at = @At("HEAD"), cancellable = true)
+    /**
+     * The trigger lambda in {@code ResetProfession.create()}, which resets a villager without a job site.
+     * Its name differs per loader: NeoForge runs Mojang names ({@code lambda$create$0}), Fabric runs
+     * intermediary names, which Loom also uses in development ({@code method_47038}). Each loader
+     * matches exactly one of the two, and {@code defaultRequire} fails the game if neither matches.
+     */
+    @Inject(method = {
+            "lambda$create$0(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/npc/villager/Villager;J)Z",
+            "method_47038(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/npc/villager/Villager;J)Z"
+    }, at = @At("HEAD"), cancellable = true)
     private static void onTryLoseJobSite(ServerLevel world, Villager entity, long time,
             CallbackInfoReturnable<Boolean> info) {
         if (entity.getVillagerData().profession().is(PSTradeOffers.DRUG_ADDICT_PROFESSION)) {

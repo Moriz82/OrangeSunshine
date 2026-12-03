@@ -17,6 +17,7 @@ import moriz.orangesunshine.fluid.ChemicalExtractFluid;
 import moriz.orangesunshine.fluid.container.FluidContainer;
 import moriz.orangesunshine.network.Channel;
 import moriz.orangesunshine.neoforge.platform.NeoForgeNetworkHelper;
+import moriz.orangesunshine.neoforge.platform.NeoForgePlatformHelper;
 import moriz.orangesunshine.particle.PSParticles;
 import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.screen.PSScreenHandlers;
@@ -38,6 +39,7 @@ public final class OrangeSunshineNeoForge {
         modEventBus.addListener(this::onCommonSetup);
         modEventBus.addListener(this::onBuildCreativeTab);
         NeoForgeNetworkHelper.register(modEventBus);
+        NeoForgePlatformHelper.register(modEventBus);
         NeoForgeGameTests.register(modEventBus);
     }
 

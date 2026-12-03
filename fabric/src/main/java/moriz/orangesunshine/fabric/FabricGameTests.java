@@ -23,7 +23,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
  */
 public final class FabricGameTests implements CustomTestMethodInvoker {
     public FabricGameTests() {
-        Set<String> stubs = Arrays.stream(FabricGameTests.class.getDeclaredMethods())
+        Set<String> stubs = Arrays.stream(FabricGameTests.class.getMethods())
                 .filter(method -> method.isAnnotationPresent(GameTest.class))
                 .map(method -> entryName(method.getName()))
                 .collect(Collectors.toCollection(TreeSet::new));
@@ -86,5 +86,21 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void lsaBlotterMatchesDistilledFluid(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void sleepDeprivationGameRuleRegistered(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void juniperSignsHaveBlockEntities(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void drugDealerPoiMatchesDryingTables(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void drugAddictKeepsProfessionWithoutJobSite(GameTestHelper helper) {
     }
 }

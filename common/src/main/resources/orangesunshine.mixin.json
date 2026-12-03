@@ -1,12 +1,17 @@
 {
     "required": true,
-    "minVersion": "0.7",
+    "minVersion": "0.8",
     "package": "moriz.orangesunshine.mixin",
-    "refmap": "orangesunshine.mixin.refmap.json",
     "compatibilityLevel": "JAVA_21",
+    "injectors": {
+      "defaultRequire": 1
+    },
     "mixins": [
+      "BlockSetTypeInvoker",
+      "LootTableAccessor",
       "MixinAbstractFurnaceBlockEntity",
       "MixinEntity",
+      "MixinHungerManager",
       "MixinLivingEntity",
       "MixinLoseJobOnSiteLossTask",
       "MixinPlayerEntity",
@@ -14,25 +19,19 @@
       "MixinVillagerEntity",
       "MixinVillagerTaskListProvider",
       "MixinVoxelShape",
-      "MixinHungerManager",
-      "MixinBlockEntityType",
-      "LootTableAccessor"
+      "WoodTypeInvoker"
     ],
     "client": [
-      "client.MixinMinecraft",
+      "client.AccessorPostChain",
+      "client.AccessorPostPass",
       "client.MixinCamera",
-      "client.MixinEntityRenderDispatcher",
       "client.MixinChatScreen",
-      "client.MixinMouse",
-      "client.MixinShaderProgram",
-      "client.MixinSoundSystem",
+      "client.MixinEntityRenderDispatcher",
       "client.MixinGameRenderer",
-      "client.MixinWorldRenderer",
       "client.MixinHeldItemRenderer",
       "client.MixinInGameHud",
-      "client.MixinItemModels",
-      "client.MixinLivingEntityRenderer",
-      "client.AccessorPostChain",
-      "client.AccessorPostPass"
+      "client.MixinMinecraft",
+      "client.MixinSoundSystem",
+      "client.MixinWorldRenderer"
     ]
 }

@@ -17,7 +17,7 @@ abstract class MixinEntityRenderDispatcher {
      * Swap one entity for another when an EntityIdentitySwapHallucination is active,
      * making the player perceive a different entity than what is actually there.
      */
-    @ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true, require = 0)
+    @ModifyVariable(method = "extractEntity(Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;", at = @At("HEAD"), argsOnly = true)
     private Entity swapEntity(Entity entity) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return entity;

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Gui.class)
 abstract class MixinInGameHud {
 
-    @Inject(method = "render", at = @At("TAIL"), require = 0)
+    @Inject(method = "render", at = @At("TAIL"))
     private void onRenderHud(GuiGraphics context, DeltaTracker deltaTracker, CallbackInfo ci) {
         DrugRenderer.INSTANCE.onRenderOverlay(context, deltaTracker.getGameTimeDeltaTicks());
     }

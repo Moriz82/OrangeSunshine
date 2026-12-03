@@ -20,8 +20,7 @@ abstract class MixinHeldItemRenderer {
      */
     @Inject(
         method = "renderHandsWithItems",
-        at = @At("HEAD"),
-        require = 0
+        at = @At("HEAD")
     )
     private void onRenderHandsWithItems(
             float partialTick,

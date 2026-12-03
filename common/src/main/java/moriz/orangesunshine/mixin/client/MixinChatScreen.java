@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ChatScreen.class)
 abstract class MixinChatScreen {
     /** Distort outgoing chat messages when under the influence. */
-    @Inject(method = "normalize", at = @At("RETURN"), cancellable = true, require = 0)
+    @Inject(method = "normalizeChatMessage(Ljava/lang/String;)Ljava/lang/String;", at = @At("RETURN"), cancellable = true)
     public void onNormalize(String chatText, CallbackInfoReturnable<String> info) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;

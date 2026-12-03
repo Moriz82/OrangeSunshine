@@ -1,18 +1,52 @@
 package moriz.orangesunshine.neoforge.platform;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import java.util.function.BiFunction;
 
 import moriz.orangesunshine.platform.PlatformHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 
 public final class NeoForgePlatformHelper implements PlatformHelper {
+    /** Blocks that {@link #addValidBlocks} queued for {@link BlockEntityTypeAddBlocksEvent}. */
+    private static final List<ValidBlocks> PENDING_VALID_BLOCKS = new ArrayList<>();
+    private static boolean validBlocksApplied;
+
+    private record ValidBlocks(BlockEntityType<?> type, Block[] blocks) {
+    }
+
+    /** Listens for the mod bus events that this helper needs. Call it from the mod constructor. */
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(NeoForgePlatformHelper::onAddBlocks);
+    }
+
+    private static synchronized void onAddBlocks(BlockEntityTypeAddBlocksEvent event) {
+        for (ValidBlocks pending : PENDING_VALID_BLOCKS) {
+            event.modify(pending.type(), pending.blocks());
+        }
+        PENDING_VALID_BLOCKS.clear();
+        validBlocksApplied = true;
+    }
+
     @Override
     public String loaderName() {
         return "NeoForge";
@@ -36,5 +70,26 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
     @Override
     public <T extends AbstractContainerMenu> MenuType<T> createMenuType(BiFunction<Integer, Inventory, T> factory) {
         return new MenuType<>(factory::apply, FeatureFlagSet.of());
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... validBlocks) {
+        return new BlockEntityType<>(factory::apply, Set.of(validBlocks));
+    }
+
+    @Override
+    public void addValidBlocks(BlockEntityType<?> type, Block... blocks) {
+        synchronized (NeoForgePlatformHelper.class) {
+            if (validBlocksApplied) {
+                throw new IllegalStateException("BlockEntityTypeAddBlocksEvent already fired; add valid blocks during registration");
+            }
+            PENDING_VALID_BLOCKS.add(new ValidBlocks(type, blocks.clone()));
+        }
+    }
+
+    /** NeoForge maps the block states of every registered POI type itself (NeoForgeRegistryCallbacks). */
+    @Override
+    public PoiType registerPoiType(ResourceKey<PoiType> key, Set<BlockState> states, int maxTickets, int validRange) {
+        return Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, key, new PoiType(states, maxTickets, validRange));
     }
 }

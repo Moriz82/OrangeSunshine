@@ -6,7 +6,6 @@
 package moriz.orangesunshine.entity;
 
 import com.google.common.collect.ImmutableSet;
-import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -14,6 +13,7 @@ import java.util.stream.Stream;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.item.PSItems;
+import moriz.orangesunshine.platform.Services;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,7 +25,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -128,17 +127,8 @@ public interface PSTradeOffers {
         );
     }
 
+    /** Registers the POI type and maps its block states to it, through the loader API. */
     private static PoiType registerPoi(ResourceKey<PoiType> key, java.util.Set<BlockState> states, int maxTickets, int validRange) {
-        PoiType poiType = Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, key.identifier(), new PoiType(states, maxTickets, validRange));
-
-        try {
-            Method registerBlockStates = PoiTypes.class.getDeclaredMethod("registerBlockStates", Holder.class, java.util.Set.class);
-            registerBlockStates.setAccessible(true);
-            registerBlockStates.invoke(null, BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(key), states);
-        } catch (ReflectiveOperationException e) {
-            OrangeSunshine.LOGGER.warn("Could not register POI block states for {} (non-fatal): {}", key.identifier(), e.toString());
-        }
-
-        return poiType;
+        return Services.platform().registerPoiType(key, states, maxTickets, validRange);
     }
 }

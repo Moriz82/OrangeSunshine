@@ -14,6 +14,10 @@ import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.PSGameRules;
+import moriz.orangesunshine.block.PSBlocks;
+import moriz.orangesunshine.block.PSWoodTypes;
+import moriz.orangesunshine.entity.PSTradeOffers;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.entity.drug.type.SimpleDrug;
@@ -31,6 +35,7 @@ import moriz.orangesunshine.recipe.FillRecepticalRecipe;
 import moriz.orangesunshine.recipe.FluidAwareShapelessRecipe;
 import moriz.orangesunshine.recipe.FluidIngredient;
 import moriz.orangesunshine.recipe.OptionalFluidIngredient;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -50,6 +55,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -63,6 +72,12 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
@@ -91,6 +106,8 @@ public final class PSGameTests {
     private static final double LSD_DOSE = 0.75;
     /** The LSD level (active value) the save and load test applies. */
     private static final double LSD_ACTIVE = 0.5;
+    /** Brain ticks the addict test waits. Vanilla ResetProfession runs on every brain tick. */
+    private static final int ADDICT_CHECK_DELAY_TICKS = 10;
 
     /**
      * Recipe files in {@code data/orangesunshine/recipe} after the 1.21.11 data migration
@@ -141,7 +158,11 @@ public final class PSGameTests {
             new Entry("all_structure_templates_load", PSGameTests::allStructureTemplatesLoad),
             new Entry("crafting_dirt_grid_matches_nothing", PSGameTests::craftingDirtGridMatchesNothing),
             new Entry("custom_crafting_recipes_match_own_inputs", PSGameTests::customCraftingRecipesMatchOwnInputs),
-            new Entry("lsa_blotter_matches_distilled_fluid", PSGameTests::lsaBlotterMatchesDistilledFluid));
+            new Entry("lsa_blotter_matches_distilled_fluid", PSGameTests::lsaBlotterMatchesDistilledFluid),
+            new Entry("sleep_deprivation_game_rule_registered", PSGameTests::sleepDeprivationGameRuleRegistered),
+            new Entry("juniper_signs_have_block_entities", PSGameTests::juniperSignsHaveBlockEntities),
+            new Entry("drug_dealer_poi_matches_drying_tables", PSGameTests::drugDealerPoiMatchesDryingTables),
+            new Entry("drug_addict_keeps_profession_without_job_site", PSGameTests::drugAddictKeepsProfessionWithoutJobSite));
 
     private PSGameTests() {
     }
@@ -167,6 +188,8 @@ public final class PSGameTests {
         helper.succeed();
     }
 
+    // NeoForge deprecates this constructor in favour of its own overload, which common code cannot call.
+    @SuppressWarnings("deprecation")
     private static <T> void assertRoundTrip(GameTestHelper helper, StreamCodec<RegistryFriendlyByteBuf, T> codec, T message) {
         var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
         codec.encode(buf, message);
@@ -436,6 +459,65 @@ public final class PSGameTests {
         helper.assertTrue(recipe.matches(CraftingInput.of(2, 1, List.of(new ItemStack(Items.PAPER), distilled)), level),
                 "paper and a cup with distillation 2 match the recipe");
         helper.succeed();
+    }
+
+    /** The game rule is registered through the game rule registry, without reflection. */
+    static void sleepDeprivationGameRuleRegistered(GameTestHelper helper) {
+        helper.assertTrue(BuiltInRegistries.GAME_RULE.containsKey(Identifier.parse(PSGameRules.DO_SLEEP_DEPRIVATION_NAME)),
+                "game rule " + PSGameRules.DO_SLEEP_DEPRIVATION_NAME + " is registered");
+        helper.assertValueEqual(PSGameRules.DO_SLEEP_DEPRIVATION_DEFAULT,
+                helper.getLevel().getGameRules().get(PSGameRules.sleepDeprivationRule()), "sleep deprivation game rule value");
+        helper.succeed();
+    }
+
+    /**
+     * The juniper wood and block set types are registered, and each juniper sign block creates its
+     * block entity: the loader API added the blocks to the vanilla sign block entity types. A block
+     * entity for a block outside its type's valid blocks throws in its constructor.
+     */
+    static void juniperSignsHaveBlockEntities(GameTestHelper helper) {
+        helper.assertTrue(WoodType.values().anyMatch(type -> type == PSWoodTypes.JUNIPER), "juniper wood type is registered");
+        helper.assertTrue(BlockSetType.values().anyMatch(type -> type == PSWoodTypes.JUNIPER_SET), "juniper block set type is registered");
+        Map<Block, BlockEntityType<?>> signs = Map.of(
+                PSBlocks.JUNIPER_SIGN, BlockEntityType.SIGN,
+                PSBlocks.JUNIPER_WALL_SIGN, BlockEntityType.SIGN,
+                PSBlocks.JUNIPER_HANGING_SIGN, BlockEntityType.HANGING_SIGN,
+                PSBlocks.JUNIPER_WALL_HANGING_SIGN, BlockEntityType.HANGING_SIGN);
+        signs.forEach((block, type) -> {
+            String name = BuiltInRegistries.BLOCK.getKey(block).toString();
+            helper.assertTrue(type.isValid(block.defaultBlockState()), name + " is a valid block of its block entity type");
+            BlockEntity blockEntity = ((EntityBlock) block).newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+            helper.assertTrue(blockEntity != null && blockEntity.getType() == type, name + " creates its block entity");
+        });
+        helper.succeed();
+    }
+
+    /** Every drying table state maps to the drug dealer POI type (the loader POI API maps the states). */
+    static void drugDealerPoiMatchesDryingTables(GameTestHelper helper) {
+        for (Block block : List.of(PSBlocks.DRYING_TABLE, PSBlocks.IRON_DRYING_TABLE)) {
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                Optional<Holder<PoiType>> poi = PoiTypes.forState(state);
+                helper.assertTrue(poi.isPresent() && poi.get().is(PSTradeOffers.DRUG_DEALER_POI),
+                        state + " maps to the drug dealer POI, got " + poi.map(Holder::getRegisteredName).orElse("none"));
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A drug addict has no job site, and vanilla {@code ResetProfession} would make it jobless on the
+     * next brain tick. The ResetProfession mixin keeps the profession on both loaders.
+     */
+    static void drugAddictKeepsProfessionWithoutJobSite(GameTestHelper helper) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        villager.setVillagerData(villager.getVillagerData()
+                .withProfession(helper.getLevel().registryAccess(), PSTradeOffers.DRUG_ADDICT_PROFESSION));
+        villager.refreshBrain(helper.getLevel());
+        helper.runAfterDelay(ADDICT_CHECK_DELAY_TICKS, () -> {
+            helper.assertTrue(villager.getVillagerData().profession().is(PSTradeOffers.DRUG_ADDICT_PROFESSION),
+                    "villager is still a drug addict, got " + villager.getVillagerData().profession().getRegisteredName());
+            helper.succeed();
+        });
     }
 
     private static ItemStack cupOfMorningGloryExtract(int distillation) {

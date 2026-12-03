@@ -6,9 +6,9 @@
 package moriz.orangesunshine.block;
 
 import moriz.orangesunshine.OrangeSunshine;
-import moriz.orangesunshine.block.entity.BlockEntityTypeSupportHelper;
 import moriz.orangesunshine.block.entity.PSBlockEntities;
 import moriz.orangesunshine.item.PSItems;
+import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.world.gen.PSSaplingGenerators;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -186,5 +186,8 @@ public interface PSBlocks {
 
     static void bootstrap() {
         PSBlockEntities.bootstrap();
+        // The vanilla sign block entity types accept only vanilla sign blocks. The loader API adds ours.
+        Services.platform().addValidBlocks(BlockEntityType.SIGN, JUNIPER_SIGN, JUNIPER_WALL_SIGN);
+        Services.platform().addValidBlocks(BlockEntityType.HANGING_SIGN, JUNIPER_HANGING_SIGN, JUNIPER_WALL_HANGING_SIGN);
     }
 }

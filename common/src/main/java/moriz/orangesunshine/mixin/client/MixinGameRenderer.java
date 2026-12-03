@@ -18,7 +18,7 @@ abstract class MixinGameRenderer {
      * with the vanilla hurt-bob transform.  Using TAIL so vanilla transform
      * runs first and drug effects are layered on top.
      */
-    @Inject(method = "bobHurt", at = @At("TAIL"), require = 0)
+    @Inject(method = "bobHurt", at = @At("TAIL"))
     private void onBobHurt(PoseStack poseStack, float partialTick, CallbackInfo ci) {
         DrugRenderer.INSTANCE.distortScreen(poseStack, partialTick);
     }

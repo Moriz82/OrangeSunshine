@@ -16,7 +16,7 @@ abstract class MixinCamera {
      * Force the camera to detach (third-person) when a hallucination has pushed the
      * virtual camera position far enough out-of-body.
      */
-    @Inject(method = "isDetached", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "isDetached", at = @At("HEAD"), cancellable = true)
     private void onIsDetached(CallbackInfoReturnable<Boolean> info) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;

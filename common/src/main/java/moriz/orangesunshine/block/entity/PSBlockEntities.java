@@ -4,6 +4,7 @@ import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.block.MashTubWallBlock;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.block.PlacedDrinksBlock;
+import moriz.orangesunshine.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,9 +13,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Proxy;
-import java.util.Set;
 import java.util.function.BiFunction;
 
 public final class PSBlockEntities {
@@ -31,30 +29,10 @@ public final class PSBlockEntities {
     public static BlockEntityType<MortarPestleBlockEntity> MORTAR_PESTLE_BLOCK_ENTITY;
     public static BlockEntityType<MixingTableBlockEntity> MIXING_TABLE_BLOCK_ENTITY;
 
-    @SuppressWarnings("unchecked")
     private static <T extends BlockEntity> BlockEntityType<T> create(String id,
             BiFunction<BlockPos, BlockState, T> factory, Block... validBlocks) {
-        try {
-            Class<?> supplierClass = Class.forName(
-                    "net.minecraft.world.level.block.entity.BlockEntityType$BlockEntitySupplier");
-            Object supplier = Proxy.newProxyInstance(
-                    PSBlockEntities.class.getClassLoader(),
-                    new Class[]{ supplierClass },
-                    (proxy, method, args) -> factory.apply((BlockPos) args[0], (BlockState) args[1]));
-            Constructor<?> ctor = null;
-            for (Constructor<?> c : BlockEntityType.class.getDeclaredConstructors()) {
-                if (c.getParameterCount() == 2 && c.getParameterTypes()[1] == Set.class) {
-                    ctor = c;
-                    break;
-                }
-            }
-            if (ctor == null) throw new RuntimeException("BlockEntityType constructor (supplier, Set) not found");
-            ctor.setAccessible(true);
-            BlockEntityType<T> type = (BlockEntityType<T>) ctor.newInstance(supplier, Set.of(validBlocks));
-            return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, OrangeSunshine.id(id), type);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to create BlockEntityType for " + id, e);
-        }
+        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, OrangeSunshine.id(id),
+                Services.platform().createBlockEntityType(factory, validBlocks));
     }
 
     public static void bootstrap() {
