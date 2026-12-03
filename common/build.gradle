@@ -59,7 +59,6 @@ sourceSets {
         resources {
             srcDir '../src/main/resources'
             exclude 'fabric.mod.json'
-            exclude 'orangesunshine.aw'
             exclude 'orangesunshine.mixin.json'
         }
     }

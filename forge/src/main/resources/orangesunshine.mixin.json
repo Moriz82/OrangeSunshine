@@ -15,7 +15,8 @@
       "MixinVillagerTaskListProvider",
       "MixinVoxelShape",
       "MixinHungerManager",
-      "MixinBlockEntityType"
+      "MixinBlockEntityType",
+      "LootTableAccessor"
     ],
     "client": [
       "client.MixinMinecraft",
