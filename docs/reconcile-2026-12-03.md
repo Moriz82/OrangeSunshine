@@ -63,10 +63,10 @@
 | R22 | Spec 11.4 and the performance check, Plan 4 Tasks 18 and 19. |
 | R23 | Spec 11.2, Plan 4 Task 9 (hint, unbound key, tests). |
 | R24 | Meth and PCP third input, wild kava (`kava_plant`, `kava_root`, jungle patch, FS 4.2, 6, 7, 11, Plan 3 Tasks 2, 5, 10, 13), classic psychedelics without overdose damage (FS 23, 4.6, Plan 3 Task 6). FS 16 questions 1 to 3 closed. |
-| Seizure | Pending owner; provisional default: no-flash collapse event (screen shake + dim + brief loss of control), no flashing. Marked in FS (judgment call 25, 4.6, 4.10, question 16.4), the library, Plan 3 and Plan 4. Nothing is built. |
+| Seizure | Resolved (owner, 2026-12-03): no-flash collapse event, implemented as `physical/seizure`. FS judgment call 25, 4.6, 4.9, 4.10, question 16.4, the library, Plan 3 Task 6 (trigger) and Plan 4 Task 13 (presentation). |
 
 ## 7. Not resolved
 
-- Seizure depiction waits for the owner.
+- Seizure depiction is resolved (see section 6 table).
 - Plan 4 thresholds (2.0 ms GPU, 3.0 ms frame delta) are still proposals. Mac OpenGL may lack timer queries.
 - FS counts are now 221 items and 76 blocks. Plan 3 Task 17 checks the recipe count of 214, which is unchanged.
