@@ -1,6 +1,6 @@
 # Orange Sunshine
 
-A Minecraft mod that adds drugs, their production chains, and associated effects. Available for **Fabric**, **Forge**, and **NeoForge**.
+A Minecraft mod that adds drugs, their production chains, and associated effects. Available for **Fabric** and **NeoForge**.
 
 > **Current version:** 1.21.11 · alpha
 > **Java:** 21
@@ -94,10 +94,6 @@ Raw materials, dried plants, chemical compounds, smoked/consumed items, containe
 2. Install [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.11
 3. Drop the `-fabric` jar into your `mods/` folder
 
-### Forge
-1. Install Forge 1.21.11-61.1.4+
-2. Drop the `-forge` jar into your `mods/` folder
-
 ### NeoForge
 1. Install NeoForge 21.11.38+
 2. Drop the `-neoforge` jar into your `mods/` folder
@@ -167,4 +163,12 @@ In-game settings screen (accessible via ModMenu on Fabric or the mod config butt
 
 ## License
 
-MIT
+GPL-3.0-only. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+## Credits
+
+- Orange Sunshine: Moriz, lolrow, TripleHeadedSheep
+- [Psychedelicraft](https://github.com/ldtenbrink/psychedelicraft) by Lukas Tenbrink (MIT)
+- [Psychedelicraft Fabric port](https://github.com/Sollace/Psychedelicraft) by Sollace (MIT)
+
+See [CREDITS.txt](CREDITS.txt) and [NOTICE](NOTICE).

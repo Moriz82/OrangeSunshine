@@ -1,0 +1,14 @@
+Orange Sunshine credits
+
+Orange Sunshine authors
+- Moriz
+- lolrow
+- TripleHeadedSheep
+
+Upstream
+- Lukas Tenbrink: original Psychedelicraft (MIT)
+  https://github.com/ldtenbrink/psychedelicraft
+- Sollace: Psychedelicraft Fabric port (MIT)
+  https://github.com/Sollace/Psychedelicraft
+
+Orange Sunshine is licensed under GPL-3.0-only. See LICENSE and NOTICE.
