@@ -7,10 +7,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.network.chat.Component;
 
-/**
- * Created by lukas on 13.11.14.
- * Updated by Sollace on 4 Jan 2023
- */
 public class DistilleryScreen extends FluidProcessingContraptionScreen<DistilleryBlockEntity> {
     public DistilleryScreen(FluidContraptionScreenHandler<DistilleryBlockEntity> handler, Inventory inventory, Component title) {
         super(handler, inventory, title);

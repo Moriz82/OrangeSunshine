@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.item;
 
 import com.mojang.datafixers.util.Pair;
@@ -23,11 +18,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 
-/**
- * Created by calebmanley on 4/05/2014.
- *
- * Updated by Sollace on Jan 1 2023
- */
 public class BongItem extends Item {
     public final ArrayList<Consumable> consumables = new ArrayList<>();
 

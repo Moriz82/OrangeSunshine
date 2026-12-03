@@ -8,9 +8,6 @@ import moriz.orangesunshine.entity.drug.Drug;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.util.MathUtils;
 
-/**
- * Created by lukas on 14.11.14.
- */
 public class HallucinationTypes {
     public static final int ENTITIES = 0;
     public static final int DESATURATION = 1;

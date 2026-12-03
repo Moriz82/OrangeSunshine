@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.block.entity;
 
 import com.google.common.base.Suppliers;
@@ -46,9 +41,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Created by lukas on 27.10.14.
- */
 public class MashTubBlockEntity extends FluidProcessingBlockEntity {
     public ItemStack solidContents = ItemStack.EMPTY;
 

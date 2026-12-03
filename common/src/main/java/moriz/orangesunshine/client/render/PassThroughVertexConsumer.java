@@ -2,9 +2,6 @@ package moriz.orangesunshine.client.render;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
-/**
- * @author Sollace
- */
 public class PassThroughVertexConsumer implements VertexConsumer {
     private static final ColorFix COLOR = VertexConsumer::setColor;
     private static final FUvFix TEXTURE = VertexConsumer::setUv;

@@ -12,9 +12,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
-/**
- * Created by lukas on 22.11.14.
- */
 public class MovingSoundDrug extends AbstractTickableSoundInstance {
     private final DrugProperties properties;
     private final DrugType drugType;

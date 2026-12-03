@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug;
 
 import moriz.orangesunshine.PSSounds;
@@ -18,9 +13,6 @@ import java.util.function.Function;
 
 import moriz.orangesunshine.entity.drug.type.*;
 
-/**
- * Created by lukas on 22.10.14.
- */
 public record DrugType (Identifier id, Function<DrugType, Drug> constructor) {
     public static final Registry<DrugType> REGISTRY = new MappedRegistry<>(
             ResourceKey.createRegistryKey(OrangeSunshine.id("drugs")), Lifecycle.stable());

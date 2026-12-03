@@ -19,9 +19,6 @@ import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
 
 /**
- * Created by lukas on 10.11.14.
- * Updated by Sollace on 5 Jan 2023
- *
  * A shapeless recipe that preserves a drink bottle's contents between crafting.
  *
  * Used to change the container a fluid is in without losing any of its contents.

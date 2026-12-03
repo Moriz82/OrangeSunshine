@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.fluid;
 
 import java.util.List;
@@ -27,9 +22,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FluidState;
 
-/**
- * Created by lukas on 27.10.14.
- */
 public class SlurryFluid extends SimpleFluid implements Processable {
     public static final int FLUID_PER_DIRT = FluidVolumes.BUCKET * 4;
 

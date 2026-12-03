@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.recipe;
 
 import com.mojang.serialization.Codec;
@@ -30,8 +25,6 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Created from "RecipeFillDrink" by Sollace on 5 Jan 2023
- * Original by lukas on 21.10.14.
  * Recipe that takes as a config:
  * - Input Ingrediences (unshaped)
  * - Input Container

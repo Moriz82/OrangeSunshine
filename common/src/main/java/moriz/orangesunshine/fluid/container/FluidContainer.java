@@ -15,10 +15,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ItemLike;
 
-/**
- * @author Sollace
- * @since 1 Jan 2023
- */
 public interface FluidContainer extends ItemLike {
     FluidContainer UNLIMITED = new FluidContainer() {
         @Override

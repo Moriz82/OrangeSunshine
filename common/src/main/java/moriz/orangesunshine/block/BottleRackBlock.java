@@ -36,9 +36,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * Created by lukas on 16.11.14.
- */
 public class BottleRackBlock extends net.minecraft.world.level.block.BaseEntityBlock implements EntityBlock {
     public static final MapCodec<BottleRackBlock> CODEC = simpleCodec(BottleRackBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;

@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.item;
 
 import java.util.function.Consumer;
@@ -17,11 +12,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 
-/**
- * Created by lukas on 25.10.14.
- * Updated by Sollace on 1 Jan 2023
- * Updated by Moriz starting 5/19/2024
- */
 public class FlaskItem extends BlockItem implements FluidContainer {
 
     private final int capacity;

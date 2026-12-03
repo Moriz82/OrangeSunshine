@@ -28,10 +28,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.gamerules.GameRules;
 
-/**
- * @author Sollace
- * @since 5 Jan 2023
- */
 class DrugCommand {
     private static final Identifier ALL = OrangeSunshine.id("all");
     public static final SimpleCommandExceptionType INVALID_DRUG_NAME = new SimpleCommandExceptionType(Component.translatable("commands.drug.nodrug"));

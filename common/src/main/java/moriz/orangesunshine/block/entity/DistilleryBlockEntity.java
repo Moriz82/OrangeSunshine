@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.block.entity;
 
 import moriz.orangesunshine.block.DistilleryBlock;
@@ -23,9 +18,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * Created by lukas on 25.10.14.
- */
 public class DistilleryBlockEntity extends FluidProcessingBlockEntity {
     public static final int DISTILLERY_CAPACITY = FlaskBlockEntity.FLASK_CAPACITY;
 

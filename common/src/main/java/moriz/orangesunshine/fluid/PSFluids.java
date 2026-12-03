@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.fluid;
 
 import moriz.orangesunshine.OrangeSunshine;
@@ -14,9 +9,6 @@ import moriz.orangesunshine.fluid.alcohol.DrinkTypes;
 import moriz.orangesunshine.fluid.alcohol.StatePredicate;
 import net.minecraft.advancements.criterion.MinMaxBounds.Ints;
 
-/**
- * Created by lukas on 22.10.14.
- */
 public interface PSFluids {
     SimpleFluid EMPTY = new SimpleFluid(SimpleFluid.EMPTY_KEY, new SimpleFluid.Settings().color(0xFFFFFFFF), true);
     AlcoholicFluid WHEAT_HOP = new AlcoholicFluid(OrangeSunshine.id("wheat_hop"), new AlcoholicFluid.Settings()

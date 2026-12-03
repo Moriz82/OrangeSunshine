@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug.type;
 
 import moriz.orangesunshine.PSDamageTypes;
@@ -15,9 +10,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
-/**
- * Created by lukas on 01.11.14.
- */
 public class AlcoholDrug extends SimpleDrug {
     public AlcoholDrug(DrugType type, double decSpeed, double decSpeedPlus) {
         super(type, decSpeed, decSpeedPlus);

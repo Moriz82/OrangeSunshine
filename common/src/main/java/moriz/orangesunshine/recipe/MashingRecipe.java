@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.recipe;
 
 import com.mojang.serialization.Codec;
@@ -26,8 +21,6 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 
 /**
- * Created from by Sollace on 7 Feb 2023
- *
  * Used by the mash table to produce a particular fluid from items dropped in.
  */
 public class MashingRecipe extends FillRecepticalRecipe {

@@ -20,10 +20,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
-/**
- * @author Sollace
- * @since 5 Jan 2023
- */
 class HallucinateCommand {
     private static final SuggestionProvider<CommandSourceStack> SUGGESTIONS = (context, builder) -> SharedSuggestionProvider.suggestResource(HallucinationTypeKeys.REGISTRY, builder);
 

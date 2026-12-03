@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug.type;
 
 import moriz.orangesunshine.entity.drug.DrugProperties;

@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.block;
 
 import com.mojang.serialization.MapCodec;
@@ -51,10 +46,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Created by lukas on 27.10.14.
- * Updated by Sollace on 12 Jan 2023
- */
 public class MashTubBlock extends BlockWithFluid<MashTubBlockEntity> implements LiquidBlockContainer {
     public static final MapCodec<MashTubBlock> CODEC = simpleCodec(MashTubBlock::new);
     public static final int SIZE = 15;

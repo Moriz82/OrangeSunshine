@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.client.screen;
 
 import moriz.orangesunshine.OrangeSunshine;
@@ -14,9 +9,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-/**
- * Updated by Sollace on 3 Jan 2023
- */
 public class DryingTableScreen extends AbstractContainerScreen<DryingTableScreenHandler> {
     public static final Identifier TEXTURE = OrangeSunshine.id("textures/gui/drying_table.png");
 

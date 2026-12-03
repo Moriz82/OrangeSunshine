@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.recipe;
 
 import com.mojang.serialization.MapCodec;
@@ -24,8 +19,6 @@ import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 
 /**
- * Created by Sollace on 5 Jan 2023
- *
  * Recipe that alters a container's fluid when cooked in a furnace.
  *
  *  {

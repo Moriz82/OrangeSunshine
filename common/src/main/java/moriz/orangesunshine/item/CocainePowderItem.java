@@ -6,9 +6,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 
-/**
- * Created by lukas on 14.11.14.
- */
 public class CocainePowderItem extends EdibleItem {
     public CocainePowderItem(Item.Properties settings, DrugInfluence influence) {
         super(settings, influence);

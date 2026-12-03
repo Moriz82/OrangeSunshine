@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug.type;
 
 import moriz.orangesunshine.PSDamageTypes;
@@ -12,9 +7,6 @@ import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.util.MathUtils;
 import net.minecraft.util.Mth;
 
-/**
- * Created by Sollace on Feb 6 2023.
- */
 public class LsdDrug extends SimpleDrug {
 
     private final boolean harmful;

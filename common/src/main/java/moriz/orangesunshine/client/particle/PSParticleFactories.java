@@ -17,9 +17,6 @@ import net.minecraft.util.RandomSource;
 /**
  * The particle provider registrations, as plain data. {@link #register()} hands them to the
  * loader through {@link Services#client()}.
- *
- * @author Sollace
- * @since 1 Jan 2023
  */
 public interface PSParticleFactories {
     record Entry<T extends ParticleOptions>(ParticleType<T> type, Function<SpriteSet, ParticleProvider<T>> factory) {}

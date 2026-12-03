@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.item;
 
 import moriz.orangesunshine.fluid.ConsumableFluid;
@@ -11,9 +6,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 
-/**
- * Created by Sollace on Jan 1 2023
- */
 public class BottleItem extends DrinkableItem {
     private static final int DEFAULT_COLOR = 0xFFFFFF;
     private static final int DEFAULT_USE_DURATION = 32;

@@ -6,10 +6,6 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.item.ItemStack;
 
-/**
- * @author Sollace
- * @since 3 Jan 2023
- */
 public interface FluidStore {
 
     MutableFluidContainer getContents();

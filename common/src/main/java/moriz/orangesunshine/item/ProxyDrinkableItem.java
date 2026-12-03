@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.item;
 
 import moriz.orangesunshine.fluid.ConsumableFluid;
@@ -11,9 +6,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Created by Sollace on Jan 1 2023
- */
 public class ProxyDrinkableItem extends DrinkableItem {
     private static final int DEFAULT_USE_TIME = 32;
     private final Item basis;

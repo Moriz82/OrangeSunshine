@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug.type;
 
 import moriz.orangesunshine.PSDamageTypes;
@@ -15,9 +10,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
-/**
- * Created by Sollace on Feb 6 2023.
- */
 public class BathSaltsDrug extends SimpleDrug {
     public BathSaltsDrug(double decSpeed, double decSpeedPlus) {
         super(DrugType.BATH_SALTS, decSpeed, decSpeedPlus);

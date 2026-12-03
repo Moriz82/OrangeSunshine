@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.screen;
 
 import moriz.orangesunshine.fluid.container.Resovoir;
@@ -17,10 +12,6 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Created by lukas on 26.10.14.
- * Updated by Sollace on 3 Jan 2023
- */
 public class FluidContraptionScreenHandler<T extends FlaskBlockEntity> extends AbstractContainerMenu {
 
     static final int INVENTORY_START = 2;

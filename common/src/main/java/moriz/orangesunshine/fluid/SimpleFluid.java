@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.fluid;
 
 import java.util.HashMap;
@@ -43,10 +38,6 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
-/**
- * Created by lukas on 29.10.14.
- * Updated by Sollace
- */
 public class SimpleFluid {
     public static final Identifier EMPTY_KEY = OrangeSunshine.id("empty");
     private static final Map<Identifier, SimpleFluid> REGISTRY = new LinkedHashMap<>();

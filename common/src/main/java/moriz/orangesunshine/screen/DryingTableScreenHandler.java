@@ -8,9 +8,6 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/**
-* Created by lukas on 08.11.14.
-*/
 public class DryingTableScreenHandler extends AbstractContainerMenu {
     private final DryingTableBlockEntity blockEntity;
 

@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.item;
 
 import java.util.Optional;
@@ -19,9 +14,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Updated by Sollace on 8 Feb 2023
- */
 public class MashTubItem extends FlaskItem {
     public MashTubItem(Block block, Item.Properties settings, int capacity) {
         super(block, settings, capacity);

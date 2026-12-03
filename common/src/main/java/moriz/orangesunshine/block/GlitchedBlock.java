@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.block;
 
 import com.mojang.serialization.MapCodec;
@@ -17,10 +12,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/**
- * Created by lukas on 06.03.14.
- * Updated by Sollace on 3 Jan 2023
- */
 class GlitchedBlock extends Block {
     public static final MapCodec<GlitchedBlock> CODEC = simpleCodec(GlitchedBlock::new);
 

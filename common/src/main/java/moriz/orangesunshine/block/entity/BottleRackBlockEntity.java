@@ -14,10 +14,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Created by lukas on 16.11.14.
- * Updated by Sollace on 3 Jan 2023
- */
 public class BottleRackBlockEntity extends BlockEntityWithInventory {
     private static final int[] SLOTS = new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8};
 

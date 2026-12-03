@@ -1,13 +1,5 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.fluid;
 
-/**
- * Created by lukas on 22.10.14.
- */
 public interface FluidVolumes {
     int BUCKET = 1_000;
 

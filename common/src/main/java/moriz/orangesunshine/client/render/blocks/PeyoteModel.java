@@ -1,7 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
 package moriz.orangesunshine.client.render.blocks;
 
 import com.mojang.blaze3d.vertex.PoseStack;

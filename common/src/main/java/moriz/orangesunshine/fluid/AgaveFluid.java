@@ -7,9 +7,6 @@ import java.util.function.Consumer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Created by lukas on 25.11.14.
- */
 public class AgaveFluid extends AlcoholicFluid {
 
     public AgaveFluid(Identifier id, moriz.orangesunshine.fluid.AlcoholicFluid.Settings settings) {

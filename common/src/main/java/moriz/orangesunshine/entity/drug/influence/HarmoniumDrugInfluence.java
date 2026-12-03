@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug.influence;
 
 import moriz.orangesunshine.entity.drug.*;
@@ -13,9 +8,6 @@ import moriz.orangesunshine.entity.drug.type.HarmoniumDrug;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 
-/**
- * Created by lukas on 10.03.14.
- */
 public class HarmoniumDrugInfluence extends DrugInfluence {
 
     private float[] color;

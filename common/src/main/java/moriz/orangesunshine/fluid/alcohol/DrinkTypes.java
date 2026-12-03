@@ -14,10 +14,6 @@ import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.AbstractIterator;
 
-/**
- * @author Sollace
- * @since 2 Jan 2023
- */
 public interface DrinkTypes {
     static DrinkTypes empty() {
         return List::of;

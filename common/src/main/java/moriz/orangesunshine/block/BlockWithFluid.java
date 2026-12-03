@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.block;
 
 import java.util.List;
@@ -41,10 +36,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * @author Sollace
- * @since 3 Jan 2023
- */
 public abstract class BlockWithFluid<T extends FlaskBlockEntity> extends BaseEntityBlock implements EntityBlock {
     public static final Identifier CONTENTS_DYNAMIC_DROP_ID = Identifier.withDefaultNamespace("contents");
 

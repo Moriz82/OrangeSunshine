@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.world.gen;
 
 import java.util.List;
@@ -25,9 +20,6 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 /**
- * Created by lukas on 25.04.14.
- * Updated by Sollace on 16 Jan 2023
- *
  * The configured and placed features are data: {@code data/orangesunshine/worldgen/}.
  * This class adds the placed features to biomes.
  */

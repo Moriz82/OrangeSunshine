@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.client.render;
 
 import moriz.orangesunshine.entity.drug.Drug;
@@ -10,9 +5,6 @@ import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
 import net.minecraft.util.Mth;
 
-/**
- * Created by lukas on 25.02.14.
- */
 public interface DrugEffectInterpreter {
     static float getCameraShiftY(DrugProperties drugProperties, float ticks) {
         float amplitude = drugProperties.getModifier(Drug.VIEW_TREMBLE_STRENGTH);

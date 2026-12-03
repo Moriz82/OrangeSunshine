@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity;
 
 import com.google.common.collect.ImmutableSet;
@@ -44,10 +39,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * @author Sollace
- * @since 1 Jan 2023
- */
 public interface PSTradeOffers {
     ResourceKey<PoiType> DRUG_DEALER_POI = poi("drug_dealer");
     ResourceKey<VillagerProfession> DRUG_DEALER_PROFESSION = profession("drug_dealer");

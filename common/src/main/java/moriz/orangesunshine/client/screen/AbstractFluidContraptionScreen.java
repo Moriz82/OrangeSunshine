@@ -17,10 +17,6 @@ import net.minecraft.util.Mth;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Created by lukas on 13.11.14.
- * Updated by Sollace on 4 Jan 2023
- */
 public abstract class AbstractFluidContraptionScreen<T extends FluidContraptionScreenHandler<?>> extends AbstractContainerScreen<T> {
     protected final T handler;
 

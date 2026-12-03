@@ -15,10 +15,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 
-/**
- * @author Sollace
- * @since 12 Jan 2023
- */
 public interface PSScreenHandlers {
     MenuType<DryingTableScreenHandler> DRYING_TABLE = register("drying_table",
             Services.platform().createMenuType((syncId, inventory) -> new DryingTableScreenHandler(syncId, inventory, new BlockPosData(BlockPos.ZERO))));

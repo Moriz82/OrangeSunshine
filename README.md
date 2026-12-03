@@ -167,8 +167,6 @@ GPL-3.0-only. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ## Credits
 
-- Orange Sunshine: Moriz, lolrow, TripleHeadedSheep
-- [Psychedelicraft](https://github.com/ldtenbrink/psychedelicraft) by Lukas Tenbrink (MIT)
-- [Psychedelicraft Fabric port](https://github.com/Sollace/Psychedelicraft) by Sollace (MIT)
+Orange Sunshine is made by Moriz, lolrow and TripleHeadedSheep.
 
-See [CREDITS.txt](CREDITS.txt) and [NOTICE](NOTICE).
+Some systems began from [Psychedelicraft](https://github.com/ldtenbrink/psychedelicraft) (Lukas Tenbrink, Sollace), used under the MIT License. The full notice is in [NOTICE](NOTICE).

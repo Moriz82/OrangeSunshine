@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.client.render.blocks;
 
 import net.minecraft.client.model.Model;
@@ -19,7 +14,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.util.Mth;
 
 /**
- * Updated by Sollace on 6 Jan 2023
  * Migrated to 1.21.11 Mojmap with RenderState
  */
 public class BarrelModel extends Model {

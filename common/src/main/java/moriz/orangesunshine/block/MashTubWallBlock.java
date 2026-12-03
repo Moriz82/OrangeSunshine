@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.block;
 
 import java.util.Optional;
@@ -39,9 +34,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * Updated by Sollace on 7 Feb 2023
- */
 public class MashTubWallBlock extends BaseEntityBlock implements EntityBlock, LiquidBlockContainer {
     public static final MapCodec<MashTubWallBlock> CODEC = simpleCodec(MashTubWallBlock::new);
 

@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.fluid;
 
 import moriz.orangesunshine.entity.drug.DrugProperties;
@@ -30,9 +25,6 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/**
- * Created by lukas on 22.10.14.
- */
 public class DrugFluid extends SimpleFluid implements ConsumableFluid, Combustable {
     protected final List<DrugInfluence> drugInfluences;
     protected final FoodProperties foodLevel;

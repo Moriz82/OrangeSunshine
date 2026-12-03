@@ -1,15 +1,7 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug.type;
 
 import moriz.orangesunshine.entity.drug.DrugType;
 
-/**
- * Created by lukas on 01.11.14.
- */
 public class BrownShroomsDrug extends SimpleDrug {
     public BrownShroomsDrug(double decSpeed, double decSpeedPlus) {
         super(DrugType.BROWN_SHROOMS, decSpeed, decSpeedPlus);

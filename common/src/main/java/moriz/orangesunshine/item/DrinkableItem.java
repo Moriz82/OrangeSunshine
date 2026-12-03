@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.item;
 
 import java.util.ArrayList;
@@ -28,9 +23,6 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
-/**
- * Created by Sollace on Jan 1 2023
- */
 public class DrinkableItem extends Item implements FluidContainer {
     public static final int FLUID_PER_DRINKING = FluidVolumes.BUCKET / 4;
 

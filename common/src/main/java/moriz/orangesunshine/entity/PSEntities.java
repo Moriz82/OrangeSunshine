@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity;
 
 import moriz.orangesunshine.OrangeSunshine;
@@ -14,12 +9,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 
-/**
- * Created by lukas on 25.04.14.
- *
- * Updated by Sollace on 1 Jan 2023
- * Updated by Moriz starting 5/19/2024
- */
 public interface PSEntities {
     EntityType<MolotovCocktailEntity> MOLOTOV_COCKTAIL = register("molotov_cocktail",
             EntityType.Builder.<MolotovCocktailEntity>of(MolotovCocktailEntity::new, MobCategory.MISC)

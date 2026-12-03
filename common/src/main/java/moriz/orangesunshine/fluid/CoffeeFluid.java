@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.fluid;
 
 import moriz.orangesunshine.PSTags;
@@ -27,9 +22,6 @@ import java.util.function.Consumer;
 
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Created by lukas on 22.10.14.
- */
 public class CoffeeFluid extends DrugFluid implements Processable {
     public static final Attribute<Integer> WARMTH = Attribute.ofInt("warmth", 0, 2);
     private static final FluidStateManager.FluidProperty<Integer> TEMPERATURE =

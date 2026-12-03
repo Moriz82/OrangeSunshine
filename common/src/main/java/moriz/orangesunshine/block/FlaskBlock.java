@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.block;
 
 import com.mojang.serialization.MapCodec;
@@ -21,9 +16,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * Created by lukas on 25.10.14.
- */
 public class FlaskBlock extends BlockWithFluid<FlaskBlockEntity> {
     public static final MapCodec<FlaskBlock> CODEC = simpleCodec(FlaskBlock::new);
     private static final VoxelShape SHAPE = Shapes.or(

@@ -13,10 +13,6 @@ import moriz.orangesunshine.util.MathUtils;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
-/**
- * Created by lukas on 14.11.14.
- * Updated by Sollace on 14 Jan 2023
- */
 public class HallucinationManager {
     protected final float[] currentMindColor = new float[]{1.0f, 1.0f, 1.0f};
 

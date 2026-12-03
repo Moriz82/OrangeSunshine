@@ -30,9 +30,6 @@ import org.jetbrains.annotations.Nullable;
 
 import com.google.common.base.Suppliers;
 
-/**
- * Created by lukas on 25.11.14.
- */
 public class AlcoholicFluid extends DrugFluid implements Processable {
     public static final Attribute<Integer> DISTILLATION = Attribute.ofInt("distillation", 0, 16);
     public static final Attribute<Integer> MATURATION = Attribute.ofInt("maturation", 0, 16);

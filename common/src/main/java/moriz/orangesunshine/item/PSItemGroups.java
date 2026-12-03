@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.item;
 
 import moriz.orangesunshine.OrangeSunshine;
@@ -21,10 +16,6 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * @author Sollace
- * @since 1 Jan 2023
- */
 public interface PSItemGroups {
     ResourceKey<CreativeModeTab> GENERAL = register("general", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
             .icon(PSItems.CANNABIS_LEAF::getDefaultInstance)

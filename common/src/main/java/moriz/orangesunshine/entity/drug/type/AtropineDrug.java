@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug.type;
 
 import moriz.orangesunshine.PSDamageTypes;
@@ -12,9 +7,6 @@ import moriz.orangesunshine.util.MathUtils;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.RandomSource;
 
-/**
- * Created by lukas on 01.11.14.
- */
 public class AtropineDrug extends SimpleDrug {
     public AtropineDrug(double decSpeed, double decSpeedPlus) {
         super(DrugType.ATROPINE, decSpeed, decSpeedPlus);

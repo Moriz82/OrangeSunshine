@@ -31,3 +31,6 @@ JDK 21: /Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home
 ## Registration notes
 - Block props need `.setId(blockKey("name"))`, item props need `.setId(itemKey("name"))` (NPE without it).
 - Register during the loader's registry event (NeoForge RegisterEvent).
+
+## Conventions
+- No per-file credit, author or copyright headers in source files; credits live in README.md, legal notices in LICENSE/NOTICE.

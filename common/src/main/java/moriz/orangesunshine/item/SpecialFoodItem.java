@@ -1,17 +1,9 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.item;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Created by lukas on 18.10.14.
- */
 public class SpecialFoodItem extends Item {
     public int eatSpeed;
 

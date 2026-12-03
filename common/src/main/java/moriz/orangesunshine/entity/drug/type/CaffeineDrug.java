@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug.type;
 
 import java.util.Optional;
@@ -12,9 +7,6 @@ import moriz.orangesunshine.util.MathUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 
-/**
- * Created by lukas on 01.11.14.
- */
 public class CaffeineDrug extends SimpleDrug {
     static final Optional<Component> SLEEP_STATUS = Optional.of(Component.translatable("orangesunshine.sleep.fail.insomnia"));
 

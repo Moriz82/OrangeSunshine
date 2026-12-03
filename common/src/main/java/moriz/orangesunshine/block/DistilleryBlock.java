@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.block;
 
 import com.mojang.serialization.MapCodec;
@@ -32,9 +27,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * Created by lukas on 25.10.14.
- */
 public class DistilleryBlock extends BlockWithFluid<DistilleryBlockEntity> {
     public static final MapCodec<DistilleryBlock> CODEC = simpleCodec(DistilleryBlock::new);
     private static final VoxelShape SHAPE = Shapes.or(

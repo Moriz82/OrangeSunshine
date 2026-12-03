@@ -6,10 +6,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 
-/**
- * @author Sollace
- * @since 5 Jan 2023
- */
 public interface PSRecipes {
     RecipeSerializer<FillRecepticalRecipe> FILL_RECEPTICAL = RecipeSerializer.register("orangesunshine:fill_receptical", new FillRecepticalRecipe.Serializer());
     RecipeSerializer<ChangeRecepticalRecipe> CHANGE_RECEPTICAL = RecipeSerializer.register("orangesunshine:change_receptical", new ChangeRecepticalRecipe.Serializer());

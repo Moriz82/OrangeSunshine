@@ -16,9 +16,6 @@ import org.lwjgl.glfw.GLFW;
 /**
  * Fabric client wiring. The registrations live in common ({@link PSClient#bootstrap()}) and reach
  * Fabric through {@link moriz.orangesunshine.fabric.platform.FabricClientHelper}.
- *
- * @author Sollace
- * @since 1 Jan 2023
  */
 public class OrangeSunshineClient implements ClientModInitializer {
     private static KeyMapping debugMenuKey;

@@ -9,10 +9,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 
-/**
- * Created by lukas on 22.11.14.
- * Updated by Sollace on 15 Jan 2023
- */
 public class DrugMusicManager {
     public static final float PLAY_THRESHOLD = 0.01F;
 

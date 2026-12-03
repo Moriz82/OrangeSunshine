@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.client.screen;
 
 import moriz.orangesunshine.OrangeSunshine;
@@ -17,10 +12,6 @@ import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
-/**
- * Created by lukas on 26.10.14.
- * Updated by Sollace on 4 Jan 2023
- */
 public class FlaskScreen<T extends FlaskBlockEntity> extends AbstractFluidContraptionScreen<FluidContraptionScreenHandler<T>> {
     protected final Identifier background;
 

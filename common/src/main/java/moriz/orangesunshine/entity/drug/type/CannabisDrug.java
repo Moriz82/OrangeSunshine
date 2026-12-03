@@ -1,17 +1,9 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug.type;
 
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.util.MathUtils;
 
-/**
- * Created by lukas on 01.11.14.
- */
 public class CannabisDrug extends SimpleDrug {
     public CannabisDrug(double decSpeed, double decSpeedPlus) {
         super(DrugType.CANNABIS, decSpeed, decSpeedPlus);

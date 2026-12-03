@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity;
 
 import com.google.common.base.Suppliers;
@@ -33,9 +28,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerLevel;
 
-/**
- * Created by lukas on 03.03.14.
- */
 public class RealityRiftEntity extends Entity {
     private static final EntityDataAccessor<Float> SIZE =
             SynchedEntityData.defineId(RealityRiftEntity.class, EntityDataSerializers.FLOAT);

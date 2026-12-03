@@ -1,7 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
 package moriz.orangesunshine.block.entity;
 
 import java.util.ArrayList;
@@ -30,10 +26,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-/**
- * Created by lukas on 25.10.14.
- * Updated by Sollace on 2 Jan 2023
- */
 public class FlaskBlockEntity extends SyncedBlockEntity
         implements BlockWithFluid.DirectionalFluidResovoir,
         Resovoir.ChangeListener, WorldlyContainer {

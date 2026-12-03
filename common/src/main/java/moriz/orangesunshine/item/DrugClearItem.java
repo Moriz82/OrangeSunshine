@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.item;
 
 import moriz.orangesunshine.entity.drug.Drug;
@@ -14,9 +9,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 
-/**
- * Created by Sollace on Jan 1 2023
- */
 public class DrugClearItem extends Item {
 
     ItemUseAnimation action = ItemUseAnimation.NONE;

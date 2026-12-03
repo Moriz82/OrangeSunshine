@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug;
 
 import moriz.orangesunshine.*;
@@ -375,7 +370,7 @@ public class DrugProperties implements NbtSerialisable {
         influences.clear();
         dirty = true;
 
-        // TODO: (Sollace) Implement longer sleeping/comas
+        // TODO: Implement longer sleeping/comas
         return true;
     }
 

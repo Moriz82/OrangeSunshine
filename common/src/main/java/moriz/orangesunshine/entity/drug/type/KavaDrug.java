@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug.type;
 
 import moriz.orangesunshine.PSDamageTypes;
@@ -14,10 +9,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 /**
- * Created by Sollace on Feb 17 2023.
- *
  * Drowsiness, slurred speech, poor concentration, confusion, dizziness, problems with movement and memory, lowered blood pressure, slowed breathing.
- *
  */
 public class KavaDrug extends SimpleDrug {
     public KavaDrug(double decSpeed, double decSpeedPlus) {

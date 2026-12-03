@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug.type;
 
 import moriz.orangesunshine.PSGameRules;
@@ -12,9 +7,6 @@ import moriz.orangesunshine.util.MathUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 
-/**
- * Created by Sollace on April 19 2023.
- */
 public class SleepDeprivationDrug extends SimpleDrug {
     public static final int TICKS_PER_DAY = 24000;
     public static final int TICKS_UNTIL_PHANTOM_SPAWN = TICKS_PER_DAY * 3;

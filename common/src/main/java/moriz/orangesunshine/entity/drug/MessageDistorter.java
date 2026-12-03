@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.entity.drug;
 
 import moriz.orangesunshine.OrangeSunshine;
@@ -12,9 +7,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.util.RandomSource;
 
-/**
- * Created by lukas on 22.05.14.
- */
 public class MessageDistorter {
     public static final MessageDistorter INSTANCE = new MessageDistorter();
 

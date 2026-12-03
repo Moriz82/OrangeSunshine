@@ -1,8 +1,4 @@
 package moriz.orangesunshine.entity.drug.hallucination;
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;

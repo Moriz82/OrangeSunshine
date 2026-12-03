@@ -67,7 +67,7 @@ public class PSClientConfig {
 
         public boolean shader2DEnabled = true;
         public boolean shader3DEnabled = true;
-        // (Sollace) made transient because this config was disabled before
+        // made transient because this config was disabled before
         public transient boolean doShadows = false;
 
         public boolean doHeatDistortion = true;

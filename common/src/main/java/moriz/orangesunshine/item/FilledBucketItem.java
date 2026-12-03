@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.item;
 
 import java.util.function.Consumer;
@@ -52,9 +47,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-/**
- * Created by Sollace on Feb 6 2023
- */
 public class FilledBucketItem extends Item implements FluidContainer {
 
     public FilledBucketItem(Item.Properties settings) {

@@ -16,9 +16,6 @@ import net.minecraft.world.inventory.MenuType;
 /**
  * The menu screen registrations, as plain data. {@link #register()} hands them to the
  * loader through {@link Services#client()}.
- *
- * @author Sollace
- * @since 13 Jan 2023
  */
 public interface PSScreens {
     record Entry<M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>>(

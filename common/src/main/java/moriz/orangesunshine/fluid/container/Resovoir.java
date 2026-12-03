@@ -11,10 +11,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/**
- * @author Sollace
- * @since 3 Jan 2023
- */
 public class Resovoir implements NbtSerialisable, FluidStore {
     private final FluidContainer container;
     private MutableFluidContainer stack;

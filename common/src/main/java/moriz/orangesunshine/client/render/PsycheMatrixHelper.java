@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) 2014, Lukas Tenbrink.
- *  * http://lukas.axxim.net
- */
-
 package moriz.orangesunshine.client.render;
 
 import net.minecraft.client.Minecraft;
@@ -11,10 +6,6 @@ import net.minecraft.util.Mth;
 
 import org.joml.*;
 
-/**
- * Created by lukas on 09.03.14.
- * Updated by Sollace on 15 Jan 2023
- */
 public interface PsycheMatrixHelper {
     private static Matrix4f getProjectionMatrix(Camera camera) {
         return new Matrix4f().rotate(new Quaternionf(camera.rotation()).invert());
