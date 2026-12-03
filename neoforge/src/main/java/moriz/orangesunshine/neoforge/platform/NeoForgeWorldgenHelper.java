@@ -2,6 +2,7 @@ package moriz.orangesunshine.neoforge.platform;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BooleanSupplier;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -44,7 +45,7 @@ public final class NeoForgeWorldgenHelper implements WorldgenHelper {
             if (phase != Phase.ADD) {
                 return;
             }
-            boolean inOverworld = biome.is(BiomeTags.IS_OVERWORLD);
+            BooleanSupplier inOverworld = () -> biome.is(BiomeTags.IS_OVERWORLD);
             for (Entry entry : ENTRIES) {
                 if (entry.filter().test(biome, inOverworld)) {
                     builder.getGenerationSettings().addFeature(entry.step(), placedFeatures.getOrThrow(entry.feature()));

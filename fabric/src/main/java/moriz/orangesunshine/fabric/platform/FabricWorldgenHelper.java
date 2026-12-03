@@ -11,7 +11,7 @@ public final class FabricWorldgenHelper implements WorldgenHelper {
     @Override
     public void addFeature(BiomeFilter filter, GenerationStep.Decoration step, ResourceKey<PlacedFeature> feature) {
         BiomeModifications.addFeature(
-                context -> filter.test(context.getBiomeRegistryEntry(), context.canGenerateIn(LevelStem.OVERWORLD)),
+                context -> filter.test(context.getBiomeRegistryEntry(), () -> context.canGenerateIn(LevelStem.OVERWORLD)),
                 step,
                 feature
         );

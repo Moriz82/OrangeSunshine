@@ -28,51 +28,40 @@ public interface BiomeSelector {
     }
 
     /**
-     * Applies the config entries to a feature's built-in filter.
+     * Adds the config entries to a feature's built-in filter.
+     * Each entry is a biome id or a {@code #tag}.
      * <ul>
-     * <li>A biome id in {@code included} adds that biome.</li>
-     * <li>A {@code #tag} in {@code included} is used if the built-in filter has no tag.</li>
-     * <li>The first {@code #tag} in {@code excluded} removes the biomes in that tag.</li>
+     * <li>Every {@code included} entry adds biomes. They generate the feature also outside the overworld.</li>
+     * <li>Every {@code excluded} entry removes biomes, also biomes of the built-in filter.</li>
      * </ul>
-     * A {@link BiomeFilter} holds one tag of each kind and no excluded biome ids.
-     * Other entries are logged and ignored. Edit the feature's biome tag in a data pack instead.
      */
     static BiomeFilter compile(@Nullable String[] included, @Nullable String[] excluded, BiomeFilter inherent) {
-        TagKey<Biome> includes = inherent.includes();
-        TagKey<Biome> excludes = inherent.excludes();
-        Set<ResourceKey<Biome>> explicitBiomes = new HashSet<>(inherent.explicitBiomes());
+        Set<TagKey<Biome>> configTags = new HashSet<>(inherent.configTags());
+        Set<ResourceKey<Biome>> configBiomes = new HashSet<>(inherent.configBiomes());
+        Set<TagKey<Biome>> excludeTags = new HashSet<>(inherent.excludeTags());
+        Set<ResourceKey<Biome>> excludeBiomes = new HashSet<>(inherent.excludeBiomes());
 
-        if (included != null) {
-            for (String selector : included) {
-                if (!selector.startsWith("#")) {
-                    explicitBiomes.add(ResourceKey.create(Registries.BIOME, Identifier.parse(selector)));
-                } else if (includes == null) {
-                    includes = parseTag(selector);
-                } else {
-                    ignored(selector, includes);
-                }
-            }
-        }
+        parse(included, configTags, configBiomes);
+        parse(excluded, excludeTags, excludeBiomes);
 
-        if (excluded != null) {
-            for (String selector : excluded) {
-                if (selector.startsWith("#") && excludes == null) {
-                    excludes = parseTag(selector);
-                } else {
-                    ignored(selector, includes);
-                }
-            }
-        }
-
-        return new BiomeFilter(includes, excludes, explicitBiomes, inherent.overworldOnly());
+        return new BiomeFilter(
+                inherent.includeTags(), excludeTags,
+                inherent.includeBiomes(), excludeBiomes,
+                inherent.overworldOnly(),
+                configTags, configBiomes
+        );
     }
 
-    private static TagKey<Biome> parseTag(String selector) {
-        return TagKey.create(Registries.BIOME, Identifier.parse(selector.substring(1)));
-    }
-
-    private static void ignored(String selector, @Nullable TagKey<Biome> featureTag) {
-        OrangeSunshine.LOGGER.warn("Ignoring biome config entry '{}'. Edit the biome tag {} in a data pack instead.",
-                selector, featureTag == null ? "of this feature" : "#" + featureTag.location());
+    private static void parse(@Nullable String[] selectors, Set<TagKey<Biome>> tags, Set<ResourceKey<Biome>> biomes) {
+        if (selectors == null) {
+            return;
+        }
+        for (String selector : selectors) {
+            if (selector.startsWith("#")) {
+                tags.add(TagKey.create(Registries.BIOME, Identifier.parse(selector.substring(1))));
+            } else {
+                biomes.add(ResourceKey.create(Registries.BIOME, Identifier.parse(selector)));
+            }
+        }
     }
 }

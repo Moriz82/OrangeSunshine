@@ -1,8 +1,6 @@
 package moriz.orangesunshine.config;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -18,17 +16,22 @@ class JsonConfigTest {
         int value = 42;
     }
 
+    private static int savedValue(Path file) throws IOException {
+        return JsonParser.parseString(Files.readString(file)).getAsJsonObject().get("value").getAsInt();
+    }
+
     @Test void corruptFileFallsBackToDefaults(@TempDir Path dir) throws IOException {
         Path file = dir.resolve("orangesunshine.json");
         Files.writeString(file, "{ not json");
         var loader = new JsonConfig.Loader<>(file, TestConfig::new);
-        assertEquals(new TestConfig().value, loader.getData().value);
-        assertDoesNotThrow(() -> JsonParser.parseString(Files.readString(file)));
+        assertEquals(42, loader.getData().value);
+        assertEquals(42, savedValue(file));
     }
 
-    @Test void missingFileIsCreatedWithDefaults(@TempDir Path dir) {
+    @Test void missingFileIsCreatedWithDefaults(@TempDir Path dir) throws IOException {
         Path file = dir.resolve("orangesunshine.json");
-        new JsonConfig.Loader<>(file, TestConfig::new).getData();
-        assertTrue(Files.exists(file));
+        var loader = new JsonConfig.Loader<>(file, TestConfig::new);
+        assertEquals(42, loader.getData().value);
+        assertEquals(42, savedValue(file));
     }
 }

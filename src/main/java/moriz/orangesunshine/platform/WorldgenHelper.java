@@ -1,6 +1,8 @@
 package moriz.orangesunshine.platform;
 
 import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -19,39 +21,63 @@ public interface WorldgenHelper {
 
     /**
      * Selects biomes without loader API.
-     * A biome matches when it is in {@code includes} or in {@code explicitBiomes},
-     * and it is not in {@code excludes}.
-     * With {@code overworldOnly}, the biome must also generate in the overworld.
-     * A filter with no {@code includes} tag and no explicit biomes matches nothing.
+     * <ul>
+     * <li>The built-in part is {@code includeTags} and {@code includeBiomes}.
+     * With {@code overworldOnly}, a biome matches the built-in part only if it also generates in the overworld.</li>
+     * <li>The config part is {@code configTags} and {@code configBiomes}. It ignores {@code overworldOnly}.</li>
+     * <li>A biome in {@code excludeTags} or {@code excludeBiomes} never matches, also not through the config part.</li>
+     * </ul>
      */
     record BiomeFilter(
-            @Nullable TagKey<Biome> includes,
-            @Nullable TagKey<Biome> excludes,
-            Set<ResourceKey<Biome>> explicitBiomes,
-            boolean overworldOnly
+            Set<TagKey<Biome>> includeTags,
+            Set<TagKey<Biome>> excludeTags,
+            Set<ResourceKey<Biome>> includeBiomes,
+            Set<ResourceKey<Biome>> excludeBiomes,
+            boolean overworldOnly,
+            Set<TagKey<Biome>> configTags,
+            Set<ResourceKey<Biome>> configBiomes
     ) {
         public BiomeFilter {
-            explicitBiomes = Set.copyOf(explicitBiomes);
+            includeTags = Set.copyOf(includeTags);
+            excludeTags = Set.copyOf(excludeTags);
+            includeBiomes = Set.copyOf(includeBiomes);
+            excludeBiomes = Set.copyOf(excludeBiomes);
+            configTags = Set.copyOf(configTags);
+            configBiomes = Set.copyOf(configBiomes);
         }
 
         public static BiomeFilter tag(TagKey<Biome> includes, boolean overworldOnly) {
-            return new BiomeFilter(includes, null, Set.of(), overworldOnly);
+            return new BiomeFilter(Set.of(includes), Set.of(), Set.of(), Set.of(), overworldOnly, Set.of(), Set.of());
         }
 
         @SafeVarargs
         public static BiomeFilter biomes(ResourceKey<Biome>... biomes) {
-            return new BiomeFilter(null, null, Set.of(biomes), false);
+            return new BiomeFilter(Set.of(), Set.of(), Set.of(biomes), Set.of(), false, Set.of(), Set.of());
         }
 
-        public boolean test(Holder<Biome> biome, boolean inOverworld) {
-            if (overworldOnly && !inOverworld) {
+        /**
+         * @param inOverworld is read only when the built-in part decides the result.
+         */
+        public boolean test(Holder<Biome> biome, BooleanSupplier inOverworld) {
+            return test(biome.unwrapKey().orElse(null), biome::is, inOverworld);
+        }
+
+        /**
+         * Tests a biome by its key and tags, so that the rules do not need a registry.
+         */
+        public boolean test(@Nullable ResourceKey<Biome> key, Predicate<TagKey<Biome>> hasTag, BooleanSupplier inOverworld) {
+            if (matches(excludeTags, excludeBiomes, key, hasTag)) {
                 return false;
             }
-            if (excludes != null && biome.is(excludes)) {
-                return false;
+            if (matches(configTags, configBiomes, key, hasTag)) {
+                return true;
             }
-            return (includes != null && biome.is(includes))
-                    || biome.unwrapKey().filter(explicitBiomes::contains).isPresent();
+            return matches(includeTags, includeBiomes, key, hasTag) && (!overworldOnly || inOverworld.getAsBoolean());
+        }
+
+        private static boolean matches(Set<TagKey<Biome>> tags, Set<ResourceKey<Biome>> biomes,
+                @Nullable ResourceKey<Biome> key, Predicate<TagKey<Biome>> hasTag) {
+            return (key != null && biomes.contains(key)) || tags.stream().anyMatch(hasTag);
         }
     }
 }
