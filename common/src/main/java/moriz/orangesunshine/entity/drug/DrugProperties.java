@@ -144,7 +144,7 @@ public class DrugProperties implements NbtSerialisable {
         getDrug(type).addToDesiredValue(effect);
         PSCriteria.DRUG_EFFECTS_CHANGED.trigger(this);
         markDirty();
-        OrangeSunshine.LOGGER.info("[OrangeSunshine] addToDrug {} +{} → desiredNow={} side={}",
+        OrangeSunshine.LOGGER.debug("[OrangeSunshine] addToDrug {} +{} → desiredNow={} side={}",
                 type.id().getPath(),
                 String.format("%.4f", effect),
                 String.format("%.4f", getDrugValue(type)),
@@ -255,20 +255,20 @@ public class DrugProperties implements NbtSerialisable {
         changeDrugModifierMultiply(entity, Attributes.ATTACK_SPEED, getModifier(Drug.SPEED));
 
         // Verbose periodic log: every 100 ticks (5 s) log non-zero drugs + pending influence count
-        if (entity.tickCount % 100 == 0) {
+        if (entity.tickCount % 100 == 0 && OrangeSunshine.LOGGER.isDebugEnabled()) {
             long nonZero = drugs.values().stream().filter(d -> d.getActiveValue() > 0.001).count();
             if (nonZero > 0 || !influences.isEmpty()) {
-                OrangeSunshine.LOGGER.info("[OrangeSunshine] tick={} side={} activeDrugs={} pendingInfluences={}",
+                OrangeSunshine.LOGGER.debug("[OrangeSunshine] tick={} side={} activeDrugs={} pendingInfluences={}",
                         entity.tickCount,
                         entity.level().isClientSide() ? "CLIENT" : "SERVER",
                         nonZero, influences.size());
                 drugs.forEach((type, drug) -> {
                     if (drug.getActiveValue() > 0.001) {
-                        OrangeSunshine.LOGGER.info("[OrangeSunshine]   {} act={}", type.id().getPath(),
+                        OrangeSunshine.LOGGER.debug("[OrangeSunshine]   {} act={}", type.id().getPath(),
                                 String.format("%.4f", drug.getActiveValue()));
                     }
                 });
-                influences.forEach(inf -> OrangeSunshine.LOGGER.info("[OrangeSunshine]   influence {} delay={} remaining={}",
+                influences.forEach(inf -> OrangeSunshine.LOGGER.debug("[OrangeSunshine]   influence {} delay={} remaining={}",
                         inf.getDrugType() != null ? inf.getDrugType().id().getPath() : "null",
                         inf.getDelay(),
                         String.format("%.4f", inf.getMaxInfluence())));
