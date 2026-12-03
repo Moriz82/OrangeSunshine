@@ -18,16 +18,26 @@ import moriz.orangesunshine.PSGameRules;
 import moriz.orangesunshine.PSGameplay;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.block.PSWoodTypes;
+import moriz.orangesunshine.block.entity.BarrelBlockEntity;
+import moriz.orangesunshine.block.entity.DistilleryBlockEntity;
+import moriz.orangesunshine.block.entity.DryingTableBlockEntity;
+import moriz.orangesunshine.block.entity.FlaskBlockEntity;
+import moriz.orangesunshine.block.entity.MashTubBlockEntity;
+import moriz.orangesunshine.block.entity.MixingTableBlockEntity;
+import moriz.orangesunshine.block.entity.MortarPestleBlockEntity;
 import moriz.orangesunshine.entity.PSTradeOffers;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
+import moriz.orangesunshine.entity.drug.influence.DrugInfluence;
 import moriz.orangesunshine.entity.drug.type.SimpleDrug;
 import moriz.orangesunshine.fluid.ChemicalExtractFluid;
 import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.fluid.container.FluidContainer;
 import moriz.orangesunshine.fluid.container.MutableFluidContainer;
+import moriz.orangesunshine.item.PSItemGroups;
 import moriz.orangesunshine.item.PSItems;
+import moriz.orangesunshine.item.PaperBagItem;
 import moriz.orangesunshine.mixin.FireBlockInvoker;
 import moriz.orangesunshine.network.MsgDrugProperties;
 import moriz.orangesunshine.network.MsgHallucinate;
@@ -38,6 +48,11 @@ import moriz.orangesunshine.recipe.FillRecepticalRecipe;
 import moriz.orangesunshine.recipe.FluidAwareShapelessRecipe;
 import moriz.orangesunshine.recipe.FluidIngredient;
 import moriz.orangesunshine.recipe.OptionalFluidIngredient;
+import moriz.orangesunshine.screen.DryingTableScreenHandler;
+import moriz.orangesunshine.screen.FluidContraptionScreenHandler;
+import moriz.orangesunshine.screen.MixingTableScreenHandler;
+import moriz.orangesunshine.screen.MortarPestleScreenHandler;
+import moriz.orangesunshine.screen.PSScreenHandlers;
 import moriz.orangesunshine.world.gen.ModPlacedFeatures;
 import moriz.orangesunshine.world.gen.PSWorldGen;
 import net.minecraft.core.BlockPos;
@@ -45,11 +60,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -65,6 +84,7 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -72,7 +92,12 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -83,6 +108,10 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.GameType;
@@ -106,9 +135,9 @@ import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -142,13 +171,21 @@ public final class PSGameTests {
     static final int EXPECTED_RECIPE_COUNT = 158;
 
     /**
-     * Blocks with an item form that have no loot table file yet, so they drop nothing. The data
-     * migration adds no drops; Plan 3 decides them and removes each entry here (the test fails if
-     * an entry gets a loot table, so the list stays exact).
+     * Mod blocks with a loot table key but no loot table file, mapped to the reason. Every other
+     * mod block that does not use {@code noLootTable()} must have a loaded loot table, with or
+     * without an item form. The list is exact: the test fails if an entry gets a loot table.
      */
-    static final Set<String> BLOCKS_WITHOUT_LOOT_TABLE = Set.of(
-            "agave_plant", "ayahuasca_block", "belladonna", "coke_cake", "cut_poppy", "jimsonweed",
-            "juniper_wall_hanging_sign", "tomatoes");
+    static final Map<String, String> BLOCKS_WITHOUT_LOOT_TABLE = Map.of(
+            "agave_plant", "crop without a loot table in the original data pack; Plan 3 decides its drops",
+            "ayahuasca_block", "its original loot table names an unregistered block (docs/parked-data); Plan 3 restores it",
+            "belladonna", "crop without a loot table in the original data pack; Plan 3 decides its drops",
+            "coke_cake", "no loot table in the original data pack; Plan 3 decides its drops",
+            "cut_poppy", "crop without a loot table in the original data pack; Plan 3 decides its drops",
+            "jimsonweed", "crop without a loot table in the original data pack; Plan 3 decides its drops",
+            "juniper_wall_hanging_sign", "no loot table in the original data pack, and it does not reuse the hanging sign's table like vanilla; Plan 3",
+            "mash_tub_edge", "edge part of the 3x3 mash tub: breaking it breaks the centre block, whose loot table drops the mash tub",
+            "placed_drink", "drops the drinks it holds from its block entity when it is removed (PlacedDrinksBlock.Data.dropAllDrinks)",
+            "tomatoes", "crop without a loot table in the original data pack; Plan 3 decides its drops");
 
     /**
      * Crafting recipes of the mod's own serializers that no grid can be built for from their
@@ -208,7 +245,20 @@ public final class PSGameTests {
             new Entry("plains_has_sulfur_ore", PSGameTests::plainsHasSulfurOre),
             new Entry("dealer_trades_present", PSGameTests::dealerTradesPresent),
             new Entry("placed_mod_fluids_keep_their_fluid", PSGameTests::placedModFluidsKeepTheirFluid),
-            new Entry("entity_in_mod_fluid_behaves_like_water", PSGameTests::entityInModFluidBehavesLikeWater));
+            new Entry("entity_in_mod_fluid_behaves_like_water", PSGameTests::entityInModFluidBehavesLikeWater),
+            new Entry("jobless_farmer_loses_profession", PSGameTests::joblessFarmerLosesProfession),
+            new Entry("creative_tabs_build_without_duplicates", PSGameTests::creativeTabsBuildWithoutDuplicates),
+            new Entry("drying_table_menu_binds_to_block", PSGameTests::dryingTableMenuBindsToBlock),
+            new Entry("barrel_menu_binds_to_block", PSGameTests::barrelMenuBindsToBlock),
+            new Entry("distillery_menu_binds_to_block", PSGameTests::distilleryMenuBindsToBlock),
+            new Entry("flask_menu_binds_to_block", PSGameTests::flaskMenuBindsToBlock),
+            new Entry("mash_tub_menu_binds_to_block", PSGameTests::mashTubMenuBindsToBlock),
+            new Entry("mortar_pestle_menu_binds_to_block", PSGameTests::mortarPestleMenuBindsToBlock),
+            new Entry("mixing_table_menu_binds_to_block", PSGameTests::mixingTableMenuBindsToBlock),
+            new Entry("enchanted_items_in_machines_round_trip", PSGameTests::enchantedItemsInMachinesRoundTrip),
+            new Entry("paper_bag_keeps_enchanted_contents", PSGameTests::paperBagKeepsEnchantedContents),
+            new Entry("ores_and_potted_morning_glory_drop_items", PSGameTests::oresAndPottedMorningGloryDropItems),
+            new Entry("unknown_drug_influence_is_dropped_on_load", PSGameTests::unknownDrugInfluenceIsDroppedOnLoad));
 
     private PSGameTests() {
     }
@@ -365,8 +415,8 @@ public final class PSGameTests {
     }
 
     /**
-     * Every loot table file of the mod loads, and every block of the mod that has a loot table
-     * and an item form has a loaded (not empty) loot table, except {@link #BLOCKS_WITHOUT_LOOT_TABLE}.
+     * Every loot table file of the mod loads, and every block of the mod that has a loot table key
+     * has a loaded (not empty) loot table, except {@link #BLOCKS_WITHOUT_LOOT_TABLE}.
      */
     static void allLootTablesLoad(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
@@ -383,12 +433,12 @@ public final class PSGameTests {
         }
         for (Block block : BuiltInRegistries.BLOCK) {
             Identifier blockId = BuiltInRegistries.BLOCK.getKey(block);
-            if (!isOurs(blockId) || block.asItem() == Items.AIR) {
+            if (!isOurs(blockId)) {
                 continue;
             }
             block.getLootTable().ifPresent(key -> {
                 boolean loaded = registries.getLootTable(key) != LootTable.EMPTY;
-                boolean known = BLOCKS_WITHOUT_LOOT_TABLE.contains(blockId.getPath());
+                boolean known = BLOCKS_WITHOUT_LOOT_TABLE.containsKey(blockId.getPath());
                 if (!loaded && !known) {
                     problems.add("block " + blockId + " has no loot table " + key.identifier());
                 } else if (loaded && known) {
@@ -599,17 +649,57 @@ public final class PSGameTests {
     /**
      * A drug addict has no job site, and vanilla {@code ResetProfession} would make it jobless on the
      * next brain tick. The ResetProfession mixin keeps the profession on both loaders.
+     * {@link #joblessFarmerLosesProfession} is the control: in the same layout and tick budget a
+     * vanilla profession is lost, so this test fails when the mixin does not apply.
      */
     static void drugAddictKeepsProfessionWithoutJobSite(GameTestHelper helper) {
-        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
-        villager.setVillagerData(villager.getVillagerData()
-                .withProfession(helper.getLevel().registryAccess(), PSTradeOffers.DRUG_ADDICT_PROFESSION));
-        villager.refreshBrain(helper.getLevel());
+        Villager villager = spawnJoblessVillager(helper, PSTradeOffers.DRUG_ADDICT_PROFESSION);
         helper.runAfterDelay(ADDICT_CHECK_DELAY_TICKS, () -> {
+            assertEntityTicking(helper, villager);
             helper.assertTrue(villager.getVillagerData().profession().is(PSTradeOffers.DRUG_ADDICT_PROFESSION),
                     "villager is still a drug addict, got " + villager.getVillagerData().profession().getRegisteredName());
             helper.succeed();
         });
+    }
+
+    /**
+     * The control of {@link #drugAddictKeepsProfessionWithoutJobSite}: a level 1 farmer without
+     * experience or job site becomes jobless through vanilla {@code ResetProfession}.
+     */
+    static void joblessFarmerLosesProfession(GameTestHelper helper) {
+        Villager villager = spawnJoblessVillager(helper, VillagerProfession.FARMER);
+        helper.runAfterDelay(ADDICT_CHECK_DELAY_TICKS, () -> {
+            assertEntityTicking(helper, villager);
+            helper.assertTrue(villager.getVillagerData().profession().is(VillagerProfession.NONE),
+                    "a farmer without job site lost its profession, got " + villager.getVillagerData().profession().getRegisteredName());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Spawns a level 1 villager without experience on the test origin column, the only column
+     * whose chunk ticks entities on both loaders (see {@link #entityInModFluidBehavesLikeWater}).
+     * Glass around it keeps it there.
+     */
+    private static Villager spawnJoblessVillager(GameTestHelper helper, ResourceKey<VillagerProfession> profession) {
+        BlockPos pos = new BlockPos(0, 2, 0);
+        helper.setBlock(pos.below(), Blocks.GLASS);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            helper.setBlock(pos.relative(side), Blocks.GLASS);
+            helper.setBlock(pos.relative(side).above(), Blocks.GLASS);
+        }
+        Villager villager = helper.spawn(EntityType.VILLAGER, pos);
+        villager.setVillagerData(villager.getVillagerData()
+                .withProfession(helper.getLevel().registryAccess(), profession)
+                .withLevel(1));
+        villager.setVillagerXp(0);
+        villager.refreshBrain(helper.getLevel());
+        return villager;
+    }
+
+    private static void assertEntityTicking(GameTestHelper helper, Entity entity) {
+        helper.assertTrue(helper.getLevel().isPositionEntityTicking(entity.blockPosition()),
+                "the " + entity.getType().builtInRegistryHolder().getRegisteredName() + " is in an entity-ticking chunk");
     }
 
     /** The mod's commands are registered on the server. */
@@ -812,6 +902,268 @@ public final class PSGameTests {
                 .withLevel(Integer.MAX_VALUE)
                 .asStack();
         return ChemicalExtractFluid.DISTILLATION.set(filled, distillation);
+    }
+
+    /**
+     * The mod's creative tabs build their contents without an error, and each one has items and
+     * no stack twice. The mod tabs fill themselves through their display items. A loader hook
+     * that adds the same stacks again makes NeoForge throw "already exists in the tab's list",
+     * and the creative inventory crashes the client when it opens.
+     */
+    static void creativeTabsBuildWithoutDuplicates(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        try {
+            // The tab cache skips a build with unchanged parameters, so build with both
+            // permission values: at least one of the two calls builds every tab.
+            CreativeModeTabs.tryRebuildTabContents(level.enabledFeatures(), false, level.registryAccess());
+            CreativeModeTabs.tryRebuildTabContents(level.enabledFeatures(), true, level.registryAccess());
+        } catch (RuntimeException e) {
+            throw helper.assertionException("building the creative tab contents threw " + e);
+        }
+        for (ResourceKey<CreativeModeTab> key : List.of(PSItemGroups.GENERAL, PSItemGroups.DRINKS, PSItemGroups.WEAPONS)) {
+            List<ItemStack> items = List.copyOf(BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(key).getDisplayItems());
+            helper.assertTrue(!items.isEmpty(), "creative tab " + key.identifier() + " has items");
+            for (int i = 0; i < items.size(); i++) {
+                for (int j = i + 1; j < items.size(); j++) {
+                    helper.assertTrue(!ItemStack.isSameItemSameComponents(items.get(i), items.get(j)),
+                            "creative tab " + key.identifier() + " lists " + items.get(i) + " twice");
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The client builds each machine menu from the block position that the server sends with
+     * the open-screen packet. The test writes the data with the codec the server uses, builds the
+     * menu through the loader's client path, and checks that it binds to the block entity at
+     * that position.
+     */
+    static void dryingTableMenuBindsToBlock(GameTestHelper helper) {
+        BlockPos pos = placeMachine(helper, PSBlocks.DRYING_TABLE);
+        DryingTableBlockEntity blockEntity = helper.getBlockEntity(pos, DryingTableBlockEntity.class);
+        DryingTableScreenHandler menu = clientMenu(helper, PSScreenHandlers.DRYING_TABLE,
+                PSScreenHandlers.BlockPosData.STREAM_CODEC, new PSScreenHandlers.BlockPosData(helper.absolutePos(pos)));
+        helper.assertTrue(menu.getSlot(0).container == blockEntity, "the drying table menu binds to the block entity");
+        helper.succeed();
+    }
+
+    static void mortarPestleMenuBindsToBlock(GameTestHelper helper) {
+        BlockPos pos = placeMachine(helper, PSBlocks.MORTAR_PESTLE);
+        MortarPestleBlockEntity blockEntity = helper.getBlockEntity(pos, MortarPestleBlockEntity.class);
+        MortarPestleScreenHandler menu = clientMenu(helper, PSScreenHandlers.MORTAR_PESTLE,
+                PSScreenHandlers.BlockPosData.STREAM_CODEC, new PSScreenHandlers.BlockPosData(helper.absolutePos(pos)));
+        helper.assertTrue(menu.blockEntity == blockEntity, "the mortar and pestle menu has the block entity");
+        helper.assertTrue(menu.getSlot(0).container == blockEntity, "the mortar and pestle menu binds to the block's inventory");
+        helper.succeed();
+    }
+
+    static void mixingTableMenuBindsToBlock(GameTestHelper helper) {
+        BlockPos pos = placeMachine(helper, PSBlocks.MIXING_TABLE);
+        MixingTableBlockEntity blockEntity = helper.getBlockEntity(pos, MixingTableBlockEntity.class);
+        MixingTableScreenHandler menu = clientMenu(helper, PSScreenHandlers.MIXING_TABLE,
+                PSScreenHandlers.BlockPosData.STREAM_CODEC, new PSScreenHandlers.BlockPosData(helper.absolutePos(pos)));
+        helper.assertTrue(menu.blockEntity == blockEntity, "the mixing table menu has the block entity");
+        helper.assertTrue(menu.getSlot(0).container == blockEntity, "the mixing table menu binds to the block's inventory");
+        helper.succeed();
+    }
+
+    static void barrelMenuBindsToBlock(GameTestHelper helper) {
+        fluidMenuBindsToBlock(helper, PSBlocks.OAK_BARREL, BarrelBlockEntity.class, PSScreenHandlers.BARREL);
+    }
+
+    static void distilleryMenuBindsToBlock(GameTestHelper helper) {
+        fluidMenuBindsToBlock(helper, PSBlocks.DISTILLERY, DistilleryBlockEntity.class, PSScreenHandlers.DISTILLERY);
+    }
+
+    static void flaskMenuBindsToBlock(GameTestHelper helper) {
+        fluidMenuBindsToBlock(helper, PSBlocks.FLASK, FlaskBlockEntity.class, PSScreenHandlers.FLASK);
+    }
+
+    static void mashTubMenuBindsToBlock(GameTestHelper helper) {
+        fluidMenuBindsToBlock(helper, PSBlocks.MASH_TUB, MashTubBlockEntity.class, PSScreenHandlers.MASH_TUB);
+    }
+
+    private static <B extends FlaskBlockEntity> void fluidMenuBindsToBlock(GameTestHelper helper, Block block, Class<B> blockEntityClass,
+            MenuType<FluidContraptionScreenHandler<B>> type) {
+        BlockPos pos = placeMachine(helper, block);
+        B blockEntity = helper.getBlockEntity(pos, blockEntityClass);
+        FluidContraptionScreenHandler<B> menu = clientMenu(helper, type,
+                PSScreenHandlers.BlockSideData.STREAM_CODEC, new PSScreenHandlers.BlockSideData(helper.absolutePos(pos), Direction.UP));
+        String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+        helper.assertTrue(menu.getBlockEntity() == blockEntity, "the " + name + " menu has the block entity");
+        helper.assertTrue(menu.getTank() == blockEntity.getTank(Direction.UP), "the " + name + " menu has the tank of the clicked side");
+        helper.assertTrue(menu.getSlot(0).container == blockEntity.ioInventory, "the " + name + " menu binds to the block's inventory");
+        helper.succeed();
+    }
+
+    /** Places {@code block} on the test origin column and returns its relative position. */
+    private static BlockPos placeMachine(GameTestHelper helper, Block block) {
+        BlockPos pos = new BlockPos(0, 1, 0);
+        helper.setBlock(pos, block);
+        return pos;
+    }
+
+    /**
+     * Builds the menu the way the client does after the server opened it with {@code data}:
+     * the data goes through {@code codec} and the loader's client factory.
+     */
+    // NeoForge deprecates this constructor in favour of its own overload, which common code cannot call.
+    @SuppressWarnings("deprecation")
+    private static <T extends AbstractContainerMenu, D> T clientMenu(GameTestHelper helper, MenuType<T> type,
+            StreamCodec<? super RegistryFriendlyByteBuf, D> codec, D data) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+        codec.encode(buf, data);
+        T menu = Services.platform().createClientMenu(type, 1, player.getInventory(), buf);
+        helper.assertValueEqual(0, buf.readableBytes(), "bytes left after building the " + BuiltInRegistries.MENU.getKey(type) + " menu");
+        return menu;
+    }
+
+    /**
+     * Item stacks with enchantments (an enchanted book stores them, a sword has them) survive
+     * saving and loading a machine, and the block update packet can carry them. Enchantments
+     * are registry entries, so the stacks only encode with registry-aware ops.
+     */
+    static void enchantedItemsInMachinesRoundTrip(GameTestHelper helper) {
+        RegistryAccess registries = helper.getLevel().registryAccess();
+        List<ItemStack> stacks = List.of(enchantedBook(registries), enchantedSword(registries));
+        BlockPos pos = new BlockPos(0, 1, 0);
+        for (Block block : List.of(PSBlocks.DRYING_TABLE, PSBlocks.MORTAR_PESTLE, PSBlocks.MIXING_TABLE, PSBlocks.FLASK)) {
+            String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+            helper.setBlock(pos, block);
+            BlockEntity blockEntity = helper.getBlockEntity(pos, BlockEntity.class);
+            Container container = (Container) blockEntity;
+            for (int slot = 0; slot < stacks.size(); slot++) {
+                container.setItem(slot, stacks.get(slot).copy());
+            }
+
+            CompoundTag saved = blockEntity.saveWithFullMetadata(registries);
+            BlockEntity loaded = BlockEntity.loadStatic(blockEntity.getBlockPos(), blockEntity.getBlockState(), saved, registries);
+            helper.assertTrue(loaded != null, name + " loads from its saved data");
+            assertSlots(helper, stacks, (Container) loaded, name + " after save and load");
+
+            CompoundTag update = blockEntity.getUpdateTag(registries);
+            BlockEntity client = ((EntityBlock) block).newBlockEntity(blockEntity.getBlockPos(), blockEntity.getBlockState());
+            client.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, update));
+            assertSlots(helper, stacks, (Container) client, name + " after the update tag");
+        }
+        helper.succeed();
+    }
+
+    /** A paper bag keeps an enchanted stack through saving and through the network codec. */
+    static void paperBagKeepsEnchantedContents(GameTestHelper helper) {
+        RegistryAccess registries = helper.getLevel().registryAccess();
+        ItemStack cookie = new ItemStack(Items.COOKIE);
+        cookie.enchant(registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.UNBREAKING), 1);
+        ItemStack bag = new ItemStack(PSItems.PAPER_BAG);
+        PaperBagItem.setContents(bag, PaperBagItem.Contents.from(cookie, 5));
+        assertBagHolds(helper, cookie, bag, "after filling the bag");
+
+        Tag saved = ItemStack.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), bag).getOrThrow();
+        ItemStack loaded = ItemStack.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), saved).getOrThrow();
+        assertBagHolds(helper, cookie, loaded, "after save and load");
+
+        RegistryFriendlyByteBuf buf = registryBuf(registries);
+        ItemStack.STREAM_CODEC.encode(buf, bag);
+        assertBagHolds(helper, cookie, ItemStack.STREAM_CODEC.decode(buf), "after the network codec");
+        helper.succeed();
+    }
+
+    private static void assertBagHolds(GameTestHelper helper, ItemStack expected, ItemStack bag, String when) {
+        PaperBagItem.Contents contents = PaperBagItem.getContents(bag);
+        helper.assertTrue(ItemStack.isSameItemSameComponents(expected, contents.stack()),
+                "the paper bag holds the enchanted cookie " + when + ", got " + contents.stack());
+        helper.assertValueEqual(5, contents.count(), "cookies in the paper bag " + when);
+    }
+
+    // NeoForge deprecates this constructor in favour of its own overload, which common code cannot call.
+    @SuppressWarnings("deprecation")
+    private static RegistryFriendlyByteBuf registryBuf(RegistryAccess registries) {
+        return new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);
+    }
+
+    private static ItemStack enchantedBook(RegistryAccess registries) {
+        Holder<Enchantment> efficiency = registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY);
+        return EnchantmentHelper.createBook(new EnchantmentInstance(efficiency, 3));
+    }
+
+    private static ItemStack enchantedSword(RegistryAccess registries) {
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.enchant(registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 2);
+        return sword;
+    }
+
+    private static void assertSlots(GameTestHelper helper, List<ItemStack> expected, Container container, String when) {
+        for (int slot = 0; slot < expected.size(); slot++) {
+            helper.assertTrue(ItemStack.matches(expected.get(slot), container.getItem(slot)),
+                    "slot " + slot + " of " + when + " holds " + expected.get(slot) + ", got " + container.getItem(slot));
+        }
+    }
+
+    /**
+     * The four ores drop their material when a pickaxe mines them, as survival needs (they
+     * copy coal ore: a pickaxe is the correct tool, and any tier works). A potted morning glory
+     * drops the pot and the seeds that were planted in it, like a vanilla potted plant.
+     */
+    static void oresAndPottedMorningGloryDropItems(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(0, 1, 0));
+        ItemStack pickaxe = new ItemStack(Items.WOODEN_PICKAXE);
+        Map<Block, Item> ores = Map.of(
+                PSBlocks.SULFUR_ORE, PSItems.SULFUR,
+                PSBlocks.PHOSPHORUS_ORE, PSItems.PHOSPHORUS,
+                PSBlocks.SALT_DEPOSIT, PSItems.SALT,
+                PSBlocks.PYROLUSITE, PSItems.MANGANESE_DIOXIDE);
+        ores.forEach((ore, material) -> {
+            BlockState state = ore.defaultBlockState();
+            String name = BuiltInRegistries.BLOCK.getKey(ore).getPath();
+            helper.assertTrue(state.requiresCorrectToolForDrops(), name + " needs the correct tool for drops");
+            helper.assertTrue(pickaxe.isCorrectToolForDrops(state), "a wooden pickaxe is the correct tool for " + name);
+            List<ItemStack> drops = Block.getDrops(state, level, pos, null, null, pickaxe);
+            helper.assertTrue(drops.stream().anyMatch(stack -> stack.is(material)),
+                    name + " mined with a pickaxe drops " + BuiltInRegistries.ITEM.getKey(material) + ", got " + drops);
+        });
+        List<ItemStack> potDrops = Block.getDrops(PSBlocks.POTTED_MORNING_GLORY.defaultBlockState(), level, pos, null);
+        helper.assertTrue(potDrops.stream().anyMatch(stack -> stack.is(Items.FLOWER_POT)), "a potted morning glory drops the pot, got " + potDrops);
+        helper.assertTrue(potDrops.stream().anyMatch(stack -> stack.is(PSItems.MORNING_GLORY_SEEDS)),
+                "a potted morning glory drops the morning glory seeds, got " + potDrops);
+        helper.succeed();
+    }
+
+    /**
+     * A saved drug influence whose drug type no longer exists (a renamed or removed drug) is
+     * dropped when the player loads, and the player ticks without an error. A valid influence in
+     * the same list stays.
+     */
+    static void unknownDrugInfluenceIsDroppedOnLoad(GameTestHelper helper) {
+        CompoundTag unknown = new CompoundTag();
+        unknown.putString("type", "default");
+        unknown.putString("drugType", "orangesunshine:does_not_exist");
+        unknown.putDouble("influenceSpeed", 0.5);
+        unknown.putDouble("maxInfluence", 1);
+        CompoundTag valid = new DrugInfluence(DrugType.LSD, 100, 0.5, 0, 1).toNbt();
+        ListTag influences = new ListTag();
+        influences.add(unknown);
+        influences.add(valid);
+        CompoundTag drugState = new CompoundTag();
+        drugState.put("drugInfluences", influences);
+        CompoundTag playerData = new CompoundTag();
+        playerData.put("orangesunshine_drug_properties", drugState);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), playerData));
+        DrugProperties properties = DrugProperties.of(player);
+        ListTag loaded = properties.toNbt().getListOrEmpty("drugInfluences");
+        helper.assertValueEqual(1, loaded.size(), "influences after loading one unknown and one valid influence");
+        helper.assertValueEqual(DrugType.LSD.id().toString(), loaded.getCompoundOrEmpty(0).getStringOr("drugType", ""),
+                "drug type of the influence that stays");
+        try {
+            properties.onTick();
+        } catch (RuntimeException e) {
+            throw helper.assertionException("the drug state tick threw " + e);
+        }
+        helper.succeed();
     }
 
     /**
