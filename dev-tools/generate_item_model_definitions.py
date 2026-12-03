@@ -13,10 +13,10 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-JAVA_ITEMS = ROOT / "src/main/java/moriz/orangesunshine/item/PSItems.java"
-JAVA_BLOCKS = ROOT / "src/main/java/moriz/orangesunshine/block/PSBlocks.java"
-ITEMS_DIR = ROOT / "src/main/resources/assets/orangesunshine/items"
-MODELS_ITEM = ROOT / "src/main/resources/assets/orangesunshine/models/item"
+JAVA_ITEMS = ROOT / "common/src/main/java/moriz/orangesunshine/item/PSItems.java"
+JAVA_BLOCKS = ROOT / "common/src/main/java/moriz/orangesunshine/block/PSBlocks.java"
+ITEMS_DIR = ROOT / "common/src/main/resources/assets/orangesunshine/items"
+MODELS_ITEM = ROOT / "common/src/main/resources/assets/orangesunshine/models/item"
 
 # Item ids whose inventory model lives under models/block/ only (no models/item/<id>.json)
 MODEL_OVERRIDES: dict[str, str] = {

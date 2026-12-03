@@ -1,21 +1,49 @@
 package moriz.orangesunshine.client.screen;
 
+import java.util.List;
+
 import moriz.orangesunshine.block.entity.FlaskBlockEntity;
 import moriz.orangesunshine.screen.PSScreenHandlers;
-import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 
 /**
+ * The menu screen registrations, as plain data. Each loader module registers these
+ * entries through its own API.
+ *
  * @author Sollace
  * @since 13 Jan 2023
  */
 public interface PSScreens {
-    static void bootstrap() {
-        MenuScreens.register(PSScreenHandlers.DRYING_TABLE, DryingTableScreen::new);
-        MenuScreens.register(PSScreenHandlers.BARREL, BarrelScreen::new);
-        MenuScreens.register(PSScreenHandlers.DISTILLERY, DistilleryScreen::new);
-        MenuScreens.register(PSScreenHandlers.FLASK, FlaskScreen<FlaskBlockEntity>::new);
-        MenuScreens.register(PSScreenHandlers.MASH_TUB, MushTubScreen::new);
-        MenuScreens.register(PSScreenHandlers.MORTAR_PESTLE, MortarPestleScreen::new);
-        MenuScreens.register(PSScreenHandlers.MIXING_TABLE, MixingTableScreen::new);
+    record Entry<M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>>(
+            MenuType<? extends M> type, Factory<M, U> constructor) {}
+
+    /**
+     * Same shape as {@code MenuScreens.ScreenConstructor}, which vanilla keeps package-private.
+     */
+    @FunctionalInterface
+    interface Factory<M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> {
+        U create(M menu, Inventory inventory, Component title);
+    }
+
+    static List<Entry<?, ?>> entries() {
+        return List.of(
+                entry(PSScreenHandlers.DRYING_TABLE, DryingTableScreen::new),
+                entry(PSScreenHandlers.BARREL, BarrelScreen::new),
+                entry(PSScreenHandlers.DISTILLERY, DistilleryScreen::new),
+                entry(PSScreenHandlers.FLASK, FlaskScreen<FlaskBlockEntity>::new),
+                entry(PSScreenHandlers.MASH_TUB, MushTubScreen::new),
+                entry(PSScreenHandlers.MORTAR_PESTLE, MortarPestleScreen::new),
+                entry(PSScreenHandlers.MIXING_TABLE, MixingTableScreen::new)
+        );
+    }
+
+    private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> Entry<M, U> entry(
+            MenuType<? extends M> type, Factory<M, U> constructor) {
+        return new Entry<>(type, constructor);
     }
 }

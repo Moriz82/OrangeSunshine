@@ -1,7 +1,6 @@
 package moriz.orangesunshine.neoforge;
 
 import moriz.orangesunshine.OrangeSunshine;
-import moriz.orangesunshine.OrangeSunshinePlatform;
 import moriz.orangesunshine.PSGameRules;
 import moriz.orangesunshine.PSTags;
 import moriz.orangesunshine.advancement.PSCriteria;
@@ -30,7 +29,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 
-@Mod(OrangeSunshinePlatform.MOD_ID)
+@Mod(OrangeSunshine.MOD_ID)
 public final class OrangeSunshineNeoForge {
     public OrangeSunshineNeoForge(IEventBus modEventBus) {
         // Registration happens via @EventBusSubscriber in EarlyRegistration class
@@ -39,7 +38,7 @@ public final class OrangeSunshineNeoForge {
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event) {
-        OrangeSunshinePlatform.LOGGER.info("Initializing {} on NeoForge", OrangeSunshinePlatform.MOD_NAME);
+        OrangeSunshine.LOGGER.info("Initializing Orange Sunshine on NeoForge");
         PSTags.bootstrap();
         Channel.bootstrap();
         PSCriteria.bootstrap();

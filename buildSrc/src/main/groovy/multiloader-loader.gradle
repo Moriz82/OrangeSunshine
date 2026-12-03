@@ -1,0 +1,46 @@
+// Loader modules compile the common sources and package the common resources into their
+// own jar (MultiLoader-Template pattern). The common module itself is never shipped.
+plugins {
+    id 'multiloader-common'
+}
+
+configurations {
+    commonJava {
+        canBeResolved = true
+    }
+    commonResources {
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    commonJava project(path: ':common', configuration: 'commonJava')
+    commonResources project(path: ':common', configuration: 'commonResources')
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.commonJava)
+    source(configurations.commonJava)
+}
+
+processResources {
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
+}
+
+tasks.named('sourcesJar', Jar) {
+    dependsOn(configurations.commonJava)
+    from(configurations.commonJava)
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
+}
+
+// Dev server runs accept the EULA (owner ruling R5: local dev and test run dirs only).
+// Both loaders use the default run directory, <module>/run.
+tasks.matching { it.name == 'runServer' }.configureEach {
+    def eula = project.file('run/eula.txt')
+    doFirst {
+        eula.parentFile.mkdirs()
+        eula.text = 'eula=true\n'
+    }
+}

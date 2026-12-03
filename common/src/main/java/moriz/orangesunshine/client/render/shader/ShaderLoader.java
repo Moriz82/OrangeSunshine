@@ -13,7 +13,6 @@ import com.mojang.logging.LogUtils;
 import moriz.orangesunshine.client.PSClientConfig;
 import moriz.orangesunshine.client.render.DrugRenderer;
 import moriz.orangesunshine.client.render.GLStateProxy;
-import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -25,7 +24,11 @@ import static moriz.orangesunshine.client.render.shader.UniformBinding.UboFieldT
 import static moriz.orangesunshine.client.render.shader.UniformBinding.UboFieldType.VEC2;
 import static moriz.orangesunshine.client.render.shader.UniformBinding.UboFieldType.VEC4;
 
-public class ShaderLoader implements ResourceManagerReloadListener, IdentifiableResourceReloadListener {
+/**
+ * Loads the post-effect shaders. The list of shaders is plain data. Each loader module
+ * registers {@link #POST_EFFECTS} as a client reload listener under {@link #ID}.
+ */
+public class ShaderLoader implements ResourceManagerReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static final ShaderLoader POST_EFFECTS = new ShaderLoader(DrugRenderer.INSTANCE.getPostEffects())
@@ -267,7 +270,7 @@ public class ShaderLoader implements ResourceManagerReloadListener, Identifiable
 
     private final Minecraft client = Minecraft.getInstance();
 
-    private static final Identifier ID = OrangeSunshine.id("post_effect_shaders");
+    public static final Identifier ID = OrangeSunshine.id("post_effect_shaders");
 
     private final Map<Identifier, UniformBinding.Set> activeShaderIds = new LinkedHashMap<>();
 
@@ -284,11 +287,6 @@ public class ShaderLoader implements ResourceManagerReloadListener, Identifiable
 
     public ShaderLoader addShader(String id, UniformBinding.Set bindings) {
         return addShader(OrangeSunshine.id("shaders/post/" + id + ".json"), bindings);
-    }
-
-    @Override
-    public Identifier getFabricId() {
-        return ID;
     }
 
     @Override

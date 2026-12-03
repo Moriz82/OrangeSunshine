@@ -90,12 +90,12 @@ Raw materials, dried plants, chemical compounds, smoked/consumed items, containe
 ## Installation
 
 ### Fabric
-1. Install [Fabric Loader](https://fabricmc.net/use/) 0.18.4+
+1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1+
 2. Install [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.11
 3. Drop the `-fabric` jar into your `mods/` folder
 
 ### NeoForge
-1. Install NeoForge 21.11.38+
+1. Install NeoForge 21.11.48+
 2. Drop the `-neoforge` jar into your `mods/` folder
 
 ---

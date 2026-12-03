@@ -17,13 +17,13 @@ from typing import List, Set
 
 
 def find_project_root() -> Path:
-    """Walk up from this script to find the project root (contains src/)."""
+    """Walk up from this script to find the project root (contains common/src/)."""
     candidate = Path(__file__).resolve().parent
     for _ in range(10):
-        if (candidate / "src" / "main" / "resources").is_dir():
+        if (candidate / "common" / "src" / "main" / "resources").is_dir():
             return candidate
         candidate = candidate.parent
-    sys.exit("ERROR: could not locate project root (no src/main/resources found)")
+    sys.exit("ERROR: could not locate project root (no common/src/main/resources found)")
 
 
 ASSETS_NS = "orangesunshine"
@@ -33,8 +33,8 @@ class Validator:
     def __init__(self, root: Path, verbose: bool):
         self.root = root
         self.verbose = verbose
-        self.assets = root / "src" / "main" / "resources" / "assets" / ASSETS_NS
-        self.data = root / "src" / "main" / "resources" / "data" / ASSETS_NS
+        self.assets = root / "common" / "src" / "main" / "resources" / "assets" / ASSETS_NS
+        self.data = root / "common" / "src" / "main" / "resources" / "data" / ASSETS_NS
         self.errors: List[str] = []
         self.warnings: List[str] = []
         self.checked = 0

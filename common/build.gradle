@@ -1,83 +1,43 @@
-def activePlatforms = ((rootProject.findProperty('active_platforms') ?: rootProject.enabled_platforms) as String)
-        .split(',')
-        .collect { it.trim() }
-        .findAll { !it.isEmpty() }
-
-def fabricOwnedSources = [
-        'moriz/orangesunshine/compat/**',
-        'moriz/orangesunshine/datagen/**',
-
-        'moriz/orangesunshine/client/OrangeSunshineClient.java',
-        'moriz/orangesunshine/client/PSClientConfig.java',
-        'moriz/orangesunshine/client/item/**',
-        'moriz/orangesunshine/client/particle/**',
-        'moriz/orangesunshine/client/screen/**',
-        'moriz/orangesunshine/client/sound/**',
-
-        'moriz/orangesunshine/client/render/DebugOverlay.java',
-        'moriz/orangesunshine/client/render/DrugEffectInterpreter.java',
-        'moriz/orangesunshine/client/render/DrugRenderer.java',
-        'moriz/orangesunshine/client/render/FluidBoxRenderer.java',
-        'moriz/orangesunshine/client/render/GLStateProxy.java',
-        'moriz/orangesunshine/client/render/MeteorlogicalUtil.java',
-        'moriz/orangesunshine/client/render/PassThroughVertexConsumer.java',
-        'moriz/orangesunshine/client/render/PlacedDrinksModelProvider.java',
-        'moriz/orangesunshine/client/render/PSRenderers.java',
-        'moriz/orangesunshine/client/render/PsycheMatrixHelper.java',
-        'moriz/orangesunshine/client/render/RastaHeadModel.java',
-        'moriz/orangesunshine/client/render/RealityRiftEntityRenderer.java',
-        'moriz/orangesunshine/client/render/RenderLayerUtil.java',
-        'moriz/orangesunshine/client/render/RenderUtil.java',
-        'moriz/orangesunshine/client/render/SmoothCameraHelper.java',
-        'moriz/orangesunshine/client/render/ZeroScreen.java',
-        'moriz/orangesunshine/client/render/effect/**',
-        'moriz/orangesunshine/client/render/shader/**',
-        'moriz/orangesunshine/client/render/bezier/BezierLabelRenderer.java',
-        'moriz/orangesunshine/client/render/blocks/Barrel*.java',
-        'moriz/orangesunshine/client/render/blocks/BottleRackBlockEntityRenderer.java',
-        'moriz/orangesunshine/client/render/blocks/DrinksBlockEntityRenderer.java',
-        'moriz/orangesunshine/client/render/blocks/DryingTableBlockEntityRenderer.java',
-        'moriz/orangesunshine/client/render/blocks/FlaskBlockEntityRenderer.java',
-        'moriz/orangesunshine/client/render/blocks/MashTubBlockEntityRenderer.java',
-        'moriz/orangesunshine/client/render/blocks/MixingTableEntityRenderer.java',
-        'moriz/orangesunshine/client/render/blocks/Peyote*.java',
-        'moriz/orangesunshine/client/render/blocks/RiftJar*.java',
-
-        'moriz/orangesunshine/mixin/client/**'
-]
-
-architectury {
-    common(activePlatforms)
+// Vanilla-only shared code. ModDevGradle "vanilla mode" compiles it against NeoForm's
+// Mojang-mapped Minecraft, so no loader API is on the classpath. The loader modules compile
+// these sources again and ship them (see buildSrc/src/main/groovy/multiloader-loader.gradle).
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev'
 }
 
-sourceSets {
-    main {
-        java {
-            srcDir '../src/main/java'
-            exclude fabricOwnedSources
-        }
-        resources {
-            srcDir '../src/main/resources'
-            exclude 'fabric.mod.json'
-            exclude 'orangesunshine.mixin.json'
-        }
-    }
-    test {
-        java {
-            srcDir '../src/test/java'
-        }
-    }
+neoForge {
+    neoFormVersion = neo_form_version
+    // The unit tests use Minecraft types (Identifier, TagKey, ...).
+    addModdingDependenciesTo(sourceSets.test)
 }
 
 dependencies {
-    // Common sources stay mappings-aligned through Fabric Loader.
-    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    // Both loaders bundle Mixin and MixinExtras, so compile-only is enough here.
+    compileOnly "org.spongepowered:mixin:${mixin_version}"
+    compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
 
-    testImplementation platform("org.junit:junit-bom:${rootProject.junit_version}")
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
     useJUnitPlatform()
+}
+
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    commonResources sourceSets.main.resources.sourceDirectories.singleFile
 }

@@ -1,25 +1,24 @@
 package moriz.orangesunshine.neoforge;
 
 import moriz.orangesunshine.OrangeSunshine;
-import moriz.orangesunshine.OrangeSunshinePlatform;
-import moriz.orangesunshine.block.PSBlocks;
-import moriz.orangesunshine.block.entity.FlaskBlockEntity;
-import moriz.orangesunshine.block.entity.PSBlockEntities;
 import moriz.orangesunshine.client.PSClientConfig;
 import moriz.orangesunshine.client.item.PSModelPredicates;
 import moriz.orangesunshine.client.render.DebugOverlay;
-import moriz.orangesunshine.client.render.blocks.*;
+import moriz.orangesunshine.client.particle.PSParticleFactories;
+import moriz.orangesunshine.client.render.PSRenderers;
 import moriz.orangesunshine.client.render.shader.PSShaders;
-import moriz.orangesunshine.client.screen.*;
-import moriz.orangesunshine.entity.PSEntities;
+import moriz.orangesunshine.client.screen.PSScreens;
 import moriz.orangesunshine.entity.drug.DrugProperties;
-import moriz.orangesunshine.particle.PSParticles;
-import moriz.orangesunshine.screen.PSScreenHandlers;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -35,7 +34,7 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.Optional;
 
-@Mod(value = OrangeSunshinePlatform.MOD_ID, dist = Dist.CLIENT)
+@Mod(value = OrangeSunshine.MOD_ID, dist = Dist.CLIENT)
 public final class OrangeSunshineNeoForgeClient {
     private static KeyMapping debugMenuKey;
 
@@ -59,34 +58,7 @@ public final class OrangeSunshineNeoForgeClient {
             OrangeSunshine.crossHairTarget = () -> Optional.ofNullable(Minecraft.getInstance().hitResult);
 
             // Block render layers
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.DISTILLERY, ChunkSectionLayer.TRANSLUCENT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.FLASK, ChunkSectionLayer.TRANSLUCENT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.JUNIPER_SAPLING, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.JUNIPER_LEAVES, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.FRUITING_JUNIPER_LEAVES, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.LATTICE, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.WINE_GRAPE_LATTICE, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.MORNING_GLORY_LATTICE, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.CANNABIS, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.HOP, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.TOBACCO, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.COCA, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.COFFEA, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.MORNING_GLORY, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.AGAVE_PLANT, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.JIMSONWEEED, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.BELLADONNA, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.TOMATOES, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.MASH_TUB, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.JUNIPER_DOOR, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.JUNIPER_TRAPDOOR, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.POTTED_CANNABIS, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.POTTED_JUNIPER_SAPLING, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.POTTED_MORNING_GLORY, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.POTTED_HOP, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.POTTED_TOBACCO, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.POTTED_COCA, ChunkSectionLayer.CUTOUT);
-            ItemBlockRenderTypes.setRenderLayer(PSBlocks.POTTED_COFFEA, ChunkSectionLayer.CUTOUT);
+            PSRenderers.blockRenderLayers().forEach(ItemBlockRenderTypes::setRenderLayer);
             OrangeSunshine.LOGGER.info("[OrangeSunshine] RENDERERS_OK");
 
             // Model predicates and shaders
@@ -136,29 +108,27 @@ public final class OrangeSunshineNeoForgeClient {
     }
 
     private void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
-        event.register(PSScreenHandlers.DRYING_TABLE, DryingTableScreen::new);
-        event.register(PSScreenHandlers.BARREL, BarrelScreen::new);
-        event.register(PSScreenHandlers.DISTILLERY, DistilleryScreen::new);
-        event.register(PSScreenHandlers.FLASK, FlaskScreen<FlaskBlockEntity>::new);
-        event.register(PSScreenHandlers.MASH_TUB, MushTubScreen::new);
-        event.register(PSScreenHandlers.MORTAR_PESTLE, MortarPestleScreen::new);
-        event.register(PSScreenHandlers.MIXING_TABLE, MixingTableScreen::new);
+        PSScreens.entries().forEach(entry -> registerScreen(event, entry));
+    }
+
+    private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void registerScreen(
+            RegisterMenuScreensEvent event, PSScreens.Entry<M, U> entry) {
+        event.<M, U>register(entry.type(), entry.constructor()::create);
     }
 
     private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        // Entity renderers
-        event.registerEntityRenderer(PSEntities.MOLOTOV_COCKTAIL, ThrownItemRenderer::new);
+        PSRenderers.entityRenderers().forEach(entry -> registerEntityRenderer(event, entry));
+        PSRenderers.blockEntityRenderers().forEach(entry -> registerBlockEntityRenderer(event, entry));
+    }
 
-        // Block entity renderers
-        event.registerBlockEntityRenderer(PSBlockEntities.BARREL, BarrelBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(PSBlockEntities.MASH_TUB, MashTubBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(PSBlockEntities.MIXING_TABLE_BLOCK_ENTITY, MixingTableEntityRenderer::new);
-        event.registerBlockEntityRenderer(PSBlockEntities.DRYING_TABLE, DryingTableBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(PSBlockEntities.FLASK, FlaskBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(PSBlockEntities.PEYOTE, PeyoteBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(PSBlockEntities.RIFT_JAR, RiftJarBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(PSBlockEntities.BOTTLE_RACK, BottleRackBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(PSBlockEntities.PLACED_DRINK, DrinksBlockEntityRenderer::new);
+    private static <T extends Entity> void registerEntityRenderer(
+            EntityRenderersEvent.RegisterRenderers event, PSRenderers.EntityRendererEntry<T> entry) {
+        event.registerEntityRenderer(entry.type(), entry.provider());
+    }
+
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockEntityRenderer(
+            EntityRenderersEvent.RegisterRenderers event, PSRenderers.BlockEntityRendererEntry<T, S> entry) {
+        event.registerBlockEntityRenderer(entry.type(), entry.provider());
     }
 
     private void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
@@ -171,17 +141,13 @@ public final class OrangeSunshineNeoForgeClient {
     }
 
     private void onRegisterParticles(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(PSParticles.EXHALED_SMOKE,
-                spriteSet -> (effect, world, x, y, z, dx, dy, dz, random) ->
-                        new moriz.orangesunshine.client.particle.ExhaledSmokeParticle(
-                                (moriz.orangesunshine.particle.ExhaledSmokeParticleEffect) effect,
-                                spriteSet, world, x, y, z, dx, dy, dz, random));
-        event.registerSpriteSet(PSParticles.BUBBLE,
-                spriteSet -> (effect, world, x, y, z, dx, dy, dz, random) ->
-                        new moriz.orangesunshine.client.particle.BubbleParticle(
-                                (moriz.orangesunshine.particle.BubbleParticleEffect) effect,
-                                spriteSet, world, x, y, z, dx, dy, dz, random));
+        PSParticleFactories.entries().forEach(entry -> registerParticle(event, entry));
         OrangeSunshine.LOGGER.info("[OrangeSunshine] PARTICLES_OK");
+    }
+
+    private static <T extends ParticleOptions> void registerParticle(
+            RegisterParticleProvidersEvent event, PSParticleFactories.Entry<T> entry) {
+        event.registerSpriteSet(entry.type(), sprites -> entry.factory().apply(sprites));
     }
 
     private void onClientTick(ClientTickEvent.Post event) {
