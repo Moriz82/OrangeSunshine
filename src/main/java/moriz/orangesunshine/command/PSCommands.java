@@ -1,6 +1,6 @@
 package moriz.orangesunshine.command;
 
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import moriz.orangesunshine.platform.Services;
 
 /**
  * @author Sollace
@@ -8,10 +8,10 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
  */
 public interface PSCommands {
     static void bootstrap() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
-            DrugCommand.register(dispatcher, access);
-            HallucinateCommand.register(dispatcher, access);
-            VomitCommand.register(dispatcher, access);
+        Services.events().onRegisterCommands(dispatcher -> {
+            DrugCommand.register(dispatcher);
+            HallucinateCommand.register(dispatcher);
+            VomitCommand.register(dispatcher);
         });
     }
 }

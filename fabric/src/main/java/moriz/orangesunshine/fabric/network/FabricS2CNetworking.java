@@ -5,10 +5,9 @@ import java.util.Optional;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.hallucination.AbstractEntityHallucination;
-import com.sollace.fabwork.api.packets.S2CPacketType;
-
 import moriz.orangesunshine.network.MsgDrugProperties;
 import moriz.orangesunshine.network.MsgHallucinate;
+import moriz.orangesunshine.network.S2CPacketType;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;

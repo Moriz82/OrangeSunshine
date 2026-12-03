@@ -6,6 +6,7 @@ import moriz.orangesunshine.PSGameRules;
 import moriz.orangesunshine.PSTags;
 import moriz.orangesunshine.advancement.PSCriteria;
 import moriz.orangesunshine.block.PSBlocks;
+import moriz.orangesunshine.command.PSCommands;
 import moriz.orangesunshine.entity.PSEntities;
 import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.fluid.SimpleFluid;
@@ -18,6 +19,7 @@ import moriz.orangesunshine.network.Channel;
 import moriz.orangesunshine.particle.PSParticles;
 import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.screen.PSScreenHandlers;
+import moriz.orangesunshine.world.gen.PSWorldGen;
 import moriz.orangesunshine.PSSounds;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
@@ -41,6 +43,8 @@ public final class OrangeSunshineNeoForge {
         PSTags.bootstrap();
         Channel.bootstrap();
         PSCriteria.bootstrap();
+        PSWorldGen.bootstrap();
+        PSCommands.bootstrap();
     }
 
     private void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {

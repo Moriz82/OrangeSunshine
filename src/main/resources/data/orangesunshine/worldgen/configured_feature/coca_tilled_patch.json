@@ -1,0 +1,7 @@
+{
+  "type": "orangesunshine:tilled_patch",
+  "config": {
+    "needsWater": true,
+    "block": "orangesunshine:coca"
+  }
+}

@@ -1,33 +1,32 @@
 package moriz.orangesunshine.world.gen.structure;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
-import org.jetbrains.annotations.Nullable;
 
 import com.mojang.datafixers.util.Pair;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.fabricmc.fabric.api.event.registry.DynamicRegistrySetupCallback;
+import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.platform.Services;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
+/**
+ * Appends the elements of each {@code orangesunshine:<path>} template pool
+ * to the vanilla pool {@code minecraft:<path>}, for example the village houses.
+ */
 public interface MutableStructurePool {
     static void bootstrap() {
-        DynamicRegistrySetupCallback.EVENT.register(registries -> {
-            Map<Identifier, PoolPair> registeredPools = new HashMap<>();
-            registries.registerEntryAdded(Registries.TEMPLATE_POOL, (rawId, id, pool) -> {
-                boolean isInjectedPool = id.getNamespace().equals("orangesunshinemc");
-                if (isInjectedPool || id.getNamespace().equals("minecraft")) {
-                    Identifier targetId = isInjectedPool ? Identifier.withDefaultNamespace(id.getPath()) : id;
-
-                    if (registeredPools.computeIfAbsent(targetId, PoolPair::new).offer(isInjectedPool, pool)) {
-                        registeredPools.remove(targetId);
-                    }
+        Services.events().onServerAboutToStart(server -> {
+            var pools = server.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+            pools.entrySet().forEach(entry -> {
+                Identifier id = entry.getKey().identifier();
+                if (id.getNamespace().equals(OrangeSunshine.MOD_ID)) {
+                    pools.getOptional(Identifier.withDefaultNamespace(id.getPath())).ifPresent(target -> {
+                        append(of(entry.getValue()), of(target));
+                    });
                 }
             });
         });
@@ -45,31 +44,13 @@ public interface MutableStructurePool {
 
     void setElementCounts(List<Pair<StructurePoolElement, Integer>> elementCounts);
 
-    class PoolPair {
-        @Nullable
-        private MutableStructurePool source;
-        @Nullable
-        private MutableStructurePool target;
+    private static void append(MutableStructurePool source, MutableStructurePool target) {
+        ObjectArrayList<StructurePoolElement> elements = new ObjectArrayList<>(target.getElements());
+        elements.addAll(source.getElements());
+        target.setElements(elements);
 
-        PoolPair(Identifier id) {}
-
-        public boolean offer(boolean isSource, StructureTemplatePool pool) {
-            if (isSource) {
-                source = of(pool);
-            } else {
-                target = of(pool);
-            }
-            if (source != null && target != null) {
-                ObjectArrayList<StructurePoolElement> elements = new ObjectArrayList<>(target.getElements());
-                elements.addAll(source.getElements());
-                target.setElements(elements);
-
-                List<Pair<StructurePoolElement, Integer>> elementCounts = new ArrayList<>(target.getElementCounts());
-                elementCounts.addAll(source.getElementCounts());
-                target.setElementCounts(elementCounts);
-                return true;
-            }
-            return false;
-        }
+        List<Pair<StructurePoolElement, Integer>> elementCounts = new ArrayList<>(target.getElementCounts());
+        elementCounts.addAll(source.getElementCounts());
+        target.setElementCounts(elementCounts);
     }
 }

@@ -1,7 +1,5 @@
 package moriz.orangesunshine.network;
 
-import com.sollace.fabwork.api.packets.HandledPacket;
-
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;

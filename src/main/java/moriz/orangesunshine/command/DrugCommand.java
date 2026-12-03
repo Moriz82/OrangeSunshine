@@ -18,7 +18,6 @@ import moriz.orangesunshine.entity.drug.*;
 import moriz.orangesunshine.entity.drug.Drug;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -38,7 +37,7 @@ class DrugCommand {
     public static final SimpleCommandExceptionType INVALID_DRUG_NAME = new SimpleCommandExceptionType(Component.translatable("commands.drug.nodrug"));
     private static final SuggestionProvider<CommandSourceStack> DRUG_NAME_SUGGESTIONS = (context, builder) -> SharedSuggestionProvider.suggestResource(DrugType.REGISTRY.keySet(), builder);
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registries) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("drug")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
             .then(Commands.argument("target", EntityArgument.players())

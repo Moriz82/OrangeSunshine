@@ -2,8 +2,6 @@ package moriz.orangesunshine.network;
 
 import java.util.Optional;
 
-import com.sollace.fabwork.api.packets.HandledPacket;
-
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.hallucination.AbstractEntityHallucination;
 import net.minecraft.core.BlockPos;

@@ -9,12 +9,12 @@ import org.jetbrains.annotations.Nullable;
 import com.google.common.base.Suppliers;
 import com.google.gson.*;
 
-import net.fabricmc.loader.api.FabricLoader;
+import moriz.orangesunshine.platform.Services;
 
 public interface JsonConfig {
 
     static <T> Supplier<JsonConfig.Loader<T>> create(String filename, Supplier<T> initializer) {
-        return Suppliers.memoize(() -> new Loader<>(FabricLoader.getInstance().getConfigDir().resolve(filename), initializer));
+        return Suppliers.memoize(() -> new Loader<>(Services.platform().configDir().resolve(filename), initializer));
     }
 
     static final class Loader<T> {
@@ -28,7 +28,7 @@ public interface JsonConfig {
         @Nullable
         private T data;
 
-        public Loader(Path path, Supplier<T> initializer) {
+        Loader(Path path, Supplier<T> initializer) {
             this.path = path;
             this.initializer = initializer;
         }
@@ -47,7 +47,7 @@ public interface JsonConfig {
             if (Files.exists(path)) {
                 try (var reader = Files.newBufferedReader(path)) {
                     data = (T) GSON.fromJson(reader, blank.getClass());
-                } catch (IOException | JsonSyntaxException e) {}
+                } catch (IOException | JsonParseException e) {}
             }
             if (data == null) {
                 data = blank;

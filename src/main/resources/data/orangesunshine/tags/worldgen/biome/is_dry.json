@@ -1,0 +1,22 @@
+{
+  "values": [
+    "minecraft:badlands",
+    "minecraft:basalt_deltas",
+    "minecraft:crimson_forest",
+    "minecraft:desert",
+    "minecraft:end_barrens",
+    "minecraft:end_highlands",
+    "minecraft:end_midlands",
+    "minecraft:eroded_badlands",
+    "minecraft:nether_wastes",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:small_end_islands",
+    "minecraft:soul_sand_valley",
+    "minecraft:the_end",
+    "minecraft:the_void",
+    "minecraft:warped_forest",
+    "minecraft:windswept_savanna",
+    "minecraft:wooded_badlands"
+  ]
+}

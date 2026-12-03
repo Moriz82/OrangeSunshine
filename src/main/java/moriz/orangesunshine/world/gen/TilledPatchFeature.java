@@ -1,13 +1,13 @@
 package moriz.orangesunshine.world.gen;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import moriz.orangesunshine.block.CannabisPlantBlock;
-import moriz.orangesunshine.block.PSBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
@@ -127,41 +127,18 @@ public class TilledPatchFeature extends Feature<TilledPatchFeature.Config> {
     }
 
     public static record Config (boolean needsWater, CannabisPlantBlock block) implements FeatureConfiguration {
-        private static Identifier blockId(CannabisPlantBlock block) {
-            if (block == (CannabisPlantBlock) PSBlocks.HOP) {
-                return Identifier.parse("orangesunshine:hop");
-            }
-            if (block == (CannabisPlantBlock) PSBlocks.TOBACCO) {
-                return Identifier.parse("orangesunshine:tobacco");
-            }
-            if (block == (CannabisPlantBlock) PSBlocks.COFFEA) {
-                return Identifier.parse("orangesunshine:coffea");
-            }
-            if (block == (CannabisPlantBlock) PSBlocks.COCA) {
-                return Identifier.parse("orangesunshine:coca");
-            }
-            return Identifier.parse("orangesunshine:cannabis");
-        }
-
-        private static CannabisPlantBlock resolveBlock(Identifier id) {
-            String path = id.getPath();
-            return switch (path) {
-                case "hop" -> (CannabisPlantBlock) PSBlocks.HOP;
-                case "tobacco" -> (CannabisPlantBlock) PSBlocks.TOBACCO;
-                case "coffea" -> (CannabisPlantBlock) PSBlocks.COFFEA;
-                case "coca" -> (CannabisPlantBlock) PSBlocks.COCA;
-                default -> (CannabisPlantBlock) PSBlocks.CANNABIS;
-            };
-        }
+        private static final Codec<CannabisPlantBlock> BLOCK_CODEC = BuiltInRegistries.BLOCK.byNameCodec().comapFlatMap(
+                block -> block instanceof CannabisPlantBlock crop
+                        ? DataResult.success(crop)
+                        : DataResult.error(() -> "Not a tillable crop: " + BuiltInRegistries.BLOCK.getKey(block)),
+                crop -> crop
+        );
 
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(instance -> {
             return instance.group(
                     Codec.BOOL.fieldOf("needsWater").orElse(true).forGetter(Config::needsWater),
-                    Identifier.CODEC.fieldOf("block").xmap(Config::resolveBlock, Config::blockId).forGetter(Config::block)
-            ).apply(instance, (needsWater, block) -> new Config(
-                    (boolean)needsWater,
-                    block
-            ));
+                    BLOCK_CODEC.fieldOf("block").forGetter(Config::block)
+            ).apply(instance, Config::new);
         });
     }
 }

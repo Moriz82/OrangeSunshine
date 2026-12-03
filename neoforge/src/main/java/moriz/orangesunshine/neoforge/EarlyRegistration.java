@@ -7,6 +7,7 @@ import moriz.orangesunshine.entity.PSEntities;
 import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.item.PSItemGroups;
 import moriz.orangesunshine.item.PSItems;
+import moriz.orangesunshine.neoforge.platform.NeoForgeWorldgenHelper;
 import moriz.orangesunshine.particle.PSParticles;
 import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.screen.PSScreenHandlers;
@@ -14,6 +15,7 @@ import moriz.orangesunshine.PSSounds;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 @EventBusSubscriber(modid = "orangesunshine")
@@ -55,6 +57,9 @@ public class EarlyRegistration {
         } else if (event.getRegistryKey().equals(Registries.CREATIVE_MODE_TAB)) {
             OrangeSunshine.LOGGER.info("NeoForge early registration: Creative tabs");
             PSItemGroups.bootstrap();
+        } else if (event.getRegistryKey().equals(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS)) {
+            event.register(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, OrangeSunshine.id("add_features_filtered"),
+                    () -> NeoForgeWorldgenHelper.FilteredFeaturesModifier.CODEC);
         }
     }
 }

@@ -1,7 +1,6 @@
 package moriz.orangesunshine.fabric;
 
 import moriz.orangesunshine.OrangeSunshine;
-import moriz.orangesunshine.PSDamageTypes;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.command.PSCommands;
 import moriz.orangesunshine.entity.PSTradeOffers;
@@ -36,7 +35,6 @@ public final class OrangeSunshineFabric implements ModInitializer {
         OrangeSunshine.init();
         PSWorldGen.bootstrap();
         PSCommands.bootstrap();
-        PSDamageTypes.bootstrap();
         registerTradeOffers();
 
         FlammableBlockRegistry.getDefaultInstance().add(PSBlocks.JUNIPER_LOG, 5, 5);

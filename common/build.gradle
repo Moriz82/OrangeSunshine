@@ -62,12 +62,22 @@ sourceSets {
             exclude 'orangesunshine.mixin.json'
         }
     }
+    test {
+        java {
+            srcDir '../src/test/java'
+        }
+    }
 }
 
 dependencies {
     // Common sources stay mappings-aligned through Fabric Loader.
     modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
-    modCompileOnly("net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}") {
-        exclude group: "net.fabricmc.fabric-api", module: "fabric-debug-api-v1"
-    }
+
+    testImplementation platform("org.junit:junit-bom:${rootProject.junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
 }

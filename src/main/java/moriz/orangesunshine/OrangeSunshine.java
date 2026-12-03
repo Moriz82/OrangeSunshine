@@ -28,6 +28,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class OrangeSunshine {
+    public static final String MOD_ID = "orangesunshine";
     public static final Logger LOGGER = LogManager.getLogger();
     private static boolean initialized;
 
@@ -53,7 +54,7 @@ public class OrangeSunshine {
     }
 
     public static Identifier id(String name) {
-        return Identifier.fromNamespaceAndPath("orangesunshine", name);
+        return Identifier.fromNamespaceAndPath(MOD_ID, name);
     }
 
     public static void init() {

@@ -1,9 +1,8 @@
 package moriz.orangesunshine.config;
 
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
+import moriz.orangesunshine.platform.WorldgenHelper.BiomeFilter;
 
 public class PSConfig {
     public static final int MINUTE = 20 * 60;
@@ -99,8 +98,8 @@ public class PSConfig {
                 public String[] included;
                 public String[] excluded;
 
-                public Predicate<BiomeSelectionContext> createPredicate(Predicate<BiomeSelectionContext> inherentPredicate) {
-                    return BiomeSelector.compile(included, excluded, inherentPredicate);
+                public BiomeFilter createFilter(BiomeFilter inherentFilter) {
+                    return BiomeSelector.compile(included, excluded, inherentFilter);
                 }
             }
         }

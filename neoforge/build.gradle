@@ -15,6 +15,9 @@ plugins {
 //   - ShaderLoader.java                (IdentifiableResourceReloadListener)
 //   - CoreShaderRegistrationCallback.java (Fabric Event/EventFactory)
 def neoforgeClientSources = [
+        // NeoForge-specific entrypoints and platform services (in neoforge/src/main/java)
+        'moriz/orangesunshine/neoforge/**',
+
         // Client sources (from ../src/main/java)
         'moriz/orangesunshine/client/PSClientConfig.java',
         'moriz/orangesunshine/client/item/**',

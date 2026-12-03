@@ -1,53 +1,78 @@
 package moriz.orangesunshine.config;
 
-import java.util.Arrays;
-import java.util.function.BiPredicate;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
+import java.util.HashSet;
+import java.util.Set;
 
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import org.jetbrains.annotations.Nullable;
+
+import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.platform.WorldgenHelper.BiomeFilter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.biome.Biome;
 
 public interface BiomeSelector {
-    Predicate<BiomeSelectionContext> ALL = BiomeSelectors.all();
-    Predicate<BiomeSelectionContext> NONE = ctx -> false;
-    Predicate<BiomeSelectionContext> COLD = ctx -> ctx.getBiome().getBaseTemperature() < 0.15F;
-    Predicate<BiomeSelectionContext> DRY = ctx -> !ctx.getBiome().hasPrecipitation();
+    /**
+     * Biomes with a base temperature below 0.15.
+     */
+    TagKey<Biome> COLD = tag("is_cold");
+    /**
+     * Biomes without precipitation.
+     */
+    TagKey<Biome> DRY = tag("is_dry");
 
-    static Predicate<BiomeSelectionContext> compile(String[] included, String[] excluded, Predicate<BiomeSelectionContext> dynamicInclusion) {
-        var include = compile(included, NONE, Stream::allMatch).or(dynamicInclusion);
-        var exclude = compile(excluded, ALL, Stream::noneMatch);
-
-        return include.and(exclude);
+    static TagKey<Biome> tag(String name) {
+        return TagKey.create(Registries.BIOME, OrangeSunshine.id(name));
     }
 
-    static Predicate<BiomeSelectionContext> compile(String[] predicates, Predicate<BiomeSelectionContext> fallback,
-            BiPredicate<Stream<Predicate<BiomeSelectionContext>>, Predicate<Predicate<BiomeSelectionContext>>> combiner) {
+    /**
+     * Applies the config entries to a feature's built-in filter.
+     * <ul>
+     * <li>A biome id in {@code included} adds that biome.</li>
+     * <li>A {@code #tag} in {@code included} is used if the built-in filter has no tag.</li>
+     * <li>The first {@code #tag} in {@code excluded} removes the biomes in that tag.</li>
+     * </ul>
+     * A {@link BiomeFilter} holds one tag of each kind and no excluded biome ids.
+     * Other entries are logged and ignored. Edit the feature's biome tag in a data pack instead.
+     */
+    static BiomeFilter compile(@Nullable String[] included, @Nullable String[] excluded, BiomeFilter inherent) {
+        TagKey<Biome> includes = inherent.includes();
+        TagKey<Biome> excludes = inherent.excludes();
+        Set<ResourceKey<Biome>> explicitBiomes = new HashSet<>(inherent.explicitBiomes());
 
-        if (predicates == null || predicates.length == 0) {
-            return fallback;
+        if (included != null) {
+            for (String selector : included) {
+                if (!selector.startsWith("#")) {
+                    explicitBiomes.add(ResourceKey.create(Registries.BIOME, Identifier.parse(selector)));
+                } else if (includes == null) {
+                    includes = parseTag(selector);
+                } else {
+                    ignored(selector, includes);
+                }
+            }
         }
 
-        var selectors = Arrays.stream(predicates).map(BiomeSelector::compile).toList();
-
-        if (selectors.size() == 1) {
-            return selectors.get(0);
+        if (excluded != null) {
+            for (String selector : excluded) {
+                if (selector.startsWith("#") && excludes == null) {
+                    excludes = parseTag(selector);
+                } else {
+                    ignored(selector, includes);
+                }
+            }
         }
-        return ctx -> combiner.test(selectors.stream(), a -> a.test(ctx));
+
+        return new BiomeFilter(includes, excludes, explicitBiomes, inherent.overworldOnly());
     }
 
-    static Predicate<BiomeSelectionContext> compile(String selector) {
-        if (selector.startsWith("#")) {
-            return BiomeSelectors.tag(TagKey.create(Registries.BIOME, Identifier.parse(selector.substring(1))));
-        }
-
-        return ofId(Identifier.parse(selector));
+    private static TagKey<Biome> parseTag(String selector) {
+        return TagKey.create(Registries.BIOME, Identifier.parse(selector.substring(1)));
     }
 
-    static Predicate<BiomeSelectionContext> ofId(Identifier biomeId) {
-        return ctx -> ctx.getBiomeRegistryEntry().is(biomeId);
+    private static void ignored(String selector, @Nullable TagKey<Biome> featureTag) {
+        OrangeSunshine.LOGGER.warn("Ignoring biome config entry '{}'. Edit the biome tag {} in a data pack instead.",
+                selector, featureTag == null ? "of this feature" : "#" + featureTag.location());
     }
 }
