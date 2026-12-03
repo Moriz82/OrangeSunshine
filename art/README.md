@@ -44,6 +44,7 @@ $PY -I art/tools/extract_palette.py      # palette (only when the originals chan
 $PY -I art/tools/build_sprites.py        # textures, drafts, batches/batch-1.{json,md} table
 $PY -I art/tools/contact_sheet.py        # contact-sheets/batch-1.png
 $PY -I art/tools/contact_sheet.py batch-1b   # contact-sheets/batch-1b.png (1b redo only)
+$PY -I art/tools/contact_sheet.py batch-1c   # contact-sheets/batch-1c.png (1c only)
 $PY -I art/tools/dr_fleur.py             # models/dr_fleur.{png,bbmodel}, preview, uv map
 ```
 

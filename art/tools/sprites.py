@@ -1520,44 +1520,119 @@ def wet_joint():
 
 
 # ---------------------------------------------------------------- blotter sheets and tabs
+# Batch 1c (owner round 2): 16x16 sheets of 4x4 tabs (4 px each), the art runs
+# over the tab borders and the perforation is a faint dotted grid on top, as in
+# the owner's reference photos. One sprite per tab count (<id>_tabs_16 .. _1).
+_PAL = None
+
+
+def _pal():
+    global _PAL
+    if _PAL is None:
+        from oslib import Palette
+        _PAL = Palette()
+    return _PAL
+
+
+def faint(c):
+    """The palette colour closest to c (lighter or darker) that is not c:
+    the smallest visible step, used for the perforation dots."""
+    from oslib import srgb_to_lab
+    import numpy as np
+    pal = _pal()
+    base = pal.nearest(c[:3])
+    lab0 = srgb_to_lab(np.array(base[:3], dtype=np.float64))
+    best, bd = None, 1e9
+    for amt in (-0.1, -0.16, -0.24, -0.34, 0.1, 0.16, 0.24, 0.34):
+        t = pal.nearest(shift(c, amt)[:3])
+        if t == base:
+            continue
+        d = float(((srgb_to_lab(np.array(t[:3], dtype=np.float64)) - lab0) ** 2).sum())
+        if amt > 0:
+            d *= 1.3                                  # prefer the darker dot when close
+        if d < bd:
+            best, bd = t, d
+    return best or base
+
+
+def tone(c, amount):
+    """Nearest palette colour to shift(c, amount) that differs from c."""
+    pal = _pal()
+    base = pal.nearest(c[:3])
+    for k in (1.0, 1.6, 2.3, 3.2):
+        t = pal.nearest(shift(c, amount * k)[:3])
+        if t != base:
+            return tuple(t[:3]) + (255,)
+    return tuple(base[:3]) + (255,)
+
+
+def grid_art(rows, legend):
+    return lambda x, y: legend[rows[int(y)][int(x)]]
+
+
+LSD_SHEET = [               # Bicycle Day homage, own 16 px drawing (no text)
+    "YYYYYYYYYYYYYYYY",
+    "YBBMMBBBRRKRKRKY",
+    "YBMmBWBWWRRSSSRY",
+    "YBMmBBWWWwKSSSKY",
+    "YBBMMWWWwwRSSSRY",
+    "YBBBWGWwGDKRKRKY",
+    "YBBGGGGGGGDDRRRY",
+    "YBGGGGGGGPPDDDRY",
+    "YGGPPGGGPpDDDDDY",
+    "YGGGGPPPPKDDDDDY",
+    "YGGKKGKKKKGKKDDY",
+    "YGKGGKKpKGKGGKDY",
+    "YGKGGKGKGGKGGKDY",
+    "YGGKKGGGGGGKKGGY",
+    "YDDDDDDDDDDDDDDY",
+    "YYYYYYYYYYYYYYYY",
+]
+LSD_LEGEND = {"Y": C("#ffd906"), "B": C("#3051bb"), "M": C("#ffd906"), "m": C("#ee9f01"),
+              "R": C("#ca2e11"), "K": C("#121212"), "S": C("#ffd906"), "W": C("#ffffff"),
+              "w": C("#c6c6ce"), "G": C("#4a933c"), "D": C("#3d7d30"), "P": C("#ffffff"),
+              "p": C("#c6c6ce")}
+art_lsd = grid_art(LSD_SHEET, LSD_LEGEND)
+
+
 def art_blank(x, y):
     return C("#efebea")
 
 
-def art_lsd(x, y):
-    """Colourful mandala centred on the sheet."""
-    r = math.hypot(x - 7.5, y - 7.5)
-    th = math.atan2(y - 7.5, x - 7.5)
-    if r < 1.4:
-        return C("#ffd906")
-    if r < 2.6:
-        return C("#f47204") if math.cos(8 * th) > 0.3 else C("#ca2e11")
-    if r < 2.9 + 1.9 * (0.5 + 0.5 * math.cos(8 * th + math.pi / 8)):
-        return C("#4a933c") if r < 4.2 else C("#1bc35d")
-    if r < 6.3:
-        if abs(r - 5.6) < 0.45 and math.cos(16 * th) > 0.6:
-            return C("#ffd906")
-        return C("#3051bb")
-    return C("#6802c4") if (int(x) + int(y)) % 3 else C("#b103d4")
+OS_PAPER, OS_INK, OS_DARK = C("#ee9f01"), C("#aa4521"), C("#672a11")
 
 
 def art_os(x, y):
-    """Orange sun across the sheet."""
-    r = math.hypot(x - 7.5, y - 7.5)
-    th = math.atan2(y - 7.5, x - 7.5)
-    if r < 2.2:
-        return C("#f7efd4") if (x < 7 and y < 7 and r > 1.2) else C("#ffd906")
-    if r < 3.4:
-        return C("#ffd906")
-    if r < 6.6 and math.cos(12 * th) > 0.25:
-        return C("#ee9f01")
-    return C("#f47204") if r < 7.6 else C("#aa4521")
+    """Orange Sunshine: red-brown sun face with flame rays on yellow-orange paper."""
+    dx, dy = x - 8.0, y - 8.0
+    r = math.hypot(dx, dy)
+    th = math.atan2(dy, dx)
+    if r < 3.45:                                         # face, drawn in ink lines
+        cell = (int(x), int(y))
+        if cell in ((6, 6), (9, 6)):                     # eyes
+            return OS_DARK
+        if cell in ((6, 9), (7, 10), (8, 10), (9, 9)):   # smile
+            return OS_INK
+        return OS_PAPER
+    if r < 4.45:
+        return OS_INK                                    # rim of the sun
+    for k in range(12):
+        long_ray = k % 2 == 0
+        tip = 9.4 if long_ray else 7.0
+        if r > tip:
+            continue
+        a = k * math.pi / 6 + 0.12 + 0.10 * (r - 4.45)    # flames curl a little
+        d = (th - a + math.pi) % (2 * math.pi) - math.pi
+        half = (0.30 if long_ray else 0.26) * (1 - (r - 4.45) / (tip - 4.45)) + 0.03
+        if abs(d) < half:
+            return OS_INK
+    return OS_PAPER
 
 
 def art_nbome(x, y):
     """Green and black two-arm spiral."""
-    r = math.hypot(x - 7.5, y - 7.5)
-    th = math.atan2(y - 7.5, x - 7.5)
+    r = math.hypot(x - 8.0, y - 8.0)
+    th = math.atan2(y - 8.0, x - 8.0)
     if r < 1.2:
         return C("#baec29")
     ph = (th / (2 * math.pi) * 2 + r / 3.1) % 1.0
@@ -1568,8 +1643,8 @@ def art_nbome(x, y):
 
 def art_lsa(x, y):
     """Morning glory flower print (LSA)."""
-    r = math.hypot(x - 7.5, y - 7.5)
-    th = math.atan2(y - 7.5, x - 7.5)
+    r = math.hypot(x - 8.0, y - 8.0)
+    th = math.atan2(y - 8.0, x - 8.0)
     if r < 1.0:
         return C("#ffd906")
     if r < 2.2:
@@ -1579,159 +1654,180 @@ def art_lsa(x, y):
     return C("#4a933c")
 
 
-PERF_LINES = (3, 7, 11)
-
-
-def tab_of(c):
-    """Sheet pixel column/row -> tab index, or None on a perforation line."""
-    if c in PERF_LINES or c > 14:
-        return None
-    return c // 4
+def is_perf(x, y):
+    return (x % 4 == 3 and x != 15), (y % 4 == 3 and y != 15)
 
 
 def blotter_sheet_sprite(art, removed=()):
-    """15x15 sheet of 4x4 tabs (3 px tabs, 1 px perforations), one artwork
-    across the whole sheet. `removed` = torn-off tabs (i, j)."""
+    """16x16 sheet, 4x4 tabs of 4 px. `removed` = torn-off tabs (i, j).
+    Torn spots are transparent. The perforation pixels of a neighbour that
+    faces a torn spot are notched (every other pixel gone, the rest lighter
+    paper fibre)."""
     s = Sprite()
     removed = set(removed)
-    for y in range(15):
-        for x in range(15):
-            ti, tj = tab_of(x), tab_of(y)
+    for y in range(16):
+        for x in range(16):
+            i, j = x // 4, y // 4
+            if (i, j) in removed:
+                continue
             c = art(x + 0.5, y + 0.5)
-            if ti is not None and tj is not None:
-                if (ti, tj) in removed:
-                    continue
-                s.put(x, y, c)
+            px, py = is_perf(x, y)
+            right_gone = px and (i + 1, j) in removed
+            below_gone = py and (i, j + 1) in removed
+            if right_gone or below_gone:
+                if right_gone and below_gone:
+                    continue                              # torn corner
+                along = y if right_gone else x
+                if along % 2 == 1:
+                    continue                              # notch
+                s.put(x, y, tone(c, 0.3))                 # torn paper fibre
                 continue
-            # perforation pixel: which tabs touch it
-            ii = [ti] if ti is not None else [x // 4, x // 4 + 1]
-            jj = [tj] if tj is not None else [y // 4, y // 4 + 1]
-            touching = [(i, j) for i in ii for j in jj if 0 <= i < 4 and 0 <= j < 4]
-            left = [t for t in touching if t not in removed]
-            if not left:
-                continue
-            if len(left) < len(touching):
-                if ti is None and tj is None:
-                    continue                                    # torn corner
-                if (x + y) % 2 == 0:
-                    s.put(x, y, shift(c, 0.25))                 # ragged paper fibre
-                continue
-            s.put(x, y, shift(c, -0.4) if (x + y) % 2 == 0 else shift(c, -0.15))
-    pts = set(s.filled())
-    under_edge(s, pts, C("#5a595a"))
+            if (px and y % 2 == 1) or (py and x % 2 == 1):
+                c = faint(c)                              # faint dotted perforation
+            s.put(x, y, c)
     return s
 
 
-TEAR_ORDER = [(3, 3), (2, 3), (3, 2), (1, 3),          # 16 -> 12
-              (0, 3), (2, 2), (3, 1), (3, 0),          # 12 -> 8
-              (1, 2), (0, 2), (2, 1), (2, 0)]          # 8 -> 4 (top-left 2x2 left)
+TEAR_ORDER = [(i, j) for j in (3, 2, 1, 0) for i in (3, 2, 1, 0)]   # bottom-right first
 
-SHEETS = [("blotter_sheet", art_blank, "blank perforated blotter paper"),
-          ("lsd_blotter_sheet", art_lsd, "LSD sheet: one colourful mandala printed across all 16 tabs"),
-          ("orangesunshine_blotter_sheet", art_os, "Orange Sunshine sheet: one orange sun across all 16 tabs"),
-          ("nbome_blotter_sheet", art_nbome, "25B-NBOMe sheet: green and black spiral across all 16 tabs")]
+SHEETS = [("blotter_sheet", art_blank, "blank perforated blotter paper", False),
+          ("lsd_blotter_sheet", art_lsd,
+           "LSD sheet, Bicycle Day homage after the owner reference: yellow border, blue sky with a "
+           "crescent moon, red sky with a black-rayed sun, snow-capped peak, green mountains, a white "
+           "rider on a black bicycle", True),
+          ("orangesunshine_blotter_sheet", art_os,
+           "Orange Sunshine sheet after the owner reference: yellow-orange paper, red-brown sun face "
+           "(eyes, smile) with flame rays filling the sheet", True),
+          ("nbome_blotter_sheet", art_nbome, "25B-NBOMe sheet: green and black spiral", True)]
 
-for _id, _art, _what in SHEETS:
+for _id, _art, _what, _states in SHEETS:
     def _full(a=_art):
         return blotter_sheet_sprite(a)
     _full.__name__ = _id
     sprite(_id, [DRAFT + _id + ".png"], "new",
-           note=f"New sheet item: {_what}, 4x4 tabs with 1 px perforations. Same image as stage 1.",
-           batch="1b")(_full)
-    for _k, _left in enumerate((16, 12, 8, 4), start=1):
-        def _stage(a=_art, n=_left):
+           note=f"New sheet item: {_what}. 4x4 tabs of 4 px, faint dotted perforation over the art."
+                + (" Same image as `_tabs_16`." if _states else ""), batch="1c")(_full)
+    if not _states:
+        continue
+    for _n in range(16, 0, -1):
+        def _state(a=_art, n=_n):
             return blotter_sheet_sprite(a, TEAR_ORDER[:16 - n])
-        _stage.__name__ = f"{_id}_stage{_k}"
-        sprite(_id, [DRAFT + f"{_id}_stage{_k}.png"], "new",
-               note=f"Depletion stage {_k}: {_left} tabs left, torn tabs missing with ragged "
-                    "perforation edges.", variant=f"stage{_k}", batch="1b")(_stage)
+        _state.__name__ = f"{_id}_tabs_{_n}"
+        sprite(_id, [DRAFT + f"{_id}_tabs_{_n}.png"], "new",
+               note=f"{_n} tab{'s' if _n > 1 else ''} left (one tab per use, torn bottom-right first, "
+                    "rows right to left, bottom row up).", variant=f"tabs_{_n}", batch="1c")(_state)
 
 
-def blotter_tab(art, region, ang=-13, size=9.6):
-    """One tab torn from its sheet, magnified: a fragment of the sheet art,
-    turned slightly, ragged perforation fibres on the edges."""
+def stamp_tab(get, n=10, edge=C("#44413f")):
+    """One clean tab cut from a sheet, magnified: an n x n square with
+    perforated (stamp-like) edges and a 1 px thickness shadow. get(u, v)
+    gives the colour of body pixel (u, v)."""
     s = Sprite()
-    x0, y0, rs = region
-
-    def a(u, v):
-        c = art(x0 + u / size * rs, y0 + v / size * rs)
-        edge = min(u, v, size - u, size - v)
-        if edge < 0.75 and int(u * 1.7 + v * 1.7) % 2 == 0:
-            return shift(c, 0.3)                       # torn perforation fibres
-        return c
-    pts = quad(s, 7.6, 7.2, size, size, ang, a)
-    under_edge(s, set(pts), C("#9a9aa8"))
-    s.outline(fixed=C("#44413f"))
+    o = (16 - n) // 2 - 1
+    for v in range(n):
+        for u in range(n):
+            s.put(o + u, o + v, get(u, v))
+    for k in range(0, n, 2):                       # perforation bumps on the cut edges
+        s.put(o + k, o - 1, get(k, 0))
+        s.put(o - 1, o + k, get(0, k))
+        s.put(o + k + 1, o + n, get(k + 1, n - 1))
+        s.put(o + n, o + k + 1, get(n - 1, k + 1))
+    pts = set(s.filled())
+    for (x, y) in pts:
+        for (dx, dy) in ((1, 1),):
+            if (x + dx, y + dy) not in pts and s.get(x + dx, y + dy) is None:
+                s.put(x + dx, y + dy, edge)
     return s
 
 
-TAB_NOTE = ("Owner redo: one square tab torn from its sheet, slightly turned, showing a fragment of "
-            "the sheet artwork with ragged perforation edges. Matches {sheet}.")
+def tab_from(art, x0, y0, size=4.0, n=10):
+    return lambda u, v: art(x0 + (u + 0.5) / n * size, y0 + (v + 0.5) / n * size)
+
+
+LSD_TAB = [                 # the top-left tab of the Bicycle Day sheet: border, sky, moon
+    "YYYYYYYYYY",
+    "YYYYYYYYYY",
+    "YYBBBMMBBB",
+    "YYBBMMmBBW",
+    "YYBMMmBBBB",
+    "YYBMMmBBBB",
+    "YYBMMmBBBB",
+    "YYBBMMmBBB",
+    "YYBBBMMBBB",
+    "YYBBBBBBBB",
+]
+
+TAB_NOTE = ("Owner round 2: one clean square tab cut from {sheet}, magnified, perforated stamp-like "
+            "edges, showing {frag}.")
 
 
 @sprite("blotter", [TEX + "blotter.png"], "redrawn", l16("blotter"),
-        TAB_NOTE.format(sheet="blotter_sheet"), batch="1b")
+        TAB_NOTE.format(sheet="blotter_sheet", frag="plain white paper"), batch="1c")
 def blotter():
-    return blotter_tab(art_blank, (4, 4, 3))
+    return stamp_tab(lambda u, v: W0 if u + v < 3 else C("#efebea"))
 
 
 @sprite("lsd_blotter", [TEX + "lsd_blotter.png"], "redrawn", l16("lsd_blotter"),
-        TAB_NOTE.format(sheet="lsd_blotter_sheet (tab next to the mandala centre)"), batch="1b")
+        TAB_NOTE.format(sheet="lsd_blotter_sheet", frag="the top-left corner: yellow border, blue sky, "
+                        "crescent moon and a star"), batch="1c")
 def lsd_blotter():
-    return blotter_tab(art_lsd, (4.2, 4.2, 3.6))
+    leg = dict(LSD_LEGEND)
+    return stamp_tab(lambda u, v: leg[LSD_TAB[v][u]])
 
 
 @sprite("orangesunshine_blotter", [TEX + "orangesunshine_blotter.png"], "redrawn",
         l16("orangesunshine_blotter"),
-        TAB_NOTE.format(sheet="orangesunshine_blotter_sheet (sun edge and rays)"), batch="1b")
+        TAB_NOTE.format(sheet="orangesunshine_blotter_sheet", frag="the sun face: both eyes, the smile "
+                        "and the edge of the rim"), batch="1c")
 def orangesunshine_blotter():
-    return blotter_tab(art_os, (3.6, 3.6, 4.0))
+    return stamp_tab(tab_from(art_os, 5.0, 4.5, 6.0))
 
 
 @sprite("nbome_blotter", [DRAFT + "nbome_blotter.png"], "new",
-        note=TAB_NOTE.format(sheet="nbome_blotter_sheet (spiral arms)"), batch="1b")
+        note=TAB_NOTE.format(sheet="nbome_blotter_sheet", frag="the lime centre and the spiral arms"),
+        batch="1c")
 def nbome_blotter():
-    return blotter_tab(art_nbome, (6.0, 3.8, 4.2))
+    return stamp_tab(tab_from(art_nbome, 5.6, 5.6, 4.8))
 
 
 @sprite("lsa_blotter", [TEX + "lsa_blotter.png"], "redrawn", base("lsa_blotter"),
-        "Consistency with the new tabs: the Psychedelicraft LSA diamond redrawn as one torn tab "
-        "with a morning-glory print (blue trumpet flower, white throat).", batch="1b")
+        TAB_NOTE.format(sheet="a morning-glory print (LSA, no sheet item)",
+                        frag="a blue trumpet flower with a white throat"), batch="1c")
 def lsa_blotter():
-    return blotter_tab(art_lsa, (4.0, 4.0, 4.4))
+    return stamp_tab(tab_from(art_lsa, 4.0, 4.0, 5.6))
 
 
 # ---------------------------------------------------------------- weak sprites remade
+ROLLING_PAPER = [          # leaf sliding out, fold flap with thumb notch, cover, bottom edge
+    "................",
+    "................",
+    "................",
+    "................",
+    "...........go...",
+    ".......ggggLo...",
+    "...ogggLLLLLo...",
+    ".FFFFFFFFFFFFFF.",
+    ".FFFFFFFFFFFFFE.",
+    ".ffffffFFffffff.",
+    ".BBBBBBffBBBBBD.",
+    ".BBBBBBBBBBBBBD.",
+    ".BBBBBBBBBBeeBD.",
+    ".DDDDDDDDDDDDDD.",
+    "................",
+    "................",
+]
+
+
 @sprite("rolling_paper", [TEX + "rolling_paper.png"], "redrawn", l16("rolling_paper"),
-        "Owner redo: thin kraft-brown booklet, turned slightly, 1 px card edge, small cream label, "
-        "one white leaf pulled half out of the top slot.", batch="1b")
+        "Owner round 2: classic flat rolling-paper booklet. Thin wide pack with an orange cover, a "
+        "lighter fold flap with a thumb notch and a small white mark (no brand). One white leaf with a "
+        "thin grey paper edge slides out of the top at a slant, gum strip on its top edge.",
+        batch="1c")
 def rolling_paper():
     s = Sprite()
-
-    def leaf(u, v):
-        if v < 1.0:
-            return C("#f7efd4")                         # gum line
-        return C("#dfcfc7") if u > 8.4 else W0 if u < 1.4 else W1
-
-    quad(s, 7.6, 6.6, 9.4, 6.0, -19, leaf)
-    s.grid([
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        ".FFFFFFFFFFFFFF.",
-        ".aBLLLLBBBBBBBD.",
-        ".aBLrrLBBBBBBBD.",
-        ".aBBBBBBBBBBBDD.",
-        ".EEEEEEEEEEEEEE.",
-    ], {"F": C("#d2b492"), "a": C("#d2b492"), "B": C("#b4905a"), "D": C("#9e7143"),
-        "L": C("#f7efd4"), "r": C("#aa4521"), "E": C("#efebea")})
+    s.grid(ROLLING_PAPER, {"g": C("#f7efd4"), "L": W1, "o": C("#5a595a"), "F": C("#ee9f01"),
+                           "E": C("#f47204"), "f": C("#ca2e11"), "B": C("#f47204"), "D": C("#aa4521"),
+                           "e": W0})
     s.outline(fixed=C("#3f3428"))
     return s
 

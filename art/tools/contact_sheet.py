@@ -10,12 +10,19 @@ art/contact-sheets/batch-1.png:
 
 Usage: python -I art/tools/contact_sheet.py [batch-1]
        python -I art/tools/contact_sheet.py batch-1b
+       python -I art/tools/contact_sheet.py batch-1c
 
 batch-1b shows only the sprites whose `batch` is "1b" (the owner redo
 round). Its "before" is the batch-1 version of the same file at
 BATCH1_COMMIT, or the original texture when batch 1 did not touch it. Sheet
 items get one wide card with their four depletion stages in a row, and the
 Dr. Fleur front view is shown before and after the arm change.
+
+batch-1c shows the owner's round-2 changes: every blotter sheet at 8x (the
+two owner reference photos as thumbnails beside their sheets), the 16 tab
+states of each printed sheet in a row at 4x, and the single tabs and
+rolling_paper at 8x and 1x next to their batch-1b version (BATCH1B_COMMIT).
+The reference photos are read from REFS and are not copied into the repo.
 """
 from __future__ import annotations
 
@@ -38,6 +45,10 @@ K = 8
 CW, CH = 2 * (16 * K + 16 + 24) + 40, 16 * K + 62
 TW = 16 * K + 16 + 24                     # width of one 8x + 1x tile
 BATCH1_COMMIT = "73a990e2"                # art: batch 1 sprites, palette, Dr. Fleur model
+BATCH1B_COMMIT = "e75e09a0"               # art: batch 1b redo
+REFS = Path("/Volumes/SillyM.2/Projects/OrangeSunshine/.superpowers/research/references/blotters")
+SHEET_REFS = {"lsd_blotter_sheet": "lsd_bicycle_day_ref.jpg",
+              "orangesunshine_blotter_sheet": "orangesunshine_sun_ref.png"}
 
 
 def merge_base():
@@ -72,10 +83,11 @@ def tile(img: Image.Image | None, note=None):
 
 
 def before_image(entry, base_ref, batch):
-    if batch == "batch-1b":
-        img = git_image(BATCH1_COMMIT, entry["out"][0])
+    prev = {"batch-1b": (BATCH1_COMMIT, "batch 1"), "batch-1c": (BATCH1B_COMMIT, "batch 1b")}.get(batch)
+    if prev:
+        img = git_image(prev[0], entry["out"][0])
         if img is not None:
-            return img, "batch 1"
+            return img, prev[1]
     if entry.get("before"):
         ref, path = entry["before"]
         img = git_image(base_ref if ref == "BASE" else ref, path)
@@ -178,9 +190,91 @@ def main_1b():
           f"{len(sheet_ids)} stage strips")
 
 
+def sheet_card(entry):
+    """A sheet at 8x and 1x, with the owner reference photo beside it."""
+    img = Image.open(REPO / entry["out"][0]).convert("RGBA")
+    c = Image.new("RGBA", (2 * CW + 12, CH + 40), CARD)
+    d = ImageDraw.Draw(c)
+    d.text((10, 6), entry["id"], fill=INK, font=font(14))
+    c.alpha_composite(tile(img), (10, 28))
+    d.text((10 + 16 * K // 2 - 10, 16 * K + 40), "sheet", fill=DIM, font=font(11))
+    ref = SHEET_REFS.get(entry["id"])
+    if ref and (REFS / ref).exists():
+        photo = Image.open(REFS / ref).convert("RGBA")
+        photo.thumbnail((16 * K + 30, 16 * K + 30), Image.LANCZOS)
+        c.alpha_composite(photo, (TW + 40, 28))
+        d.text((TW + 40, 28 + photo.height + 4), f"owner reference: {ref}", fill=DIM, font=font(11))
+    else:
+        d.text((TW + 40, 60), "no reference photo (own design)", fill=DIM, font=font(12))
+    return c
+
+
+def states_strip(sheet_id, entries, scale=4):
+    """All tab states of one printed sheet, 16 -> 1, at `scale`x and 1x."""
+    states = sorted((e for e in entries if e["id"] == sheet_id and (e.get("variant") or "").startswith("tabs_")),
+                    key=lambda e: -int(e["variant"].split("_")[1]))
+    w = 16 * scale + 10
+    c = Image.new("RGBA", (len(states) * w + 20, 16 * scale + 70), CARD)
+    d = ImageDraw.Draw(c)
+    d.text((10, 6), f"{sheet_id}_tabs_16 .. _tabs_1  ({scale}x, 1x below)", fill=INK, font=font(14))
+    for i, e in enumerate(states):
+        img = Image.open(REPO / e["out"][0]).convert("RGBA")
+        x = 10 + i * w
+        d.rectangle([x, 28, x + 16 * scale - 1, 28 + 16 * scale - 1], fill=SLOT)
+        c.alpha_composite(upscale(img, scale), (x, 28))
+        d.rectangle([x, 28 + 16 * scale + 4, x + 17, 28 + 16 * scale + 21], fill=SLOT)
+        c.alpha_composite(img, (x + 1, 28 + 16 * scale + 5))
+        d.text((x + 22, 28 + 16 * scale + 8), e["variant"].split("_")[1], fill=DIM, font=font(11))
+    return c
+
+
+def main_1c():
+    entries = [e for e in json.loads((ART / "batches/batch-1.json").read_text()) if e.get("batch") == "1c"]
+    base_ref = merge_base()
+    sheets = [e for e in entries if e["id"].endswith("_sheet") and not e.get("variant")]
+    printed = [e["id"] for e in sheets if any(x["id"] == e["id"] and x.get("variant") for x in entries)]
+    singles = [e for e in entries if not e["id"].endswith("_sheet")]
+    pad = 12
+    width = 4 * (CW + pad) + pad
+    blocks = [("Blotter sheets at 8x and 1x, owner reference photos beside the two printed designs",
+               [sheet_card(e) for e in sheets], 2),
+              ("Tab states per printed sheet: one tab per use, torn bottom-right first, rows right to left",
+               [states_strip(s, entries) for s in printed], 4),
+              ("Single tabs and rolling_paper: batch 1b version > batch 1c (8x and 1x)",
+               [card(e, base_ref, "batch-1c") for e in singles], 1)]
+    height = 70
+    for _, cards, span in blocks:
+        per_row = 4 // span
+        rows = [cards[i:i + per_row] for i in range(0, len(cards), per_row)]
+        height += 36 + sum(max(c.height for c in r) + pad for r in rows)
+    sheet = Image.new("RGBA", (width, height + 10), BG)
+    d = ImageDraw.Draw(sheet)
+    d.text((pad, 12), "Orange Sunshine remaster - art batch 1c (owner round 2: blotters, rolling paper) - "
+           "awaiting owner review", fill=INK, font=font(20))
+    d.text((pad, 40), f"{len(entries)} sprite files. 16x16, light from top-left, locked to "
+           "art/palette/os_palette.json. Sheets drawn from scratch in the style of the references "
+           "(no tracing, no downscaling).", fill=DIM, font=font(12))
+    y = 70
+    for title, cards, span in blocks:
+        d.text((pad, y + 8), title, fill=(255, 200, 110), font=font(15))
+        y += 36
+        per_row = 4 // span
+        for i in range(0, len(cards), per_row):
+            row = cards[i:i + per_row]
+            for j, c in enumerate(row):
+                sheet.alpha_composite(c, (pad + j * span * (CW + pad), y))
+            y += max(c.height for c in row) + pad
+    out = ART / "contact-sheets/batch-1c.png"
+    sheet.convert("RGB").save(out, optimize=True)
+    print(f"{out.relative_to(REPO)}: {sheet.width}x{sheet.height}, {len(sheets)} sheets, "
+          f"{len(printed)} state strips, {len(singles)} singles")
+
+
 def main(batch="batch-1"):
     if batch == "batch-1b":
         return main_1b()
+    if batch == "batch-1c":
+        return main_1c()
     entries = json.loads((ART / "batches" / f"{batch}.json").read_text())
     base_ref = merge_base()
     sections = [("Existing ids: refined / redrawn (written to the 1.21.11 texture paths)",

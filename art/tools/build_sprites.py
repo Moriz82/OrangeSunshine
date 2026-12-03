@@ -1,4 +1,4 @@
-"""Render every batch-1 / batch-1b sprite, palette-lock it and write the PNG files.
+"""Render every batch-1 / 1b / 1c sprite, palette-lock it and write the PNG files.
 
 Usage:
   python -I art/tools/build_sprites.py            # write textures + drafts + art/batches/batch-1.json
@@ -72,7 +72,8 @@ def main(argv):
 
 
 STATUS = {"1": "owner reviewed (batch 1), no change requested",
-          "1b": "awaiting owner review (batch 1b redo)"}
+          "1b": "owner reviewed (batch 1b), no change requested",
+          "1c": "awaiting owner review (batch 1c)"}
 
 
 def write_manifest_md(manifest):
