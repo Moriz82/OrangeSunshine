@@ -1,0 +1,926 @@
+{
+ "name": "Orange Sunshine original palette",
+ "method": "weighted k-means (k=120, sqrt pixel weights) in CIE Lab, centres snapped to real original colours, dE<3.5 merged",
+ "light_direction": "top-left",
+ "source_files": 277,
+ "sources": [
+  "origin/1.16.5:src/main/resources/assets/orangesunshine/textures/item",
+  "origin/1.16.5:src/main/resources/assets/orangesunshine/textures/block",
+  "origin/1.12.2:src/main/resources/assets/orangesunshine/textures/items",
+  "origin/1.12.2:src/main/resources/assets/orangesunshine/textures/blocks"
+ ],
+ "excluded": [
+  "1.12.2 textures/mod (Psychedelicraft port)",
+  "cake_bar.png 448^2",
+  "codeine.png 320^2",
+  "GUI and entity textures"
+ ],
+ "colors": [
+  {
+   "hex": "#000000",
+   "family": "neutral",
+   "pixels": 156,
+   "source": "original"
+  },
+  {
+   "hex": "#121212",
+   "family": "neutral",
+   "pixels": 594,
+   "source": "original"
+  },
+  {
+   "hex": "#2c2c2c",
+   "family": "neutral",
+   "pixels": 436,
+   "source": "original"
+  },
+  {
+   "hex": "#44413f",
+   "family": "neutral",
+   "pixels": 468,
+   "source": "original"
+  },
+  {
+   "hex": "#5a595a",
+   "family": "neutral",
+   "pixels": 384,
+   "source": "original"
+  },
+  {
+   "hex": "#636363",
+   "family": "neutral",
+   "pixels": 555,
+   "source": "original"
+  },
+  {
+   "hex": "#737373",
+   "family": "neutral",
+   "pixels": 304,
+   "source": "original"
+  },
+  {
+   "hex": "#868686",
+   "family": "neutral",
+   "pixels": 306,
+   "source": "original"
+  },
+  {
+   "hex": "#9a9aa8",
+   "family": "neutral",
+   "pixels": 66,
+   "source": "original"
+  },
+  {
+   "hex": "#a3b3a1",
+   "family": "neutral",
+   "pixels": 22,
+   "source": "original"
+  },
+  {
+   "hex": "#b5b5b2",
+   "family": "neutral",
+   "pixels": 706,
+   "source": "original"
+  },
+  {
+   "hex": "#c6c6ce",
+   "family": "neutral",
+   "pixels": 90,
+   "source": "original"
+  },
+  {
+   "hex": "#bacdb7",
+   "family": "neutral",
+   "pixels": 55,
+   "source": "original"
+  },
+  {
+   "hex": "#cdcdcd",
+   "family": "neutral",
+   "pixels": 1994,
+   "source": "original"
+  },
+  {
+   "hex": "#efebea",
+   "family": "neutral",
+   "pixels": 760,
+   "source": "original"
+  },
+  {
+   "hex": "#ffffff",
+   "family": "neutral",
+   "pixels": 74,
+   "source": "original"
+  },
+  {
+   "hex": "#2c1b09",
+   "family": "brown",
+   "pixels": 184,
+   "source": "original"
+  },
+  {
+   "hex": "#402810",
+   "family": "brown",
+   "pixels": 338,
+   "source": "original"
+  },
+  {
+   "hex": "#5c1724",
+   "family": "brown",
+   "pixels": 26,
+   "source": "original"
+  },
+  {
+   "hex": "#3f3428",
+   "family": "brown",
+   "pixels": 280,
+   "source": "original"
+  },
+  {
+   "hex": "#672a11",
+   "family": "brown",
+   "pixels": 88,
+   "source": "original"
+  },
+  {
+   "hex": "#5c3132",
+   "family": "brown",
+   "pixels": 4,
+   "source": "original"
+  },
+  {
+   "hex": "#563f28",
+   "family": "brown",
+   "pixels": 148,
+   "source": "original"
+  },
+  {
+   "hex": "#684e21",
+   "family": "brown",
+   "pixels": 216,
+   "source": "original"
+  },
+  {
+   "hex": "#6b5235",
+   "family": "brown",
+   "pixels": 350,
+   "source": "original"
+  },
+  {
+   "hex": "#805c36",
+   "family": "brown",
+   "pixels": 258,
+   "source": "original"
+  },
+  {
+   "hex": "#776958",
+   "family": "brown",
+   "pixels": 100,
+   "source": "original"
+  },
+  {
+   "hex": "#857531",
+   "family": "brown",
+   "pixels": 131,
+   "source": "original"
+  },
+  {
+   "hex": "#8f0f29",
+   "family": "red",
+   "pixels": 142,
+   "source": "original"
+  },
+  {
+   "hex": "#9e4254",
+   "family": "red",
+   "pixels": 86,
+   "source": "original"
+  },
+  {
+   "hex": "#ca2e11",
+   "family": "red",
+   "pixels": 222,
+   "source": "original"
+  },
+  {
+   "hex": "#fc0000",
+   "family": "red",
+   "pixels": 24,
+   "source": "original"
+  },
+  {
+   "hex": "#937a7a",
+   "family": "red",
+   "pixels": 76,
+   "source": "original"
+  },
+  {
+   "hex": "#aa4521",
+   "family": "orange",
+   "pixels": 194,
+   "source": "original"
+  },
+  {
+   "hex": "#926248",
+   "family": "orange",
+   "pixels": 277,
+   "source": "original"
+  },
+  {
+   "hex": "#8c6f5b",
+   "family": "orange",
+   "pixels": 148,
+   "source": "original"
+  },
+  {
+   "hex": "#9e7143",
+   "family": "orange",
+   "pixels": 248,
+   "source": "original"
+  },
+  {
+   "hex": "#a47518",
+   "family": "orange",
+   "pixels": 93,
+   "source": "original"
+  },
+  {
+   "hex": "#d46d49",
+   "family": "orange",
+   "pixels": 160,
+   "source": "original"
+  },
+  {
+   "hex": "#ae853c",
+   "family": "orange",
+   "pixels": 42,
+   "source": "original"
+  },
+  {
+   "hex": "#c18714",
+   "family": "orange",
+   "pixels": 141,
+   "source": "original"
+  },
+  {
+   "hex": "#b98a5a",
+   "family": "orange",
+   "pixels": 174,
+   "source": "original"
+  },
+  {
+   "hex": "#a1917a",
+   "family": "orange",
+   "pixels": 100,
+   "source": "original"
+  },
+  {
+   "hex": "#b4905a",
+   "family": "orange",
+   "pixels": 294,
+   "source": "original"
+  },
+  {
+   "hex": "#f47204",
+   "family": "orange",
+   "pixels": 57,
+   "source": "original"
+  },
+  {
+   "hex": "#d89410",
+   "family": "orange",
+   "pixels": 139,
+   "source": "original"
+  },
+  {
+   "hex": "#ee9f01",
+   "family": "orange",
+   "pixels": 169,
+   "source": "original"
+  },
+  {
+   "hex": "#ccafa5",
+   "family": "orange",
+   "pixels": 142,
+   "source": "original"
+  },
+  {
+   "hex": "#d2b492",
+   "family": "orange",
+   "pixels": 96,
+   "source": "original"
+  },
+  {
+   "hex": "#d5c5b1",
+   "family": "orange",
+   "pixels": 135,
+   "source": "original"
+  },
+  {
+   "hex": "#f3c4ac",
+   "family": "orange",
+   "pixels": 6,
+   "source": "original"
+  },
+  {
+   "hex": "#dfcfc7",
+   "family": "orange",
+   "pixels": 116,
+   "source": "original"
+  },
+  {
+   "hex": "#434519",
+   "family": "yellow",
+   "pixels": 114,
+   "source": "original"
+  },
+  {
+   "hex": "#5c561d",
+   "family": "yellow",
+   "pixels": 170,
+   "source": "original"
+  },
+  {
+   "hex": "#535c19",
+   "family": "yellow",
+   "pixels": 136,
+   "source": "original"
+  },
+  {
+   "hex": "#5e6338",
+   "family": "yellow",
+   "pixels": 28,
+   "source": "original"
+  },
+  {
+   "hex": "#6e7326",
+   "family": "yellow",
+   "pixels": 126,
+   "source": "original"
+  },
+  {
+   "hex": "#8a9239",
+   "family": "yellow",
+   "pixels": 123,
+   "source": "original"
+  },
+  {
+   "hex": "#bfab1c",
+   "family": "yellow",
+   "pixels": 72,
+   "source": "original"
+  },
+  {
+   "hex": "#b8c470",
+   "family": "yellow",
+   "pixels": 70,
+   "source": "original"
+  },
+  {
+   "hex": "#c3c838",
+   "family": "yellow",
+   "pixels": 91,
+   "source": "original"
+  },
+  {
+   "hex": "#ffd906",
+   "family": "yellow",
+   "pixels": 101,
+   "source": "original"
+  },
+  {
+   "hex": "#eee3ab",
+   "family": "yellow",
+   "pixels": 104,
+   "source": "original"
+  },
+  {
+   "hex": "#f7efd4",
+   "family": "yellow",
+   "pixels": 54,
+   "source": "original"
+  },
+  {
+   "hex": "#0c2715",
+   "family": "green",
+   "pixels": 152,
+   "source": "original"
+  },
+  {
+   "hex": "#1b2a08",
+   "family": "green",
+   "pixels": 58,
+   "source": "original"
+  },
+  {
+   "hex": "#19350b",
+   "family": "green",
+   "pixels": 187,
+   "source": "original"
+  },
+  {
+   "hex": "#1b3624",
+   "family": "green",
+   "pixels": 320,
+   "source": "original"
+  },
+  {
+   "hex": "#21440e",
+   "family": "green",
+   "pixels": 374,
+   "source": "original"
+  },
+  {
+   "hex": "#2a441c",
+   "family": "green",
+   "pixels": 190,
+   "source": "original"
+  },
+  {
+   "hex": "#2f4a38",
+   "family": "green",
+   "pixels": 565,
+   "source": "original"
+  },
+  {
+   "hex": "#304f12",
+   "family": "green",
+   "pixels": 269,
+   "source": "original"
+  },
+  {
+   "hex": "#3b5235",
+   "family": "green",
+   "pixels": 213,
+   "source": "original"
+  },
+  {
+   "hex": "#385d2a",
+   "family": "green",
+   "pixels": 646,
+   "source": "original"
+  },
+  {
+   "hex": "#425d4b",
+   "family": "green",
+   "pixels": 452,
+   "source": "original"
+  },
+  {
+   "hex": "#4a6f40",
+   "family": "green",
+   "pixels": 369,
+   "source": "original"
+  },
+  {
+   "hex": "#467230",
+   "family": "green",
+   "pixels": 458,
+   "source": "original"
+  },
+  {
+   "hex": "#3d7d30",
+   "family": "green",
+   "pixels": 190,
+   "source": "original"
+  },
+  {
+   "hex": "#5d7866",
+   "family": "green",
+   "pixels": 398,
+   "source": "original"
+  },
+  {
+   "hex": "#4f8350",
+   "family": "green",
+   "pixels": 43,
+   "source": "original"
+  },
+  {
+   "hex": "#5d8152",
+   "family": "green",
+   "pixels": 780,
+   "source": "original"
+  },
+  {
+   "hex": "#5e8463",
+   "family": "green",
+   "pixels": 144,
+   "source": "original"
+  },
+  {
+   "hex": "#60873b",
+   "family": "green",
+   "pixels": 469,
+   "source": "original"
+  },
+  {
+   "hex": "#6a865a",
+   "family": "green",
+   "pixels": 1152,
+   "source": "original"
+  },
+  {
+   "hex": "#4a933c",
+   "family": "green",
+   "pixels": 208,
+   "source": "original"
+  },
+  {
+   "hex": "#659440",
+   "family": "green",
+   "pixels": 312,
+   "source": "original"
+  },
+  {
+   "hex": "#729562",
+   "family": "green",
+   "pixels": 570,
+   "source": "original"
+  },
+  {
+   "hex": "#829d8b",
+   "family": "green",
+   "pixels": 104,
+   "source": "original"
+  },
+  {
+   "hex": "#74a54b",
+   "family": "green",
+   "pixels": 530,
+   "source": "original"
+  },
+  {
+   "hex": "#8aaf36",
+   "family": "green",
+   "pixels": 130,
+   "source": "original"
+  },
+  {
+   "hex": "#8cb182",
+   "family": "green",
+   "pixels": 312,
+   "source": "original"
+  },
+  {
+   "hex": "#1bc35d",
+   "family": "green",
+   "pixels": 140,
+   "source": "original"
+  },
+  {
+   "hex": "#0ed145",
+   "family": "green",
+   "pixels": 26,
+   "source": "original"
+  },
+  {
+   "hex": "#8edca4",
+   "family": "green",
+   "pixels": 12,
+   "source": "original"
+  },
+  {
+   "hex": "#baec29",
+   "family": "green",
+   "pixels": 68,
+   "source": "original"
+  },
+  {
+   "hex": "#d0e571",
+   "family": "green",
+   "pixels": 22,
+   "source": "original"
+  },
+  {
+   "hex": "#cce7bd",
+   "family": "green",
+   "pixels": 52,
+   "source": "original"
+  },
+  {
+   "hex": "#4e487f",
+   "family": "blue",
+   "pixels": 34,
+   "source": "original"
+  },
+  {
+   "hex": "#3051bb",
+   "family": "blue",
+   "pixels": 90,
+   "source": "original"
+  },
+  {
+   "hex": "#5172d7",
+   "family": "blue",
+   "pixels": 22,
+   "source": "original"
+  },
+  {
+   "hex": "#3f7fd0",
+   "family": "blue",
+   "pixels": 0,
+   "source": "extension",
+   "why": "clipboard / prescription blue (Dr. Fleur, PERC-30 'M 30' blue)"
+  },
+  {
+   "hex": "#5d8fde",
+   "family": "blue",
+   "pixels": 96,
+   "source": "original"
+  },
+  {
+   "hex": "#6797c7",
+   "family": "blue",
+   "pixels": 442,
+   "source": "original"
+  },
+  {
+   "hex": "#a9c8ea",
+   "family": "blue",
+   "pixels": 0,
+   "source": "extension",
+   "why": "Dr. Fleur shirt light blue"
+  },
+  {
+   "hex": "#b7d0ea",
+   "family": "blue",
+   "pixels": 274,
+   "source": "original"
+  },
+  {
+   "hex": "#c3d9de",
+   "family": "blue",
+   "pixels": 34,
+   "source": "original"
+  },
+  {
+   "hex": "#1d0036",
+   "family": "purple",
+   "pixels": 1971,
+   "source": "original"
+  },
+  {
+   "hex": "#27014a",
+   "family": "purple",
+   "pixels": 162,
+   "source": "original"
+  },
+  {
+   "hex": "#360066",
+   "family": "purple",
+   "pixels": 330,
+   "source": "original"
+  },
+  {
+   "hex": "#490188",
+   "family": "purple",
+   "pixels": 251,
+   "source": "original"
+  },
+  {
+   "hex": "#5503a1",
+   "family": "purple",
+   "pixels": 193,
+   "source": "original"
+  },
+  {
+   "hex": "#6802c4",
+   "family": "purple",
+   "pixels": 267,
+   "source": "original"
+  },
+  {
+   "hex": "#6f0feb",
+   "family": "purple",
+   "pixels": 93,
+   "source": "original"
+  },
+  {
+   "hex": "#6b587c",
+   "family": "purple",
+   "pixels": 72,
+   "source": "original"
+  },
+  {
+   "hex": "#8504fa",
+   "family": "purple",
+   "pixels": 1664,
+   "source": "original"
+  },
+  {
+   "hex": "#b103d4",
+   "family": "purple",
+   "pixels": 825,
+   "source": "original"
+  },
+  {
+   "hex": "#b009fb",
+   "family": "purple",
+   "pixels": 39,
+   "source": "original"
+  },
+  {
+   "hex": "#b83dba",
+   "family": "purple",
+   "pixels": 192,
+   "source": "original"
+  },
+  {
+   "hex": "#d407d9",
+   "family": "purple",
+   "pixels": 640,
+   "source": "original"
+  },
+  {
+   "hex": "#7a2f78",
+   "family": "pink",
+   "pixels": 80,
+   "source": "original"
+  },
+  {
+   "hex": "#d0158d",
+   "family": "pink",
+   "pixels": 16,
+   "source": "original"
+  },
+  {
+   "hex": "#df1264",
+   "family": "pink",
+   "pixels": 16,
+   "source": "original"
+  },
+  {
+   "hex": "#99618e",
+   "family": "pink",
+   "pixels": 80,
+   "source": "original"
+  },
+  {
+   "hex": "#c95f8c",
+   "family": "pink",
+   "pixels": 0,
+   "source": "extension",
+   "why": "2C-B pink tablet shadow"
+  },
+  {
+   "hex": "#d46ac0",
+   "family": "pink",
+   "pixels": 136,
+   "source": "original"
+  },
+  {
+   "hex": "#ef8fb4",
+   "family": "pink",
+   "pixels": 0,
+   "source": "extension",
+   "why": "2C-B pink tablet (approved: '2C-B Pills (pink)')"
+  }
+ ],
+ "ramps": {
+  "neutral": [
+   "#000000",
+   "#121212",
+   "#2c2c2c",
+   "#44413f",
+   "#5a595a",
+   "#636363",
+   "#737373",
+   "#868686",
+   "#9a9aa8",
+   "#a3b3a1",
+   "#b5b5b2",
+   "#c6c6ce",
+   "#bacdb7",
+   "#cdcdcd",
+   "#efebea",
+   "#ffffff"
+  ],
+  "brown": [
+   "#2c1b09",
+   "#402810",
+   "#5c1724",
+   "#3f3428",
+   "#672a11",
+   "#5c3132",
+   "#563f28",
+   "#684e21",
+   "#6b5235",
+   "#805c36",
+   "#776958",
+   "#857531"
+  ],
+  "red": [
+   "#8f0f29",
+   "#9e4254",
+   "#ca2e11",
+   "#fc0000",
+   "#937a7a"
+  ],
+  "orange": [
+   "#aa4521",
+   "#926248",
+   "#8c6f5b",
+   "#9e7143",
+   "#a47518",
+   "#d46d49",
+   "#ae853c",
+   "#c18714",
+   "#b98a5a",
+   "#a1917a",
+   "#b4905a",
+   "#f47204",
+   "#d89410",
+   "#ee9f01",
+   "#ccafa5",
+   "#d2b492",
+   "#d5c5b1",
+   "#f3c4ac",
+   "#dfcfc7"
+  ],
+  "yellow": [
+   "#434519",
+   "#5c561d",
+   "#535c19",
+   "#5e6338",
+   "#6e7326",
+   "#8a9239",
+   "#bfab1c",
+   "#b8c470",
+   "#c3c838",
+   "#ffd906",
+   "#eee3ab",
+   "#f7efd4"
+  ],
+  "green": [
+   "#0c2715",
+   "#1b2a08",
+   "#19350b",
+   "#1b3624",
+   "#21440e",
+   "#2a441c",
+   "#2f4a38",
+   "#304f12",
+   "#3b5235",
+   "#385d2a",
+   "#425d4b",
+   "#4a6f40",
+   "#467230",
+   "#3d7d30",
+   "#5d7866",
+   "#4f8350",
+   "#5d8152",
+   "#5e8463",
+   "#60873b",
+   "#6a865a",
+   "#4a933c",
+   "#659440",
+   "#729562",
+   "#829d8b",
+   "#74a54b",
+   "#8aaf36",
+   "#8cb182",
+   "#1bc35d",
+   "#0ed145",
+   "#8edca4",
+   "#baec29",
+   "#d0e571",
+   "#cce7bd"
+  ],
+  "blue": [
+   "#4e487f",
+   "#3051bb",
+   "#5172d7",
+   "#3f7fd0",
+   "#5d8fde",
+   "#6797c7",
+   "#a9c8ea",
+   "#b7d0ea",
+   "#c3d9de"
+  ],
+  "purple": [
+   "#1d0036",
+   "#27014a",
+   "#360066",
+   "#490188",
+   "#5503a1",
+   "#6802c4",
+   "#6f0feb",
+   "#6b587c",
+   "#8504fa",
+   "#b103d4",
+   "#b009fb",
+   "#b83dba",
+   "#d407d9"
+  ],
+  "pink": [
+   "#7a2f78",
+   "#d0158d",
+   "#df1264",
+   "#99618e",
+   "#c95f8c",
+   "#d46ac0",
+   "#ef8fb4"
+  ]
+ }
+}
