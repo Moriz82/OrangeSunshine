@@ -1,6 +1,8 @@
 // Vanilla-only shared code. ModDevGradle "vanilla mode" compiles it against NeoForm's
-// Mojang-mapped Minecraft, so no loader API is on the classpath. The loader modules compile
-// these sources again and ship them (see buildSrc/src/main/groovy/multiloader-loader.gradle).
+// Mojang-mapped Minecraft, without the NeoForge or Fabric API. The build enforces the
+// vanilla-only rule: checkCommonImports (part of check) fails if a file under src imports a
+// loader API. The loader modules compile these sources again and ship them
+// (see buildSrc/src/main/groovy/multiloader-loader.gradle).
 plugins {
     id 'multiloader-common'
     id 'net.neoforged.moddev'
@@ -40,4 +42,35 @@ configurations {
 artifacts {
     commonJava sourceSets.main.java.sourceDirectories.singleFile
     commonResources sourceSets.main.resources.sourceDirectories.singleFile
+}
+
+// Enforces the vanilla-only rule. Small helper libraries (such as the NeoForge distmarker
+// annotations) are on the NeoForm classpath, so the classpath alone does not guarantee it.
+def checkCommonImports = tasks.register('checkCommonImports') {
+    group = 'verification'
+    description = 'Fails if a file under common/src imports net.neoforged, net.fabricmc, net.minecraftforge or com.sollace.'
+    def sources = fileTree('src')
+    def marker = layout.buildDirectory.file('checkCommonImports/ok')
+    def base = projectDir.toPath()
+    inputs.files(sources).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.file(marker)
+    doLast {
+        def forbidden = ~/^\s*import\s+(static\s+)?(net\.neoforged|net\.fabricmc|net\.minecraftforge|com\.sollace)\b.*/
+        def problems = []
+        sources.files.sort().each { file ->
+            file.getText('UTF-8').readLines().eachWithIndex { line, index ->
+                if (line ==~ forbidden) {
+                    problems << "${base.relativize(file.toPath())}:${index + 1}: ${line.trim()}"
+                }
+            }
+        }
+        if (!problems.isEmpty()) {
+            throw new GradleException('common/src must not import loader APIs:\n' + problems.join('\n'))
+        }
+        marker.get().asFile.text = 'ok\n'
+    }
+}
+
+tasks.named('check') {
+    dependsOn checkCommonImports
 }

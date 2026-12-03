@@ -51,6 +51,18 @@ bash dev-tools/smoke-test.sh --loader fabric --client
 bash dev-tools/smoke-test.sh --loader neoforge --skip-build
 ```
 
+## prod-smoke/prod_server_smoke.py
+
+Production server smoke test for a release jar. It installs a real dedicated server from official sources (Fabric server launcher from meta.fabricmc.net plus Fabric API from Modrinth, or the NeoForge installer from maven.neoforged.net), adds the jar, writes `eula=true`, and starts the server with `nogui` on 127.0.0.1 with `online-mode=false`. It exits 0 when `Done (` appears within 300 s, and 1 when `Exception`, `Mixin apply failed` or `NoClassDefFoundError` appears first. Downloads are cached in `build/prod-smoke/cache/`, the servers live in `build/prod-smoke/<loader>/`.
+
+```bash
+# Through Gradle (builds the release jar and passes the pinned versions)
+./gradlew :fabric:prodServerSmoke :neoforge:prodServerSmoke
+
+# Directly
+python3 -I dev-tools/prod-smoke/prod_server_smoke.py --loader fabric --mc 1.21.11 --jar fabric/build/libs/orangesunshine-fabric-1.21.11-1.0.0-alpha.1.jar
+```
+
 ## rcon.py
 
 Minimal RCON client (Python stdlib, no dependencies).

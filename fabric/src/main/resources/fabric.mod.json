@@ -19,6 +19,9 @@
     ],
     "client": [
       "moriz.orangesunshine.fabric.OrangeSunshineFabricClient"
+    ],
+    "fabric-gametest": [
+      "moriz.orangesunshine.fabric.FabricGameTests"
     ]
   },
   "mixins": [

@@ -2,6 +2,8 @@
 .settings/
 bin/
 build/
+# The buildSrc package moriz.build is source code, not build output.
+!/buildSrc/src/*/java/moriz/build/
 run/
 .classpath
 .project

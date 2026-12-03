@@ -6,7 +6,7 @@
 
 ## Layout
 Native MultiLoader build (no Architectury). Convention plugins in `buildSrc/`.
-- `common/`: vanilla-only code and all assets/data, compiled against NeoForm (ModDevGradle vanilla mode). No loader API on its classpath.
+- `common/`: vanilla-only code and all assets/data, compiled against NeoForm (ModDevGradle vanilla mode), without the NeoForge or Fabric API. The build enforces it: `:common:checkCommonImports` (part of `check`) fails on `import net.neoforged|net.fabricmc|net.minecraftforge|com.sollace` under `common/src`.
 - `fabric/` (Fabric Loom remap) and `neoforge/` (ModDevGradle) compile the common sources into their own jar and hold only loader wiring.
 - Single mixin config: `common/src/main/resources/orangesunshine.mixin.json`.
 Check the plan before changing build files.
@@ -20,7 +20,10 @@ JDK 21: /Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home
 ## Commands (today)
 - Compile: `./gradlew :fabric:compileJava :neoforge:compileJava`
 - Build: `./gradlew build` (jars in `fabric/build/libs`, `neoforge/build/libs`)
-- Unit tests: `./gradlew :common:test`
+- Unit tests: `./gradlew :common:test` (buildSrc: `./gradlew -p buildSrc test`)
+- GameTests (`common/.../test/PSGameTests.java`, add each test to `ALL`, and a `@GameTest` stub in `fabric/.../FabricGameTests.java`): `./gradlew :fabric:runGametest :neoforge:runGameTestServer`
+- Release jar check: `./gradlew verifyReleaseJar` (not in `check` until the Task 8 data migration adds `data/orangesunshine/recipe/`)
+- Production server smoke: `./gradlew :fabric:prodServerSmoke :neoforge:prodServerSmoke` (official server, downloads cached in `build/prod-smoke/cache/`, logs in `build/prod-smoke/<loader>/smoke.log`)
 - Dev server: `./gradlew :fabric:runServer --args=nogui` (or `:neoforge:runServer`)
 - Smoke test: `bash dev-tools/smoke-test.sh`
 

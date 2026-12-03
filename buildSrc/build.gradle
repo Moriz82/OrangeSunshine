@@ -1,3 +1,22 @@
 plugins {
     id 'groovy-gradle-plugin'
 }
+
+// buildSrc cannot read the root gradle.properties as project properties, so read the shared
+// version pins from the file directly.
+def rootProperties = new Properties()
+file('../gradle.properties').withInputStream { rootProperties.load(it) }
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform("org.junit:junit-bom:${rootProperties.getProperty('junit_version')}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}

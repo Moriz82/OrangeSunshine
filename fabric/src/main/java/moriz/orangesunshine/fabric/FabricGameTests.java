@@ -1,0 +1,50 @@
+package moriz.orangesunshine.fabric;
+
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import moriz.orangesunshine.test.PSGameTests;
+import net.fabricmc.fabric.api.gametest.v1.CustomTestMethodInvoker;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+
+/**
+ * The {@code fabric-gametest} entrypoint. Fabric API reads it only when the GameTest runner is
+ * enabled ({@code -Dfabric-api.gametest}, see the {@code gametest} run) or in a development
+ * environment, so it does nothing in production.
+ *
+ * <p>Fabric finds tests through {@code @GameTest} methods. Each method here is an empty stub
+ * whose name is the camel-case name of a {@link PSGameTests#ALL} entry, and
+ * {@link #invokeTestMethod} runs the shared test. The test id is
+ * {@code orangesunshine:fabric_game_tests_<entry name>}.
+ */
+public final class FabricGameTests implements CustomTestMethodInvoker {
+    public FabricGameTests() {
+        Set<String> stubs = Arrays.stream(FabricGameTests.class.getDeclaredMethods())
+                .filter(method -> method.isAnnotationPresent(GameTest.class))
+                .map(method -> entryName(method.getName()))
+                .collect(Collectors.toCollection(TreeSet::new));
+        Set<String> shared = PSGameTests.ALL.stream()
+                .map(PSGameTests.Entry::name)
+                .collect(Collectors.toCollection(TreeSet::new));
+        if (!stubs.equals(shared)) {
+            throw new IllegalStateException("FabricGameTests stubs " + stubs + " do not match PSGameTests.ALL " + shared);
+        }
+    }
+
+    @Override
+    public void invokeTestMethod(GameTestHelper helper, Method method) {
+        PSGameTests.get(entryName(method.getName())).test().accept(helper);
+    }
+
+    private static String entryName(String methodName) {
+        return methodName.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT);
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void smokeModLoaded(GameTestHelper helper) {
+    }
+}

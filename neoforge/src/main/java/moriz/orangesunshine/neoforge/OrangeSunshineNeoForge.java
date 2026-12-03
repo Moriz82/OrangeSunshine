@@ -35,6 +35,7 @@ public final class OrangeSunshineNeoForge {
         // Registration happens via @EventBusSubscriber in EarlyRegistration class
         modEventBus.addListener(this::onCommonSetup);
         modEventBus.addListener(this::onBuildCreativeTab);
+        NeoForgeGameTests.register(modEventBus);
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event) {

@@ -40,7 +40,44 @@ loom {
         server {
             server()
         }
+        // Headless GameTest server (task runGametest). Fabric API runs every registered test,
+        // writes a JUnit report and exits with the number of failed required tests.
+        // The runner skips the EULA check.
+        gametest {
+            server()
+            name = 'Game Test'
+            property 'fabric-api.gametest'
+            property 'fabric-api.gametest.report-file', project.layout.buildDirectory.file('gametest/junit.xml').get().asFile.absolutePath
+            runDir 'build/gametest/run'
+        }
     }
+}
+
+// Release-jar checks (moriz.build.JarVerifier). Not part of check until the data migration
+// (plan Task 8) adds data/orangesunshine/recipe/ (ruling R2).
+tasks.register('verifyReleaseJar', moriz.build.VerifyReleaseJar) {
+    group = 'verification'
+    description = 'Checks the remapped release jar (intermediary names, metadata, assets and data).'
+    jar = tasks.named('remapJar').flatMap { it.archiveFile }
+    loader = moriz.build.JarVerifier.Loader.FABRIC
+}
+
+tasks.register('prodServerSmoke', Exec) {
+    group = 'verification'
+    description = 'Starts a production Fabric server with the release jar and Fabric API (dev-tools/prod-smoke).'
+    def releaseJar = tasks.named('remapJar').flatMap { it.archiveFile }
+    def java = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(java_version as int) }
+    inputs.file(releaseJar)
+    workingDir = rootProject.projectDir
+    executable = 'python3'
+    argumentProviders.add({
+        ['-I', rootProject.file('dev-tools/prod-smoke/prod_server_smoke.py').absolutePath,
+         '--loader', 'fabric', '--mc', minecraft_version,
+         '--jar', releaseJar.get().asFile.absolutePath,
+         '--loader-version', fabric_loader_version,
+         '--fabric-api-version', fabric_api_version,
+         '--java', java.get().executablePath.asFile.absolutePath]
+    } as CommandLineArgumentProvider)
 }
 
 tasks.register('smokeClient', Exec) {

@@ -23,8 +23,38 @@ neoForge {
             // DevLaunch main-class argument (use `./gradlew :neoforge:runServer`).
             programArguments.add('nogui')
         }
+        // Headless GameTest server (task runGameTestServer). It runs every registered test
+        // (moriz.orangesunshine.neoforge.NeoForgeGameTests) and exits with the number of
+        // failed required tests.
         gameTestServer {
             type = "gameTestServer"
+            gameDirectory = project.file('build/gametest/run')
         }
     }
+}
+
+// Release-jar checks (moriz.build.JarVerifier). Not part of check until the data migration
+// (plan Task 8) adds data/orangesunshine/recipe/ (ruling R2).
+tasks.register('verifyReleaseJar', moriz.build.VerifyReleaseJar) {
+    group = 'verification'
+    description = 'Checks the release jar (metadata, assets and data).'
+    jar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    loader = moriz.build.JarVerifier.Loader.NEOFORGE
+}
+
+tasks.register('prodServerSmoke', Exec) {
+    group = 'verification'
+    description = 'Starts a production NeoForge server with the release jar (dev-tools/prod-smoke).'
+    def releaseJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    def java = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(java_version as int) }
+    inputs.file(releaseJar)
+    workingDir = rootProject.projectDir
+    executable = 'python3'
+    argumentProviders.add({
+        ['-I', rootProject.file('dev-tools/prod-smoke/prod_server_smoke.py').absolutePath,
+         '--loader', 'neoforge', '--mc', minecraft_version,
+         '--jar', releaseJar.get().asFile.absolutePath,
+         '--loader-version', neoforge_version,
+         '--java', java.get().executablePath.asFile.absolutePath]
+    } as CommandLineArgumentProvider)
 }
