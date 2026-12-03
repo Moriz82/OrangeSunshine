@@ -97,6 +97,7 @@ processResources {
             mod_name: rootProject.mod_name,
             mod_description: rootProject.mod_description,
             mod_authors: rootProject.mod_authors,
+            mod_authors_json: '[' + rootProject.mod_authors.split(',').collect { '"' + it.trim() + '"' }.join(', ') + ']',
             mod_license: rootProject.mod_license,
             mod_homepage: rootProject.mod_homepage,
             mod_issues: rootProject.mod_issues,

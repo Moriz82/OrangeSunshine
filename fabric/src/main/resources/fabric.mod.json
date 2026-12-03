@@ -4,9 +4,7 @@
   "version": "${version}",
   "name": "${mod_name}",
   "description": "${mod_description}",
-  "authors": [
-    "${mod_authors}"
-  ],
+  "authors": ${mod_authors_json},
   "contact": {
     "homepage": "${mod_homepage}",
     "sources": "${mod_sources}",
