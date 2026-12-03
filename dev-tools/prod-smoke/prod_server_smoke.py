@@ -5,8 +5,8 @@ Installs a real dedicated server for the loader from official sources, puts the 
 in its mods folder, starts it with "nogui" and watches the log:
 
 - exit 0 when "Done (" appears within the timeout (default 300 s),
-- exit 1 when "Exception", "Mixin apply failed" or "NoClassDefFoundError" appears first,
-  when the server exits early, or on timeout,
+- exit 1 when a failure line (see FAILURE_PATTERNS) appears first, when the server exits
+  early, or on timeout,
 - exit 2 when the setup (download, install) fails,
 - exit 128 + signal number on SIGTERM or SIGHUP (the server is stopped first).
 
@@ -22,6 +22,9 @@ It writes eula=true (owner ruling R5: test run dirs only).
 
 Run with an isolated interpreter, for example:
   python3 -I dev-tools/prod-smoke/prod_server_smoke.py --loader fabric --mc 1.21.11 --jar <path>
+
+--check-log <file> applies the same rules to a saved server log, without starting a server:
+  python3 -I dev-tools/prod-smoke/prod_server_smoke.py --check-log build/prod-smoke/fabric/smoke.log
 """
 
 import argparse
@@ -49,13 +52,43 @@ MODRINTH_CDN_HOST = "cdn.modrinth.com"
 NEOFORGE_MAVEN = "https://maven.neoforged.net/releases/net/neoforged/neoforge"
 
 DONE_MARKER = "Done ("
-FAILURE_MARKERS = ("Exception", "Mixin apply failed", "NoClassDefFoundError")
+# A line fails the smoke when it is an ERROR or FATAL log line ("[main/ERROR]" on Fabric,
+# "[main/ERROR] [logger/]" on NeoForge), an uncaught exception, the first line of a stack trace
+# (a throwable class name at the start of the line, also after "Caused by: "), or a known fatal
+# message. A WARN or INFO line that only mentions an exception in its text does not fail it.
+FAILURE_PATTERNS = (
+    ("ERROR log line", re.compile(r"\[[^\]]*/(?:ERROR|FATAL)\]")),
+    ("uncaught exception", re.compile(r"Exception in ")),
+    ("stack trace", re.compile(r"^(?:Caused by: )?(?:[A-Za-z_$][\w$]*\.)+[A-Za-z_$][\w$]*(?:Exception|Error|Throwable)(?::|\s*$)")),
+    ("Mixin apply failed", re.compile(r"Mixin apply failed")),
+    ("NoClassDefFoundError", re.compile(r"NoClassDefFoundError")),
+)
 # Paths in a server directory that are reset before every run.
 RESET_PATHS = ("world", "logs", "crash-reports", "config", "mods", "server.properties", "eula.txt", "smoke.log")
 
 
 class SetupError(Exception):
     pass
+
+
+def failure_marker(line):
+    """Returns the name of the first FAILURE_PATTERNS entry that matches line, or None."""
+    return next((name for name, pattern in FAILURE_PATTERNS if pattern.search(line)), None)
+
+
+def check_log(log_path):
+    """Applies the smoke rules to a saved log: 0 when "Done (" comes before any failure line, else 1."""
+    with open(log_path, encoding="utf-8", errors="replace") as saved_log:
+        for number, line in enumerate(saved_log, start=1):
+            marker = failure_marker(line)
+            if marker is not None:
+                log(f"FAIL: {marker} at line {number}: {line.strip()}")
+                return 1
+            if DONE_MARKER in line:
+                log(f"PASS: '{DONE_MARKER}' at line {number}")
+                return 0
+    log(f"FAIL: no '{DONE_MARKER}' in {log_path}")
+    return 1
 
 
 def log(message):
@@ -294,7 +327,7 @@ def run_server(command, server_dir, timeout):
                     log(f"FAIL: server exited with code {process.wait()} before '{DONE_MARKER}' (log: {log_path})")
                     return 1
                 echo(line)
-                marker = next((m for m in FAILURE_MARKERS if m in line), None)
+                marker = failure_marker(line)
                 if marker is not None:
                     # Keep a few seconds of output so the stack trace is in the log.
                     context_deadline = time.monotonic() + 5
@@ -306,7 +339,7 @@ def run_server(command, server_dir, timeout):
                         if extra is None:
                             break
                         echo(extra)
-                    log(f"FAIL: found '{marker}' in: {line.strip()} (log: {log_path})")
+                    log(f"FAIL: {marker}: {line.strip()} (log: {log_path})")
                     return 1
                 if DONE_MARKER in line:
                     log(f"PASS: server reached '{DONE_MARKER}' (log: {log_path})")
@@ -332,9 +365,10 @@ def default_java():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--loader", required=True, choices=["fabric", "neoforge"])
-    parser.add_argument("--mc", required=True, help="Minecraft version, for example 1.21.11")
-    parser.add_argument("--jar", required=True, type=Path, help="the release jar to test")
+    parser.add_argument("--loader", choices=["fabric", "neoforge"])
+    parser.add_argument("--mc", help="Minecraft version, for example 1.21.11")
+    parser.add_argument("--jar", type=Path, help="the release jar to test")
+    parser.add_argument("--check-log", type=Path, help="check a saved server log instead of starting a server")
     parser.add_argument("--loader-version", help="Fabric Loader or NeoForge version (default: newest stable)")
     parser.add_argument("--installer-version", help="Fabric installer version (default: newest stable)")
     parser.add_argument("--fabric-api-version", help="Fabric API version on Modrinth (default: newest for --mc)")
@@ -344,6 +378,11 @@ def main():
     parser.add_argument("--xmx", default="2G", help="server heap size (default 2G)")
     parser.add_argument("--work-dir", type=Path, default=ROOT / "build" / "prod-smoke")
     args = parser.parse_args()
+    if args.check_log is not None:
+        return check_log(args.check_log)
+    missing = [name for name in ("loader", "mc", "jar") if getattr(args, name) is None]
+    if missing:
+        parser.error("the following arguments are required: " + ", ".join("--" + name for name in missing))
     for name in ("SIGTERM", "SIGHUP"):
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), exit_on_signal)
