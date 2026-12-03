@@ -9,7 +9,7 @@ permissions:
 
 concurrency:
   group: build-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -28,6 +28,10 @@ jobs:
       - name: Build and check
         timeout-minutes: 25
         run: ./gradlew build --no-daemon
+
+      - name: Build logic tests
+        timeout-minutes: 10
+        run: ./gradlew -p buildSrc test --no-daemon
 
       - name: GameTests
         timeout-minutes: 15
@@ -62,4 +66,6 @@ jobs:
             build/prod-smoke/*/logs/
             build/prod-smoke/*/crash-reports/
             */build/reports/tests/
+            buildSrc/build/reports/tests/
+            build/reports/problems/
           if-no-files-found: ignore
