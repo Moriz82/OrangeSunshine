@@ -38,6 +38,11 @@ public final class FabricEventHelper implements EventHelper {
     }
 
     @Override
+    public void onPlayerCopy(PlayerCopyCallback callback) {
+        ServerPlayerEvents.COPY_FROM.register(callback::onCopy);
+    }
+
+    @Override
     public void onServerTickEnd(Consumer<MinecraftServer> callback) {
         ServerTickEvents.END_SERVER_TICK.register(callback::accept);
     }

@@ -61,8 +61,10 @@ import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
@@ -170,6 +172,7 @@ public final class PSGameTests {
             new Entry("drug_payload_codec_round_trip", PSGameTests::drugPayloadCodecRoundTrip),
             new Entry("drug_properties_save_load_round_trip", PSGameTests::drugPropertiesSaveLoadRoundTrip),
             new Entry("sync_on_join_sends_full_state", PSGameTests::syncOnJoinSendsFullState),
+            new Entry("drug_state_survives_respawn", PSGameTests::drugStateSurvivesRespawn),
             new Entry("all_recipes_load", PSGameTests::allRecipesLoad),
             new Entry("all_loot_tables_load", PSGameTests::allLootTablesLoad),
             new Entry("all_advancements_load", PSGameTests::allAdvancementsLoad),
@@ -281,6 +284,52 @@ public final class PSGameTests {
             server.getPlayerList().remove(player);
         }
         helper.succeed();
+    }
+
+    /**
+     * The game copies a player into a new player object when they leave the End and when they
+     * respawn after death ({@code PlayerList.respawn}). Leaving the End keeps the drug state, and
+     * the client receives it. A respawn after death starts without drugs. The mock player joins
+     * through {@code PlayerList.placeNewPlayer} like {@link #syncOnJoinSendsFullState}, and
+     * {@link RecordingNetworkHelper} records the sends.
+     */
+    static void drugStateSurvivesRespawn(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        PlayerList players = server.getPlayerList();
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
+        ServerPlayer joined = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+        DrugProperties.of(joined).setDrugValue(DrugType.LSD, LSD_DOSE);
+
+        NetworkHelper network = Services.network();
+        RecordingNetworkHelper recorder = new RecordingNetworkHelper(network);
+        Services.overrideForTest(NetworkHelper.class, recorder);
+        ServerPlayer current = joined;
+        try {
+            Connection connection = new Connection(PacketFlow.SERVERBOUND);
+            new EmbeddedChannel(connection);
+            players.placeNewPlayer(connection, joined, cookie);
+
+            ServerPlayer leftEnd = players.respawn(joined, true, Entity.RemovalReason.CHANGED_DIMENSION);
+            current = leftEnd;
+            helper.assertTrue(leftEnd != joined, "leaving the End creates a new player object");
+            helper.assertValueEqual(LSD_DOSE, lsdDose(leftEnd), "LSD dose after leaving the End");
+            List<MsgDrugProperties> sent = recorder.sentTo(leftEnd, MsgDrugProperties.class);
+            helper.assertTrue(!sent.isEmpty(), "MsgDrugProperties sent to the player after leaving the End");
+            helper.assertValueEqual(DrugProperties.of(leftEnd).toNbt(), sent.get(sent.size() - 1).compound(),
+                    "drug state in the last payload after leaving the End");
+
+            ServerPlayer respawned = players.respawn(leftEnd, false, Entity.RemovalReason.KILLED);
+            current = respawned;
+            helper.assertValueEqual(0.0, lsdDose(respawned), "LSD dose after respawning from death");
+        } finally {
+            Services.overrideForTest(NetworkHelper.class, network);
+            players.remove(current);
+        }
+        helper.succeed();
+    }
+
+    private static double lsdDose(Player player) {
+        return ((SimpleDrug) DrugProperties.of(player).getDrug(DrugType.LSD)).getDesiredValue();
     }
 
     /** Every recipe file of the mod loads (a file that fails to parse is skipped by the recipe manager). */

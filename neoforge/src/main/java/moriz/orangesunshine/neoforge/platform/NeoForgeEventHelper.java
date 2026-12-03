@@ -37,6 +37,16 @@ public final class NeoForgeEventHelper implements EventHelper {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> acceptServerPlayer(event.getEntity(), callback));
     }
 
+    /** NeoForge fires {@link PlayerEvent.Clone} at the end of {@code ServerPlayer.restoreFrom}, like Fabric's COPY_FROM. */
+    @Override
+    public void onPlayerCopy(PlayerCopyCallback callback) {
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.Clone event) -> {
+            if (event.getOriginal() instanceof ServerPlayer oldPlayer && event.getEntity() instanceof ServerPlayer newPlayer) {
+                callback.onCopy(oldPlayer, newPlayer, !event.isWasDeath());
+            }
+        });
+    }
+
     @Override
     public void onServerTickEnd(Consumer<MinecraftServer> callback) {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> callback.accept(event.getServer()));

@@ -287,9 +287,11 @@ public class DrugProperties implements NbtSerialisable {
     /**
      * Registers the drug state sync. A player receives the full state when they join, respawn or
      * change dimension. After that, the state is sent only when it changed (the dirty flag), at
-     * the end of the server tick.
+     * the end of the server tick. The state follows the player into the new player object when
+     * they leave the End, but not when they respawn after death ({@link #copyFrom}).
      */
     public static void bootstrap() {
+        Services.events().onPlayerCopy((oldPlayer, newPlayer, alive) -> of(newPlayer).copyFrom(of(oldPlayer), alive));
         Services.events().onPlayerJoin(player -> of(player).sendCapabilities());
         Services.events().onPlayerRespawnOrChangeDimension(player -> of(player).sendCapabilities());
         Services.events().onServerTickEnd(server -> server.getPlayerList().getPlayers().forEach(player -> of(player).syncIfDirty()));
