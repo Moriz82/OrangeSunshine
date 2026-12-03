@@ -11,7 +11,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/orangesunshine_bottle.png"
   ],
   "note": "Same corked flask and orange liquid. Clean glass outline, tan cork, one top-left glint, smooth liquid ramp instead of noise. 1.21.11 id ald52 now points at this texture.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "lsd_bottle",
@@ -25,49 +27,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/lsd_bottle.png"
   ],
   "note": "Same flask. Liquid toned from neon magenta to a faint violet tint (real LSD solution is near clear). 1.21.11 id lsd25 now points at this texture.",
-  "variant": null
- },
- {
-  "id": "blotter",
-  "name": "blotter",
-  "out": [
-   "common/src/main/resources/assets/orangesunshine/textures/item/blotter.png"
-  ],
-  "source": "refined original",
-  "before": [
-   "origin/1.16.5",
-   "src/main/resources/assets/orangesunshine/textures/item/blotter.png"
-  ],
-  "note": "Blank blotter sheet kept as a flat diamond sheet. Now a clean diamond (sheet turned 45 degrees, taller than the old 2:1 one so the print reads at 1x) with perforated tabs and paper thickness on the front edges.",
-  "variant": null
- },
- {
-  "id": "lsd_blotter",
-  "name": "lsd_blotter",
-  "out": [
-   "common/src/main/resources/assets/orangesunshine/textures/item/lsd_blotter.png"
-  ],
-  "source": "refined original",
-  "before": [
-   "origin/1.16.5",
-   "src/main/resources/assets/orangesunshine/textures/item/lsd_blotter.png"
-  ],
-  "note": "Keeps the original blue / yellow / red / green print, redrawn as a centred print across perforated tabs.",
-  "variant": null
- },
- {
-  "id": "orangesunshine_blotter",
-  "name": "orangesunshine_blotter",
-  "out": [
-   "common/src/main/resources/assets/orangesunshine/textures/item/orangesunshine_blotter.png"
-  ],
-  "source": "refined original",
-  "before": [
-   "origin/1.16.5",
-   "src/main/resources/assets/orangesunshine/textures/item/orangesunshine_blotter.png"
-  ],
-  "note": "Orange sheet kept. Printed sun in the middle (yellow disc, orange rays) over perforated tabs.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "weed_leaf",
@@ -82,7 +44,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/weed_leaf.png"
   ],
   "note": "Same seven-leaflet cannabis leaf. Each leaflet now has a lit half, a shaded half, a midrib and serrated edges. One dark-green outline.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "dried_weed_leaf",
@@ -97,7 +61,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/dried_weed_leaf.png"
   ],
   "note": "Same leaf shape as weed_leaf, drooping, in cured olive-khaki instead of the muddy original.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "weed_bud",
@@ -112,7 +78,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/weed_bud.png"
   ],
   "note": "Was a flat olive blob. Now a lumpy cola of calyx clusters lit from the top-left, orange pistils, white trichome frost and sugar-leaf tips.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "dried_weed_bud",
@@ -127,7 +95,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/dried_weed_bud.png"
   ],
   "note": "Was a grey-brown rock. Now the same cola as weed_bud, cured: olive-khaki, rust pistils, heavier frost.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "weed_seeds",
@@ -142,35 +112,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/weed_seeds.png"
   ],
   "note": "Scattered dots replaced by five real cannabis seeds: grey-brown ovals with darker tiger mottling and a top-left shine.",
-  "variant": null
- },
- {
-  "id": "joint",
-  "name": "joint",
-  "out": [
-   "common/src/main/resources/assets/orangesunshine/textures/item/joint.png"
-  ],
-  "source": "refined original",
-  "before": [
-   "origin/1.16.5",
-   "src/main/resources/assets/orangesunshine/textures/item/joint.png"
-  ],
-  "note": "Same diagonal joint. Now a cone with a tan crutch at the mouth end, white paper with green herb showing through, and a twisted tip.",
-  "variant": null
- },
- {
-  "id": "joint",
-  "name": "joint_using",
-  "out": [
-   "common/src/main/resources/assets/orangesunshine/textures/item/joint_using.png"
-  ],
-  "source": "refined original",
-  "before": [
-   "BASE",
-   "common/src/main/resources/assets/orangesunshine/textures/item/joint_using.png"
-  ],
-  "note": "Lit variant of joint: ember and ash at the twisted end.",
-  "variant": "using"
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "weed_extract",
@@ -184,7 +128,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/weed_extract.png"
   ],
   "note": "Was a yellow puddle in a grey dish. Now true-to-life shatter: a glassy amber slab with highlights on a square of parchment.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "hash_muffin",
@@ -198,7 +144,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/hash_muffin.png"
   ],
   "note": "Same muffin. Domed golden-brown top with green-brown hash flecks, pleated paper cup.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "cake_bar",
@@ -212,7 +160,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/cake_bar.png"
   ],
   "note": "448x448 photo-like original redrawn at 16x16: white disposable vape pen with a dark mouthpiece, amber oil window and the black wordmark hinted by two pixels.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "bong",
@@ -226,7 +176,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/empty_bong.png"
   ],
   "note": "Same beaker bong. Glass now has a body tint, lit left edge and glints. Steel bowl on the downstem.",
-  "variant": "empty"
+  "variant": "empty",
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "bong",
@@ -240,35 +192,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/filled_bong.png"
   ],
   "note": "Filled variant of the refined bong: water in the beaker base.",
-  "variant": "filled"
- },
- {
-  "id": "rig",
-  "name": "empty_rig",
-  "out": [
-   "common/src/main/resources/assets/orangesunshine/textures/item/empty_rig.png"
-  ],
-  "source": "redrawn",
-  "before": [
-   "origin/1.16.5",
-   "src/main/resources/assets/orangesunshine/textures/item/empty_rig.png"
-  ],
-  "note": "Was a flat gravy-boat shape. Now a real mini dab rig: egg chamber, bent neck and mouthpiece, side joint with a quartz banger.",
-  "variant": "empty"
- },
- {
-  "id": "rig",
-  "name": "filled_rig",
-  "out": [
-   "common/src/main/resources/assets/orangesunshine/textures/item/filled_rig.png"
-  ],
-  "source": "redrawn",
-  "before": [
-   "origin/1.16.5",
-   "src/main/resources/assets/orangesunshine/textures/item/filled_rig.png"
-  ],
-  "note": "Filled variant of the redrawn rig: water in the chamber.",
-  "variant": "filled"
+  "variant": "filled",
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "smoking_pipe",
@@ -282,7 +208,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/smoking_pipe.png"
   ],
   "note": "Same briar pipe. Bowl with charred rim, wood grain, lit top-left, black vulcanite stem.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "opium_bottle_0",
@@ -296,7 +224,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/opium_bottle0.png"
   ],
   "note": "Same corked flask, empty opium. Liquid changed from purple-grey to the real dark red-brown of raw opium / laudanum; clean fill steps 0-3.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "opium_bottle_1",
@@ -310,7 +240,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/opium_bottle1.png"
   ],
   "note": "Same corked flask, a small amount of opium. Liquid changed from purple-grey to the real dark red-brown of raw opium / laudanum; clean fill steps 0-3.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "opium_bottle_2",
@@ -324,7 +256,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/opium_bottle2.png"
   ],
   "note": "Same corked flask, half full of opium. Liquid changed from purple-grey to the real dark red-brown of raw opium / laudanum; clean fill steps 0-3.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "opium_bottle_3",
@@ -338,7 +272,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/opium_bottle3.png"
   ],
   "note": "Same corked flask, full of opium. Liquid changed from purple-grey to the real dark red-brown of raw opium / laudanum; clean fill steps 0-3.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "codeine",
@@ -352,7 +288,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/codeine.png"
   ],
   "note": "320x320 cartoon original redrawn at 16x16: white double-stacked foam cup with purple codeine syrup at the rim. No brand text.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "morphine_bottle",
@@ -366,7 +304,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/morphine_bottle.png"
   ],
   "note": "Same flask, now with clear pale solution and a white pharmacy label (grey print lines).",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "coca_leaf",
@@ -381,7 +321,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/coca_leaf.png"
   ],
   "note": "Same diagonal leaf, true Erythroxylum coca look: smooth oval blade, midrib and the two curved lines either side of it that mark a real coca leaf.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "coca_seeds",
@@ -395,21 +337,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/coca_seeds.png"
   ],
   "note": "Brown specks replaced by what coca is sown from: small glossy red coca drupes.",
-  "variant": null
- },
- {
-  "id": "coca_mulch",
-  "name": "coca_mulch",
-  "out": [
-   "common/src/main/resources/assets/orangesunshine/textures/item/coca_mulch.png"
-  ],
-  "source": "refined original",
-  "before": [
-   "origin/1.16.5",
-   "src/main/resources/assets/orangesunshine/textures/item/coca_mulch.png"
-  ],
-  "note": "Same green heap, now chopped leaf pieces with visible fragments instead of noise.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "cocaine_powder",
@@ -423,7 +353,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/cocaine_powder.png"
   ],
   "note": "Same white heap. Smooth dome lit from the top-left, crystalline glints, neutral grey outline.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "cocaine_dust",
@@ -437,7 +369,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/cocaine_dust.png"
   ],
   "note": "Same small pinch of powder, now a clean little dome with one glint plus loose grains.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "cocaine_rock",
@@ -451,7 +385,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/cocaine_rock.png"
   ],
   "note": "Same rocks, now off-white angular chunks (crack cocaine is waxy and off-white) with hard faceted shading.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "tobacco",
@@ -465,7 +401,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/tobacco.png"
   ],
   "note": "Same diagonal leaf, now the broad Nicotiana blade with a pale midrib and paired lateral veins.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "dried_tobacco",
@@ -479,21 +417,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/dried_tobacco.png"
   ],
   "note": "Was a dark mottled leaf. Now a cured (flue-cured) tobacco leaf: golden-brown blade, same shape as tobacco.",
-  "variant": null
- },
- {
-  "id": "tobacco_seeds",
-  "name": "tobacco_seeds",
-  "out": [
-   "common/src/main/resources/assets/orangesunshine/textures/item/tobacco_seeds.png"
-  ],
-  "source": "refined original",
-  "before": [
-   "origin/1.16.5",
-   "src/main/resources/assets/orangesunshine/textures/item/tobacco_seeds.png"
-  ],
-  "note": "Scattered dots kept but gathered into a small heap of tiny brown seeds (real tobacco seed is dust-fine).",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "cigarette",
@@ -507,7 +433,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/cigarette.png"
   ],
   "note": "Same diagonal cigarette, now with a speckled cork-tipped filter, white paper with a shaded underside and tobacco showing at the open end.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "cigarette",
@@ -521,7 +449,9 @@
    "common/src/main/resources/assets/orangesunshine/textures/item/cigarette_using.png"
   ],
   "note": "Lit variant: ember and ash.",
-  "variant": "using"
+  "variant": "using",
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "nic",
@@ -535,7 +465,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/nic.png"
   ],
   "note": "Was a yellow blob. Now a real nicotine e-liquid dropper bottle: translucent plastic, amber liquid, black child-proof cap, white label.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "brown_shrooms",
@@ -550,7 +482,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/brown_shrooms.png"
   ],
   "note": "Was a single orange cap. Now two Psilocybe cubensis: caramel caps with a darker centre, dark gills, tall white stems with a blue bruise at the base.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "red_shrooms",
@@ -565,7 +499,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/red_shrooms.png"
   ],
   "note": "Same red cap, now a true Amanita muscaria: domed scarlet cap with white warts, white stem with a ring and a bulb base.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "dried_brown_shrooms",
@@ -579,7 +515,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/dried_brown_shrooms.png"
   ],
   "note": "Was a 3 px speck. Now a small heap of dried cubensis: shrivelled tan caps, twisted grey stems with blue-grey staining.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "dried_red_shrooms",
@@ -593,7 +531,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/dried_red_shrooms.png"
   ],
   "note": "Was a 3 px speck. Now dried Amanita cap pieces: curled dark orange-red chips with a few faded warts.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "peyote",
@@ -607,7 +547,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/peyote.png"
   ],
   "note": "Same round button, now Lophophora williamsii: low blue-green dome with ribs, white wool tufts instead of spines and a pink flower on top.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "san_pedro",
@@ -621,7 +563,9 @@
    "src/main/resources/assets/orangesunshine/textures/item/san_pedro.png"
   ],
   "note": "Same column, now Echinopsis pachanoi: blue-green ribbed stem with areoles and short spines, a domed growing tip.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
  },
  {
   "id": "mdma",
@@ -635,7 +579,683 @@
    "src/main/resources/assets/orangesunshine/textures/item/mdma.png"
   ],
   "note": "Same purple pressed pill, now a thick round tablet in three-quarter view with an embossed logo and a lit rim.",
-  "variant": null
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "psych_dust",
+  "name": "psych_dust",
+  "out": [
+   "art/drafts/item/psych_dust.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Shared material from psych ore: violet heap in the OS psych-ore purple with pink-white glitter.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "sunshine_spirit",
+  "name": "sunshine_spirit",
+  "out": [
+   "art/drafts/item/sunshine_spirit.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Shared material from the distillery: tall corked spirit bottle, pale gold distillate, plain paper label with an orange sun mark (OS identity).",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "rift_salt",
+  "name": "rift_salt",
+  "out": [
+   "art/drafts/item/rift_salt.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Rare reality-rift drop: cluster of cubic salt crystals with a violet-teal rift sheen on the facets.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "crystal_meth",
+  "name": "crystal_meth",
+  "out": [
+   "art/drafts/item/crystal_meth.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Street product (meth): colourless glass-like shards with a faint blue cast, hard facet light and glints, as the real product looks.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "angel_dust",
+  "name": "angel_dust",
+  "out": [
+   "art/drafts/item/angel_dust.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Street product (PCP powder): off-white crystalline powder in an opened folded paper bindle.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "flakka_gravel",
+  "name": "flakka_gravel",
+  "out": [
+   "art/drafts/item/flakka_gravel.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Street product (flakka): small white-pink crystal chunks like aquarium gravel, the real 'gravel' look.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "black_tar",
+  "name": "black_tar",
+  "out": [
+   "art/drafts/item/black_tar.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Street product (heroin): sticky glossy black-brown tar lump on a square of foil.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "two_cb_pills",
+  "name": "two_cb_pills",
+  "out": [
+   "art/drafts/item/two_cb_pills.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Street product (2C-B): pink pressed tablets, as approved ('2C-B Pills (pink)'). Three tablets, centre score line.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "oxycodone",
+  "name": "oxycodone",
+  "out": [
+   "art/drafts/item/oxycodone.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Prescription: amber pharmacy vial with a white child-proof cap and a white label, the real look of dispensed oxycodone.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "perc_30",
+  "name": "perc_30",
+  "out": [
+   "art/drafts/item/perc_30.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Prescription / counterfeit press: light-blue round 30 mg tablets, the real 'M 30' look hinted by a dark imprint.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "valium",
+  "name": "valium",
+  "out": [
+   "art/drafts/item/valium.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Prescription (diazepam): round yellow 5 mg tablets with the real V-shaped cut-out.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "xanax",
+  "name": "xanax",
+  "out": [
+   "art/drafts/item/xanax.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Prescription (alprazolam 2 mg): the white four-segment scored 'bar'.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "steroids",
+  "name": "steroids",
+  "out": [
+   "art/drafts/item/steroids.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Prescription: injectable steroid vial (no PsychonautWiki page): glass vial, aluminium crimp cap, grey stopper, amber oil, white label.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "shade_oil",
+  "name": "shade_oil",
+  "out": [
+   "art/drafts/item/shade_oil.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Heroin-chain intermediate: the OS corked flask holding a near-black brown oil.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "angel_wash",
+  "name": "angel_wash",
+  "out": [
+   "art/drafts/item/angel_wash.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "PCP-chain intermediate: screw-cap glass vial with a yellowish solvent wash (real liquid PCP is yellow-tinted).",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "bitter_ink",
+  "name": "bitter_ink",
+  "out": [
+   "art/drafts/item/bitter_ink.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "25B-chain intermediate: squat square ink bottle with a black cap and blue-black ink.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "glassmelt_base",
+  "name": "glassmelt_base",
+  "out": [
+   "art/drafts/item/glassmelt_base.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Meth-chain intermediate: Erlenmeyer flask of cloudy milky-blue base.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "fizz_grit",
+  "name": "fizz_grit",
+  "out": [
+   "art/drafts/item/fizz_grit.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Flakka-chain intermediate: coarse sugary grit heap with pink-violet fizz specks.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "rose_dust",
+  "name": "rose_dust",
+  "out": [
+   "art/drafts/item/rose_dust.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "2C-B-chain intermediate: rose-pink powder heap with one rose petal on top.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "pill_binder",
+  "name": "pill_binder",
+  "out": [
+   "art/drafts/item/pill_binder.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Street-press material: pale lilac-grey pressed binder brick with powder on its faces.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "joint",
+  "name": "joint",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/joint.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/joint.png"
+  ],
+  "note": "Owner redo: real cone joint. Off-white paper cone widening from the narrow mouth end, cardboard crutch (roll end visible) at the mouth, twisted paper tip at the wide end, crumple creases. Contrasts with the straight cigarette.",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "joint",
+  "name": "joint_using",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/joint_using.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/item/joint_using.png"
+  ],
+  "note": "Lit variant of the cone joint: twist burnt off, glowing ember ring and grey ash at the wide end, faint 1 px smoke wisp.",
+  "variant": "using",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "peyote_joint",
+  "name": "peyote_joint",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/peyote_joint.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/item/peyote_joint.png"
+  ],
+  "note": "Joint-family redo: same cone as joint, rolled in unbleached tan paper with blue-green peyote flecks showing through, so it is not mistaken for the cannabis joint.",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "peyote_joint",
+  "name": "peyote_joint_using",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/peyote_joint_using.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/item/peyote_joint_using.png"
+  ],
+  "note": "Lit variant of the peyote joint: ember, ash and smoke wisp.",
+  "variant": "using",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "wet_joint",
+  "name": "wet_joint",
+  "out": [
+   "art/drafts/item/wet_joint.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Owner redo: the cone joint dipped in Angel Wash. The middle and wide part of the paper carry a translucent brown wet stain with a gloss highlight.",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "blotter_sheet",
+  "name": "blotter_sheet",
+  "out": [
+   "art/drafts/item/blotter_sheet.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "New sheet item: blank perforated blotter paper, 4x4 tabs with 1 px perforations. Same image as stage 1.",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "blotter_sheet",
+  "name": "blotter_sheet_stage1",
+  "out": [
+   "art/drafts/item/blotter_sheet_stage1.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 1: 16 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage1",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "blotter_sheet",
+  "name": "blotter_sheet_stage2",
+  "out": [
+   "art/drafts/item/blotter_sheet_stage2.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 2: 12 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage2",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "blotter_sheet",
+  "name": "blotter_sheet_stage3",
+  "out": [
+   "art/drafts/item/blotter_sheet_stage3.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 3: 8 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage3",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "blotter_sheet",
+  "name": "blotter_sheet_stage4",
+  "out": [
+   "art/drafts/item/blotter_sheet_stage4.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 4: 4 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage4",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "New sheet item: LSD sheet: one colourful mandala printed across all 16 tabs, 4x4 tabs with 1 px perforations. Same image as stage 1.",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_stage1",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_stage1.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 1: 16 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage1",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_stage2",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_stage2.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 2: 12 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage2",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_stage3",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_stage3.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 3: 8 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage3",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_stage4",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_stage4.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 4: 4 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage4",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "New sheet item: Orange Sunshine sheet: one orange sun across all 16 tabs, 4x4 tabs with 1 px perforations. Same image as stage 1.",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_stage1",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_stage1.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 1: 16 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage1",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_stage2",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_stage2.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 2: 12 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage2",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_stage3",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_stage3.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 3: 8 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage3",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_stage4",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_stage4.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 4: 4 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage4",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "New sheet item: 25B-NBOMe sheet: green and black spiral across all 16 tabs, 4x4 tabs with 1 px perforations. Same image as stage 1.",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_stage1",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_stage1.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 1: 16 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage1",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_stage2",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_stage2.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 2: 12 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage2",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_stage3",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_stage3.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 3: 8 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage3",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_stage4",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_stage4.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Depletion stage 4: 4 tabs left, torn tabs missing with ragged perforation edges.",
+  "variant": "stage4",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "blotter",
+  "name": "blotter",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/blotter.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/blotter.png"
+  ],
+  "note": "Owner redo: one square tab torn from its sheet, slightly turned, showing a fragment of the sheet artwork with ragged perforation edges. Matches blotter_sheet.",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "lsd_blotter",
+  "name": "lsd_blotter",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/lsd_blotter.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/lsd_blotter.png"
+  ],
+  "note": "Owner redo: one square tab torn from its sheet, slightly turned, showing a fragment of the sheet artwork with ragged perforation edges. Matches lsd_blotter_sheet (tab next to the mandala centre).",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "orangesunshine_blotter",
+  "name": "orangesunshine_blotter",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/orangesunshine_blotter.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/orangesunshine_blotter.png"
+  ],
+  "note": "Owner redo: one square tab torn from its sheet, slightly turned, showing a fragment of the sheet artwork with ragged perforation edges. Matches orangesunshine_blotter_sheet (sun edge and rays).",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "nbome_blotter",
+  "name": "nbome_blotter",
+  "out": [
+   "art/drafts/item/nbome_blotter.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Owner redo: one square tab torn from its sheet, slightly turned, showing a fragment of the sheet artwork with ragged perforation edges. Matches nbome_blotter_sheet (spiral arms).",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
+ },
+ {
+  "id": "lsa_blotter",
+  "name": "lsa_blotter",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/lsa_blotter.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/item/lsa_blotter.png"
+  ],
+  "note": "Consistency with the new tabs: the Psychedelicraft LSA diamond redrawn as one torn tab with a morning-glory print (blue trumpet flower, white throat).",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
  },
  {
   "id": "rolling_paper",
@@ -648,228 +1268,42 @@
    "origin/1.16.5",
    "src/main/resources/assets/orangesunshine/textures/item/rolling_paper.png"
   ],
-  "note": "Was a grey checker sheet. Now a real booklet of rolling papers: brown card cover with a white leaf sticking out.",
-  "variant": null
+  "note": "Owner redo: thin kraft-brown booklet, turned slightly, 1 px card edge, small cream label, one white leaf pulled half out of the top slot.",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
  },
  {
-  "id": "psych_dust",
-  "name": "psych_dust",
+  "id": "rig",
+  "name": "empty_rig",
   "out": [
-   "art/drafts/item/psych_dust.png"
+   "common/src/main/resources/assets/orangesunshine/textures/item/empty_rig.png"
   ],
-  "source": "new",
-  "before": null,
-  "note": "Shared material from psych ore: violet heap in the OS psych-ore purple with pink-white glitter.",
-  "variant": null
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/empty_rig.png"
+  ],
+  "note": "Owner redo: a real mini dab rig. Small flat-based glass bubbler, straight neck with the mouthpiece bent away at the top, side joint with a quartz banger (open bucket) on the left.",
+  "variant": "empty",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
  },
  {
-  "id": "sunshine_spirit",
-  "name": "sunshine_spirit",
+  "id": "rig",
+  "name": "filled_rig",
   "out": [
-   "art/drafts/item/sunshine_spirit.png"
+   "common/src/main/resources/assets/orangesunshine/textures/item/filled_rig.png"
   ],
-  "source": "new",
-  "before": null,
-  "note": "Shared material from the distillery: tall corked spirit bottle, pale gold distillate, plain paper label with an orange sun mark (OS identity).",
-  "variant": null
- },
- {
-  "id": "rift_salt",
-  "name": "rift_salt",
-  "out": [
-   "art/drafts/item/rift_salt.png"
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/filled_rig.png"
   ],
-  "source": "new",
-  "before": null,
-  "note": "Rare reality-rift drop: cluster of cubic salt crystals with a violet-teal rift sheen on the facets.",
-  "variant": null
- },
- {
-  "id": "crystal_meth",
-  "name": "crystal_meth",
-  "out": [
-   "art/drafts/item/crystal_meth.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Street product (meth): colourless glass-like shards with a faint blue cast, hard facet light and glints, as the real product looks.",
-  "variant": null
- },
- {
-  "id": "fentanyl_powder",
-  "name": "fentanyl_powder",
-  "out": [
-   "art/drafts/item/fentanyl_powder.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Street product (fentanyl): off-white powder in a small clear zip baggie, as it is sold. Baggie keeps it apart from the cocaine heap.",
-  "variant": null
- },
- {
-  "id": "wet_joint",
-  "name": "wet_joint",
-  "out": [
-   "art/drafts/item/wet_joint.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Street product (PCP): the refined joint dipped in Angel Wash, paper stained brown-amber with a wet sheen and a drip.",
-  "variant": null
- },
- {
-  "id": "angel_dust",
-  "name": "angel_dust",
-  "out": [
-   "art/drafts/item/angel_dust.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Street product (PCP powder): off-white crystalline powder in an opened folded paper bindle.",
-  "variant": null
- },
- {
-  "id": "nbome_blotter",
-  "name": "nbome_blotter",
-  "out": [
-   "art/drafts/item/nbome_blotter.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Street product (25B-NBOMe, provisional id): blotter sheet like lsd_blotter but a dark print (black / acid-green stripes) so it is not mistaken for LSD.",
-  "variant": null
- },
- {
-  "id": "flakka_gravel",
-  "name": "flakka_gravel",
-  "out": [
-   "art/drafts/item/flakka_gravel.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Street product (flakka): small white-pink crystal chunks like aquarium gravel, the real 'gravel' look.",
-  "variant": null
- },
- {
-  "id": "black_tar",
-  "name": "black_tar",
-  "out": [
-   "art/drafts/item/black_tar.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Street product (heroin): sticky glossy black-brown tar lump on a square of foil.",
-  "variant": null
- },
- {
-  "id": "two_cb_pills",
-  "name": "two_cb_pills",
-  "out": [
-   "art/drafts/item/two_cb_pills.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Street product (2C-B): pink pressed tablets, as approved ('2C-B Pills (pink)'). Three tablets, centre score line.",
-  "variant": null
- },
- {
-  "id": "oxycodone",
-  "name": "oxycodone",
-  "out": [
-   "art/drafts/item/oxycodone.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Prescription: amber pharmacy vial with a white child-proof cap and a white label, the real look of dispensed oxycodone.",
-  "variant": null
- },
- {
-  "id": "perc_30",
-  "name": "perc_30",
-  "out": [
-   "art/drafts/item/perc_30.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Prescription / counterfeit press: light-blue round 30 mg tablets, the real 'M 30' look hinted by a dark imprint.",
-  "variant": null
- },
- {
-  "id": "valium",
-  "name": "valium",
-  "out": [
-   "art/drafts/item/valium.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Prescription (diazepam): round yellow 5 mg tablets with the real V-shaped cut-out.",
-  "variant": null
- },
- {
-  "id": "xanax",
-  "name": "xanax",
-  "out": [
-   "art/drafts/item/xanax.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Prescription (alprazolam 2 mg): the white four-segment scored 'bar'.",
-  "variant": null
- },
- {
-  "id": "steroids",
-  "name": "steroids",
-  "out": [
-   "art/drafts/item/steroids.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Prescription: injectable steroid vial (no PsychonautWiki page): glass vial, aluminium crimp cap, grey stopper, amber oil, white label.",
-  "variant": null
- },
- {
-  "id": "shade_oil",
-  "name": "shade_oil",
-  "out": [
-   "art/drafts/item/shade_oil.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Heroin-chain intermediate: the OS corked flask holding a near-black brown oil.",
-  "variant": null
- },
- {
-  "id": "angel_wash",
-  "name": "angel_wash",
-  "out": [
-   "art/drafts/item/angel_wash.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "PCP-chain intermediate: screw-cap glass vial with a yellowish solvent wash (real liquid PCP is yellow-tinted).",
-  "variant": null
- },
- {
-  "id": "bitter_ink",
-  "name": "bitter_ink",
-  "out": [
-   "art/drafts/item/bitter_ink.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "25B-chain intermediate: squat square ink bottle with a black cap and blue-black ink.",
-  "variant": null
- },
- {
-  "id": "glassmelt_base",
-  "name": "glassmelt_base",
-  "out": [
-   "art/drafts/item/glassmelt_base.png"
-  ],
-  "source": "new",
-  "before": null,
-  "note": "Meth-chain intermediate: Erlenmeyer flask of cloudy milky-blue base.",
-  "variant": null
+  "note": "Filled variant of the redone rig: water in the bubbler.",
+  "variant": "filled",
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
  },
  {
   "id": "shard_slurry",
@@ -879,8 +1313,10 @@
   ],
   "source": "new",
   "before": null,
-  "note": "Meth-chain intermediate: shallow glass crystallising dish with wet clear shards settling in liquid.",
-  "variant": null
+  "note": "Owner redo: lab beaker with a pouring spout and graduation marks, cloudy liquid and clear shards settled at the bottom.",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
  },
  {
   "id": "void_paste",
@@ -890,40 +1326,54 @@
   ],
   "source": "new",
   "before": null,
-  "note": "Fentanyl-chain intermediate: small open glass jar of dark violet-black paste with a rift-purple sheen.",
-  "variant": null
+  "note": "Owner redo: small open steel tin seen from above with a glossy violet-black paste surface, a rift-purple swirl and a smear on the rim.",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
  },
  {
-  "id": "fizz_grit",
-  "name": "fizz_grit",
+  "id": "fentanyl_powder",
+  "name": "fentanyl_powder",
   "out": [
-   "art/drafts/item/fizz_grit.png"
+   "art/drafts/item/fentanyl_powder.png"
   ],
   "source": "new",
   "before": null,
-  "note": "Flakka-chain intermediate: coarse sugary grit heap with pink-violet fizz specks.",
-  "variant": null
+  "note": "Owner redo: small zip baggie turned slightly: red zip track and white seal strip, clear plastic with a sheen line, a shaded mound of off-white powder with crystal glints and a creased corner.",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
  },
  {
-  "id": "rose_dust",
-  "name": "rose_dust",
+  "id": "coca_mulch",
+  "name": "coca_mulch",
   "out": [
-   "art/drafts/item/rose_dust.png"
+   "common/src/main/resources/assets/orangesunshine/textures/item/coca_mulch.png"
   ],
-  "source": "new",
-  "before": null,
-  "note": "2C-B-chain intermediate: rose-pink powder heap with one rose petal on top.",
-  "variant": null
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/coca_mulch.png"
+  ],
+  "note": "Owner redo: heap of chopped coca leaf pieces, each chip with its own lit side and midrib, fresh and olive greens mixed, ragged outline.",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
  },
  {
-  "id": "pill_binder",
-  "name": "pill_binder",
+  "id": "tobacco_seeds",
+  "name": "tobacco_seeds",
   "out": [
-   "art/drafts/item/pill_binder.png"
+   "common/src/main/resources/assets/orangesunshine/textures/item/tobacco_seeds.png"
   ],
-  "source": "new",
-  "before": null,
-  "note": "Street-press material: pale lilac-grey pressed binder brick with powder on its faces.",
-  "variant": null
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/tobacco_seeds.png"
+  ],
+  "note": "Owner redo: a dried tobacco seed capsule, split at the tip, with olive sepals, and a small heap of dust-fine brown seeds in front of it (real tobacco seed is that small).",
+  "variant": null,
+  "batch": "1b",
+  "status": "awaiting owner review (batch 1b redo)"
  }
 ]

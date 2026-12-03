@@ -333,12 +333,12 @@ def build_model():
     sleeve_faces = {"north": sleeve, "south": sleeve, "east": sleeve, "west": sleeve,
                     "up": s(P["coat"]), "down": cuff}
     fist_faces = lambda k: {f: fist(k and f == "north") for f in ("north", "south", "east", "west", "up", "down")}  # noqa: E731
-    right_arm = Bone("right_arm", [6, 22, 0], [10, 0, 0], [
+    right_arm = Bone("right_arm", [6, 22, 0], [10, 0, 12], [
         Cube("right_upper", [4, 15, -2], [8, 24, 2], sleeve_faces),
-        Bone("right_forearm", [6, 16, 0], [130, 20, 0], [
+        Bone("right_forearm", [6, 16, 0], [116, -24, 0], [
             Cube("right_lower", [4, 10, -2], [8, 16, 2], sleeve_faces, share="left_lower"),
             Cube("right_hand", [4.25, 6.5, -1.75], [7.75, 10, 1.75], fist_faces(True)),
-            Bone("right_thumb", [6, 8.5, -1.75], [-140, 0, 0], [
+            Bone("right_thumb", [6, 8.5, -1.75], [-126, 0, 0], [
                 Cube("thumb", [5, 8.0, -2.75], [7, 12.0, -0.75],
                      {f: solid(P["skin_l"]) for f in ("north", "south", "east", "west", "up")}, skip=("down",)),
             ]),

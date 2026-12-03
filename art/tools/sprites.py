@@ -12,6 +12,7 @@ Registry entry fields:
   source   "refined original" | "redrawn" | "new"
   before   (git ref, path) of the old texture for the before/after sheet
   note     what changed
+  batch    review round that last changed the sprite ("1", "1b")
 """
 from __future__ import annotations
 
@@ -29,10 +30,10 @@ def C(h):
     return hex2rgb(h) + (255,)
 
 
-def sprite(id, out, source, before=None, note="", variant=None):
+def sprite(id, out, source, before=None, note="", variant=None, batch="1"):
     def deco(fn):
         REGISTRY.append(dict(id=id, out=out, source=source, before=before, note=note,
-                             variant=variant, fn=fn, name=fn.__name__))
+                             variant=variant, batch=batch, fn=fn, name=fn.__name__))
         return fn
     return deco
 
@@ -278,67 +279,6 @@ def lsd_bottle():
     return flask(LSD, level=8)
 
 
-def blotter_sheet(print_fn, paper=W1, perf=None, edge=None, L=6.5, tab=6.5 / 3, cx=8.0, cy=1.0, k=1):
-    """Perforated blotter sheet (OS diamond silhouette, 3x3 tabs).
-    Perforation = 1 px line where the tab index changes towards the
-    bottom-right neighbour."""
-    perf = perf or C("#c6c6ce")
-    edge = edge or C("#9a9aa8")
-    s = iso_sheet(print_fn, L=L, cx=cx, cy=cy, k=k, thick=edge)
-    cell = {}
-    for y in range(16):
-        for x in range(16):
-            u, v = sheet_uv(x, y, cx, cy, k)
-            if 0 <= u < L and 0 <= v < L:
-                cell[(x, y)] = (int(u // tab), int(v // tab))
-    for (x, y), c in cell.items():
-        nb = [cell.get((x + 1, y)), cell.get((x, y + 1))]
-        if any(n is not None and n != c for n in nb):
-            col = s.get(x, y)
-            s.put(x, y, perf if col == paper else shift(col, -0.2))
-    # top-left edges catch the light
-    for (x, y) in list(cell):
-        if (x - 1, y) not in cell or (x, y - 1) not in cell:
-            if (x + 1, y) in cell and (x, y + 1) in cell:
-                s.put(x, y, shift(s.get(x, y), 0.25))
-    s.outline(fixed=C("#5a595a"))
-    return s
-
-
-@sprite("blotter", [TEX + "blotter.png"], "refined original", l16("blotter"),
-        "Blank blotter sheet kept as a flat diamond sheet. Now a clean diamond (sheet turned 45 degrees, taller than the old 2:1 one so the print reads at 1x) with perforated "
-        "tabs and paper thickness on the front edges.")
-def blotter():
-    return blotter_sheet(lambda u, v: W1)
-
-
-@sprite("lsd_blotter", [TEX + "lsd_blotter.png"], "refined original", l16("lsd_blotter"),
-        "Keeps the original blue / yellow / red / green print, redrawn as a centred print across "
-        "perforated tabs.")
-def lsd_blotter():
-    cols = [C("#ffd906"), C("#ca2e11"), C("#4a933c"), C("#3051bb")]
-
-    def pr(u, v):
-        r = math.hypot(u - 3.25, v - 3.25)
-        return cols[min(3, int(r / 1.0))]
-    return blotter_sheet(pr)
-
-
-@sprite("orangesunshine_blotter", [TEX + "orangesunshine_blotter.png"], "refined original",
-        l16("orangesunshine_blotter"),
-        "Orange sheet kept. Printed sun in the middle (yellow disc, orange rays) over perforated tabs.")
-def orangesunshine_blotter():
-    def pr(u, v):
-        r = math.hypot(u - 3.25, v - 3.25)
-        ang = math.atan2(v - 3.25, u - 3.25)
-        if r < 1.5:
-            return C("#ffd906")
-        if r < 2.9 and math.cos(ang * 4) > 0.0:
-            return C("#ee9f01")
-        return C("#f47204")
-    return blotter_sheet(pr)
-
-
 # ======================================================================
 #  Cannabis
 # ======================================================================
@@ -449,46 +389,6 @@ def weed_seeds():
     return s
 
 
-def joint_shape(paper, tip, lit=False):
-    s = Sprite()
-
-    def col(t, d):
-        if t < 0.2:
-            return tip[1] if d > 0.2 else tip[0]
-        if t > 0.93:
-            return paper[2]
-        c = paper[1] if d > 0.25 else paper[0]
-        return c
-
-    stick(s, (2.2, 13.8), (13.4, 2.6), lambda t: 1.9 + 1.2 * t, col)
-    # herb showing through the paper
-    for (x, y) in ((7, 8), (9, 6), (10, 6), (8, 8)):
-        if s.get(x, y) is not None:
-            s.put(x, y, paper[3])
-    s.put(13, 2, paper[2]); s.put(14, 1, paper[2])           # twisted end
-    if lit:
-        for (x, y), c in (((12, 3), C("#ca2e11")), ((13, 3), C("#f47204")), ((12, 2), C("#f47204")),
-                          ((13, 2), C("#ffd906")), ((14, 1), C("#9a9aa8")), ((12, 4), C("#868686"))):
-            s.put(x, y, c)
-    s.outline(fixed=C("#44413f"))
-    return s
-
-
-JOINT_PAPER = [W1, C("#c6c6ce"), C("#b5b5b2"), C("#8aaf36")]
-CRUTCH = [C("#d2b492"), C("#b4905a")]
-
-
-@sprite("joint", [TEX + "joint.png"], "refined original", l16("joint"),
-        "Same diagonal joint. Now a cone with a tan crutch at the mouth end, white paper with "
-        "green herb showing through, and a twisted tip.")
-def joint():
-    return joint_shape(JOINT_PAPER, CRUTCH)
-
-
-@sprite("joint", [TEX + "joint_using.png"], "refined original", base("joint_using"),
-        "Lit variant of joint: ember and ash at the twisted end.", variant="using")
-def joint_using():
-    return joint_shape(JOINT_PAPER, CRUTCH, lit=True)
 
 
 @sprite("weed_extract", [TEX + "weed_extract.png"], "redrawn", l16("weed_extract"),
@@ -612,53 +512,6 @@ def filled_bong():
     return bong(True)
 
 
-RIG = [
-    "................",
-    "...lgs..........",
-    "....lgs.........",
-    ".....lg.........",
-    ".....lg.........",
-    ".....lg.........",
-    ".....lg.........",
-    "....lggs........",
-    "...lggggs.......",
-    "..lggggggs.qqq..",
-    "..lggggggsgsqq..",
-    "..lgggggggs.Qq..",
-    "...lggggss......",
-    "....lssss.......",
-    "................",
-    "................",
-]
-
-
-def rig(water):
-    s = Sprite()
-    s.grid(RIG, {"l": GLASS["l"], "g": GLASS["b"], "s": GLASS["s"], "q": W1, "Q": W0})
-    if water:
-        for y in range(10, 14):
-            for x in range(2, 11):
-                c = s.get(x, y)
-                if c is not None and c != GLASS["l"]:
-                    s.put(x, y, C("#3f7fd0") if y == 10 else C("#3051bb") if c == GLASS["s"] else C("#5d8fde"))
-    s.put(4, 9, W0); s.put(3, 10, W0)
-    s.outline(fixed=GLASS["o"])
-    return s
-
-
-@sprite("rig", [TEX + "empty_rig.png"], "redrawn", l16("empty_rig"),
-        "Was a flat gravy-boat shape. Now a real mini dab rig: egg chamber, bent neck and "
-        "mouthpiece, side joint with a quartz banger.", variant="empty")
-def empty_rig():
-    return rig(False)
-
-
-@sprite("rig", [TEX + "filled_rig.png"], "redrawn", l16("filled_rig"),
-        "Filled variant of the redrawn rig: water in the chamber.", variant="filled")
-def filled_rig():
-    return rig(True)
-
-
 @sprite("smoking_pipe", [TEX + "smoking_pipe.png"], "refined original", l16("smoking_pipe"),
         "Same briar pipe. Bowl with charred rim, wood grain, lit top-left, black vulcanite stem.")
 def smoking_pipe():
@@ -779,18 +632,6 @@ def coca_seeds():
     return s
 
 
-@sprite("coca_mulch", [TEX + "coca_mulch.png"], "refined original", l16("coca_mulch"),
-        "Same green heap, now chopped leaf pieces with visible fragments instead of noise.")
-def coca_mulch():
-    s = pile([C("#21440e"), C("#4a6f40"), C("#659440"), C("#8aaf36"), C("#baec29")],
-             width=13, height=8, grain=0.09, seed=5)
-    for (x, y) in ((5, 9), (8, 7), (10, 10), (6, 12), (9, 11), (4, 11)):
-        s.put(x, y, C("#304f12"))
-    for (x, y) in ((6, 8), (9, 9), (11, 12)):
-        s.put(x, y, C("#d0e571"))
-    return s
-
-
 COKE = [C("#737373"), C("#b5b5b2"), C("#cdcdcd"), C("#efebea"), W0]
 
 
@@ -880,17 +721,6 @@ def tobacco():
 def dried_tobacco():
     return broad_leaf([C("#402810"), C("#805c36"), C("#a47518"), C("#c18714")], C("#d2b492"),
                       C("#d89410"), C("#2c1b09"))
-
-
-@sprite("tobacco_seeds", [TEX + "tobacco_seeds.png"], "refined original", l16("tobacco_seeds"),
-        "Scattered dots kept but gathered into a small heap of tiny brown seeds (real tobacco "
-        "seed is dust-fine).")
-def tobacco_seeds():
-    s = pile([C("#2c1b09"), C("#402810"), C("#563f28"), C("#805c36"), C("#b98a5a")], width=11,
-             height=5, grain=0.12, seed=3)
-    for (x, y) in ((2, 13), (13, 12), (12, 14), (3, 11)):
-        s.put(x, y, C("#563f28"))
-    return s
 
 
 def cig(lit=False):
@@ -1137,33 +967,6 @@ def mdma():
     return s
 
 
-@sprite("rolling_paper", [TEX + "rolling_paper.png"], "redrawn", l16("rolling_paper"),
-        "Was a grey checker sheet. Now a real booklet of rolling papers: brown card cover with a "
-        "white leaf sticking out.")
-def rolling_paper():
-    s = Sprite()
-    leg = {"W": W0, "w": W1, "g": GR[5], "a": C("#b98a5a"), "b": C("#9e7143"), "c": C("#805c36"),
-           "d": C("#563f28"), "o": C("#ee9f01"), "O": C("#c18714")}
-    s.grid([
-        "................",
-        "................",
-        "................",
-        "....WWWWWW......",
-        "...WWwwwwwww....",
-        "..wwwwwwwwwwg...",
-        "..ggggggggggg...",
-        ".aaaaaaaaaaaab..",
-        ".bccccccccccdd..",
-        ".bcooOccccccdd..",
-        ".bcOOOccccccdd..",
-        ".bccccccccccdd..",
-        ".ddddddddddddd..",
-        "................",
-    ], leg)
-    s.outline(fixed=C("#2c1b09"))
-    return s
-
-
 # ======================================================================
 #  NEW (approved synthetic chains, not registered yet) -> art/drafts/item
 # ======================================================================
@@ -1265,46 +1068,6 @@ def crystal_meth():
     return s
 
 
-def baggie(content, zip_col=C("#ca2e11")):
-    """Small clear zip bag lying flat, `content` = [outline, dark, mid, light, highlight]."""
-    s = Sprite()
-    bag, bag_l = C("#c6c6ce"), W1
-    s.rect(4, 2, 11, 13, bag)
-    s.hline(4, 11, 2, zip_col); s.hline(4, 11, 3, W1)
-    s.vline(4, 4, 13, bag_l)
-    for (x, y) in ((9, 5), (10, 6), (8, 5), (6, 7)):
-        s.put(x, y, W0)
-    for y in range(8, 14):
-        for x in range(5, 11):
-            if y >= 9 + abs(x - 7.5) * 0.6 or y >= 12:
-                c = content[3] if x < 7 else content[2]
-                if y == 13 or x == 10:
-                    c = content[1]
-                s.put(x, y, c)
-    s.put(7, 9, content[4]); s.put(6, 10, content[4])
-    s.outline(fixed=C("#5a595a"))
-    return s
-
-
-@sprite("fentanyl_powder", [DRAFT + "fentanyl_powder.png"], "new",
-        note="Street product (fentanyl): off-white powder in a small clear zip baggie, as it is "
-             "sold. Baggie keeps it apart from the cocaine heap.")
-def fentanyl_powder():
-    return baggie([C("#776958"), C("#b5b5b2"), C("#dfcfc7"), C("#efebea"), W0])
-
-
-@sprite("wet_joint", [DRAFT + "wet_joint.png"], "new",
-        note="Street product (PCP): the refined joint dipped in Angel Wash, paper stained "
-             "brown-amber with a wet sheen and a drip.")
-def wet_joint():
-    paper = [C("#d2b492"), C("#b4905a"), C("#9e7143"), C("#805c36")]
-    s = joint_shape(paper, CRUTCH)
-    for (x, y) in ((9, 5), (8, 6), (6, 8)):
-        s.put(x, y, C("#f7efd4"))
-    s.put(10, 8, C("#c18714")); s.put(10, 9, C("#a47518"))
-    return s
-
-
 @sprite("angel_dust", [DRAFT + "angel_dust.png"], "new",
         note="Street product (PCP powder): off-white crystalline powder in an opened folded "
              "paper bindle.")
@@ -1318,16 +1081,6 @@ def angel_dust():
             s.put(x, y, heap.get(x, y))
     s.outline(fixed=C("#5a595a"))
     return s
-
-
-@sprite("nbome_blotter", [DRAFT + "nbome_blotter.png"], "new",
-        note="Street product (25B-NBOMe, provisional id): blotter sheet like lsd_blotter but a "
-             "dark print (black / acid-green stripes) so it is not mistaken for LSD.")
-def nbome_blotter():
-    def pr(u, v):
-        r = math.hypot(u - 3.25, v - 3.25)
-        return C("#ffd906") if r < 0.9 else C("#1bc35d") if r < 2.1 else K2
-    return blotter_sheet(pr)
 
 
 @sprite("flakka_gravel", [DRAFT + "flakka_gravel.png"], "new",
@@ -1567,60 +1320,6 @@ def glassmelt_base():
     return s
 
 
-@sprite("shard_slurry", [DRAFT + "shard_slurry.png"], "new",
-        note="Meth-chain intermediate: shallow glass crystallising dish with wet clear shards "
-             "settling in liquid.")
-def shard_slurry():
-    s = Sprite()
-    cx, cy = 8.0, 7.5
-    for y in range(16):
-        for x in range(16):
-            px, py = x + 0.5 - cx, y + 0.5 - cy
-            outer = (px / 7.0) ** 2 + (py / 3.3) ** 2 <= 1
-            inner = (px / 5.6) ** 2 + ((py - 0.3) / 2.3) ** 2 <= 1
-            wall = abs(px) < 7.0 and 0 <= py <= 3.6 and ((px / 7.0) ** 2 + ((py - 3.6) / 3.3) ** 2 <= 1 or py < 0.1)
-            if inner:
-                s.put(x, y, C("#a9c8ea") if py < 0.8 else C("#6797c7"))
-            elif outer:
-                s.put(x, y, GLASS["l"] if px < 0 and py < 0.5 else GLASS["b"])
-            elif wall:
-                s.put(x, y, GLASS["s"] if px > -5.5 else GLASS["b"])
-    for (x, y), c in (((5, 7), W0), ((6, 7), C("#efebea")), ((6, 8), C("#c3d9de")), ((9, 6), W0),
-                      ((10, 7), C("#efebea")), ((10, 6), C("#c3d9de")), ((8, 8), W0), ((11, 8), C("#c3d9de")),
-                      ((4, 8), C("#c3d9de"))):
-        s.put(x, y, c)
-    s.put(2, 6, W0)
-    s.outline(fixed=GLASS["o"])
-    return s
-
-
-@sprite("void_paste", [DRAFT + "void_paste.png"], "new",
-        note="Fentanyl-chain intermediate: small open glass jar of dark violet-black paste "
-             "with a rift-purple sheen.")
-def void_paste():
-    s = Sprite()
-    leg = {"l": GLASS["l"], "g": GLASS["b"], "s": GLASS["s"], "a": C("#6802c4"), "b": C("#360066"),
-           "c": C("#1d0036"), "d": C("#b009fb"), "W": W0}
-    s.grid([
-        "................",
-        "................",
-        "................",
-        "................",
-        "....lggggggs....",
-        "...lddaaaabbs...",
-        "...labbbbbccs...",
-        "...lWbbbbbccs...",
-        "...labbbbbccs...",
-        "...lbbbbbcccs...",
-        "...labbbbcccs...",
-        "...lbbbbcccss...",
-        "....sssssss.....",
-        "................",
-    ], leg)
-    s.outline(fixed=C("#27014a"))
-    return s
-
-
 @sprite("fizz_grit", [DRAFT + "fizz_grit.png"], "new",
         note="Flakka-chain intermediate: coarse sugary grit heap with pink-violet fizz specks.")
 def fizz_grit():
@@ -1668,4 +1367,574 @@ def pill_binder():
     for (x, y) in ((5, 4), (9, 5), (3, 9), (5, 11), (12, 8), (7, 4)):
         s.put(x, y, W0)
     s.outline(fixed=C("#4e487f"))
+    return s
+
+
+# ======================================================================
+#  BATCH 1b (owner redo round)
+# ======================================================================
+def quad(s, cx, cy, w, h, ang, art):
+    """Rectangle w x h centred at (cx, cy), turned by `ang` degrees
+    (negative = counter-clockwise). art(u, v) -> colour or None.
+    Returns {pixel: (u, v)} for the pixels that got a colour."""
+    a = math.radians(ang)
+    ca, sa = math.cos(a), math.sin(a)
+    got = {}
+    for y in range(16):
+        for x in range(16):
+            px, py = x + 0.5 - cx, y + 0.5 - cy
+            u = px * ca + py * sa + w / 2
+            v = -px * sa + py * ca + h / 2
+            if 0 <= u < w and 0 <= v < h:
+                c = art(u, v)
+                if c is not None:
+                    s.put(x, y, c)
+                    got[(x, y)] = (u, v)
+    return got
+
+
+def under_edge(s, pts, colour):
+    """1 px paper/card thickness under the bottom and right edges of `pts`."""
+    for (x, y) in list(pts):
+        for (dx, dy) in ((0, 1), (1, 0), (1, 1)):
+            if (x + dx, y + dy) not in pts and s.get(x + dx, y + dy) is None:
+                s.put(x + dx, y + dy, colour)
+
+
+# ---------------------------------------------------------------- joints
+PAPER = dict(hi=W0, lit=C("#f7efd4"), mid=C("#efebea"), sh=C("#dfcfc7"), dk=C("#d5c5b1"),
+             crease=C("#d5c5b1"))
+HEMP = dict(hi=C("#f7efd4"), lit=C("#dfcfc7"), mid=C("#d5c5b1"), sh=C("#d2b492"), dk=C("#b4905a"),
+            crease=C("#b4905a"))
+CARD = dict(lit=C("#d2b492"), sh=C("#b4905a"), end=C("#805c36"), hole=C("#563f28"))
+J0, J1 = (1.7, 14.3), (14.4, 1.6)          # mouth end (bottom-left) -> twisted tip (top-right)
+T_CRUTCH, T_WIDE, T_CLOSE = 0.13, 0.78, 0.86
+
+
+def joint_width(t, lit=False):
+    if t < T_CRUTCH:
+        return 2.3
+    if t < T_WIDE:
+        return 2.3 + 2.2 * ((t - T_CRUTCH) / (T_WIDE - T_CRUTCH)) ** 0.9
+    if lit:
+        return 4.5 - 6.0 * (t - T_WIDE) if t < 0.9 else 0
+    if t < T_CLOSE:
+        return 4.5 - (4.5 - 1.3) * (t - T_WIDE) / (T_CLOSE - T_WIDE)
+    return 1.15
+
+
+def joint_cone(paper=PAPER, lit=False, stain=None, flecks=None):
+    """Hand-rolled cone joint: crutch at the narrow mouth end, paper cone
+    widening towards the far end, twisted paper tip (or ember when lit)."""
+    s = Sprite()
+    L = math.hypot(J1[0] - J0[0], J1[1] - J0[1])
+    creases = (0.30, 0.47, 0.62)
+
+    def col(t, d):
+        if t < T_CRUTCH:
+            if t < 0.035:
+                return CARD["hole"] if abs(d) < 0.35 else CARD["end"]
+            return CARD["lit"] if d < 0.15 else CARD["sh"]
+        if lit and t >= T_WIDE - 0.02:
+            if t < T_WIDE + 0.035:
+                return C("#ffd906") if abs(d) < 0.3 else C("#f47204") if d < 0.5 else C("#ca2e11")
+            return C("#b5b5b2") if d < 0 else C("#9a9aa8")
+        if not lit and t >= T_CLOSE:
+            return paper["lit"] if int(t * L * 0.9) % 2 == 0 else paper["dk"]
+        for ck in creases:
+            if abs(t - ck) * L < 0.55 and d > -0.25:
+                return paper["crease"]
+            if abs(t - ck + 0.045) * L < 0.45 and d < -0.4:
+                return paper["hi"]
+        if d < -0.45:
+            return paper["lit"]
+        if d > 0.5:
+            return paper["sh"]
+        return paper["mid"]
+
+    stick(s, J0, J1, lambda t: joint_width(t, lit), col)
+    if stain:
+        for (x, y) in s.filled():
+            px, py = x + 0.5 - J0[0], y + 0.5 - J0[1]
+            t = (px * (J1[0] - J0[0]) + py * (J1[1] - J0[1])) / (L * L)
+            blob = math.sin(t * 17.0) * 0.06 + math.sin((x + 3 * y) * 0.9) * 0.03
+            if T_CRUTCH + 0.12 < t + blob < T_WIDE + 0.03:
+                c = s.get(x, y)
+                tone = stain["lit"] if c in (paper["hi"], paper["lit"]) else stain["sh"] if c in (paper["sh"], paper["dk"], paper["crease"]) else stain["mid"]
+                s.put(x, y, tone)
+        for (x, y) in stain.get("gloss", ()):
+            s.put(x, y, stain["gloss_c"])
+    if flecks:
+        for (x, y), c in flecks:
+            if s.get(x, y) is not None:
+                s.put(x, y, c)
+    s.outline(fixed=C("#3f3428"))
+    if lit:                                      # faint 1 px smoke wisp, not outlined
+        for (x, y) in ((14, 1), (14, 0), (15, 0)):
+            if s.get(x, y) is None:
+                s.put(x, y, C("#c6c6ce"))
+    return s
+
+
+JNOTE = ("Owner redo: real cone joint. Off-white paper cone widening from the narrow mouth end, "
+         "cardboard crutch (roll end visible) at the mouth, twisted paper tip at the wide end, "
+         "crumple creases. Contrasts with the straight cigarette.")
+
+
+@sprite("joint", [TEX + "joint.png"], "redrawn", l16("joint"), JNOTE, batch="1b")
+def joint():
+    return joint_cone()
+
+
+@sprite("joint", [TEX + "joint_using.png"], "redrawn", base("joint_using"),
+        "Lit variant of the cone joint: twist burnt off, glowing ember ring and grey ash at the "
+        "wide end, faint 1 px smoke wisp.", variant="using", batch="1b")
+def joint_using():
+    return joint_cone(lit=True)
+
+
+PEYOTE_FLECKS = [((6, 9), C("#829d8b")), ((8, 7), C("#5d7866")), ((9, 6), C("#829d8b")),
+                 ((10, 4), C("#5d7866")), ((7, 7), C("#829d8b"))]
+
+
+@sprite("peyote_joint", [TEX + "peyote_joint.png"], "redrawn", base("peyote_joint"),
+        "Joint-family redo: same cone as joint, rolled in unbleached tan paper with blue-green "
+        "peyote flecks showing through, so it is not mistaken for the cannabis joint.", batch="1b")
+def peyote_joint():
+    return joint_cone(HEMP, flecks=PEYOTE_FLECKS)
+
+
+@sprite("peyote_joint", [TEX + "peyote_joint_using.png"], "redrawn", base("peyote_joint_using"),
+        "Lit variant of the peyote joint: ember, ash and smoke wisp.", variant="using", batch="1b")
+def peyote_joint_using():
+    return joint_cone(HEMP, lit=True, flecks=PEYOTE_FLECKS)
+
+
+@sprite("wet_joint", [DRAFT + "wet_joint.png"], "new",
+        note="Owner redo: the cone joint dipped in Angel Wash. The middle and wide part of the "
+             "paper carry a translucent brown wet stain with a gloss highlight.", batch="1b")
+def wet_joint():
+    stain = dict(lit=C("#d2b492"), mid=C("#b4905a"), sh=C("#9e7143"), gloss_c=C("#f7efd4"),
+                 gloss=((8, 7), (10, 5)))
+    return joint_cone(stain=stain)
+
+
+# ---------------------------------------------------------------- blotter sheets and tabs
+def art_blank(x, y):
+    return C("#efebea")
+
+
+def art_lsd(x, y):
+    """Colourful mandala centred on the sheet."""
+    r = math.hypot(x - 7.5, y - 7.5)
+    th = math.atan2(y - 7.5, x - 7.5)
+    if r < 1.4:
+        return C("#ffd906")
+    if r < 2.6:
+        return C("#f47204") if math.cos(8 * th) > 0.3 else C("#ca2e11")
+    if r < 2.9 + 1.9 * (0.5 + 0.5 * math.cos(8 * th + math.pi / 8)):
+        return C("#4a933c") if r < 4.2 else C("#1bc35d")
+    if r < 6.3:
+        if abs(r - 5.6) < 0.45 and math.cos(16 * th) > 0.6:
+            return C("#ffd906")
+        return C("#3051bb")
+    return C("#6802c4") if (int(x) + int(y)) % 3 else C("#b103d4")
+
+
+def art_os(x, y):
+    """Orange sun across the sheet."""
+    r = math.hypot(x - 7.5, y - 7.5)
+    th = math.atan2(y - 7.5, x - 7.5)
+    if r < 2.2:
+        return C("#f7efd4") if (x < 7 and y < 7 and r > 1.2) else C("#ffd906")
+    if r < 3.4:
+        return C("#ffd906")
+    if r < 6.6 and math.cos(12 * th) > 0.25:
+        return C("#ee9f01")
+    return C("#f47204") if r < 7.6 else C("#aa4521")
+
+
+def art_nbome(x, y):
+    """Green and black two-arm spiral."""
+    r = math.hypot(x - 7.5, y - 7.5)
+    th = math.atan2(y - 7.5, x - 7.5)
+    if r < 1.2:
+        return C("#baec29")
+    ph = (th / (2 * math.pi) * 2 + r / 3.1) % 1.0
+    if ph < 0.42:
+        return C("#1bc35d") if r < 5 else C("#0ed145")
+    return K1 if r < 6 else K2
+
+
+def art_lsa(x, y):
+    """Morning glory flower print (LSA)."""
+    r = math.hypot(x - 7.5, y - 7.5)
+    th = math.atan2(y - 7.5, x - 7.5)
+    if r < 1.0:
+        return C("#ffd906")
+    if r < 2.2:
+        return W1
+    if r < 5.4:
+        return C("#b103d4") if math.cos(5 * th) > 0.93 else C("#5172d7")
+    return C("#4a933c")
+
+
+PERF_LINES = (3, 7, 11)
+
+
+def tab_of(c):
+    """Sheet pixel column/row -> tab index, or None on a perforation line."""
+    if c in PERF_LINES or c > 14:
+        return None
+    return c // 4
+
+
+def blotter_sheet_sprite(art, removed=()):
+    """15x15 sheet of 4x4 tabs (3 px tabs, 1 px perforations), one artwork
+    across the whole sheet. `removed` = torn-off tabs (i, j)."""
+    s = Sprite()
+    removed = set(removed)
+    for y in range(15):
+        for x in range(15):
+            ti, tj = tab_of(x), tab_of(y)
+            c = art(x + 0.5, y + 0.5)
+            if ti is not None and tj is not None:
+                if (ti, tj) in removed:
+                    continue
+                s.put(x, y, c)
+                continue
+            # perforation pixel: which tabs touch it
+            ii = [ti] if ti is not None else [x // 4, x // 4 + 1]
+            jj = [tj] if tj is not None else [y // 4, y // 4 + 1]
+            touching = [(i, j) for i in ii for j in jj if 0 <= i < 4 and 0 <= j < 4]
+            left = [t for t in touching if t not in removed]
+            if not left:
+                continue
+            if len(left) < len(touching):
+                if ti is None and tj is None:
+                    continue                                    # torn corner
+                if (x + y) % 2 == 0:
+                    s.put(x, y, shift(c, 0.25))                 # ragged paper fibre
+                continue
+            s.put(x, y, shift(c, -0.4) if (x + y) % 2 == 0 else shift(c, -0.15))
+    pts = set(s.filled())
+    under_edge(s, pts, C("#5a595a"))
+    return s
+
+
+TEAR_ORDER = [(3, 3), (2, 3), (3, 2), (1, 3),          # 16 -> 12
+              (0, 3), (2, 2), (3, 1), (3, 0),          # 12 -> 8
+              (1, 2), (0, 2), (2, 1), (2, 0)]          # 8 -> 4 (top-left 2x2 left)
+
+SHEETS = [("blotter_sheet", art_blank, "blank perforated blotter paper"),
+          ("lsd_blotter_sheet", art_lsd, "LSD sheet: one colourful mandala printed across all 16 tabs"),
+          ("orangesunshine_blotter_sheet", art_os, "Orange Sunshine sheet: one orange sun across all 16 tabs"),
+          ("nbome_blotter_sheet", art_nbome, "25B-NBOMe sheet: green and black spiral across all 16 tabs")]
+
+for _id, _art, _what in SHEETS:
+    def _full(a=_art):
+        return blotter_sheet_sprite(a)
+    _full.__name__ = _id
+    sprite(_id, [DRAFT + _id + ".png"], "new",
+           note=f"New sheet item: {_what}, 4x4 tabs with 1 px perforations. Same image as stage 1.",
+           batch="1b")(_full)
+    for _k, _left in enumerate((16, 12, 8, 4), start=1):
+        def _stage(a=_art, n=_left):
+            return blotter_sheet_sprite(a, TEAR_ORDER[:16 - n])
+        _stage.__name__ = f"{_id}_stage{_k}"
+        sprite(_id, [DRAFT + f"{_id}_stage{_k}.png"], "new",
+               note=f"Depletion stage {_k}: {_left} tabs left, torn tabs missing with ragged "
+                    "perforation edges.", variant=f"stage{_k}", batch="1b")(_stage)
+
+
+def blotter_tab(art, region, ang=-13, size=9.6):
+    """One tab torn from its sheet, magnified: a fragment of the sheet art,
+    turned slightly, ragged perforation fibres on the edges."""
+    s = Sprite()
+    x0, y0, rs = region
+
+    def a(u, v):
+        c = art(x0 + u / size * rs, y0 + v / size * rs)
+        edge = min(u, v, size - u, size - v)
+        if edge < 0.75 and int(u * 1.7 + v * 1.7) % 2 == 0:
+            return shift(c, 0.3)                       # torn perforation fibres
+        return c
+    pts = quad(s, 7.6, 7.2, size, size, ang, a)
+    under_edge(s, set(pts), C("#9a9aa8"))
+    s.outline(fixed=C("#44413f"))
+    return s
+
+
+TAB_NOTE = ("Owner redo: one square tab torn from its sheet, slightly turned, showing a fragment of "
+            "the sheet artwork with ragged perforation edges. Matches {sheet}.")
+
+
+@sprite("blotter", [TEX + "blotter.png"], "redrawn", l16("blotter"),
+        TAB_NOTE.format(sheet="blotter_sheet"), batch="1b")
+def blotter():
+    return blotter_tab(art_blank, (4, 4, 3))
+
+
+@sprite("lsd_blotter", [TEX + "lsd_blotter.png"], "redrawn", l16("lsd_blotter"),
+        TAB_NOTE.format(sheet="lsd_blotter_sheet (tab next to the mandala centre)"), batch="1b")
+def lsd_blotter():
+    return blotter_tab(art_lsd, (4.2, 4.2, 3.6))
+
+
+@sprite("orangesunshine_blotter", [TEX + "orangesunshine_blotter.png"], "redrawn",
+        l16("orangesunshine_blotter"),
+        TAB_NOTE.format(sheet="orangesunshine_blotter_sheet (sun edge and rays)"), batch="1b")
+def orangesunshine_blotter():
+    return blotter_tab(art_os, (3.6, 3.6, 4.0))
+
+
+@sprite("nbome_blotter", [DRAFT + "nbome_blotter.png"], "new",
+        note=TAB_NOTE.format(sheet="nbome_blotter_sheet (spiral arms)"), batch="1b")
+def nbome_blotter():
+    return blotter_tab(art_nbome, (6.0, 3.8, 4.2))
+
+
+@sprite("lsa_blotter", [TEX + "lsa_blotter.png"], "redrawn", base("lsa_blotter"),
+        "Consistency with the new tabs: the Psychedelicraft LSA diamond redrawn as one torn tab "
+        "with a morning-glory print (blue trumpet flower, white throat).", batch="1b")
+def lsa_blotter():
+    return blotter_tab(art_lsa, (4.0, 4.0, 4.4))
+
+
+# ---------------------------------------------------------------- weak sprites remade
+@sprite("rolling_paper", [TEX + "rolling_paper.png"], "redrawn", l16("rolling_paper"),
+        "Owner redo: thin kraft-brown booklet, turned slightly, 1 px card edge, small cream label, "
+        "one white leaf pulled half out of the top slot.", batch="1b")
+def rolling_paper():
+    s = Sprite()
+
+    def leaf(u, v):
+        if v < 1.0:
+            return C("#f7efd4")                         # gum line
+        return C("#dfcfc7") if u > 8.4 else W0 if u < 1.4 else W1
+
+    quad(s, 7.6, 6.6, 9.4, 6.0, -19, leaf)
+    s.grid([
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        ".FFFFFFFFFFFFFF.",
+        ".aBLLLLBBBBBBBD.",
+        ".aBLrrLBBBBBBBD.",
+        ".aBBBBBBBBBBBDD.",
+        ".EEEEEEEEEEEEEE.",
+    ], {"F": C("#d2b492"), "a": C("#d2b492"), "B": C("#b4905a"), "D": C("#9e7143"),
+        "L": C("#f7efd4"), "r": C("#aa4521"), "E": C("#efebea")})
+    s.outline(fixed=C("#3f3428"))
+    return s
+
+
+RIG = [
+    "................",
+    "..........lgs...",
+    ".........lgs....",
+    "........lgs.....",
+    "........lgs.....",
+    ".qQq....lgs.....",
+    ".qkq....lgs.....",
+    ".qQqlgsslgs.....",
+    "..qq.....gs.....",
+    "........lggs....",
+    ".......lggggs...",
+    "......lggggggs..",
+    "......lggggggs..",
+    "......lggggggs..",
+    ".......sssss....",
+    "................",
+]
+
+
+def rig(water):
+    s = Sprite()
+    s.grid(RIG, {"l": GLASS["l"], "g": GLASS["b"], "s": GLASS["s"], "q": W1, "Q": W0, "k": C("#44413f")})
+    if water:
+        for y in range(11, 14):
+            for x in range(6, 14):
+                c = s.get(x, y)
+                if c is not None and c != GLASS["l"]:
+                    s.put(x, y, C("#3f7fd0") if y == 11 else C("#3051bb") if c == GLASS["s"] else C("#5d8fde"))
+    s.put(9, 3, W0); s.put(7, 11, W0); s.put(7, 12, W0)
+    s.outline(fixed=GLASS["o"])
+    return s
+
+
+RIG_NOTE = ("Owner redo: a real mini dab rig. Small flat-based glass bubbler, straight neck with the "
+            "mouthpiece bent away at the top, side joint with a quartz banger (open bucket) on the left.")
+
+
+@sprite("rig", [TEX + "empty_rig.png"], "redrawn", l16("empty_rig"), RIG_NOTE, variant="empty", batch="1b")
+def empty_rig():
+    return rig(False)
+
+
+@sprite("rig", [TEX + "filled_rig.png"], "redrawn", l16("filled_rig"),
+        "Filled variant of the redone rig: water in the bubbler.", variant="filled", batch="1b")
+def filled_rig():
+    return rig(True)
+
+
+@sprite("shard_slurry", [DRAFT + "shard_slurry.png"], "new",
+        note="Owner redo: lab beaker with a pouring spout and graduation marks, cloudy liquid and "
+             "clear shards settled at the bottom.", batch="1b")
+def shard_slurry():
+    s = Sprite()
+    for y in range(2, 14):
+        for x in range(3, 13):
+            if y < 6:
+                c = GLASS["l"] if x == 3 else GLASS["s"] if x == 12 else GLASS["b"]
+            elif y == 6:
+                c = W0 if x < 8 else C("#efebea")
+            else:
+                c = C("#efebea") if x == 3 else C("#9a9aa8") if x >= 11 else C("#c6c6ce")
+            s.put(x, y, c)
+    s.put(2, 2, GLASS["l"])                                   # spout lip
+    for y in (4, 6, 8, 10):
+        s.put(11, y, C("#3f7fd0"))
+    shards = {(5, 12): W0, (6, 12): C("#efebea"), (6, 11): W0, (7, 12): C("#6797c7"), (9, 12): W0,
+              (10, 12): C("#efebea"), (9, 11): C("#c3d9de"), (8, 13): C("#efebea"), (4, 13): C("#efebea"),
+              (6, 13): C("#6797c7"), (10, 13): C("#6797c7"), (7, 9): W0, (9, 8): C("#efebea")}
+    for (x, y), c in shards.items():
+        s.put(x, y, c)
+    s.put(4, 3, W0); s.put(4, 4, W0)
+    s.outline(fixed=GLASS["o"])
+    return s
+
+
+@sprite("void_paste", [DRAFT + "void_paste.png"], "new",
+        note="Owner redo: small open steel tin seen from above with a glossy violet-black paste "
+             "surface, a rift-purple swirl and a smear on the rim.", batch="1b")
+def void_paste():
+    s = Sprite()
+    cx, cy = 7.5, 6.6
+    steel = [C("#efebea"), C("#b5b5b2"), C("#868686"), C("#5a595a")]
+    for y in range(16):
+        for x in range(16):
+            px, py = x + 0.5 - cx, y + 0.5 - cy
+            top = (px / 6.6) ** 2 + (py / 3.2) ** 2 <= 1
+            body = abs(px) < 6.6 and 0 <= py <= 4.6 and (px / 6.6) ** 2 + ((py - 4.6) / 3.2) ** 2 <= 1
+            if body and not top:
+                s.put(x, y, steel[0] if px < -4.5 else steel[1] if px < 2.5 else steel[2])
+            if top:
+                inner = (px / 5.4) ** 2 + ((py + 0.2) / 2.3) ** 2 <= 1
+                if inner:
+                    c = C("#360066") if px > -1.5 else C("#490188")
+                    if py > 1.0:
+                        c = C("#1d0036")
+                    s.put(x, y, c)
+                else:
+                    s.put(x, y, steel[0] if py < 0 and px < 0 else steel[1] if py < 0 else steel[2])
+    for (x, y), c in (((5, 6), C("#6802c4")), ((6, 5), C("#6802c4")), ((7, 5), C("#8504fa")),
+                      ((8, 6), C("#6802c4")), ((9, 7), C("#490188")), ((5, 5), W0), ((4, 6), C("#b009fb")),
+                      ((12, 5), C("#360066")), ((12, 4), C("#490188"))):
+        s.put(x, y, c)
+    s.outline(fixed=K2)
+    return s
+
+
+@sprite("fentanyl_powder", [DRAFT + "fentanyl_powder.png"], "new",
+        note="Owner redo: small zip baggie turned slightly: red zip track and white seal strip, "
+             "clear plastic with a sheen line, a shaded mound of off-white powder with crystal "
+             "glints and a creased corner.", batch="1b")
+def fentanyl_powder():
+    s = Sprite()
+
+    def bag(u, v):
+        if v < 0.9:
+            return W1
+        if v < 1.8:
+            return C("#ca2e11") if u < 8.2 else C("#8f0f29")
+        mound = 6.2 + abs(u - 4.6) * 0.45 + (0.6 if u > 6.8 else 0)
+        if v > mound and v < 11.0 and 0.7 < u < 8.4:
+            if v > 10.0 or u > 7.2:
+                return C("#dfcfc7")
+            if u < 3.6 and v < mound + 1.6:
+                return W0
+            return C("#efebea")
+        if abs((u - v * 0.55) - 2.2) < 0.45 and v < 6.0:
+            return C("#c6c6ce")                                  # plastic sheen
+        if u > 8.2:
+            return C("#868686")
+        return C("#9a9aa8") if u > 6.0 else C("#b5b5b2")
+
+    pts = quad(s, 7.6, 7.6, 9.2, 11.4, -9, bag)
+    s.put(12, 3, None); s.put(12, 4, C("#efebea"))                # creased corner
+    s.outline(fixed=C("#44413f"))
+    return s
+
+
+def leaf_chip(s, cx, cy, ang, rx, ry, ramp):
+    a = math.radians(ang)
+    ca, sa = math.cos(a), math.sin(a)
+    for y in range(16):
+        for x in range(16):
+            px, py = x + 0.5 - cx, y + 0.5 - cy
+            u = px * ca + py * sa
+            v = -px * sa + py * ca
+            if (u / rx) ** 2 + (v / ry) ** 2 <= 1:
+                c = ramp[2] if v < -0.2 else ramp[1]
+                if abs(v) < 0.35 and abs(u) < rx - 0.6:
+                    c = ramp[0]
+                s.put(x, y, c)
+
+
+@sprite("coca_mulch", [TEX + "coca_mulch.png"], "redrawn", l16("coca_mulch"),
+        "Owner redo: heap of chopped coca leaf pieces, each chip with its own lit side and midrib, "
+        "fresh and olive greens mixed, ragged outline.", batch="1b")
+def coca_mulch():
+    s = Sprite()
+    tones = [[C("#304f12"), C("#659440"), C("#8aaf36")], [C("#2a441c"), C("#4a6f40"), C("#729562")],
+             [C("#304f12"), C("#60873b"), C("#baec29")]]
+    chips = [(3.6, 12.2, 20), (7.2, 12.6, -15), (11.4, 12.4, 30), (5.4, 10.4, -40), (9.6, 10.2, 10),
+             (12.6, 10.8, -60), (3.0, 10.6, 70), (7.4, 8.6, 35), (10.6, 8.2, -25), (5.0, 8.4, -5),
+             (8.6, 6.6, 55), (6.6, 6.4, -30), (8.0, 10.8, 80), (11.6, 9.6, 5)]
+    for i, (cx, cy, ang) in enumerate(chips):
+        leaf_chip(s, cx, cy, ang, 2.5, 1.25, tones[i % 3])
+    s.outline(fixed=C("#0c2715"))
+    return s
+
+
+@sprite("tobacco_seeds", [TEX + "tobacco_seeds.png"], "redrawn", l16("tobacco_seeds"),
+        "Owner redo: a dried tobacco seed capsule, split at the tip, with olive sepals, and a small "
+        "heap of dust-fine brown seeds in front of it (real tobacco seed is that small).", batch="1b")
+def tobacco_seeds():
+    s = Sprite()
+    leg = {"a": C("#b98a5a"), "b": C("#9e7143"), "c": C("#805c36"), "d": C("#563f28"), "k": C("#2c1b09"),
+           "g": C("#6e7326"), "G": C("#535c19")}
+    s.grid([
+        "................",
+        "....kk..........",
+        "...kbck.........",
+        "...abcd.........",
+        "..abbccd........",
+        "..abbccd........",
+        "..abcccd........",
+        "...bccd.........",
+        "..gGbcdGg.......",
+        "...gGGGg........",
+        ".....G..........",
+    ], leg)
+    s.outline(fixed=C("#2c1b09"))
+    mound = ["...ab.....",          # small heap of dust-fine seeds, lit from top-left
+             "..abcbc...",
+             ".abcdcdcd.",
+             "bcdcdkdcdk"]
+    seed = {"a": C("#b98a5a"), "b": C("#9e7143"), "c": C("#805c36"), "d": C("#563f28"), "k": C("#2c1b09")}
+    for j, row in enumerate(mound):
+        for i, ch in enumerate(row):
+            if ch != ".":
+                s.put(5 + i, 11 + j, seed[ch])
+    for (x, y) in ((4, 13), (15, 12), (13, 10), (3, 14)):     # a few loose seeds
+        s.put(x, y, C("#563f28"))
     return s

@@ -1,4 +1,4 @@
-"""Render every batch-1 sprite, palette-lock it and write the PNG files.
+"""Render every batch-1 / batch-1b sprite, palette-lock it and write the PNG files.
 
 Usage:
   python -I art/tools/build_sprites.py            # write textures + drafts + art/batches/batch-1.json
@@ -61,7 +61,9 @@ def main(argv):
             p = REPO / rel
             p.parent.mkdir(parents=True, exist_ok=True)
             img.save(p)
-        manifest.append({k: e[k] for k in ("id", "name", "out", "source", "before", "note", "variant")})
+        m = {k: e[k] for k in ("id", "name", "out", "source", "before", "note", "variant", "batch")}
+        m["status"] = STATUS[e["batch"]]
+        manifest.append(m)
     (ART / "batches").mkdir(exist_ok=True)
     (ART / "batches/batch-1.json").write_text(json.dumps(manifest, indent=1) + "\n")
     write_manifest_md(manifest)
@@ -69,15 +71,19 @@ def main(argv):
     print(f"{len(manifest)} sprite files for {len(ids)} ids written")
 
 
+STATUS = {"1": "owner reviewed (batch 1), no change requested",
+          "1b": "awaiting owner review (batch 1b redo)"}
+
+
 def write_manifest_md(manifest):
     """Regenerate the table part of art/batches/batch-1.md between the markers."""
     md = ART / "batches/batch-1.md"
     start, end = "<!-- sprites:start -->", "<!-- sprites:end -->"
-    rows = ["| File | Id | Source | What changed | Status |", "|---|---|---|---|---|"]
+    rows = ["| File | Id | Source | Round | What changed | Status |", "|---|---|---|---|---|---|"]
     for m in manifest:
         files = "<br>".join(f"`{o}`" for o in m["out"])
         ident = m["id"] + (f" ({m['variant']})" if m.get("variant") else "")
-        rows.append(f"| {files} | `{ident}` | {m['source']} | {m['note']} | awaiting owner review |")
+        rows.append(f"| {files} | `{ident}` | {m['source']} | {m['batch']} | {m['note']} | {m['status']} |")
     table = "\n".join(rows)
     text = md.read_text() if md.exists() else f"{start}\n{end}\n"
     pre, rest = text.split(start, 1)
