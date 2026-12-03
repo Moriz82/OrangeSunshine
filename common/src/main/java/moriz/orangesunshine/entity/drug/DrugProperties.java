@@ -116,6 +116,9 @@ public class DrugProperties implements NbtSerialisable {
     }
 
     public Drug getDrug(DrugType type) {
+        if (type == null) {
+            throw new IllegalArgumentException("getDrug needs a drug type, got null");
+        }
         return drugs.computeIfAbsent(type, DrugType::create);
     }
 

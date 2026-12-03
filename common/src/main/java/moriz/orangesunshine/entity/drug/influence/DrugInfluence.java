@@ -12,8 +12,19 @@ import net.minecraft.resources.Identifier;
 
 public class DrugInfluence implements NbtSerialisable {
 
+    /**
+     * Loads a saved influence. An influence whose drug type is not registered (for example after
+     * a drug was renamed or removed) is dropped with a warning.
+     */
     public static Optional<DrugInfluence> loadFromNbt(CompoundTag compound) {
-        return InfluenceType.of(compound.getStringOr("type", "")).map(type -> type.create(compound));
+        return InfluenceType.of(compound.getStringOr("type", "")).map(type -> type.create(compound)).filter(influence -> {
+            if (influence.getDrugType() != null) {
+                return true;
+            }
+            OrangeSunshine.LOGGER.warn("Dropping a saved drug influence: unknown drug type '{}'",
+                    compound.contains("drugName") ? compound.getStringOr("drugName", "") : compound.getStringOr("drugType", ""));
+            return false;
+        });
     }
 
     protected DrugType drugType;
