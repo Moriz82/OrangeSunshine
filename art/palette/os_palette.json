@@ -775,6 +775,38 @@
    "pixels": 0,
    "source": "extension",
    "why": "2C-B pink tablet (approved: '2C-B Pills (pink)')"
+  },
+  {
+   "hex": "#686868",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "block",
+   "why": "stone grey, darkest (vanilla stone, original psych_ore)"
+  },
+  {
+   "hex": "#747474",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "block",
+   "why": "stone grey, dark (vanilla stone, original psych_ore)"
+  },
+  {
+   "hex": "#7f7f7f",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "block",
+   "why": "stone grey, base (vanilla stone, original psych_ore)"
+  },
+  {
+   "hex": "#8f8f8f",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "block",
+   "why": "stone grey, light (vanilla stone, original psych_ore)"
   }
  ],
  "ramps": {
@@ -921,6 +953,14 @@
    "#c95f8c",
    "#d46ac0",
    "#ef8fb4"
+  ]
+ },
+ "block_ramps": {
+  "stone": [
+   "#686868",
+   "#747474",
+   "#7f7f7f",
+   "#8f8f8f"
   ]
  }
 }

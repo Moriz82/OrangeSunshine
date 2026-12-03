@@ -1,0 +1,1735 @@
+[
+ {
+  "id": "cannabis",
+  "name": "weed_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/weed_stage0.png",
+   "common/src/main/resources/assets/orangesunshine/textures/block/cannabis_stage0.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/weed_stage0.png"
+  ],
+  "note": "Seedling: two round cotyledons and the first pair of single serrated true leaves on a short stem.",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "cannabis",
+  "stage": 0,
+  "model": "weed_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "cannabis",
+  "name": "weed_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/weed_stage1.png",
+   "common/src/main/resources/assets/orangesunshine/textures/block/cannabis_stage1.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/weed_stage1.png"
+  ],
+  "note": "Young plant: stem with two nodes of 5-leaflet fan leaves (serrated, narrow leaflets), lit from the top-left.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "cannabis",
+  "stage": 1,
+  "model": "weed_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "cannabis",
+  "name": "weed_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/weed_stage2.png",
+   "common/src/main/resources/assets/orangesunshine/textures/block/cannabis_stage2.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/weed_stage2.png"
+  ],
+  "note": "Vegetative bush: the wide OS silhouette kept, now built from real 7-leaflet fan leaves around a central stalk.",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "cannabis",
+  "stage": 2,
+  "model": "weed_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "cannabis",
+  "name": "weed_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/weed_stage3.png",
+   "common/src/main/resources/assets/orangesunshine/textures/block/cannabis_stage3.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/weed_stage3.png"
+  ],
+  "note": "Flowering: full-height plant, frosty light-green colas at the top and side branches with orange and white pistils. Stalk leaves the top edge so stacked blocks connect.",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "cannabis",
+  "stage": 3,
+  "model": "weed_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coca",
+  "name": "coca_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coca_stage0.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coca_stage0.png"
+  ],
+  "note": "Seedlings in the row: short reddish twigs with pairs of small oval coca leaves.",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "coca",
+  "stage": 0,
+  "model": "coca_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coca",
+  "name": "coca_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coca_stage1.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coca_stage1.png"
+  ],
+  "note": "Young shrubs: straight reddish-brown twigs, alternate oval leaves, lighter undersides.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "coca",
+  "stage": 1,
+  "model": "coca_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coca",
+  "name": "coca_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coca_stage2.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coca_stage2.png"
+  ],
+  "note": "Bushy shrub: dense oval leaves on straight branches (the OS bushy block kept).",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "coca",
+  "stage": 2,
+  "model": "coca_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coca",
+  "name": "coca_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coca_stage3.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coca_stage3.png"
+  ],
+  "note": "Mature shrub with clusters of glossy red drupes along the branches, the OS red dots kept.",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "coca",
+  "stage": 3,
+  "model": "coca_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "tobacco",
+  "name": "tobacco_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_stage0.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_stage0.png"
+  ],
+  "note": "Seedling rosette: a few broad Nicotiana leaves flat on the ground.",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "tobacco",
+  "stage": 0,
+  "model": "tobacco_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "tobacco",
+  "name": "tobacco_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_stage1.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_stage1.png"
+  ],
+  "note": "Young plant: broad pale-ribbed leaves spreading from a short stem.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "tobacco",
+  "stage": 1,
+  "model": "tobacco_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "tobacco",
+  "name": "tobacco_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_stage2.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_stage2.png"
+  ],
+  "note": "Large plant: huge drooping leaves, alternate, sessile, pale midribs.",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "tobacco",
+  "stage": 2,
+  "model": "tobacco_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "tobacco",
+  "name": "tobacco_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_stage3.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_stage3.png"
+  ],
+  "note": "Full bottom block: thick stalk to the top edge, the biggest leaves low and drooping (the top block grows from here).",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "tobacco",
+  "stage": 3,
+  "model": "tobacco_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "tobacco",
+  "name": "tobacco_top_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_top_stage0.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_top_stage0.png"
+  ],
+  "note": "Top block: stalk with smaller upper leaves narrowing to the tip.",
+  "variant": "top stage 0",
+  "batch": "2",
+  "family": "tobacco_top",
+  "stage": 0,
+  "model": "tobacco_top_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "tobacco",
+  "name": "tobacco_top_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_top_stage1.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_top_stage1.png"
+  ],
+  "note": "Top block: the flower panicle forms, green buds on branching stems.",
+  "variant": "top stage 1",
+  "batch": "2",
+  "family": "tobacco_top",
+  "stage": 1,
+  "model": "tobacco_top_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "tobacco",
+  "name": "tobacco_top_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_top_stage2.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_top_stage2.png"
+  ],
+  "note": "Top block: pink trumpet flowers open on the panicle (true N. tabacum pink).",
+  "variant": "top stage 2",
+  "batch": "2",
+  "family": "tobacco_top",
+  "stage": 2,
+  "model": "tobacco_top_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "tobacco",
+  "name": "tobacco_top_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_top_stage3.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/tobacco_top_stage3.png"
+  ],
+  "note": "Top block: pink flowers and brown seed capsules, the plant is ready.",
+  "variant": "top stage 3",
+  "batch": "2",
+  "family": "tobacco_top",
+  "stage": 3,
+  "model": "tobacco_top_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coffea",
+  "name": "coffea_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage0.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage0.png"
+  ],
+  "note": "Seedling ('butterfly' stage): short woody stem with two round cotyledons.",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "coffea",
+  "stage": 0,
+  "model": "coffea_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coffea",
+  "name": "coffea_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage1.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage1.png"
+  ],
+  "note": "Young shrub: two pairs of glossy dark-green elliptic leaves on a woody stem.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "coffea",
+  "stage": 1,
+  "model": "coffea_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coffea",
+  "name": "coffea_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage2.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage2.png"
+  ],
+  "note": "Shrub: horizontal side branches start, leaf pairs held flat, a gloss pixel on each leaf.",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "coffea",
+  "stage": 2,
+  "model": "coffea_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coffea",
+  "name": "coffea_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage3.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage3.png"
+  ],
+  "note": "Full bottom block: stem to the top edge, three tiers of side branches with leaf pairs.",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "coffea",
+  "stage": 3,
+  "model": "coffea_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coffea",
+  "name": "coffea_stage4",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage4.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage4.png"
+  ],
+  "note": "Flowering (texture present, not used by the current blockstate): white jasmine-like flower clusters at the leaf axils.",
+  "variant": "stage 4",
+  "batch": "2",
+  "family": "coffea",
+  "stage": 4,
+  "model": "coffea_stage4",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coffea",
+  "name": "coffea_stage5",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage5.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage5.png"
+  ],
+  "note": "Green cherries clustered along the branches (unused by the current blockstate).",
+  "variant": "stage 5",
+  "batch": "2",
+  "family": "coffea",
+  "stage": 5,
+  "model": "coffea_stage5",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coffea",
+  "name": "coffea_stage6",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage6.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage6.png"
+  ],
+  "note": "Cherries ripening green to yellow and red (unused by the current blockstate).",
+  "variant": "stage 6",
+  "batch": "2",
+  "family": "coffea",
+  "stage": 6,
+  "model": "coffea_stage6",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coffea",
+  "name": "coffea_stage7",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage7.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_stage7.png"
+  ],
+  "note": "Ripe red coffee cherries along every branch (unused by the current blockstate).",
+  "variant": "stage 7",
+  "batch": "2",
+  "family": "coffea",
+  "stage": 7,
+  "model": "coffea_stage7",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coffea",
+  "name": "coffea_top_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_top_stage0.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_top_stage0.png"
+  ],
+  "note": "Top block: the leader shoot continues with small glossy leaf pairs.",
+  "variant": "top stage 0",
+  "batch": "2",
+  "family": "coffea_top",
+  "stage": 0,
+  "model": "coffea_top_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coffea",
+  "name": "coffea_top_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_top_stage1.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_top_stage1.png"
+  ],
+  "note": "Top block: full crown, white flower clusters at the axils.",
+  "variant": "top stage 1",
+  "batch": "2",
+  "family": "coffea_top",
+  "stage": 1,
+  "model": "coffea_top_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coffea",
+  "name": "coffea_top_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_top_stage2.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_top_stage2.png"
+  ],
+  "note": "Top block: green cherries along the branches.",
+  "variant": "top stage 2",
+  "batch": "2",
+  "family": "coffea_top",
+  "stage": 2,
+  "model": "coffea_top_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "coffea",
+  "name": "coffea_top_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_top_stage3.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/coffea_top_stage3.png"
+  ],
+  "note": "Top block: ripe red cherries (also the potted coffea texture).",
+  "variant": "top stage 3",
+  "batch": "2",
+  "family": "coffea_top",
+  "stage": 3,
+  "model": "coffea_top_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "hop",
+  "name": "hop_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/hop_stage0.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/hop_stage0.png"
+  ],
+  "note": "Shoot: a young bine with two small heart-shaped leaves.",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "hop",
+  "stage": 0,
+  "model": "hop_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "hop",
+  "name": "hop_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/hop_stage1.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/hop_stage1.png"
+  ],
+  "note": "Climbing bine twining up, opposite 3-lobed coarse leaves.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "hop",
+  "stage": 1,
+  "model": "hop_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "hop",
+  "name": "hop_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/hop_stage2.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/hop_stage2.png"
+  ],
+  "note": "Bine to the top edge (stacks connect), several leaf pairs, curled growing tip.",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "hop",
+  "stage": 2,
+  "model": "hop_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "hop",
+  "name": "hop_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/hop_stage3.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/hop_stage3.png"
+  ],
+  "note": "Hop cones: pale yellow-green papery strobiles hanging in clusters from the leaf axils.",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "hop",
+  "stage": 3,
+  "model": "hop_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "jimsonweed",
+  "name": "jimsonweed_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage0.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage0.png"
+  ],
+  "note": "Seedling: two narrow cotyledons on a short stem (stages 0-4 are shared with belladonna and tomatoes).",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "jimsonweed",
+  "stage": 0,
+  "model": "jimsonweed_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "jimsonweed",
+  "name": "jimsonweed_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage1.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage1.png"
+  ],
+  "note": "First true leaf: ovate, dull green, on a long petiole above the cotyledons.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "jimsonweed",
+  "stage": 1,
+  "model": "jimsonweed_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "jimsonweed",
+  "name": "jimsonweed_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage2.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage2.png"
+  ],
+  "note": "Young plant: alternate ovate leaves spreading from a pale green stem.",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "jimsonweed",
+  "stage": 2,
+  "model": "jimsonweed_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "jimsonweed",
+  "name": "jimsonweed_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage3.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage3.png"
+  ],
+  "note": "Taller young plant: three alternate leaves and a leaf bud at the tip.",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "jimsonweed",
+  "stage": 3,
+  "model": "jimsonweed_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "jimsonweed",
+  "name": "jimsonweed_stage4",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage4.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage4.png"
+  ],
+  "note": "Bushy young plant forking at the top (last stage shared with tomatoes).",
+  "variant": "stage 4",
+  "batch": "2",
+  "family": "jimsonweed",
+  "stage": 4,
+  "model": "jimsonweed_stage4",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "jimsonweed",
+  "name": "jimsonweed_stage5",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage5.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage5.png"
+  ],
+  "note": "Datura habit: forked stems, large coarsely toothed leaves (shared with belladonna).",
+  "variant": "stage 5",
+  "batch": "2",
+  "family": "jimsonweed",
+  "stage": 5,
+  "model": "jimsonweed_stage5",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "jimsonweed",
+  "name": "jimsonweed_stage6",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage6.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage6.png"
+  ],
+  "note": "Closed green flower buds stand upright in the forks (shared with belladonna).",
+  "variant": "stage 6",
+  "batch": "2",
+  "family": "jimsonweed",
+  "stage": 6,
+  "model": "jimsonweed_stage6",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "jimsonweed",
+  "name": "jimsonweed_stage7",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage7.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/jimsonweed_stage7.png"
+  ],
+  "note": "Jimsonweed in flower: white trumpet flowers open upright in the forks, a spiny green thorn-apple capsule.",
+  "variant": "stage 7",
+  "batch": "2",
+  "family": "jimsonweed",
+  "stage": 7,
+  "model": "jimsonweed_stage7",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "belladonna",
+  "name": "belladonna_stage7",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/belladonna_stage7.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/belladonna_stage7.png"
+  ],
+  "note": "Belladonna ripe: the stage-6 body with drooping dull purple-brown bell flowers and glossy black berries sitting on green star calyces.",
+  "variant": "stage 7",
+  "batch": "2",
+  "family": "belladonna",
+  "stage": 7,
+  "model": "belladonna_stage7",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "tomatoes",
+  "name": "tomatoes_stage5",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/tomatoes_stage5.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/tomatoes_stage5.png"
+  ],
+  "note": "Tomato in flower: the shared young body with yellow star flower trusses and the first small green fruits.",
+  "variant": "stage 5",
+  "batch": "2",
+  "family": "tomatoes",
+  "stage": 5,
+  "model": "tomatoes_stage5",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "tomatoes",
+  "name": "tomatoes_stage6",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/tomatoes_stage6.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/tomatoes_stage6.png"
+  ],
+  "note": "Green tomatoes swelling, the first ones turning orange.",
+  "variant": "stage 6",
+  "batch": "2",
+  "family": "tomatoes",
+  "stage": 6,
+  "model": "tomatoes_stage6",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "tomatoes",
+  "name": "tomatoes_stage7",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/tomatoes_stage7.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/tomatoes_stage7.png"
+  ],
+  "note": "Ripe red tomatoes in clusters, a light glint on each fruit.",
+  "variant": "stage 7",
+  "batch": "2",
+  "family": "tomatoes",
+  "stage": 7,
+  "model": "tomatoes_stage7",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "kratom",
+  "name": "kratom_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/kratom_stage0.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/kratom_stage0.png"
+  ],
+  "note": "Seedlings: two small Mitragyna seedlings with a pair of glossy leaves each.",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "kratom",
+  "stage": 0,
+  "model": "kratom_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "kratom",
+  "name": "kratom_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/kratom_stage1.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/kratom_stage1.png"
+  ],
+  "note": "Sapling: thin woody stem, opposite ovate pointed leaves.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "kratom",
+  "stage": 1,
+  "model": "kratom_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "kratom",
+  "name": "kratom_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/kratom_stage2.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/kratom_stage2.png"
+  ],
+  "note": "Young tree: large glossy dark leaves in opposite pairs, red midribs (red-vein kratom).",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "kratom",
+  "stage": 2,
+  "model": "kratom_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "kratom",
+  "name": "kratom_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/kratom_stage3.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/kratom_stage3.png"
+  ],
+  "note": "Mature: big leaves with red veins and two yellow globular flower heads, Mitragyna's typical pom-pom flowers.",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "kratom",
+  "stage": 3,
+  "model": "kratom_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "salvia",
+  "name": "salvia_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/salvia_stage0.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/salvia_stage0.png"
+  ],
+  "note": "Rooted cuttings: square green stems with one pair of soft ovate leaves each.",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "salvia",
+  "stage": 0,
+  "model": "salvia_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "salvia",
+  "name": "salvia_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/salvia_stage1.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/salvia_stage1.png"
+  ],
+  "note": "Young plants: bright green, large opposite toothed leaves.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "salvia",
+  "stage": 1,
+  "model": "salvia_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "salvia",
+  "name": "salvia_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/salvia_stage2.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/salvia_stage2.png"
+  ],
+  "note": "Bushy and sprawling: big soft leaves, pale square stems.",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "salvia",
+  "stage": 2,
+  "model": "salvia_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "salvia",
+  "name": "salvia_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/salvia_stage3.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/salvia_stage3.png"
+  ],
+  "note": "In flower: an arching spike of white corollas in violet calyces (keeps the old purple).",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "salvia",
+  "stage": 3,
+  "model": "salvia_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "peyote",
+  "name": "peyote_plant_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/peyote_plant_stage0.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/peyote_plant_stage0.png"
+  ],
+  "note": "Seedling: a tiny blue-green Lophophora button at the soil line.",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "peyote",
+  "stage": 0,
+  "model": "peyote_plant_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "peyote",
+  "name": "peyote_plant_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/peyote_plant_stage1.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/peyote_plant_stage1.png"
+  ],
+  "note": "Young button: low dome, the first wool tufts on the ribs.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "peyote",
+  "stage": 1,
+  "model": "peyote_plant_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "peyote",
+  "name": "peyote_plant_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/peyote_plant_stage2.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/peyote_plant_stage2.png"
+  ],
+  "note": "Mature button: ribbed blue-green dome with white wool tufts instead of spines (same look as the approved peyote item).",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "peyote",
+  "stage": 2,
+  "model": "peyote_plant_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "peyote",
+  "name": "peyote_plant_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/peyote_plant_stage3.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/peyote_plant_stage3.png"
+  ],
+  "note": "Flowering: the pink flower opens in the woolly crown, a small pup at the side.",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "peyote",
+  "stage": 3,
+  "model": "peyote_plant_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "san_pedro",
+  "name": "san_pedro_plant_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/san_pedro_plant_stage0.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/san_pedro_plant_stage0.png"
+  ],
+  "note": "Column segment (the look of every lower segment, tiles top to bottom): blue-green Echinopsis pachanoi stem, rib ridges and grooves, woolly areoles with short brown spines.",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "san_pedro",
+  "stage": 0,
+  "model": "san_pedro_plant_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "san_pedro",
+  "name": "san_pedro_plant_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/san_pedro_plant_stage1.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/san_pedro_plant_stage1.png"
+  ],
+  "note": "New growth: a fresh-green growing tip rises from the segment below.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "san_pedro",
+  "stage": 1,
+  "model": "san_pedro_plant_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "san_pedro",
+  "name": "san_pedro_plant_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/san_pedro_plant_stage2.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/san_pedro_plant_stage2.png"
+  ],
+  "note": "The tip reaches half height, domed crown with crowded woolly areoles.",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "san_pedro",
+  "stage": 2,
+  "model": "san_pedro_plant_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "san_pedro",
+  "name": "san_pedro_plant_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/san_pedro_plant_stage3.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/san_pedro_plant_stage3.png"
+  ],
+  "note": "Full top segment: domed crown and a large white night flower with a hairy tube.",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "san_pedro",
+  "stage": 3,
+  "model": "san_pedro_plant_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "morning_glory",
+  "name": "morning_glory_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_stage0.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_stage0.png"
+  ],
+  "note": "Seedling: the butterfly-shaped, deeply notched cotyledons of Ipomoea.",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "morning_glory",
+  "stage": 0,
+  "model": "morning_glory_stage_0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "morning_glory",
+  "name": "morning_glory_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_stage1.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_stage1.png"
+  ],
+  "note": "Young vine: twining stem with heart-shaped leaves.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "morning_glory",
+  "stage": 1,
+  "model": "morning_glory_stage_1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "morning_glory",
+  "name": "morning_glory_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_stage2.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_stage2.png"
+  ],
+  "note": "Climbing vine, more heart leaves, pale twisted flower buds and a curled tip.",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "morning_glory",
+  "stage": 2,
+  "model": "morning_glory_stage_2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "morning_glory",
+  "name": "morning_glory_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_stage3.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_stage3.png"
+  ],
+  "note": "In flower: sky-blue funnel flowers with a white throat and yellow centre (Heavenly Blue).",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "morning_glory",
+  "stage": 3,
+  "model": "morning_glory_stage_3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "morning_glory",
+  "name": "morning_glory_connection",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_connection.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_connection.png"
+  ],
+  "note": "Runner that reaches to the next lattice: rows 8-15 are the side view (stem with heart leaves and one open flower), rows 6-7 the top view, rows 0-5 only feed the particles (two leaves and a flower).",
+  "variant": "connection",
+  "batch": "2",
+  "family": "morning_glory",
+  "stage": null,
+  "model": "morning_glory_connection",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "morning_glory",
+  "name": "morning_glory_lattice_0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_lattice_0.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_lattice_0.png"
+  ],
+  "note": "Lattice, just planted: one twining stem per face with a few small heart leaves.",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "morning_glory_lattice",
+  "stage": 0,
+  "model": "morning_glory_lattice_0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "morning_glory",
+  "name": "morning_glory_lattice_1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_lattice_1.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_lattice_1.png"
+  ],
+  "note": "More heart leaves climbing the lattice.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "morning_glory_lattice",
+  "stage": 1,
+  "model": "morning_glory_lattice_1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "morning_glory",
+  "name": "morning_glory_lattice_2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_lattice_2.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_lattice_2.png"
+  ],
+  "note": "Dense leaf cover, the lattice still shows through.",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "morning_glory_lattice",
+  "stage": 2,
+  "model": "morning_glory_lattice_2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "morning_glory",
+  "name": "morning_glory_lattice_3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_lattice_3.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/morning_glory_lattice_3.png"
+  ],
+  "note": "Dense cover with sky-blue flowers (white throat, yellow centre).",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "morning_glory_lattice",
+  "stage": 3,
+  "model": "morning_glory_lattice_3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "wine_grapes",
+  "name": "wine_grape_lattice_0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/wine_grape_lattice_0.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/wine_grape_lattice_0.png"
+  ],
+  "note": "Dormant vine: woody brown canes on the lattice with swelling buds.",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "wine_grape_lattice",
+  "stage": 0,
+  "model": "wine_grape_lattice_0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "wine_grapes",
+  "name": "wine_grape_lattice_1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/wine_grape_lattice_1.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/wine_grape_lattice_1.png"
+  ],
+  "note": "Bud break: young bronze-green leaves and the first tendrils.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "wine_grape_lattice",
+  "stage": 1,
+  "model": "wine_grape_lattice_1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "wine_grapes",
+  "name": "wine_grape_lattice_2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/wine_grape_lattice_2.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/wine_grape_lattice_2.png"
+  ],
+  "note": "Full canopy: 5-lobed grape leaves, small green grape bunches.",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "wine_grape_lattice",
+  "stage": 2,
+  "model": "wine_grape_lattice_2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "wine_grapes",
+  "name": "wine_grape_lattice_3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/wine_grape_lattice_3.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/wine_grape_lattice_3.png"
+  ],
+  "note": "Harvest: dark blue-black wine grapes with a pale bloom, hanging in bunches.",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "wine_grape_lattice",
+  "stage": 3,
+  "model": "wine_grape_lattice_3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "agave",
+  "name": "agave_fan",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/agave_fan.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/agave_fan.png"
+  ],
+  "note": "Blue agave leaf for the agave model: the top half (rows 0-7) is one leaf with its spine at row 0, the bottom half the same leaf upside down (the model shows it rotated 180 degrees). Glaucous blue-green, pale keel, darker rim with small brown marginal teeth, dark terminal spine. The model squeezes 16 px into 5 units, so the broad base reads as a long pointed leaf. Rows 5-10, columns 5-10 (the core cube) are solid leaf base.",
+  "variant": null,
+  "batch": "2",
+  "family": "agave",
+  "stage": null,
+  "model": "agave_stage5",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "agave",
+  "name": "agave_flower",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/agave_flower.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/agave_flower.png"
+  ],
+  "note": "Not referenced by any current model. Kept UV-compatible with the old file (same opaque regions): columns 0-5 are the green flower stalk (asparagus-like spike with bract scales), the top-right block the yellow flower clusters.",
+  "variant": "unused",
+  "batch": "2",
+  "family": "agave",
+  "stage": null,
+  "model": null,
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "agave",
+  "name": "agave_leaves",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/agave_leaves.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/agave_leaves.png"
+  ],
+  "note": "Not referenced by any current model. Full-square agave leaf surface for a leaves/cube use: glaucous blue-green with long fibre streaks, now fully opaque (the old file had 26 half-transparent pixels).",
+  "variant": "unused",
+  "batch": "2",
+  "family": "agave",
+  "stage": null,
+  "model": null,
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "ayahuasca",
+  "name": "ayahuasca_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/ayahuasca_stage0.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/ayahuasca_stage0.png"
+  ],
+  "note": "Sprout: a short twisted woody liana (Banisteriopsis caapi) with two pairs of opposite leaves.",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "ayahuasca",
+  "stage": 0,
+  "model": "ayahuasca_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "ayahuasca",
+  "name": "ayahuasca_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/ayahuasca_stage1.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/ayahuasca_stage1.png"
+  ],
+  "note": "Young liana: the twisted stems arch outwards, opposite ovate pointed leaves.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "ayahuasca",
+  "stage": 1,
+  "model": "ayahuasca_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "ayahuasca",
+  "name": "ayahuasca_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/ayahuasca_stage2.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/ayahuasca_stage2.png"
+  ],
+  "note": "Spreading vine mass, low and wide like the OS original, now opaque leaves (binary alpha).",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "ayahuasca",
+  "stage": 2,
+  "model": "ayahuasca_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "ayahuasca",
+  "name": "ayahuasca_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/ayahuasca_stage3.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/ayahuasca_stage3.png"
+  ],
+  "note": "Flowering: small pale pink flower clusters among the leaves.",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "ayahuasca",
+  "stage": 3,
+  "model": "ayahuasca_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "brown_shrooms",
+  "name": "brown_shrooms",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/brown_shrooms.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/brown_shrooms.png"
+  ],
+  "note": "Was a single orange cap. Now a cluster of three Psilocybe cubensis on the ground: caramel caps with a darker centre, dark gills, white stems with blue bruising at the base (matches the approved brown_shrooms item).",
+  "variant": null,
+  "batch": "2",
+  "family": "shrooms",
+  "stage": null,
+  "model": "brown_shrooms",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "red_shrooms",
+  "name": "red_shrooms",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/red_shrooms.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/red_shrooms.png"
+  ],
+  "note": "Same red cap, now a true Amanita muscaria: domed scarlet cap with white warts, white stem with a skirt-like ring and bulb base, plus a young egg-shaped button beside it (matches the approved red_shrooms item).",
+  "variant": null,
+  "batch": "2",
+  "family": "shrooms",
+  "stage": null,
+  "model": "red_shrooms",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "cut_poppy",
+  "name": "cut_poppy_stage0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/cut_poppy_stage0.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/cut_poppy_stage0.png"
+  ],
+  "note": "In bloom: scarlet Papaver cup with a dark basal blotch, glaucous grey-green clasping leaves (the OS red poppy kept).",
+  "variant": "stage 0",
+  "batch": "2",
+  "family": "cut_poppy",
+  "stage": 0,
+  "model": "cut_poppy_stage0",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "cut_poppy",
+  "name": "cut_poppy_stage1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/cut_poppy_stage1.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/cut_poppy_stage1.png"
+  ],
+  "note": "Petals falling: two loose red petals, the blue-green seed pod with its crown shows.",
+  "variant": "stage 1",
+  "batch": "2",
+  "family": "cut_poppy",
+  "stage": 1,
+  "model": "cut_poppy_stage1",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "cut_poppy",
+  "name": "cut_poppy_stage2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/cut_poppy_stage2.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/cut_poppy_stage2.png"
+  ],
+  "note": "Cut: the pod is scored top to bottom and white latex beads up on the cuts.",
+  "variant": "stage 2",
+  "batch": "2",
+  "family": "cut_poppy",
+  "stage": 2,
+  "model": "cut_poppy_stage2",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "cut_poppy",
+  "name": "cut_poppy_stage3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/cut_poppy_stage3.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/cut_poppy_stage3.png"
+  ],
+  "note": "Ready: the latex has dried to brown streaks on the pod, ready to collect with a bottle.",
+  "variant": "stage 3",
+  "batch": "2",
+  "family": "cut_poppy",
+  "stage": 3,
+  "model": "cut_poppy_stage3",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "sulfur_ore",
+  "name": "sulfur_ore",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/sulfur_ore.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/sulfur_ore.png"
+  ],
+  "note": "Vanilla-style ore on the own stone base: native sulfur as bright lemon-yellow crystal clusters with hard facets (pale glint top-left, olive-brown shadow facet), darker stone socket below each cluster.",
+  "variant": null,
+  "batch": "2",
+  "family": "ore",
+  "stage": null,
+  "model": "sulfur_ore",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "phosphorus_ore",
+  "name": "phosphorus_ore",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/phosphorus_ore.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/phosphorus_ore.png"
+  ],
+  "note": "Phosphate rock: pale greenish-cream rounded phosphorite nodules (apatite green tint), a white glint on each, grey-green shadow side, in the own stone base.",
+  "variant": null,
+  "batch": "2",
+  "family": "ore",
+  "stage": null,
+  "model": "phosphorus_ore",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "pyrolusite",
+  "name": "pyrolusite",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/pyrolusite.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/pyrolusite.png"
+  ],
+  "note": "Pyrolusite (manganese dioxide): sooty black-grey radiating masses with steel-grey metallic glints, and the typical black dendrites branching through the stone.",
+  "variant": null,
+  "batch": "2",
+  "family": "ore",
+  "stage": null,
+  "model": "pyrolusite",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "salt_deposit",
+  "name": "salt_deposit",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/salt_deposit.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/salt_deposit.png"
+  ],
+  "note": "Rock salt: pale pinkish-white halite cubes (square faces, lit top-left edge, rosy shadow edge), a few intergrown, set in the own stone base.",
+  "variant": null,
+  "batch": "2",
+  "family": "ore",
+  "stage": null,
+  "model": "salt_deposit",
+  "status": "draft, awaiting owner review (batch 2)"
+ },
+ {
+  "id": "psych_ore",
+  "name": "psych_ore",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/psych_ore.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/psych_ore.png"
+  ],
+  "note": "Same fictional mineral and the same fleck layout as the OS original, now on the own stone base: magenta flecks lit, violet flecks shaded, a pink glint on the top-left fleck of each group and a deep-violet socket under it.",
+  "variant": null,
+  "batch": "2",
+  "family": "ore",
+  "stage": null,
+  "model": "psych_ore",
+  "status": "draft, awaiting owner review (batch 2)"
+ }
+]

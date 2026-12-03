@@ -13,7 +13,8 @@ grouped into hue families and sorted dark to light (ramps).
 
 A few documented extensions are appended when the originals have no colour
 for an approved real-world product (see EXTENSIONS). They are marked
-"source": "extension" in the json.
+"source": "extension" in the json. BLOCK_EXTENSIONS (vanilla stone greys for
+ore bases) also carry "scope": "block" and are only used by block textures.
 
 Usage: python -I art/tools/extract_palette.py [K]
 """
@@ -44,6 +45,19 @@ EXTENSIONS = {
     "#c95f8c": "2C-B pink tablet shadow",
     "#3f7fd0": "clipboard / prescription blue (Dr. Fleur, PERC-30 'M 30' blue)",
     "#a9c8ea": "Dr. Fleur shirt light blue",
+}
+
+# Block-only extensions (art batch 2). The four vanilla stone greys: the
+# original psych_ore is drawn on exactly these, but k-means merged them into
+# #737373 / #868686. Ore textures need them unmerged so the stone base matches
+# the stone around the ore. Stored with "scope": "block" and left out of the
+# ramps: Palette() ignores them (item sprites lock as before), Palette(block=True)
+# adds them.
+BLOCK_EXTENSIONS = {
+    "#686868": "stone grey, darkest (vanilla stone, original psych_ore)",
+    "#747474": "stone grey, dark (vanilla stone, original psych_ore)",
+    "#7f7f7f": "stone grey, base (vanilla stone, original psych_ore)",
+    "#8f8f8f": "stone grey, light (vanilla stone, original psych_ore)",
 }
 
 
@@ -145,6 +159,9 @@ def main(k=120):
     colors.sort(key=lambda c: (order.index(c["family"]),
                                float(srgb_to_lab(np.array(hex2rgb(c["hex"]), dtype=np.float64))[0])))
     ramps = {f: [c["hex"] for c in colors if c["family"] == f] for f in order}
+    for h, why in BLOCK_EXTENSIONS.items():
+        colors.append({"hex": h, "family": family(hex2rgb(h)), "pixels": 0, "source": "extension",
+                       "scope": "block", "why": why})
     data = {
         "name": "Orange Sunshine original palette",
         "method": f"weighted k-means (k={k}, sqrt pixel weights) in CIE Lab, centres snapped to real original colours, dE<3.5 merged",
@@ -154,6 +171,7 @@ def main(k=120):
         "excluded": ["1.12.2 textures/mod (Psychedelicraft port)", "cake_bar.png 448^2", "codeine.png 320^2", "GUI and entity textures"],
         "colors": colors,
         "ramps": ramps,
+        "block_ramps": {"stone": list(BLOCK_EXTENSIONS)},
     }
     out = ART / "palette"
     out.mkdir(parents=True, exist_ok=True)
@@ -164,16 +182,19 @@ def main(k=120):
 
 def swatch(data, path):
     sw, pad, lab_w = 22, 4, 70
-    fams = [f for f, v in data["ramps"].items() if v]
-    width = lab_w + max(len(data["ramps"][f]) for f in fams) * (sw + 2) + pad * 2
+    rows = {f: v for f, v in data["ramps"].items() if v}
+    rows.update({f"{f} (block)": v for f, v in data.get("block_ramps", {}).items()})
+    fams = list(rows)
+    width = lab_w + max(len(rows[f]) for f in fams) * (sw + 2) + pad * 2
     img = Image.new("RGBA", (width, len(fams) * (sw + 14) + 26), (32, 30, 28, 255))
     d = ImageDraw.Draw(img)
-    d.text((pad, 4), "Orange Sunshine palette (from 1.16.5 + 1.12.2 originals; * = extension)", fill=(240, 230, 210), font=font(11))
+    d.text((pad, 4), "Orange Sunshine palette (from 1.16.5 + 1.12.2 originals; * = extension, "
+           "(block) = ore textures only)", fill=(240, 230, 210), font=font(11))
     ext = {c["hex"] for c in data["colors"] if c["source"] == "extension"}
     for r, f in enumerate(fams):
         y = 24 + r * (sw + 14)
         d.text((pad, y + 5), f, fill=(240, 230, 210), font=font(11))
-        for i, h in enumerate(data["ramps"][f]):
+        for i, h in enumerate(rows[f]):
             x = lab_w + i * (sw + 2)
             d.rectangle([x, y, x + sw - 1, y + sw - 1], fill=hex2rgb(h))
             if h in ext:

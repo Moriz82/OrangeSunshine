@@ -11,6 +11,7 @@ art/contact-sheets/batch-1.png:
 Usage: python -I art/tools/contact_sheet.py [batch-1]
        python -I art/tools/contact_sheet.py batch-1b
        python -I art/tools/contact_sheet.py batch-1c
+       python -I art/tools/contact_sheet.py batch-2
 
 batch-1b shows only the sprites whose `batch` is "1b" (the owner redo
 round). Its "before" is the batch-1 version of the same file at
@@ -23,6 +24,13 @@ two owner reference photos as thumbnails beside their sheets), the 16 tab
 states of each printed sheet in a row at 4x, and the single tabs and
 rolling_paper at 8x and 1x next to their batch-1b version (BATCH1B_COMMIT).
 The reference photos are read from REFS and are not copied into the repo.
+
+batch-2 (block textures: crops, plants, ores) writes art/batches/batch-2.png:
+one card per plant family with every stage in a row. Per stage: the original
+texture (4x and 1x, from git at the merge base), the new texture (8x and 1x)
+and a mock in-game render of the block model that uses it (mcrender.py:
+cross / crop / custom model JSON, orthographic, no AO or tint). Two-block
+plants show the top texture on the grown bottom block, ores a 2x2x2 cluster.
 """
 from __future__ import annotations
 
@@ -270,7 +278,167 @@ def main_1c():
           f"{len(printed)} state strips, {len(singles)} singles")
 
 
+# ---------------------------------------------------------------- batch 2
+
+COL = TW + 14                             # one stage column on a batch-2 card
+CROSS_VIEW = (-0.2, -0.45, 0.87)          # mock camera directions (mcrender.scene)
+DIAG_VIEW = (-0.62, -0.5, 0.6)
+FAMILIES = {                              # family: (title, model / blockstate note)
+    "cannabis": ("Cannabis (weed_stage0-3, also cannabis_stage0-3)",
+                 "cross; ages 3-15 use stage 3; stacks, mock stage 3 shows 2 blocks"),
+    "coca": ("Coca", "crop model, ages 0-3"),
+    "tobacco": ("Tobacco, bottom block", "cross; ages 3-7 use stage 3"),
+    "tobacco_top": ("Tobacco, top block", "cross; mock on a grown bottom block"),
+    "coffea": ("Coffea, bottom block",
+               "cross; blockstate uses stages 0-3 only (4-7 drawn, see model changes)"),
+    "coffea_top": ("Coffea, top block", "cross; mock on a grown bottom block"),
+    "hop": ("Hop", "cross, ages 0-3"),
+    "jimsonweed": ("Jimsonweed (Datura)", "cross, 8 stages"),
+    "belladonna": ("Belladonna, ripe stage", "cross; stages 0-6 reuse jimsonweed textures"),
+    "tomatoes": ("Tomatoes, stages 5-7", "cross; stages 0-4 reuse jimsonweed textures"),
+    "kratom": ("Kratom", "crop model"),
+    "salvia": ("Salvia divinorum", "crop model"),
+    "peyote": ("Peyote", "cross (block also has a BER, see model changes)"),
+    "san_pedro": ("San Pedro", "mock with the san_pedro_plant models (blockstate uses peyote "
+                  "models now); stage 0 is a full segment, stacked below"),
+    "morning_glory": ("Morning glory and runner", "cross stages + connection runner (east)"),
+    "morning_glory_lattice": ("Morning glory on lattice", "lattice multipart, mock: north + east side"),
+    "wine_grape_lattice": ("Wine grape on lattice", "lattice multipart, mock: north + east side"),
+    "agave": ("Agave", "agave_stage5 custom model; flower and leaves are not referenced"),
+    "ayahuasca": ("Ayahuasca (Banisteriopsis caapi)", "cross"),
+    "shrooms": ("Mushrooms", "cross"),
+    "cut_poppy": ("Cut poppy", "cross"),
+    "ore": ("Ores", "cube_all; mock: 2x2x2 cluster, own stone in the vanilla stone greys"),
+}
+
+
+def mock_items(e):
+    """Model placements for the mock render of one batch-2 entry, or None."""
+    m, fam, st = e.get("model"), e["family"], e.get("stage")
+    if not m:
+        return None
+    if fam == "ore":
+        return [(m, (x, y, z)) for x in (0, 1) for y in (0, 1) for z in (0, 1)]
+    if fam in ("tobacco_top", "coffea_top"):
+        return [(fam.replace("_top", "_stage3"), (0, 0, 0)), (m, (0, 1, 0))]
+    if fam == "cannabis" and st == 3:
+        return [(m, (0, 0, 0)), (m, (0, 1, 0))]
+    if fam == "san_pedro":
+        return [("san_pedro_plant_stage0", (0, 0, 0)), (m, (0, 1, 0))]
+    if fam.endswith("_lattice"):
+        return [(m, (0, 0, 0), 0), (m, (0, 0, 0), 90)]
+    if e.get("variant") == "connection":
+        return [("morning_glory_stage_3", (0, 0, 0)), (m, (0, 0, 0))]
+    return [(m, (0, 0, 0))]
+
+
+def mock_label(e):
+    m = e.get("model")
+    if not m:
+        return "no model uses it"
+    try:
+        par = json.loads((REPO / "common/src/main/resources/assets/orangesunshine/models/block"
+                          / f"{m}.json").read_text()).get("parent", "")
+    except FileNotFoundError:
+        return "model missing"
+    base = par.split(":")[-1]
+    kind = base.split("/")[-1] if base in ("block/cross", "block/crop", "block/cube_all") else "custom"
+    if e["family"].endswith("_lattice"):
+        kind += ", approx.: uvlock ignored"
+    return f"{m} ({kind})" if len(m) + len(kind) < 29 else kind
+
+
+def family_card(fam, entries, base_ref):
+    import mcrender
+    title, note = FAMILIES[fam]
+    mocks = []
+    for e in entries:
+        items = mock_items(e)
+        k = 3 if fam == "ore" else 4
+        # cross planes read best seen along a block axis (both planes at 45
+        # degrees), crop and custom models from the block diagonal
+        lab = mock_label(e)
+        fwd = CROSS_VIEW if lab == "cross" or lab.endswith("(cross)") else DIAG_VIEW
+        mocks.append(mcrender.scene(items, fwd=fwd, k=k, ground=fam != "ore") if items else None)
+    mh = max((m.height for m in mocks if m is not None), default=40)
+    w = len(entries) * COL + 16
+    c = Image.new("RGBA", (max(w, 2 * CW + 12), 28 + 18 + 16 * 4 + 14 + 16 * K + 26 + mh + 30), CARD)
+    d = ImageDraw.Draw(c)
+    d.text((10, 6), title, fill=INK, font=font(14))
+    d.text((c.width - 10, 8), note, fill=DIM, font=font(11), anchor="ra")
+    for i, (e, mock) in enumerate(zip(entries, mocks)):
+        x = 10 + i * COL
+        y = 28
+        d.text((x, y), e["name"], fill=INK, font=font(11))
+        y += 16
+        old = git_image(base_ref, e["before"][1]) if e.get("before") else None
+        d.rectangle([x, y, x + 16 * 4 + 7, y + 16 * 4 + 7], fill=SLOT)
+        if old is not None:
+            o16 = old if old.size == (16, 16) else old.resize((16, 16), Image.NEAREST)
+            c.alpha_composite(upscale(o16, 4), (x + 4, y + 4))
+            d.rectangle([x + 16 * 4 + 14, y, x + 16 * 4 + 31, y + 17], fill=SLOT)
+            c.alpha_composite(o16, (x + 16 * 4 + 15, y + 1))
+            d.text((x + 16 * 4 + 14, y + 24), "before" + ("" if old.size == (16, 16) else
+                                                          f" ({old.width}x{old.height})"),
+                   fill=DIM, font=font(11))
+        else:
+            d.text((x + 6, y + 30), "no original", fill=(60, 60, 60), font=font(11))
+        y += 16 * 4 + 14
+        c.alpha_composite(tile(Image.open(REPO / e["out"][0]).convert("RGBA")), (x, y))
+        y += 16 * K + 12
+        d.text((x, y), e.get("variant") or "", fill=DIM, font=font(11))
+        y += 14
+        if mock is not None:
+            d.rectangle([x, y, x + TW - 8, y + mh + 8], fill=SLOT)
+            c.alpha_composite(mock, (x + (TW - 8 - mock.width) // 2, y + mh + 4 - mock.height))
+        d.text((x, y + mh + 12), "mock: " + mock_label(e), fill=DIM, font=font(10))
+    return c
+
+
+def main_2():
+    entries = json.loads((ART / "batches/batch-2.json").read_text())
+    base_ref = merge_base()
+    fams = []
+    for e in entries:
+        if e["family"] not in fams:
+            fams.append(e["family"])
+    cards = [family_card(f, [e for e in entries if e["family"] == f], base_ref) for f in fams]
+    pad = 12
+    width = 4 * (CW + pad) + pad
+    rows, row, used = [], [], 0          # pack cards left to right
+    for c in cards:
+        if row and used + c.width + pad > width - pad:
+            rows.append(row)
+            row, used = [], 0
+        row.append(c)
+        used += c.width + pad
+    rows.append(row)
+    height = 76 + sum(max(c.height for c in r) + pad for r in rows)
+    sheet = Image.new("RGBA", (width, height + 10), BG)
+    d = ImageDraw.Draw(sheet)
+    files = sum(len(e["out"]) for e in entries)
+    d.text((pad, 12), "Orange Sunshine remaster - art batch 2 (crops, plants, ores) - draft, awaiting owner review",
+           fill=INK, font=font(20))
+    d.text((pad, 40), f"{len(entries)} sprites written to {files} texture files. Per stage: original 4x + 1x, "
+           "new 8x + 1x on slot grey, mock in-game render of the block model (orthographic, no AO or tint). "
+           "16x16, cutout alpha 0/255, light from the top-left, locked to art/palette/os_palette.json.",
+           fill=DIM, font=font(12))
+    y = 70
+    for r in rows:
+        x = pad
+        for c in r:
+            sheet.alpha_composite(c, (x, y))
+            x += c.width + pad
+        y += max(c.height for c in r) + pad
+    out = ART / "batches/batch-2.png"
+    sheet.convert("RGB").save(out, optimize=True)
+    print(f"{out.relative_to(REPO)}: {sheet.width}x{sheet.height}, {len(cards)} family cards, "
+          f"{len(entries)} sprites")
+
+
 def main(batch="batch-1"):
+    if batch == "batch-2":
+        return main_2()
     if batch == "batch-1b":
         return main_1b()
     if batch == "batch-1c":

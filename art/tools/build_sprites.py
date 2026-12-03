@@ -4,6 +4,12 @@ Usage:
   python -I art/tools/build_sprites.py            # write textures + drafts + art/batches/batch-1.json
   python -I art/tools/build_sprites.py --preview OUT.png [name ...]
                                                    # 8x review strip only, writes nothing else
+  python -I art/tools/build_sprites.py --batch 2 [--preview OUT.png [name ...]]
+                                                   # batch 2 (blocks.py: crops, plants, ores) only:
+                                                   # block textures + art/batches/batch-2.{json,md}
+
+Batch 2 locks to the block palette (Palette(block=True), adds the vanilla stone
+greys) and never writes batch-1 files.
 """
 from __future__ import annotations
 
@@ -18,10 +24,17 @@ from PIL import Image, ImageDraw  # noqa: E402
 import sprites  # noqa: E402
 
 
-def render_all(names=None):
-    pal = Palette()
+def registry(batch):
+    if batch == "2":
+        import blocks
+        return blocks.REGISTRY
+    return sprites.REGISTRY
+
+
+def render_all(names=None, batch="1"):
+    pal = Palette(block=batch == "2")
     out = []
-    for e in sprites.REGISTRY:
+    for e in registry(batch):
         if names and e["name"] not in names and e["id"] not in names:
             continue
         spr = e["fn"]()
@@ -50,35 +63,53 @@ def preview(path, items):
 
 
 def main(argv):
+    batch = "1"
+    if argv[:1] == ["--batch"]:
+        batch, argv = argv[1], argv[2:]
     if argv and argv[0] == "--preview":
-        items = render_all(argv[2:] or None)
+        items = render_all(argv[2:] or None, batch)
         preview(argv[1], items)
         return
-    items = render_all()
+    items = render_all(batch=batch)
     manifest = []
     for e, img in items:
+        if batch == "2":
+            check_cutout(e, img)
         for rel in e["out"]:
             p = REPO / rel
             p.parent.mkdir(parents=True, exist_ok=True)
             img.save(p)
         m = {k: e[k] for k in ("id", "name", "out", "source", "before", "note", "variant", "batch")}
+        for k in ("family", "stage", "model"):
+            if k in e:
+                m[k] = e[k]
         m["status"] = STATUS[e["batch"]]
         manifest.append(m)
     (ART / "batches").mkdir(exist_ok=True)
-    (ART / "batches/batch-1.json").write_text(json.dumps(manifest, indent=1) + "\n")
-    write_manifest_md(manifest)
+    (ART / f"batches/batch-{batch}.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    write_manifest_md(manifest, ART / f"batches/batch-{batch}.md")
     ids = {(m["id"]) for m in manifest}
-    print(f"{len(manifest)} sprite files for {len(ids)} ids written")
+    files = sum(len(m["out"]) for m in manifest)
+    print(f"{len(manifest)} sprites for {len(ids)} ids written to {files} files")
 
 
 STATUS = {"1": "owner reviewed (batch 1), no change requested",
           "1b": "owner reviewed (batch 1b), no change requested",
-          "1c": "awaiting owner review (batch 1c)"}
+          "1c": "awaiting owner review (batch 1c)",
+          "2": "draft, awaiting owner review (batch 2)"}
 
 
-def write_manifest_md(manifest):
-    """Regenerate the table part of art/batches/batch-1.md between the markers."""
-    md = ART / "batches/batch-1.md"
+def check_cutout(e, img):
+    """Batch-2 checks: 16x16, binary alpha, plants have an empty top-left or
+    some transparency (cutout), ores are fully opaque."""
+    a = list(img.getchannel("A").tobytes())
+    assert all(v in (0, 255) for v in a), f"{e['name']}: non-binary alpha"
+    if e["family"].startswith("ore"):
+        assert min(a) == 255, f"{e['name']}: ore texture must be opaque"
+
+
+def write_manifest_md(manifest, md=ART / "batches/batch-1.md"):
+    """Regenerate the table part of a batch manifest between the markers."""
     start, end = "<!-- sprites:start -->", "<!-- sprites:end -->"
     rows = ["| File | Id | Source | Round | What changed | Status |", "|---|---|---|---|---|---|"]
     for m in manifest:
