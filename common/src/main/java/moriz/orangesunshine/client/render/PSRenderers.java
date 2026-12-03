@@ -23,8 +23,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /**
  * The client render registrations, as plain data. {@link #register()} hands them to the
- * loader through {@link Services#client()}. Fluid render handlers are built by the loaders from
- * {@link moriz.orangesunshine.fluid.SimpleFluid#all()}.
+ * loader through {@link Services#client()}.
+ *
+ * <p>World fluids are not listed here. Each loader draws every fluid of
+ * {@link moriz.orangesunshine.fluid.SimpleFluid#all()} with water's textures and the fluid's
+ * colour: Fabric registers a {@code SimpleFluidRenderHandler} ({@code OrangeSunshineClient}),
+ * NeoForge registers client extensions for the fluid's own fluid type
+ * ({@code OrangeSunshineNeoForgeClient}, types from {@code NeoForgeFluidTypes}).
  */
 public interface PSRenderers {
     record EntityRendererEntry<T extends Entity>(EntityType<? extends T> type, EntityRendererProvider<T> provider) {}

@@ -20,6 +20,11 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.WaterFluid;
 import net.minecraft.server.level.ServerLevel;
 
+/**
+ * A mod fluid in the world. It behaves as water, with the properties and ticks of its
+ * {@link SimpleFluid}. The source and flowing variants are {@link PhysicalFluid.Source} and
+ * {@link PhysicalFluid.Flowing}.
+ */
 public abstract class PlacedFluid extends WaterFluid {
     private static final Direction[] ALL_DIRECTIONS = Direction.values();
 
@@ -101,59 +106,5 @@ public abstract class PlacedFluid extends WaterFluid {
                 .filter(neighbourState -> neighbourState.getType().isSame(this)),
                 super.getNewLiquid(world, pos, state)
         );
-    }
-
-    static PlacedFluid still(PhysicalFluid physical) {
-        return new PlacedFluid() {
-            @Override
-            public boolean isSource(FluidState state) {
-                return true;
-            }
-
-            @Override
-            public int getAmount(FluidState state) {
-                return 8;
-            }
-
-            @Override
-            protected boolean canConvertToSource(ServerLevel world) {
-                return true;
-            }
-
-            @Override
-            protected PhysicalFluid getPysicalFluid() {
-                return physical;
-            }
-        };
-    }
-
-    static PlacedFluid flowing(PhysicalFluid physical) {
-        return new PlacedFluid() {
-            @Override
-            protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
-                super.createFluidStateDefinition(builder);
-                builder.add(LEVEL);
-            }
-
-            @Override
-            public boolean isSource(FluidState state) {
-                return false;
-            }
-
-            @Override
-            public int getAmount(FluidState state) {
-                return state.getValue(LEVEL);
-            }
-
-            @Override
-            protected boolean canConvertToSource(ServerLevel world) {
-                return true;
-            }
-
-            @Override
-            protected PhysicalFluid getPysicalFluid() {
-                return physical;
-            }
-        };
     }
 }

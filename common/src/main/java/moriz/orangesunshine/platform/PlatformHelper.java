@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.Set;
 import java.util.function.BiFunction;
 
+import moriz.orangesunshine.fluid.physical.PhysicalFluid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
@@ -49,4 +50,14 @@ public interface PlatformHelper {
      * {@code PoiTypes.forState} finds it. Vanilla does the mapping in a private method.
      */
     PoiType registerPoiType(ResourceKey<PoiType> key, Set<BlockState> states, int maxTickets, int validRange);
+
+    /**
+     * Creates (does not register) the source fluid of a mod fluid. Fabric returns
+     * {@code physical.new Source()}. NeoForge returns a subclass that reports the fluid's own
+     * NeoForge fluid type, because NeoForge reads entity behaviour and world rendering from it.
+     */
+    PhysicalFluid.Source createSourceFluid(PhysicalFluid physical);
+
+    /** Creates (does not register) the flowing fluid of a mod fluid, like {@link #createSourceFluid}. */
+    PhysicalFluid.Flowing createFlowingFluid(PhysicalFluid physical);
 }

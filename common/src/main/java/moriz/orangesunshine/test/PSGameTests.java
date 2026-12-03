@@ -24,6 +24,7 @@ import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.entity.drug.type.SimpleDrug;
 import moriz.orangesunshine.fluid.ChemicalExtractFluid;
 import moriz.orangesunshine.fluid.PSFluids;
+import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.fluid.container.FluidContainer;
 import moriz.orangesunshine.fluid.container.MutableFluidContainer;
 import moriz.orangesunshine.item.PSItems;
@@ -62,10 +63,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -89,6 +92,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -101,9 +105,11 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Server GameTests shared by both loaders. Each test is a static method that receives the
@@ -163,6 +169,15 @@ public final class PSGameTests {
     static final Map<String, String> SHADOWED_CRAFTING_RECIPES = Map.of(
             "fluids/holder_with_cocaine", "cocaine_syringe");
 
+    /**
+     * Mod fluids that {@code data/minecraft/tags/fluid/water.json} (from the original data pack)
+     * does not list. On Fabric vanilla treats only tagged fluids as water, so entities ignore these
+     * three. NeoForge gives every mod fluid a water-like fluid type, so entities swim in them. A
+     * later plan decides whether the tag gets them. The list is exact, like
+     * {@link #BLOCKS_WITHOUT_LOOT_TABLE}.
+     */
+    static final Set<String> FLUIDS_OUTSIDE_WATER_TAG = Set.of("agave", "kava", "bath_salts");
+
     /** A test: {@code name} is its snake-case id path (the test id is {@code orangesunshine:<name>} on NeoForge). */
     public record Entry(String name, Consumer<GameTestHelper> test) {
     }
@@ -191,7 +206,9 @@ public final class PSGameTests {
             new Entry("strippable_logs_registered", PSGameTests::strippableLogsRegistered),
             new Entry("placed_features_exist", PSGameTests::placedFeaturesExist),
             new Entry("plains_has_sulfur_ore", PSGameTests::plainsHasSulfurOre),
-            new Entry("dealer_trades_present", PSGameTests::dealerTradesPresent));
+            new Entry("dealer_trades_present", PSGameTests::dealerTradesPresent),
+            new Entry("placed_mod_fluids_keep_their_fluid", PSGameTests::placedModFluidsKeepTheirFluid),
+            new Entry("entity_in_mod_fluid_behaves_like_water", PSGameTests::entityInModFluidBehavesLikeWater));
 
     private PSGameTests() {
     }
@@ -711,6 +728,74 @@ public final class PSGameTests {
                     "a level 1 drug dealer sells " + offer.getResult());
         }
         helper.succeed();
+    }
+
+    /**
+     * Every mod fluid block places the mod's own fluid: level 0 gives the source fluid, level 1
+     * the flowing fluid. The source is in the {@code minecraft:water} fluid tag unless
+     * {@link #FLUIDS_OUTSIDE_WATER_TAG} lists it. The fluid is removed in the same tick, so it
+     * never spreads.
+     */
+    static void placedModFluidsKeepTheirFluid(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        int placed = 0;
+        Set<String> outsideWaterTag = new TreeSet<>();
+        for (SimpleFluid fluid : SimpleFluid.all()) {
+            if (fluid.isEmpty()) {
+                continue;
+            }
+            BlockState block = fluid.getPhysical().getBlock().defaultBlockState();
+            helper.setBlock(pos, block);
+            FluidState source = helper.getLevel().getFluidState(helper.absolutePos(pos));
+            helper.assertTrue(source.getType() == fluid.getPhysical().getStandingFluid() && source.isSource(),
+                    "placing " + fluid.getId() + " gives its source fluid, got " + source);
+            if (!source.is(FluidTags.WATER)) {
+                outsideWaterTag.add(fluid.getId().getPath());
+            }
+            helper.setBlock(pos, block.setValue(LiquidBlock.LEVEL, 1));
+            FluidState flowing = helper.getLevel().getFluidState(helper.absolutePos(pos));
+            helper.assertTrue(flowing.getType() == fluid.getPhysical().getFlowingFluid() && !flowing.isSource(),
+                    "placing " + fluid.getId() + " at level 1 gives its flowing fluid, got " + flowing);
+            helper.setBlock(pos, Blocks.AIR);
+            placed++;
+        }
+        helper.assertTrue(placed > 0, "mod fluids were placed");
+        helper.assertValueEqual(new TreeSet<>(FLUIDS_OUTSIDE_WATER_TAG), outsideWaterTag, "mod fluids outside the water tag");
+        helper.succeed();
+    }
+
+    /**
+     * An entity in a mod fluid behaves as in water: it counts as in water (water movement and
+     * swimming use this), and under the surface it loses air (drowning). A mock player gets one
+     * base tick, and a mob without AI is ticked by the level. A glass shaft holds two wheat fluid
+     * sources. On NeoForge each mod fluid has its own fluid type, so this checks that type stays
+     * water-like.
+     */
+    static void entityInModFluidBehavesLikeWater(GameTestHelper helper) {
+        BlockPos bottom = new BlockPos(1, 2, 1);
+        for (int x = 0; x <= 2; x++) {
+            for (int y = 1; y <= 4; y++) {
+                for (int z = 0; z <= 2; z++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.GLASS);
+                }
+            }
+        }
+        BlockState fluid = PSFluids.WHEAT.getPhysical().getBlock().defaultBlockState();
+        helper.setBlock(bottom, fluid);
+        helper.setBlock(bottom.above(), fluid);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(bottom)));
+        player.baseTick();
+        helper.assertTrue(player.isInWater(), "a player standing in wheat fluid is in water");
+        helper.assertTrue(player.getAirSupply() < player.getMaxAirSupply(), "a player under wheat fluid loses air");
+
+        Mob mob = helper.spawnWithNoFreeWill(EntityType.PIG, bottom);
+        int startAir = mob.getAirSupply();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(mob.isInWater(), "a pig in wheat fluid is in water");
+            helper.assertTrue(mob.getAirSupply() < startAir, "a pig under wheat fluid loses air");
+        });
     }
 
     private static ItemStack cupOfMorningGloryExtract(int distillation) {

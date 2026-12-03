@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.Set;
 import java.util.function.BiFunction;
 
+import moriz.orangesunshine.fluid.physical.PhysicalFluid;
 import moriz.orangesunshine.platform.PlatformHelper;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.world.poi.PointOfInterestHelper;
@@ -64,5 +65,15 @@ public final class FabricPlatformHelper implements PlatformHelper {
     @Override
     public PoiType registerPoiType(ResourceKey<PoiType> key, Set<BlockState> states, int maxTickets, int validRange) {
         return PointOfInterestHelper.register(key.identifier(), maxTickets, validRange, states);
+    }
+
+    @Override
+    public PhysicalFluid.Source createSourceFluid(PhysicalFluid physical) {
+        return physical.new Source();
+    }
+
+    @Override
+    public PhysicalFluid.Flowing createFlowingFluid(PhysicalFluid physical) {
+        return physical.new Flowing();
     }
 }

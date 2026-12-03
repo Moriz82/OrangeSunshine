@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BiFunction;
 
+import moriz.orangesunshine.fluid.physical.PhysicalFluid;
 import moriz.orangesunshine.platform.PlatformHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -91,5 +92,16 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
     @Override
     public PoiType registerPoiType(ResourceKey<PoiType> key, Set<BlockState> states, int maxTickets, int validRange) {
         return Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, key, new PoiType(states, maxTickets, validRange));
+    }
+
+    /** The fluid reports its own fluid type, see {@link NeoForgeFluidTypes}. */
+    @Override
+    public PhysicalFluid.Source createSourceFluid(PhysicalFluid physical) {
+        return new NeoForgeFluidTypes.Source(physical);
+    }
+
+    @Override
+    public PhysicalFluid.Flowing createFlowingFluid(PhysicalFluid physical) {
+        return new NeoForgeFluidTypes.Flowing(physical);
     }
 }

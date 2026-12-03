@@ -139,4 +139,12 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void dealerTradesPresent(GameTestHelper helper) {
     }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void placedModFluidsKeepTheirFluid(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void entityInModFluidBehavesLikeWater(GameTestHelper helper) {
+    }
 }

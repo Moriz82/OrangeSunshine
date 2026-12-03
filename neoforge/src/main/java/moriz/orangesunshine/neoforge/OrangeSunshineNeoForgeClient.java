@@ -3,14 +3,20 @@ package moriz.orangesunshine.neoforge;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.client.PSClient;
 import moriz.orangesunshine.client.render.DebugOverlay;
+import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.neoforge.platform.NeoForgeClientHelper;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 
@@ -26,6 +32,7 @@ public final class OrangeSunshineNeoForgeClient {
         NeoForgeClientHelper.register(modEventBus, PSClient::bootstrap);
         modEventBus.addListener(this::onClientSetup);
         modEventBus.addListener(this::onRegisterKeyMappings);
+        modEventBus.addListener(this::onRegisterClientExtensions);
 
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
     }
@@ -42,6 +49,57 @@ public final class OrangeSunshineNeoForgeClient {
                 KeyMapping.Category.register(OrangeSunshine.id("orangesunshine"))
         );
         event.register(debugMenuKey);
+    }
+
+    /**
+     * Draws each mod fluid in the world like Fabric's {@code SimpleFluidRenderHandler} in
+     * {@code OrangeSunshineClient}: water's textures, tinted with the fluid's colour from
+     * {@link SimpleFluid#getColor}.
+     */
+    private void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
+        SimpleFluid.all().forEach(fluid -> event.registerFluidType(
+                new ModFluidExtensions(fluid.getColor(fluid.getDefaultStack())),
+                fluid.getPhysical().getStandingFluid().getFluidType()));
+    }
+
+    /**
+     * Water's textures and underwater overlay with a fixed tint. NeoForge's fluid renderer uses the
+     * alpha of the tint, vanilla's (on Fabric) draws the fluid opaque, so the tint is made opaque.
+     */
+    private record ModFluidExtensions(int tint) implements IClientFluidTypeExtensions {
+        private static final Identifier WATER_STILL = Identifier.withDefaultNamespace("block/water_still");
+        private static final Identifier WATER_FLOW = Identifier.withDefaultNamespace("block/water_flow");
+        private static final Identifier WATER_OVERLAY = Identifier.withDefaultNamespace("block/water_overlay");
+        private static final Identifier UNDERWATER = Identifier.withDefaultNamespace("textures/misc/underwater.png");
+
+        ModFluidExtensions {
+            tint = ARGB.opaque(tint);
+        }
+
+        @Override
+        public Identifier getStillTexture() {
+            return WATER_STILL;
+        }
+
+        @Override
+        public Identifier getFlowingTexture() {
+            return WATER_FLOW;
+        }
+
+        @Override
+        public Identifier getOverlayTexture() {
+            return WATER_OVERLAY;
+        }
+
+        @Override
+        public Identifier getRenderOverlayTexture(Minecraft mc) {
+            return UNDERWATER;
+        }
+
+        @Override
+        public int getTintColor() {
+            return tint;
+        }
     }
 
     private void onClientTick(ClientTickEvent.Post event) {

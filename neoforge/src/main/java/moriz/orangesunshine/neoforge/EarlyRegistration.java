@@ -7,6 +7,7 @@ import moriz.orangesunshine.entity.PSEntities;
 import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.item.PSItemGroups;
 import moriz.orangesunshine.item.PSItems;
+import moriz.orangesunshine.neoforge.platform.NeoForgeFluidTypes;
 import moriz.orangesunshine.neoforge.platform.NeoForgeWorldgenHelper;
 import moriz.orangesunshine.particle.PSParticles;
 import moriz.orangesunshine.recipe.PSRecipes;
@@ -57,6 +58,9 @@ public class EarlyRegistration {
         } else if (event.getRegistryKey().equals(Registries.CREATIVE_MODE_TAB)) {
             OrangeSunshine.LOGGER.info("NeoForge early registration: Creative tabs");
             PSItemGroups.bootstrap();
+        } else if (event.getRegistryKey().equals(NeoForgeRegistries.Keys.FLUID_TYPES)) {
+            OrangeSunshine.LOGGER.info("NeoForge early registration: Fluid types");
+            NeoForgeFluidTypes.register(event);
         } else if (event.getRegistryKey().equals(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS)) {
             event.register(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, OrangeSunshine.id("add_features_filtered"),
                     () -> NeoForgeWorldgenHelper.FilteredFeaturesModifier.CODEC);
