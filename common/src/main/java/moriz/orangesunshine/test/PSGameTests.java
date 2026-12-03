@@ -2,8 +2,10 @@ package moriz.orangesunshine.test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -15,10 +17,21 @@ import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.entity.drug.type.SimpleDrug;
+import moriz.orangesunshine.fluid.ChemicalExtractFluid;
+import moriz.orangesunshine.fluid.PSFluids;
+import moriz.orangesunshine.fluid.container.FluidContainer;
+import moriz.orangesunshine.fluid.container.MutableFluidContainer;
+import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.network.MsgDrugProperties;
 import moriz.orangesunshine.network.MsgHallucinate;
 import moriz.orangesunshine.platform.NetworkHelper;
 import moriz.orangesunshine.platform.Services;
+import moriz.orangesunshine.recipe.ChangeRecepticalRecipe;
+import moriz.orangesunshine.recipe.FillRecepticalRecipe;
+import moriz.orangesunshine.recipe.FluidAwareShapelessRecipe;
+import moriz.orangesunshine.recipe.FluidIngredient;
+import moriz.orangesunshine.recipe.OptionalFluidIngredient;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -33,11 +46,21 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ReloadableServerRegistries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
@@ -84,6 +107,25 @@ public final class PSGameTests {
             "agave_plant", "ayahuasca_block", "belladonna", "coke_cake", "cut_poppy", "jimsonweed",
             "juniper_wall_hanging_sign", "tomatoes");
 
+    /**
+     * Crafting recipes of the mod's own serializers that no grid can be built for from their
+     * declared ingredients, with the reason. The list is exact: the test fails if an entry gets a
+     * grid or another recipe has none.
+     */
+    static final Map<String, String> CRAFTING_RECIPES_WITHOUT_OWN_GRID = Map.of(
+            "fluids/pour_drink", "declares no ingredients: it pours between any two fluid containers");
+
+    /**
+     * Crafting recipes whose own grid an earlier recipe also matches, mapped to that recipe, so
+     * the recipe manager returns the other one. The original data pack has
+     * {@code fluids/holder_with_cocaine} (fill recipe) and {@code cocaine_syringe} (vanilla
+     * shapeless) with the same three inputs: syringe, water bucket and cocaine powder. The data
+     * migration keeps both; Plan 3 decides which one stays. The list is exact, like
+     * {@link #CRAFTING_RECIPES_WITHOUT_OWN_GRID}.
+     */
+    static final Map<String, String> SHADOWED_CRAFTING_RECIPES = Map.of(
+            "fluids/holder_with_cocaine", "cocaine_syringe");
+
     /** A test: {@code name} is its snake-case id path (the test id is {@code orangesunshine:<name>} on NeoForge). */
     public record Entry(String name, Consumer<GameTestHelper> test) {
     }
@@ -96,7 +138,10 @@ public final class PSGameTests {
             new Entry("all_recipes_load", PSGameTests::allRecipesLoad),
             new Entry("all_loot_tables_load", PSGameTests::allLootTablesLoad),
             new Entry("all_advancements_load", PSGameTests::allAdvancementsLoad),
-            new Entry("all_structure_templates_load", PSGameTests::allStructureTemplatesLoad));
+            new Entry("all_structure_templates_load", PSGameTests::allStructureTemplatesLoad),
+            new Entry("crafting_dirt_grid_matches_nothing", PSGameTests::craftingDirtGridMatchesNothing),
+            new Entry("custom_crafting_recipes_match_own_inputs", PSGameTests::customCraftingRecipesMatchOwnInputs),
+            new Entry("lsa_blotter_matches_distilled_fluid", PSGameTests::lsaBlotterMatchesDistilledFluid));
 
     private PSGameTests() {
     }
@@ -281,6 +326,188 @@ public final class PSGameTests {
                 }));
         helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
         helper.succeed();
+    }
+
+    /** A grid that only holds dirt matches no crafting recipe, and no recipe throws while matching. */
+    static void craftingDirtGridMatchesNothing(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        RecipeManager recipes = level.getServer().getRecipeManager();
+        for (int size : new int[] {1, 3}) {
+            List<ItemStack> dirt = new ArrayList<>();
+            for (int i = 0; i < size * size; i++) {
+                dirt.add(new ItemStack(Items.DIRT));
+            }
+            Optional<RecipeHolder<CraftingRecipe>> found = recipes.getRecipeFor(RecipeType.CRAFTING,
+                    CraftingInput.of(size, size, dirt), level);
+            helper.assertTrue(found.isEmpty(),
+                    size + "x" + size + " dirt grid matched " + found.map(RecipeHolder::id).orElse(null));
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Every crafting recipe of the mod's own serializers matches a grid built from its own declared
+     * ingredients (and fluids), the recipe manager returns that recipe for the grid (or the recipe
+     * in {@link #SHADOWED_CRAFTING_RECIPES}), and the recipe assembles a result. A fill recipe's
+     * receptical goes last in the grid, so the result must come from the declared receptical and
+     * not from the first fluid container (such as a water bucket).
+     */
+    static void customCraftingRecipesMatchOwnInputs(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        RecipeManager recipes = level.getServer().getRecipeManager();
+        List<String> problems = new ArrayList<>();
+        Set<String> withoutGrid = new TreeSet<>();
+        Set<String> checked = new TreeSet<>();
+        for (RecipeHolder<?> holder : recipes.getRecipes()) {
+            Identifier id = holder.id().identifier();
+            if (!isOurs(id) || !(holder.value() instanceof CraftingRecipe recipe)
+                    || recipe.getType() != RecipeType.CRAFTING
+                    || !isOurs(BuiltInRegistries.RECIPE_SERIALIZER.getKey(recipe.getSerializer()))) {
+                continue;
+            }
+            try {
+                Optional<CraftingInput> grid = ownGrid(recipe);
+                if (grid.isEmpty()) {
+                    withoutGrid.add(id.getPath());
+                    continue;
+                }
+                checked.add(id.getPath());
+                CraftingInput input = grid.get();
+                if (!recipe.matches(input, level)) {
+                    problems.add(id + ": does not match its own grid " + input.items());
+                    continue;
+                }
+                String found = recipes.getRecipeFor(RecipeType.CRAFTING, input, level)
+                        .map(match -> match.id().identifier())
+                        .map(match -> isOurs(match) ? match.getPath() : match.toString())
+                        .orElse("nothing");
+                String expected = SHADOWED_CRAFTING_RECIPES.getOrDefault(id.getPath(), id.getPath());
+                if (!found.equals(expected)) {
+                    problems.add(id + ": the recipe manager returns " + found + " for the grid " + input.items()
+                            + ", expected " + expected);
+                }
+                ItemStack result = recipe.assemble(input, level.registryAccess());
+                if (result.isEmpty()) {
+                    problems.add(id + ": assembled an empty stack");
+                } else if (recipe instanceof FillRecepticalRecipe fill
+                        && (MutableFluidContainer.of(result).getFluid() != fill.getOutputFluid().fluid()
+                            || !fill.getReceptical().map(receptical -> receptical.test(result)).orElse(true))) {
+                    problems.add(id + ": assembled " + result + " " + FluidContainer.getCustomData(result)
+                            + ", not the declared receptical filled with " + fill.getOutputFluid().fluid().getId());
+                }
+            } catch (RuntimeException e) {
+                problems.add(id + ": threw " + e);
+            }
+        }
+        if (checked.isEmpty()) {
+            problems.add("no orangesunshine crafting recipes of the mod's own serializers loaded");
+        }
+        if (!checked.containsAll(SHADOWED_CRAFTING_RECIPES.keySet())) {
+            problems.add("SHADOWED_CRAFTING_RECIPES names recipes that were not checked: "
+                    + SHADOWED_CRAFTING_RECIPES.keySet());
+        }
+        if (!withoutGrid.equals(new TreeSet<>(CRAFTING_RECIPES_WITHOUT_OWN_GRID.keySet()))) {
+            problems.add("recipes without an own grid are " + withoutGrid + ", expected "
+                    + new TreeSet<>(CRAFTING_RECIPES_WITHOUT_OWN_GRID.keySet()));
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /**
+     * The LSA blotter needs morning glory extract with distillation 2. The game stores a fluid
+     * attribute as an int tag, so the recipe's attribute must decode as an int tag too.
+     */
+    static void lsaBlotterMatchesDistilledFluid(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Optional<RecipeHolder<?>> holder = level.getServer().getRecipeManager()
+                .byKey(ResourceKey.create(Registries.RECIPE, OrangeSunshine.id("lsa_blotter")));
+        helper.assertTrue(holder.isPresent(), "recipe orangesunshine:lsa_blotter is loaded");
+        helper.assertTrue(holder.get().value() instanceof FluidAwareShapelessRecipe,
+                "orangesunshine:lsa_blotter is a shapeless fluid recipe");
+        FluidAwareShapelessRecipe recipe = (FluidAwareShapelessRecipe) holder.get().value();
+        OptionalFluidIngredient extract = recipe.getFluidAwareIngredients().get(1);
+
+        ItemStack distilled = cupOfMorningGloryExtract(2);
+        ItemStack undistilled = cupOfMorningGloryExtract(1);
+        helper.assertTrue(extract.test(distilled), "a cup with distillation 2 matches the ingredient "
+                + extract + "; cup data " + FluidContainer.getCustomData(distilled));
+        helper.assertTrue(!extract.test(undistilled), "a cup with distillation 1 does not match the ingredient");
+        helper.assertTrue(recipe.matches(CraftingInput.of(2, 1, List.of(new ItemStack(Items.PAPER), distilled)), level),
+                "paper and a cup with distillation 2 match the recipe");
+        helper.succeed();
+    }
+
+    private static ItemStack cupOfMorningGloryExtract(int distillation) {
+        ItemStack cup = new ItemStack(PSItems.STONE_CUP);
+        ItemStack filled = FluidContainer.of(cup).toMutable(cup)
+                .withFluid(PSFluids.MORNING_GLORY_EXTRACT)
+                .withLevel(Integer.MAX_VALUE)
+                .asStack();
+        return ChemicalExtractFluid.DISTILLATION.set(filled, distillation);
+    }
+
+    /**
+     * A grid of the recipe's own ingredients (the first item of each, a filled container for a
+     * fluid ingredient), or empty if the recipe declares no ingredients.
+     */
+    private static Optional<CraftingInput> ownGrid(CraftingRecipe recipe) {
+        if (recipe instanceof ShapedRecipe shaped) {
+            return Optional.of(CraftingInput.of(shaped.getWidth(), shaped.getHeight(), shaped.getIngredients().stream()
+                    .map(ingredient -> ingredient.map(value -> new ItemStack(firstItem(value))).orElse(ItemStack.EMPTY))
+                    .toList()));
+        }
+        List<ItemStack> stacks = new ArrayList<>();
+        if (recipe instanceof FillRecepticalRecipe fill) {
+            fill.getIngredients().forEach(ingredient -> stacks.add(new ItemStack(firstItem(ingredient))));
+            fill.getReceptical().ifPresent(receptical -> stacks.add(new ItemStack(firstContainer(receptical))));
+        } else if (recipe instanceof FluidAwareShapelessRecipe shapeless) {
+            shapeless.getFluidAwareIngredients().forEach(ingredient -> stacks.add(stackFor(ingredient)));
+        } else if (recipe instanceof ChangeRecepticalRecipe change) {
+            change.getIngredients().forEach(ingredient -> stacks.add(new ItemStack(firstItem(ingredient))));
+        }
+        if (stacks.isEmpty()) {
+            return Optional.empty();
+        }
+        while (stacks.size() < 9) {
+            stacks.add(ItemStack.EMPTY);
+        }
+        return Optional.of(CraftingInput.of(3, 3, stacks));
+    }
+
+    private static ItemStack stackFor(OptionalFluidIngredient ingredient) {
+        if (ingredient.receptical().isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        if (ingredient.fluid().isEmpty()) {
+            return new ItemStack(firstItem(ingredient.receptical().get()));
+        }
+        FluidIngredient fluid = ingredient.fluid().get();
+        ItemStack container = new ItemStack(firstContainer(ingredient.receptical().get()));
+        return FluidContainer.of(container).toMutable(container)
+                .withFluid(fluid.fluid())
+                .withLevel(Integer.MAX_VALUE)
+                .withAttributes(fluid.attributes())
+                .asStack();
+    }
+
+    private static Item firstItem(Ingredient ingredient) {
+        return items(ingredient).stream()
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("an ingredient lists no items"));
+    }
+
+    /** The first item of the ingredient that holds fluids, or the first item if none does. */
+    private static Item firstContainer(Ingredient ingredient) {
+        return items(ingredient).stream()
+                .filter(item -> FluidContainer.of(item, null) != null)
+                .findFirst()
+                .orElseGet(() -> firstItem(ingredient));
+    }
+
+    @SuppressWarnings("deprecation") // the server has no other way to list the items of an ingredient
+    private static List<Item> items(Ingredient ingredient) {
+        return ingredient.items().map(Holder::value).toList();
     }
 
     private static boolean isOurs(Identifier id) {

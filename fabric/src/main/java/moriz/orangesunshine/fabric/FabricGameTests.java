@@ -75,4 +75,16 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void allStructureTemplatesLoad(GameTestHelper helper) {
     }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void craftingDirtGridMatchesNothing(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void customCraftingRecipesMatchOwnInputs(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void lsaBlotterMatchesDistilledFluid(GameTestHelper helper) {
+    }
 }

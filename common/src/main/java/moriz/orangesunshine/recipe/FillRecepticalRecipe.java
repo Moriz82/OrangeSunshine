@@ -10,6 +10,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import moriz.orangesunshine.fluid.container.FluidContainer;
@@ -98,9 +99,19 @@ public class FillRecepticalRecipe implements CraftingRecipe {
         return placementInfo;
     }
 
+    /**
+     * The fluid containers in the grid that the declared receptical ingredient accepts (any fluid
+     * container if the recipe declares none). Other ingredients can hold fluids too, such as the
+     * water bucket of most fill recipes, so they do not count as the receptical.
+     */
+    private Stream<Map.Entry<FluidContainer, ItemStack>> recepticals(CraftingInput inventory) {
+        return RecipeUtils.recepticals(inventory)
+                .filter(entry -> receptical.map(ingredient -> ingredient.test(entry.getValue())).orElse(true));
+    }
+
     @Override
     public boolean matches(CraftingInput inventory, Level level) {
-        if (RecipeUtils.recepticals(inventory).count() != 1) {
+        if (recepticals(inventory).count() != 1) {
             return false;
         }
 
@@ -115,7 +126,7 @@ public class FillRecepticalRecipe implements CraftingRecipe {
 
     @Override
     public ItemStack assemble(CraftingInput inventory, HolderLookup.Provider registries) {
-        return RecipeUtils.recepticals(inventory).findFirst().map(receptical -> {
+        return recepticals(inventory).findFirst().map(receptical -> {
             ItemStack stack = output.fluid().getDefaultStack(receptical.getKey(), output.level() <= 0
                     ? receptical.getKey().getMaxCapacity(receptical.getValue())
                     : output.level() + receptical.getKey().getLevel(receptical.getValue()));

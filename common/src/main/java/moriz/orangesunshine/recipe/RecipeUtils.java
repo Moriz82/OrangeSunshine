@@ -35,15 +35,17 @@ public interface RecipeUtils {
     Codec<List<Ingredient>> SHAPELESS_RECIPE_INGREDIENTS_CODEC = Ingredient.CODEC.listOf(1, 9);
 
     static Stream<Map.Entry<FluidContainer, ItemStack>> recepticals(RecipeInput inventory) {
-        return stacks(inventory)
-                .map(stack -> Map.entry(FluidContainer.of(stack, null), stack))
-                .filter(entry -> entry.getKey() != null);
+        return stacks(inventory).flatMap(RecipeUtils::receptical);
     }
 
     static Stream<Map.Entry<FluidContainer, ItemStack>> recepticals(Container inventory) {
-        return stacks(inventory)
-                .map(stack -> Map.entry(FluidContainer.of(stack, null), stack))
-                .filter(entry -> entry.getKey() != null);
+        return stacks(inventory).flatMap(RecipeUtils::receptical);
+    }
+
+    /** The stack and its fluid container, or nothing if the stack holds no fluids ({@link Map#entry} rejects a null key). */
+    private static Stream<Map.Entry<FluidContainer, ItemStack>> receptical(ItemStack stack) {
+        FluidContainer container = FluidContainer.of(stack, null);
+        return container == null ? Stream.empty() : Stream.of(Map.entry(container, stack));
     }
 
     static Stream<ItemStack> stacks(RecipeInput inventory) {

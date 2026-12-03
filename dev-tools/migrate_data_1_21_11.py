@@ -278,9 +278,14 @@ def item_stack(value):
 
 
 def fluid_ingredient(value):
-    """FluidIngredient: a fluid id or {"fluid", "level", "attributes"} (attributes is a compound)."""
-    if isinstance(value, dict) and isinstance(value.get("attributes"), str):
-        value = dict(value, attributes=json.loads(value["attributes"]))
+    """FluidIngredient: a fluid id or {"fluid", "level", "attributes"}.
+
+    "attributes" stays an SNBT string (FluidIngredient decodes it with TagParser). A JSON object
+    becomes SNBT: CompoundTag.CODEC would read the number 2 as a byte tag, and the game stores
+    fluid attributes as int tags, so the ingredient would never match.
+    """
+    if isinstance(value, dict) and isinstance(value.get("attributes"), dict):
+        value = dict(value, attributes=to_snbt(value["attributes"]))
     return value
 
 
