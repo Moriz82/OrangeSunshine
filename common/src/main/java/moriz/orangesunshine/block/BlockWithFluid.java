@@ -1,11 +1,12 @@
 package moriz.orangesunshine.block;
 
 import java.util.List;
-
 import moriz.orangesunshine.block.entity.FlaskBlockEntity;
 import moriz.orangesunshine.fluid.container.FluidContainer;
 import moriz.orangesunshine.fluid.container.Resovoir;
+import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.screen.FluidContraptionScreenHandler;
+import moriz.orangesunshine.screen.PSScreenHandlers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -96,7 +97,7 @@ public abstract class BlockWithFluid<T extends FlaskBlockEntity> extends BaseEnt
             }
 
             if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-                serverPlayer.openMenu(new MenuProvider() {
+                Services.platform().openMenu(serverPlayer, new MenuProvider() {
                     @Override
                     public Component getDisplayName() {
                         return BlockWithFluid.this.getName();
@@ -106,7 +107,7 @@ public abstract class BlockWithFluid<T extends FlaskBlockEntity> extends BaseEnt
                     public AbstractContainerMenu createMenu(int syncId, Inventory inventory, Player openingPlayer) {
                         return new FluidContraptionScreenHandler<>(getScreenHandlerType(), syncId, inventory, be, hit.getDirection());
                     }
-                });
+                }, PSScreenHandlers.BlockSideData.STREAM_CODEC, new PSScreenHandlers.BlockSideData(be.getBlockPos(), hit.getDirection()));
                 return InteractionResult.SUCCESS_SERVER;
             }
 

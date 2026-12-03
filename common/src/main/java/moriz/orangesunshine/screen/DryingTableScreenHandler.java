@@ -13,10 +13,6 @@ public class DryingTableScreenHandler extends AbstractContainerMenu {
 
     private final ContainerData properties;
 
-    public DryingTableScreenHandler(int syncId, Inventory inventory, PSScreenHandlers.BlockPosData data) {
-        this(syncId, inventory, (DryingTableBlockEntity)inventory.player.level().getBlockEntity(data.pos()));
-    }
-
     public DryingTableScreenHandler(int syncId, Inventory inventory, DryingTableBlockEntity container) {
         super(PSScreenHandlers.DRYING_TABLE, syncId);
         this.blockEntity = container;

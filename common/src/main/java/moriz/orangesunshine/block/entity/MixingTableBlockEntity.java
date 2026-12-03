@@ -3,7 +3,6 @@ package moriz.orangesunshine.block.entity;
 import moriz.orangesunshine.recipe.MixingTableRecipe;
 import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.screen.MixingTableScreenHandler;
-import moriz.orangesunshine.screen.PSScreenHandlers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -106,10 +105,6 @@ public class MixingTableBlockEntity extends SyncedBlockEntity
     @Override
     public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
         return new MixingTableScreenHandler(syncId, playerInventory, this, propertyDelegate);
-    }
-
-    public PSScreenHandlers.BlockPosData getScreenOpeningData() {
-        return new PSScreenHandlers.BlockPosData(getBlockPos());
     }
 
     @Override

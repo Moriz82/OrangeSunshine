@@ -1,10 +1,11 @@
 package moriz.orangesunshine.block;
 
-import moriz.orangesunshine.screen.DryingTableScreenHandler;
-import org.jetbrains.annotations.Nullable;
 import com.mojang.serialization.MapCodec;
 import moriz.orangesunshine.block.entity.DryingTableBlockEntity;
 import moriz.orangesunshine.block.entity.PSBlockEntities;
+import moriz.orangesunshine.platform.Services;
+import moriz.orangesunshine.screen.DryingTableScreenHandler;
+import moriz.orangesunshine.screen.PSScreenHandlers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -12,9 +13,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 public class DryingTableBlock extends BaseEntityBlock implements EntityBlock {
     public static final MapCodec<DryingTableBlock> CODEC = simpleCodec(DryingTableBlock::new);
@@ -66,7 +68,7 @@ public class DryingTableBlock extends BaseEntityBlock implements EntityBlock {
     private InteractionResult openMenu(Level world, BlockPos pos, Player player) {
         return world.getBlockEntity(pos, PSBlockEntities.DRYING_TABLE).<InteractionResult>map(be -> {
             if (!world.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-                serverPlayer.openMenu(new MenuProvider() {
+                Services.platform().openMenu(serverPlayer, new MenuProvider() {
                     @Override
                     public Component getDisplayName() {
                         return DryingTableBlock.this.getName();
@@ -76,7 +78,7 @@ public class DryingTableBlock extends BaseEntityBlock implements EntityBlock {
                     public AbstractContainerMenu createMenu(int syncId, Inventory inv, Player openingPlayer) {
                         return new DryingTableScreenHandler(syncId, inv, be);
                     }
-                });
+                }, PSScreenHandlers.BlockPosData.STREAM_CODEC, new PSScreenHandlers.BlockPosData(be.getBlockPos()));
                 return InteractionResult.SUCCESS_SERVER;
             }
             return InteractionResult.SUCCESS;

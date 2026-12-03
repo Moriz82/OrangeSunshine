@@ -3,8 +3,11 @@ package moriz.orangesunshine.block;
 import com.mojang.serialization.MapCodec;
 import moriz.orangesunshine.block.entity.MixingTableBlockEntity;
 import moriz.orangesunshine.block.entity.PSBlockEntities;
+import moriz.orangesunshine.platform.Services;
+import moriz.orangesunshine.screen.PSScreenHandlers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -73,8 +76,8 @@ public class MixingTableBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MixingTableBlockEntity mixingTable) {
-            player.openMenu(mixingTable);
+        if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof MixingTableBlockEntity mixingTable) {
+            Services.platform().openMenu(serverPlayer, mixingTable, PSScreenHandlers.BlockPosData.STREAM_CODEC, new PSScreenHandlers.BlockPosData(pos));
         }
         return InteractionResult.SUCCESS;
     }

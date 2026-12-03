@@ -2,36 +2,26 @@ package moriz.orangesunshine.screen;
 
 import moriz.orangesunshine.block.entity.MortarPestleBlockEntity;
 import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import org.jetbrains.annotations.Nullable;
 
 public class MortarPestleScreenHandler extends AbstractContainerMenu {
     private final Container inventory;
     private final ContainerData propertyDelegate;
-    @Nullable
     public final MortarPestleBlockEntity blockEntity;
 
-    public MortarPestleScreenHandler(int syncId, Inventory inventory, PSScreenHandlers.BlockPosData data) {
-        this(syncId, inventory, inventory.player.level().getBlockEntity(data.pos()), new SimpleContainerData(2));
-    }
-
-    public MortarPestleScreenHandler(int syncId, Inventory playerInventory,
-                                     BlockEntity blockEntity, ContainerData arrayPropertyDelegate) {
+    /** Binds the menu to the inventory of the block entity, on the server and on the client. */
+    public MortarPestleScreenHandler(int syncId, Inventory playerInventory, MortarPestleBlockEntity blockEntity, ContainerData arrayPropertyDelegate) {
         super(PSScreenHandlers.MORTAR_PESTLE, syncId);
-        Container container = blockEntity instanceof Container c ? c : new SimpleContainer(2);
-        checkContainerSize(container, 2);
-        this.inventory = container;
+        checkContainerSize(blockEntity, 2);
+        this.inventory = blockEntity;
         this.inventory.startOpen(playerInventory.player);
         this.propertyDelegate = arrayPropertyDelegate;
-        this.blockEntity = blockEntity instanceof MortarPestleBlockEntity mortarPestle ? mortarPestle : null;
+        this.blockEntity = blockEntity;
 
         this.addSlot(new Slot(inventory, 0, 80, 11));
         this.addSlot(new Slot(inventory, 1, 80, 59));

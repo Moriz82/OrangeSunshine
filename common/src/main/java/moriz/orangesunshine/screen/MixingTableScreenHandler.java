@@ -2,37 +2,26 @@ package moriz.orangesunshine.screen;
 
 import moriz.orangesunshine.block.entity.MixingTableBlockEntity;
 import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import org.jetbrains.annotations.Nullable;
 
 public class MixingTableScreenHandler extends AbstractContainerMenu {
     private final Container inventory;
     private final ContainerData propertyDelegate;
-    @Nullable
     public final MixingTableBlockEntity blockEntity;
 
-    public MixingTableScreenHandler(int syncId, Inventory inventory, PSScreenHandlers.BlockPosData data) {
-        this(syncId, inventory, inventory.player.level().getBlockEntity(data.pos()),
-                new SimpleContainerData(2));
-    }
-
-    public MixingTableScreenHandler(int syncId, Inventory playerInventory,
-                                    BlockEntity blockEntity, ContainerData arrayPropertyDelegate) {
+    /** Binds the menu to the inventory of the block entity, on the server and on the client. */
+    public MixingTableScreenHandler(int syncId, Inventory playerInventory, MixingTableBlockEntity blockEntity, ContainerData arrayPropertyDelegate) {
         super(PSScreenHandlers.MIXING_TABLE, syncId);
-        Container container = blockEntity instanceof Container c ? c : new SimpleContainer(2);
-        checkContainerSize(container, 2);
-        this.inventory = container;
+        checkContainerSize(blockEntity, 2);
+        this.inventory = blockEntity;
         this.inventory.startOpen(playerInventory.player);
         this.propertyDelegate = arrayPropertyDelegate;
-        this.blockEntity = blockEntity instanceof MixingTableBlockEntity mixingTable ? mixingTable : null;
+        this.blockEntity = blockEntity;
 
         this.addSlot(new Slot(inventory, 0, 80, 11));
         this.addSlot(new Slot(inventory, 1, 80, 59));

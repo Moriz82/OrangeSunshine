@@ -23,11 +23,6 @@ public class FluidContraptionScreenHandler<T extends FlaskBlockEntity> extends A
 
     private final T blockEntity;
 
-    @SuppressWarnings("unchecked")
-    public FluidContraptionScreenHandler(MenuType<? extends FluidContraptionScreenHandler<T>> type, int syncId, Inventory inventory, PSScreenHandlers.BlockSideData data) {
-        this(type, syncId, inventory, (T)inventory.player.level().getBlockEntity(data.pos()), data.direction());
-    }
-
     public FluidContraptionScreenHandler(MenuType<? extends FluidContraptionScreenHandler<T>> type, int syncId, Inventory inventory, T blockEntity, Direction direction) {
         super(type, syncId);
         this.tank = blockEntity.getTank(direction);
