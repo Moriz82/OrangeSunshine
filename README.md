@@ -169,4 +169,4 @@ GPL-3.0-only. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 Orange Sunshine is made by Moriz, lolrow and TripleHeadedSheep.
 
-Some systems began from [Psychedelicraft](https://github.com/ldtenbrink/psychedelicraft) (Lukas Tenbrink, Sollace), used under the MIT License. The full notice is in [NOTICE](NOTICE).
+Some systems began from [Psychedelicraft](https://github.com/Ivorforce/Psychedelicraft) (Lukas Tenbrink, Sollace), used under the MIT License. The full notice is in [NOTICE](NOTICE).
