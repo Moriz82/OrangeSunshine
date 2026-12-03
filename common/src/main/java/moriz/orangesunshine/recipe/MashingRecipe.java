@@ -13,6 +13,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -35,7 +36,7 @@ public class MashingRecipe extends FillRecepticalRecipe {
 
     public MashingRecipe(String group, CraftingBookCategory category, FluidIngredient output,
                          FluidIngredient fluid, List<Ingredient> input, int stewTime) {
-        super(group, category, output, input, Ingredient.of(java.util.stream.Stream.of()));
+        super(group, category, output, input, Optional.empty());
         this.fluid = fluid;
         this.stewTime = stewTime;
     }

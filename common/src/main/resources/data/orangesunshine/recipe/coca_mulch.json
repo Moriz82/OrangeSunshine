@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "orangesunshine:coca_leaves",
+    "orangesunshine:coca_leaves",
+    "orangesunshine:coca_leaves",
+    "orangesunshine:coca_leaves",
+    "orangesunshine:coca_leaves",
+    "orangesunshine:coca_leaves",
+    "orangesunshine:coca_leaves",
+    "orangesunshine:coca_leaves",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "orangesunshine:coca_mulch"
+  }
+}

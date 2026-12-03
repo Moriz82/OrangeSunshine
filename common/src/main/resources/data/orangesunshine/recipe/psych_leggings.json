@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "A A",
+    "A A"
+  ],
+  "key": {
+    "A": "orangesunshine:psych_ingot"
+  },
+  "result": {
+    "id": "orangesunshine:psych_leggings"
+  }
+}

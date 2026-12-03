@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:mortar_pestle_recipe",
+  "ingredients": [
+    "orangesunshine:ergot"
+  ],
+  "output": {
+    "id": "orangesunshine:ergot_powder"
+  }
+}

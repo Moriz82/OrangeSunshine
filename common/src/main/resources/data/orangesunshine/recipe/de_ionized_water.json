@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "minecraft:water_bucket",
+  "result": {
+    "id": "orangesunshine:de_ionized_water"
+  },
+  "experience": 0.3,
+  "cookingtime": 200
+}

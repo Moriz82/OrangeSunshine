@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "orangesunshine:de_ionized_water",
+    "orangesunshine:ergotamine",
+    "orangesunshine:strainer"
+  ],
+  "result": {
+    "id": "orangesunshine:lysergic_acid"
+  }
+}

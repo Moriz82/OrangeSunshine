@@ -1,0 +1,14 @@
+{
+  "type": "orangesunshine:fill_receptical",
+  "receptical": "#orangesunshine:drink_recepticals",
+  "ingredients": [
+    "minecraft:water_bucket",
+    "orangesunshine:belladonna_seeds",
+    "orangesunshine:belladonna_seeds",
+    "orangesunshine:belladonna_seeds"
+  ],
+  "result": {
+    "fluid": "orangesunshine:belladonna_extract",
+    "level": 500
+  }
+}

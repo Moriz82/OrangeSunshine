@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " AA",
+    " B ",
+    " B "
+  ],
+  "key": {
+    "A": "orangesunshine:psych_ingot",
+    "B": "minecraft:stick"
+  },
+  "result": {
+    "id": "orangesunshine:psych_hoe"
+  }
+}

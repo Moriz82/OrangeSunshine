@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "BEB",
+    "CCC"
+  ],
+  "key": {
+    "A": "minecraft:milk_bucket",
+    "B": "orangesunshine:cocaine_powder",
+    "C": "minecraft:wheat",
+    "E": "minecraft:egg"
+  },
+  "result": {
+    "id": "orangesunshine:coke_cake"
+  }
+}

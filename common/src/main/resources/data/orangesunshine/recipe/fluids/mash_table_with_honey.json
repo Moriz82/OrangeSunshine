@@ -1,0 +1,20 @@
+{
+  "type": "orangesunshine:mashing",
+  "stew_time": 0,
+  "base_fluid": {
+    "fluid": "minecraft:water"
+  },
+  "ingredients": [
+    "#orangesunshine:honey",
+    "#orangesunshine:honey",
+    "#orangesunshine:honey",
+    "#orangesunshine:honey",
+    "#orangesunshine:honey",
+    "#orangesunshine:honey",
+    "#orangesunshine:honey",
+    "#orangesunshine:honey"
+  ],
+  "result": {
+    "fluid": "orangesunshine:honey"
+  }
+}

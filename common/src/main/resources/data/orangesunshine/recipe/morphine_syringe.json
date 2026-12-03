@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "orangesunshine:morphine_bottle",
+    "orangesunshine:morphine_bottle",
+    "orangesunshine:morphine_bottle",
+    "orangesunshine:syringe"
+  ],
+  "result": {
+    "id": "orangesunshine:morphine_syringe"
+  }
+}

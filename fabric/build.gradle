@@ -53,13 +53,16 @@ loom {
     }
 }
 
-// Release-jar checks (moriz.build.JarVerifier). Not part of check until the data migration
-// (plan Task 8) adds data/orangesunshine/recipe/ (ruling R2).
-tasks.register('verifyReleaseJar', moriz.build.VerifyReleaseJar) {
+// Release-jar checks (moriz.build.JarVerifier), part of check.
+def verifyReleaseJar = tasks.register('verifyReleaseJar', moriz.build.VerifyReleaseJar) {
     group = 'verification'
     description = 'Checks the remapped release jar (intermediary names, metadata, assets and data).'
     jar = tasks.named('remapJar').flatMap { it.archiveFile }
     loader = moriz.build.JarVerifier.Loader.FABRIC
+}
+
+tasks.named('check') {
+    dependsOn verifyReleaseJar
 }
 
 tasks.register('prodServerSmoke', Exec) {

@@ -1,0 +1,12 @@
+{
+  "type": "orangesunshine:fill_receptical",
+  "receptical": "#orangesunshine:drug_recepticals",
+  "ingredients": [
+    "orangesunshine:coffee_beans",
+    "orangesunshine:coffee_beans"
+  ],
+  "result": {
+    "fluid": "orangesunshine:caffeine",
+    "level": 500
+  }
+}

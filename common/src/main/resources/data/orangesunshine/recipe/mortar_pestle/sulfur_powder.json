@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:mortar_pestle_recipe",
+  "ingredients": [
+    "orangesunshine:sulfur"
+  ],
+  "output": {
+    "id": "orangesunshine:sulfur_powder"
+  }
+}

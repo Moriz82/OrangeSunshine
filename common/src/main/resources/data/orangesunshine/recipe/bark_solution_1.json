@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "orangesunshine:de_ionized_water",
+    "orangesunshine:vinegar",
+    "orangesunshine:root_bark"
+  ],
+  "result": {
+    "id": "orangesunshine:bark_solution_1"
+  }
+}

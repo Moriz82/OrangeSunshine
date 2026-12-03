@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CCC"
+  ],
+  "key": {
+    "A": "minecraft:cocoa_beans",
+    "B": "orangesunshine:dried_cannabis_buds",
+    "C": "minecraft:wheat"
+  },
+  "result": {
+    "id": "orangesunshine:hash_muffin"
+  }
+}

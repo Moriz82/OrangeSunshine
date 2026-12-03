@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "# #",
+    "S#S"
+  ],
+  "key": {
+    "#": "minecraft:spruce_planks",
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "orangesunshine:spruce_barrel"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "orangesunshine:coca_mulch",
+  "result": {
+    "id": "orangesunshine:cocaine_dust"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

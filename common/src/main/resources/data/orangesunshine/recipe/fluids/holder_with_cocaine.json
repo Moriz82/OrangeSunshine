@@ -1,0 +1,12 @@
+{
+  "type": "orangesunshine:fill_receptical",
+  "receptical": "#orangesunshine:drug_recepticals",
+  "ingredients": [
+    "minecraft:water_bucket",
+    "orangesunshine:cocaine_powder"
+  ],
+  "result": {
+    "fluid": "orangesunshine:cocaine",
+    "level": 500
+  }
+}

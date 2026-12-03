@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:mixing",
+  "ingredients": [
+    "orangesunshine:ergot_alkaloids",
+    "orangesunshine:sodium_hydroxide"
+  ],
+  "output": {
+    "id": "orangesunshine:neutral_ergot_alkaloids"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "orangesunshine:ketamine_powder",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "orangesunshine:ketamine_vial"
+  }
+}

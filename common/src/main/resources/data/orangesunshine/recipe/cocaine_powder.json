@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "orangesunshine:cocaine_dust"
+  },
+  "result": {
+    "id": "orangesunshine:cocaine_powder"
+  }
+}

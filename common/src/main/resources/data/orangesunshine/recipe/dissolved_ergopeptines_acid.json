@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "orangesunshine:dissolved_ergopeptines",
+  "result": {
+    "id": "orangesunshine:dissolved_ergopeptines_acid"
+  },
+  "experience": 0.3,
+  "cookingtime": 200
+}

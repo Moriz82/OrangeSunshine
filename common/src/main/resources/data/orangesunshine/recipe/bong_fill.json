@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "orangesunshine:bong",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "orangesunshine:bong",
+    "components": {
+      "minecraft:damage": 0
+    }
+  }
+}

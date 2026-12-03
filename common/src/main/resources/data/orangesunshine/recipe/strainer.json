@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "   ",
+    "A A",
+    " A "
+  ],
+  "key": {
+    "A": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "orangesunshine:strainer"
+  }
+}

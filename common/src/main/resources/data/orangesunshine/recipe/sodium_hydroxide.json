@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "orangesunshine:vinegar",
+  "result": {
+    "id": "orangesunshine:sodium_hydroxide"
+  },
+  "experience": 0.3,
+  "cookingtime": 200
+}

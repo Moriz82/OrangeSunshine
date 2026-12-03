@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "orangesunshine:lsd25",
+  "result": {
+    "id": "orangesunshine:ald52"
+  },
+  "experience": 10,
+  "cookingtime": 200
+}

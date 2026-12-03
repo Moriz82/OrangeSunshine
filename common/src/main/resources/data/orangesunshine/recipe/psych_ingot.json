@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "orangesunshine:psych_ore",
+  "result": {
+    "id": "orangesunshine:psych_ingot"
+  },
+  "experience": 0.3,
+  "cookingtime": 200
+}

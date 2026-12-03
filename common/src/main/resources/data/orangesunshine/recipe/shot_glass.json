@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#"
+  ],
+  "key": {
+    "#": "minecraft:glass"
+  },
+  "result": {
+    "id": "orangesunshine:shot_glass"
+  }
+}

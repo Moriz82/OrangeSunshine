@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "P",
+    "C",
+    "P"
+  ],
+  "key": {
+    "P": "minecraft:paper",
+    "C": "orangesunshine:dried_peyote"
+  },
+  "result": {
+    "id": "orangesunshine:peyote_joint"
+  }
+}

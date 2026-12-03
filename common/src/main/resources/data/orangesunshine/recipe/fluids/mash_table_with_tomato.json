@@ -1,0 +1,19 @@
+{
+  "type": "orangesunshine:mashing",
+  "stew_time": 0,
+  "base_fluid": {
+    "fluid": "minecraft:water"
+  },
+  "ingredients": [
+    "orangesunshine:tomato",
+    "orangesunshine:tomato",
+    "orangesunshine:tomato",
+    "orangesunshine:tomato",
+    "orangesunshine:tomato",
+    "orangesunshine:tomato",
+    "orangesunshine:tomato"
+  ],
+  "result": {
+    "fluid": "orangesunshine:tomato"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "orangesunshine:fill_receptical",
+  "receptical": "#orangesunshine:drink_recepticals",
+  "ingredients": [
+    "minecraft:water_bucket",
+    "orangesunshine:cannabis_leaf",
+    "orangesunshine:cannabis_leaf"
+  ],
+  "result": {
+    "fluid": "orangesunshine:cannabis_tea",
+    "level": 500
+  }
+}

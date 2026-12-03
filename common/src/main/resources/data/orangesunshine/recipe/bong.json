@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "A",
+    "B"
+  ],
+  "key": {
+    "A": "minecraft:glass",
+    "B": "minecraft:glass_bottle"
+  },
+  "result": {
+    "id": "orangesunshine:bong",
+    "components": {
+      "minecraft:damage": 8
+    }
+  }
+}

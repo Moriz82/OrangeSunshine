@@ -1,0 +1,19 @@
+{
+  "type": "orangesunshine:shapeless_fluid",
+  "ingredients": [
+    "minecraft:paper",
+    {
+      "receptical": "#orangesunshine:drink_recepticals",
+      "fluid": {
+        "fluid": "orangesunshine:morning_glory_extract",
+        "attributes": {
+          "distillation": 2
+        },
+        "level": 1
+      }
+    }
+  ],
+  "result": {
+    "id": "orangesunshine:lsa_blotter"
+  }
+}

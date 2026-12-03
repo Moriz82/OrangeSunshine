@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:change_receptical",
+  "ingredients": [
+    "orangesunshine:molotov_cocktail"
+  ],
+  "result": {
+    "id": "orangesunshine:bottle"
+  }
+}

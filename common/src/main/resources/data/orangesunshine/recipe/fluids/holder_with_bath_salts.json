@@ -1,0 +1,12 @@
+{
+  "type": "orangesunshine:fill_receptical",
+  "receptical": "#orangesunshine:drug_recepticals",
+  "ingredients": [
+    "minecraft:lava_bucket",
+    "orangesunshine:obsidian_dust"
+  ],
+  "result": {
+    "fluid": "orangesunshine:bath_salts",
+    "level": 500
+  }
+}

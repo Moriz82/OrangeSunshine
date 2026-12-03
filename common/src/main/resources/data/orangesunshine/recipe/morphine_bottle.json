@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "orangesunshine:opium_bottle_3",
+  "result": {
+    "id": "orangesunshine:morphine_bottle"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

@@ -1,0 +1,14 @@
+{
+  "type": "orangesunshine:fill_receptical",
+  "receptical": "#orangesunshine:drink_recepticals",
+  "ingredients": [
+    "minecraft:water_bucket",
+    "#orangesunshine:morning_glories",
+    "#orangesunshine:morning_glories",
+    "#orangesunshine:morning_glories"
+  ],
+  "result": {
+    "fluid": "orangesunshine:morning_glory_extract",
+    "level": 500
+  }
+}

@@ -22,7 +22,7 @@ JDK 21: /Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home
 - Build: `./gradlew build` (jars in `fabric/build/libs`, `neoforge/build/libs`)
 - Unit tests: `./gradlew :common:test` (buildSrc: `./gradlew -p buildSrc test`)
 - GameTests (`common/.../test/PSGameTests.java`, add each test to `ALL`, and a `@GameTest` stub in `fabric/.../FabricGameTests.java`): `./gradlew :fabric:runGametest :neoforge:runGameTestServer`
-- Release jar check: `./gradlew verifyReleaseJar` (not in `check` until the Task 8 data migration adds `data/orangesunshine/recipe/`)
+- Release jar check: `./gradlew verifyReleaseJar` (part of `check`)
 - Production server smoke: `./gradlew :fabric:prodServerSmoke :neoforge:prodServerSmoke` (official server, downloads cached in `build/prod-smoke/cache/`, logs in `build/prod-smoke/<loader>/smoke.log`)
 - Dev server: `./gradlew :fabric:runServer --args=nogui` (or `:neoforge:runServer`)
 - Smoke test: `bash dev-tools/smoke-test.sh`

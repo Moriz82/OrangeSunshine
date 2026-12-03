@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "# #",
+    "S#S"
+  ],
+  "key": {
+    "#": "minecraft:jungle_planks",
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "orangesunshine:jungle_barrel"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PBP",
+    "PIP",
+    "PPP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "B": "minecraft:glass_bottle",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "orangesunshine:mixing_table"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:shapeless_fluid",
+  "ingredients": [
+    "orangesunshine:obsidian_bottle"
+  ],
+  "result": {
+    "id": "orangesunshine:obsidian_dust"
+  }
+}

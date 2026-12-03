@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "orangesunshine:cocaine_powder",
+  "result": {
+    "id": "orangesunshine:cocaine_rock"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

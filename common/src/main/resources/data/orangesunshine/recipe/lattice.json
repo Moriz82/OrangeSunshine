@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "IOI",
+    "OIO"
+  ],
+  "key": {
+    "I": "minecraft:stick",
+    "O": "#minecraft:planks"
+  },
+  "result": {
+    "id": "orangesunshine:lattice"
+  }
+}

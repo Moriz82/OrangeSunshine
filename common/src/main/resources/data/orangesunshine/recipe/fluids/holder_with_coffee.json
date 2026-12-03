@@ -1,0 +1,13 @@
+{
+  "type": "orangesunshine:fill_receptical",
+  "receptical": "#orangesunshine:suitable_hot_drink_recepticals",
+  "ingredients": [
+    "minecraft:water_bucket",
+    "orangesunshine:coffee_beans",
+    "orangesunshine:coffee_beans"
+  ],
+  "result": {
+    "fluid": "orangesunshine:coffee",
+    "level": 500
+  }
+}

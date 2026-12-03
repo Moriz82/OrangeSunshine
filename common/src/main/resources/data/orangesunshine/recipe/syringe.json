@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "igI"
+  ],
+  "key": {
+    "i": "minecraft:iron_nugget",
+    "g": "minecraft:glass",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "orangesunshine:syringe"
+  }
+}

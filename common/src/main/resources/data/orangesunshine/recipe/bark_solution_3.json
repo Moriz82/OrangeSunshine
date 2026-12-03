@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "orangesunshine:bark_solution_2",
+    "orangesunshine:strainer",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "orangesunshine:bark_solution_3"
+  }
+}

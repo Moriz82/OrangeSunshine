@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:mixing",
+  "ingredients": [
+    "orangesunshine:ergopeptines",
+    "orangesunshine:de_ionized_water"
+  ],
+  "output": {
+    "id": "orangesunshine:dissolved_ergopeptines"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:drying",
+  "cookingTime": 100,
+  "experience": 0.2,
+  "ingredient": "orangesunshine:peyote",
+  "result": {
+    "id": "orangesunshine:dried_peyote",
+    "count": 3
+  }
+}

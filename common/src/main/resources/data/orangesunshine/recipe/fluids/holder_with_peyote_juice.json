@@ -1,0 +1,13 @@
+{
+  "type": "orangesunshine:fill_receptical",
+  "receptical": "#orangesunshine:drink_recepticals",
+  "ingredients": [
+    "minecraft:water_bucket",
+    "orangesunshine:dried_peyote",
+    "orangesunshine:dried_peyote"
+  ],
+  "result": {
+    "fluid": "orangesunshine:peyote_juice",
+    "level": 500
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "cookingtime": 100,
+  "experience": 0.2,
+  "ingredient": "orangesunshine:coffea_cherries",
+  "result": {
+    "id": "orangesunshine:coffee_beans"
+  }
+}

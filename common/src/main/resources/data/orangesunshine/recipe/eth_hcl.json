@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:mixing",
+  "ingredients": [
+    "orangesunshine:de_ionized_water",
+    "orangesunshine:vinegar"
+  ],
+  "output": {
+    "id": "orangesunshine:eth_hcl"
+  }
+}

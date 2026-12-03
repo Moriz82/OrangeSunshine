@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "# #",
+    "# #",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:clay_ball"
+  },
+  "result": {
+    "id": "orangesunshine:stone_cup"
+  }
+}

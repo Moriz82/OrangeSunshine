@@ -8,7 +8,6 @@ package moriz.orangesunshine.recipe;
 import com.google.gson.JsonParseException;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,16 +27,12 @@ public interface RecipeUtils {
         throw new UnsupportedOperationException("Cannot write to an immutable recipe input");
     };
 
-    Codec<List<Ingredient>> SHAPELESS_RECIPE_INGREDIENTS_CODEC = Ingredient.CODEC.listOf().flatXmap(ingredients -> {
-        List<Ingredient> filtered = ingredients.stream().filter(ingredient -> !ingredient.isEmpty()).toList();
-        if (filtered.isEmpty()) {
-            return DataResult.error(() -> "No ingredients for shapeless recipe");
-        }
-        if (filtered.size() > 9) {
-            return DataResult.error(() -> "Too many ingredients for shapeless recipe");
-        }
-        return DataResult.success(filtered);
-    }, DataResult::success);
+    /**
+     * One to nine ingredients, like vanilla shapeless recipes. An ingredient is never empty since
+     * 1.21.2, and {@link Ingredient#isEmpty()} must not be called while recipes load: tags are not
+     * bound yet.
+     */
+    Codec<List<Ingredient>> SHAPELESS_RECIPE_INGREDIENTS_CODEC = Ingredient.CODEC.listOf(1, 9);
 
     static Stream<Map.Entry<FluidContainer, ItemStack>> recepticals(RecipeInput inventory) {
         return stacks(inventory)

@@ -1,0 +1,14 @@
+{
+  "type": "orangesunshine:fill_receptical",
+  "receptical": "#orangesunshine:drink_recepticals",
+  "ingredients": [
+    "minecraft:water_bucket",
+    "orangesunshine:jimsonweed_seeds",
+    "orangesunshine:jimsonweed_seeds",
+    "orangesunshine:jimsonweed_seeds"
+  ],
+  "result": {
+    "fluid": "orangesunshine:jimsonweed_extract",
+    "level": 500
+  }
+}

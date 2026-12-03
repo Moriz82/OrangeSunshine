@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:drying",
+  "cookingTime": 100,
+  "experience": 0.2,
+  "ingredient": "orangesunshine:kratom_leaves",
+  "result": {
+    "id": "orangesunshine:dried_kratom",
+    "count": 2
+  }
+}

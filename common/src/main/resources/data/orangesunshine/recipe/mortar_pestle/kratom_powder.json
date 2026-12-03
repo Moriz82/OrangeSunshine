@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:mortar_pestle_recipe",
+  "ingredients": [
+    "orangesunshine:dried_kratom"
+  ],
+  "output": {
+    "id": "orangesunshine:kratom_powder"
+  }
+}

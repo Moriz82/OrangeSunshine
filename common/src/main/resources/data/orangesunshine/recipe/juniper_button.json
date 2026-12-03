@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "wooden_button",
+  "ingredients": [
+    "orangesunshine:juniper_planks"
+  ],
+  "result": {
+    "id": "orangesunshine:juniper_button"
+  }
+}

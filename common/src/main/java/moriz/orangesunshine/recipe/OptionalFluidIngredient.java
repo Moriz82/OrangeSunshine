@@ -1,14 +1,13 @@
 package moriz.orangesunshine.recipe;
 
-import com.mojang.datafixers.util.Pair;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.Encoder;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Predicate;
-import moriz.orangesunshine.util.CodecUtils;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -20,23 +19,27 @@ public record OptionalFluidIngredient(Optional<FluidIngredient> fluid, Optional<
         implements Predicate<ItemStack> {
     public static final OptionalFluidIngredient EMPTY = new OptionalFluidIngredient(Optional.empty(), Optional.empty());
 
-    private static final Codec<Ingredient> OPTIONAL_RECEPTICAL_CODEC = Codec.of(new Encoder<>() {
-            @Override
-            public <T> DataResult<T> encode(Ingredient ingredient, DynamicOps<T> ops, T prefix) {
-                return ingredient.isEmpty()
-                        ? DataResult.success(ops.emptyMap())
-                        : Ingredient.CODEC.encode(ingredient, ops, prefix);
-            }
-        },
-            Ingredient.CODEC
-    );
+    /**
+     * The object form: {"receptical": ingredient, "fluid": fluid ingredient}. A recipe slot needs a
+     * receptical (vanilla rejects an empty ingredient), so a missing one is a parse error.
+     */
+    private static final Codec<OptionalFluidIngredient> OBJECT_CODEC = RecordCodecBuilder.<OptionalFluidIngredient>create(instance -> instance.group(
+            FluidIngredient.CODEC.optionalFieldOf("fluid").forGetter(OptionalFluidIngredient::fluid),
+            Ingredient.CODEC.optionalFieldOf("receptical").forGetter(OptionalFluidIngredient::receptical)
+    ).apply(instance, OptionalFluidIngredient::new)).validate(ingredient -> ingredient.receptical().isPresent()
+            ? DataResult.success(ingredient)
+            : DataResult.error(() -> "fluid ingredient without a receptical"));
 
-    public static final Codec<OptionalFluidIngredient> CODEC = CodecUtils.extend(
-            OPTIONAL_RECEPTICAL_CODEC,
-            FluidIngredient.CODEC.fieldOf("fluid")
-    ).xmap(
-            pair -> new OptionalFluidIngredient(pair.getSecond(), pair.getFirst()),
-            ingredient -> Pair.of(ingredient.receptical(), ingredient.fluid())
+    /**
+     * A plain ingredient ({@code "minecraft:paper"}, {@code "#tag"} or a list of item ids), or the
+     * object form when a fluid is needed. Since 1.21.2 an ingredient is no longer a JSON object, so the
+     * receptical and the fluid cannot share one object as they did before.
+     */
+    public static final Codec<OptionalFluidIngredient> CODEC = Codec.either(Ingredient.CODEC, OBJECT_CODEC).xmap(
+            either -> either.map(ingredient -> new OptionalFluidIngredient(Optional.empty(), Optional.of(ingredient)), Function.identity()),
+            ingredient -> ingredient.fluid().isEmpty() && ingredient.receptical().isPresent()
+                    ? Either.left(ingredient.receptical().get())
+                    : Either.right(ingredient)
     );
 
     public static final Codec<NonNullList<OptionalFluidIngredient>> LIST_CODEC = CODEC.listOf().xmap(

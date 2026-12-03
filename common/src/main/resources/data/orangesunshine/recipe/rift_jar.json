@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "O-O",
+    "GO ",
+    "OIO"
+  ],
+  "key": {
+    "O": "minecraft:glass",
+    "-": "#minecraft:planks",
+    "G": "minecraft:gold_ingot",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "orangesunshine:rift_jar"
+  }
+}

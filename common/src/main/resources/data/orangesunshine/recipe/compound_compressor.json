@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "AAA"
+  ],
+  "key": {
+    "A": "orangesunshine:psych_ingot",
+    "B": "orangesunshine:dried_cannabis_buds"
+  },
+  "result": {
+    "id": "orangesunshine:compound_compressor"
+  }
+}

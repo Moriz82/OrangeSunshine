@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "orangesunshine:belladonna_berries"
+  ],
+  "result": {
+    "id": "orangesunshine:belladonna_seeds",
+    "count": 6
+  }
+}

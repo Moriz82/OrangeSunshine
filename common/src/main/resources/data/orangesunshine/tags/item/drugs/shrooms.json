@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "orangesunshine:red_shrooms",
+      "required": false
+    },
+    {
+      "id": "orangesunshine:brown_shrooms",
+      "required": false
+    }
+  ]
+}

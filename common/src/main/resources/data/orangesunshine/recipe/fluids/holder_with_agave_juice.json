@@ -1,0 +1,13 @@
+{
+  "type": "orangesunshine:fill_receptical",
+  "receptical": "#orangesunshine:drink_recepticals",
+  "ingredients": [
+    "minecraft:water_bucket",
+    "orangesunshine:agave_leaf",
+    "orangesunshine:agave_leaf"
+  ],
+  "result": {
+    "fluid": "orangesunshine:agave",
+    "level": 100
+  }
+}

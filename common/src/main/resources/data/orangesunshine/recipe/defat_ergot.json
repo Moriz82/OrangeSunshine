@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:mixing",
+  "ingredients": [
+    "orangesunshine:ergot_powder",
+    "orangesunshine:eth_hcl"
+  ],
+  "output": {
+    "id": "orangesunshine:defat_ergot"
+  }
+}

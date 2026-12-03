@@ -1,6 +1,9 @@
 package moriz.orangesunshine.test;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -16,19 +19,31 @@ import moriz.orangesunshine.network.MsgDrugProperties;
 import moriz.orangesunshine.network.MsgHallucinate;
 import moriz.orangesunshine.platform.NetworkHelper;
 import moriz.orangesunshine.platform.Services;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 
@@ -54,6 +69,21 @@ public final class PSGameTests {
     /** The LSD level (active value) the save and load test applies. */
     private static final double LSD_ACTIVE = 0.5;
 
+    /**
+     * Recipe files in {@code data/orangesunshine/recipe} after the 1.21.11 data migration
+     * ({@code dev-tools/migrate_data_1_21_11.py} prints it). Every one of them must load.
+     */
+    static final int EXPECTED_RECIPE_COUNT = 158;
+
+    /**
+     * Blocks with an item form that have no loot table file yet, so they drop nothing. The data
+     * migration adds no drops; Plan 3 decides them and removes each entry here (the test fails if
+     * an entry gets a loot table, so the list stays exact).
+     */
+    static final Set<String> BLOCKS_WITHOUT_LOOT_TABLE = Set.of(
+            "agave_plant", "ayahuasca_block", "belladonna", "coke_cake", "cut_poppy", "jimsonweed",
+            "juniper_wall_hanging_sign", "tomatoes");
+
     /** A test: {@code name} is its snake-case id path (the test id is {@code orangesunshine:<name>} on NeoForge). */
     public record Entry(String name, Consumer<GameTestHelper> test) {
     }
@@ -62,7 +92,11 @@ public final class PSGameTests {
             new Entry("smoke_mod_loaded", PSGameTests::smokeModLoaded),
             new Entry("drug_payload_codec_round_trip", PSGameTests::drugPayloadCodecRoundTrip),
             new Entry("drug_properties_save_load_round_trip", PSGameTests::drugPropertiesSaveLoadRoundTrip),
-            new Entry("sync_on_join_sends_full_state", PSGameTests::syncOnJoinSendsFullState));
+            new Entry("sync_on_join_sends_full_state", PSGameTests::syncOnJoinSendsFullState),
+            new Entry("all_recipes_load", PSGameTests::allRecipesLoad),
+            new Entry("all_loot_tables_load", PSGameTests::allLootTablesLoad),
+            new Entry("all_advancements_load", PSGameTests::allAdvancementsLoad),
+            new Entry("all_structure_templates_load", PSGameTests::allStructureTemplatesLoad));
 
     private PSGameTests() {
     }
@@ -153,5 +187,112 @@ public final class PSGameTests {
             server.getPlayerList().remove(player);
         }
         helper.succeed();
+    }
+
+    /** Every recipe file of the mod loads (a file that fails to parse is skipped by the recipe manager). */
+    static void allRecipesLoad(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        List<Identifier> loaded = server.getRecipeManager().getRecipes().stream()
+                .map(recipe -> recipe.id().identifier())
+                .filter(PSGameTests::isOurs)
+                .toList();
+        List<Identifier> missing = new ArrayList<>(modFiles(server, FileToIdConverter.registry(Registries.RECIPE)));
+        missing.removeAll(loaded);
+        helper.assertTrue(missing.isEmpty(), "recipes that did not load: " + missing);
+        helper.assertTrue(loaded.size() == EXPECTED_RECIPE_COUNT,
+                "loaded " + loaded.size() + " orangesunshine recipes, expected " + EXPECTED_RECIPE_COUNT);
+        helper.succeed();
+    }
+
+    /**
+     * Every loot table file of the mod loads, and every block of the mod that has a loot table
+     * and an item form has a loaded (not empty) loot table, except {@link #BLOCKS_WITHOUT_LOOT_TABLE}.
+     */
+    static void allLootTablesLoad(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ReloadableServerRegistries.Holder registries = server.reloadableRegistries();
+        List<String> problems = new ArrayList<>();
+        List<Identifier> files = modFiles(server, FileToIdConverter.registry(Registries.LOOT_TABLE));
+        if (files.isEmpty()) {
+            problems.add("no loot table files in data/orangesunshine/loot_table");
+        }
+        for (Identifier id : files) {
+            if (registries.getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id)) == LootTable.EMPTY) {
+                problems.add("loot table " + id + " did not load");
+            }
+        }
+        for (Block block : BuiltInRegistries.BLOCK) {
+            Identifier blockId = BuiltInRegistries.BLOCK.getKey(block);
+            if (!isOurs(blockId) || block.asItem() == Items.AIR) {
+                continue;
+            }
+            block.getLootTable().ifPresent(key -> {
+                boolean loaded = registries.getLootTable(key) != LootTable.EMPTY;
+                boolean known = BLOCKS_WITHOUT_LOOT_TABLE.contains(blockId.getPath());
+                if (!loaded && !known) {
+                    problems.add("block " + blockId + " has no loot table " + key.identifier());
+                } else if (loaded && known) {
+                    problems.add("block " + blockId + " has a loot table now, remove it from BLOCKS_WITHOUT_LOOT_TABLE");
+                }
+            });
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /** Every advancement file of the mod loads and is part of the advancement tree (its parent loaded too). */
+    static void allAdvancementsLoad(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        List<Identifier> files = modFiles(server, FileToIdConverter.registry(Registries.ADVANCEMENT));
+        List<Identifier> missing = files.stream()
+                .filter(id -> server.getAdvancements().get(id) == null || server.getAdvancements().tree().get(id) == null)
+                .toList();
+        helper.assertTrue(!files.isEmpty(), "no advancement files in data/orangesunshine/advancement");
+        helper.assertTrue(missing.isEmpty(), "advancements that did not load: " + missing);
+        helper.succeed();
+    }
+
+    /**
+     * Every structure template of the mod loads and is not empty, and every single-template
+     * element of the mod's template pools names a template that exists.
+     */
+    static void allStructureTemplatesLoad(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        StructureTemplateManager templates = server.getStructureManager();
+        List<String> problems = new ArrayList<>();
+        List<Identifier> files = modFiles(server, new FileToIdConverter("structure", ".nbt"));
+        if (files.isEmpty()) {
+            problems.add("no structure templates in data/orangesunshine/structure");
+        }
+        for (Identifier id : files) {
+            Optional<StructureTemplate> template = templates.get(id);
+            if (template.isEmpty() || template.get().getSize().equals(Vec3i.ZERO)) {
+                problems.add("structure " + id + " did not load");
+            }
+        }
+        server.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).listElements()
+                .filter(pool -> isOurs(pool.key().identifier()))
+                .forEach(pool -> pool.value().getTemplates().forEach(element -> {
+                    if (element.getFirst() instanceof SinglePoolElement single
+                            && templates.get(single.getTemplateLocation()).isEmpty()) {
+                        problems.add("template pool " + pool.key().identifier() + " names missing structure "
+                                + single.getTemplateLocation());
+                    }
+                }));
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    private static boolean isOurs(Identifier id) {
+        return id.getNamespace().equals(OrangeSunshine.MOD_ID);
+    }
+
+    /** The ids of the mod's data files that {@code lister} finds, sorted. */
+    private static List<Identifier> modFiles(MinecraftServer server, FileToIdConverter lister) {
+        return lister.listMatchingResources(server.getResourceManager()).keySet().stream()
+                .filter(PSGameTests::isOurs)
+                .map(lister::fileToId)
+                .sorted()
+                .toList();
     }
 }

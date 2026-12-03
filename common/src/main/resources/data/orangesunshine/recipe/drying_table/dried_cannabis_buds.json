@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:drying",
+  "cookingTime": 100,
+  "experience": 0.2,
+  "ingredient": "orangesunshine:cannabis_buds",
+  "result": {
+    "id": "orangesunshine:dried_cannabis_buds",
+    "count": 3
+  }
+}

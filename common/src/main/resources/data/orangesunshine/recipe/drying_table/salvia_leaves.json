@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:drying",
+  "cookingTime": 100,
+  "experience": 0.2,
+  "ingredient": "orangesunshine:salvia_leaves",
+  "result": {
+    "id": "orangesunshine:dried_salvia",
+    "count": 2
+  }
+}

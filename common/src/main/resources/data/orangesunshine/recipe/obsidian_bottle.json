@@ -1,0 +1,13 @@
+{
+  "type": "orangesunshine:shapeless_fluid",
+  "ingredients": [
+    {
+      "receptical": "orangesunshine:filled_glass_bottle",
+      "fluid": "minecraft:lava"
+    },
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "orangesunshine:obsidian_bottle"
+  }
+}
