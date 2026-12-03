@@ -770,12 +770,17 @@ public final class PSGameTests {
      * base tick, and a mob without AI is ticked by the level. A glass shaft holds two wheat fluid
      * sources. On NeoForge each mod fluid has its own fluid type, so this checks that type stays
      * water-like.
+     *
+     * <p>The shaft stands on the test origin column (x 0, z 0). GameTest force-loads only the
+     * chunks of the test structure, and only there do entities tick. NeoForge's structure
+     * ({@code minecraft:empty}) is one block, so a mob one block off the origin can sit in a
+     * neighbouring chunk that is loaded but not entity-ticking, and the level never ticks it.
      */
     static void entityInModFluidBehavesLikeWater(GameTestHelper helper) {
-        BlockPos bottom = new BlockPos(1, 2, 1);
-        for (int x = 0; x <= 2; x++) {
+        BlockPos bottom = new BlockPos(0, 2, 0);
+        for (int x = -1; x <= 1; x++) {
             for (int y = 1; y <= 4; y++) {
-                for (int z = 0; z <= 2; z++) {
+                for (int z = -1; z <= 1; z++) {
                     helper.setBlock(new BlockPos(x, y, z), Blocks.GLASS);
                 }
             }
@@ -793,6 +798,8 @@ public final class PSGameTests {
         Mob mob = helper.spawnWithNoFreeWill(EntityType.PIG, bottom);
         int startAir = mob.getAirSupply();
         helper.succeedWhen(() -> {
+            helper.assertTrue(helper.getLevel().isPositionEntityTicking(mob.blockPosition()),
+                    "the pig is in an entity-ticking chunk");
             helper.assertTrue(mob.isInWater(), "a pig in wheat fluid is in water");
             helper.assertTrue(mob.getAirSupply() < startAir, "a pig under wheat fluid loses air");
         });
