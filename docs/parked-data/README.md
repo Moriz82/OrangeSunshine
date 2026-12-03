@@ -24,11 +24,11 @@ structure references.
 | orangesunshine/loot_table/blocks/ayahuasca.json | names an unregistered block (file removed) |
 | orangesunshine/loot_table/blocks/brown_shrooms.json | only drops an unregistered item (file removed) |
 | orangesunshine/loot_table/blocks/peyote_plant.json | names an unregistered block (file removed) |
-| orangesunshine/loot_table/blocks/phosphorus_ore.json | only drops an unregistered item (file removed) |
-| orangesunshine/loot_table/blocks/pyrolusite.json | only drops an unregistered item (file removed) |
+| orangesunshine/loot_table/blocks/phosphorus_ore.json | only drops an unregistered item. Replaced by a new table that drops orangesunshine:phosphorus (ruling R29) |
+| orangesunshine/loot_table/blocks/pyrolusite.json | only drops an unregistered item. Replaced by a new table that drops orangesunshine:manganese_dioxide (ruling R29) |
 | orangesunshine/loot_table/blocks/red_shrooms.json | only drops an unregistered item (file removed) |
-| orangesunshine/loot_table/blocks/salt_deposit.json | only drops an unregistered item (file removed) |
-| orangesunshine/loot_table/blocks/sulfur_ore.json | only drops an unregistered item (file removed) |
+| orangesunshine/loot_table/blocks/salt_deposit.json | only drops an unregistered item. Replaced by a new table that drops orangesunshine:salt (ruling R29) |
+| orangesunshine/loot_table/blocks/sulfur_ore.json | only drops an unregistered item. Replaced by a new table that drops orangesunshine:sulfur (ruling R29) |
 | orangesunshine/loot_table/blocks/tobacco_plant.json | names an unregistered block (file removed) |
 | orangesunshine/loot_table/blocks/weed.json | names an unregistered block (file removed) |
 | orangesunshine/worldgen/template_pool/village/plains/houses.json | elements name missing structure templates: orangesunshine:village/plains/houses/lattice_wall_1 |
