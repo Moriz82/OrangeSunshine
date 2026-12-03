@@ -244,7 +244,11 @@ The feature spec lists, per in-game substance, every effect on its PsychonautWik
 ### Recipes and how-to notes
 
 - Recipes follow each substance's real-world source category, with a game spin: plant, fungus, animal or mineral sources, processed through gamified machine steps (harvest, dry, grind, extract, purify, crystallise, dose form). The original chains in 1.16.5 `how-to-dmt.txt` and `how-to-lsd.txt` are the model for these.
-- **Content rule.** Recipes and notes describe in-game steps only. They contain no real reagents, quantities, temperatures or procedures that would work as real-world synthesis or extraction instructions. Synthetic substances use fictionalised in-game chains, as the original LSD chain already does.
+- **Content rule** (owner decision 2026-12-03, replaces the earlier wording):
+  - Original chains keep their real item names, including the existing reagent items: ergot to lysergic acid to LSD, opium and morphine, DMT, mescaline, cocaine, cannabis, and the existing ketamine chain.
+  - No quantities, temperatures, conditions or procedure text appear anywhere: recipes, tooltips and how-to books. Potency words in tooltips are the only "amount" a player sees.
+  - New synthetic substances follow the owner-approved chains in `.superpowers/research/synthetic-chains-approved.md` exactly: real product and natural-source names, with made-up intermediates that match no real chemical.
+  - `docs/feature-spec.md` section 1 holds the full rule.
 - **How-to notes** are vanilla written-book items titled "How to <substance>". They are found in loot chests and sold by the dealer villager, and they explain the in-game process. They need no extra dependency and work on every target, including legacy.
 
 ## 11. Rendering design
