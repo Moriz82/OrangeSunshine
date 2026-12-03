@@ -7,6 +7,7 @@ import moriz.orangesunshine.config.PSConfig;
 import moriz.orangesunshine.entity.PSEntities;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.fluid.PSFluids;
+import moriz.orangesunshine.item.PSDataComponents;
 import moriz.orangesunshine.item.PSItemGroups;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.network.Channel;
@@ -59,6 +60,7 @@ public class OrangeSunshine {
         initialized = true;
         PSBlocks.bootstrap();
         PSItems.bootstrap();
+        PSDataComponents.bootstrap();
         PSTags.bootstrap();
         PSItemGroups.bootstrap();
         PSFluids.bootstrap();

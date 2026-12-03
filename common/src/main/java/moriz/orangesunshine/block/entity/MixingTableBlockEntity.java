@@ -5,7 +5,6 @@ import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.screen.MixingTableScreenHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -23,6 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class MixingTableBlockEntity extends SyncedBlockEntity
         implements MenuProvider, ImplementedInventory {
@@ -86,20 +87,20 @@ public class MixingTableBlockEntity extends SyncedBlockEntity
     }
 
     @Override
-    protected void writeNbt(CompoundTag compound) {
-        super.writeNbt(compound);
-        compound.store("items", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(inventory));
-        compound.putInt("mixing_table.progress", progress);
+    protected void writeData(ValueOutput output) {
+        super.writeData(output);
+        output.store("items", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(inventory));
+        output.putInt("mixing_table.progress", progress);
     }
 
     @Override
-    protected void readNbt(CompoundTag compound) {
-        super.readNbt(compound);
-        List<ItemStack> items = compound.read("items", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
+    protected void readData(ValueInput input) {
+        super.readData(input);
+        List<ItemStack> items = input.read("items", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
         for (int i = 0; i < inventory.size(); i++) {
             inventory.set(i, i < items.size() ? items.get(i) : ItemStack.EMPTY);
         }
-        progress = compound.getIntOr("mixing_table.progress", 0);
+        progress = input.getIntOr("mixing_table.progress", 0);
     }
 
     @Override

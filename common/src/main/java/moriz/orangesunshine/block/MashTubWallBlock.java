@@ -7,7 +7,6 @@ import moriz.orangesunshine.block.entity.PSBlockEntities;
 import moriz.orangesunshine.block.entity.SyncedBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -29,6 +28,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -173,15 +174,15 @@ public class MashTubWallBlock extends BaseEntityBlock implements EntityBlock, Li
         }
 
         @Override
-        protected void writeNbt(CompoundTag compound) {
-            super.writeNbt(compound);
-            compound.putLong("masterPos", masterPos.asLong());
+        protected void writeData(ValueOutput output) {
+            super.writeData(output);
+            output.putLong("masterPos", masterPos.asLong());
         }
 
         @Override
-        protected void readNbt(CompoundTag compound) {
-            super.readNbt(compound);
-            masterPos = BlockPos.of(compound.getLongOr("masterPos", getBlockPos().asLong()));
+        protected void readData(ValueInput input) {
+            super.readData(input);
+            masterPos = BlockPos.of(input.getLongOr("masterPos", getBlockPos().asLong()));
         }
     }
 }

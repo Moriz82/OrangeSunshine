@@ -1,8 +1,10 @@
 package moriz.orangesunshine.block.entity;
 
 import com.google.common.base.Suppliers;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -39,9 +41,14 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class MashTubBlockEntity extends FluidProcessingBlockEntity {
+    /** Item id to count. Unknown ids are skipped on load. */
+    private static final Codec<Map<String, Integer>> SUPPLIED_INGREDIENTS_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
+
     public ItemStack solidContents = ItemStack.EMPTY;
 
     private Optional<Stew> currentStew = Optional.empty();
@@ -233,29 +240,28 @@ public class MashTubBlockEntity extends FluidProcessingBlockEntity {
     }
 
     @Override
-    protected void writeNbt(CompoundTag compound) {
-        super.writeNbt(compound);
+    protected void writeData(ValueOutput output) {
+        super.writeData(output);
         if (!solidContents.isEmpty()) {
-            compound.store("solidContents", ItemStack.OPTIONAL_CODEC, solidContents);
+            output.store("solidContents", ItemStack.OPTIONAL_CODEC, solidContents);
         }
-        CompoundTag suppliedIngredientsTag = new CompoundTag();
+        Map<String, Integer> suppliedIngredientsById = new HashMap<>();
         suppliedIngredients.forEach((item, count) ->
-                suppliedIngredientsTag.putInt(BuiltInRegistries.ITEM.getKey(item).toString(), count));
-        compound.put("suppliedIngredients", suppliedIngredientsTag);
+                suppliedIngredientsById.put(BuiltInRegistries.ITEM.getKey(item).toString(), count));
+        output.store("suppliedIngredients", SUPPLIED_INGREDIENTS_CODEC, suppliedIngredientsById);
     }
 
     @Override
-    protected void readNbt(CompoundTag compound) {
-        super.readNbt(compound);
-        solidContents = compound.read("solidContents", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+    protected void readData(ValueInput input) {
+        super.readData(input);
+        solidContents = input.read("solidContents", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
 
-        CompoundTag suppliedIngredientsTag = compound.getCompoundOrEmpty("suppliedIngredients");
         suppliedIngredients.clear();
-        suppliedIngredientsTag.keySet().forEach(key ->
+        input.read("suppliedIngredients", SUPPLIED_INGREDIENTS_CODEC).orElse(Map.of()).forEach((key, count) ->
                 Optional.ofNullable(Identifier.tryParse(key))
                         .flatMap(BuiltInRegistries.ITEM::getOptional)
                         .filter(Objects::nonNull)
-                        .ifPresent(item -> suppliedIngredients.put(item, suppliedIngredientsTag.getIntOr(key, 0))));
+                        .ifPresent(item -> suppliedIngredients.put(item, count)));
     }
 
     private Stream<RecipeHolder<MashingRecipe>> getMashingRecipes() {

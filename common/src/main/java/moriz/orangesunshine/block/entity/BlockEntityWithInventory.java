@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
@@ -13,6 +12,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public abstract class BlockEntityWithInventory extends SyncedBlockEntity implements WorldlyContainer {
     protected static final int[] NO_SLOTS = new int[0];
@@ -25,15 +26,15 @@ public abstract class BlockEntityWithInventory extends SyncedBlockEntity impleme
     }
 
     @Override
-    protected void writeNbt(CompoundTag compound) {
-        super.writeNbt(compound);
-        compound.store("items", ItemStack.OPTIONAL_CODEC.listOf(), inventory);
+    protected void writeData(ValueOutput output) {
+        super.writeData(output);
+        output.store("items", ItemStack.OPTIONAL_CODEC.listOf(), inventory);
     }
 
     @Override
-    protected void readNbt(CompoundTag compound) {
-        super.readNbt(compound);
-        List<ItemStack> items = compound.read("items", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
+    protected void readData(ValueInput input) {
+        super.readData(input);
+        List<ItemStack> items = input.read("items", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
         for (int i = 0; i < inventory.size(); i++) {
             inventory.set(i, i < items.size() ? items.get(i) : ItemStack.EMPTY);
         }

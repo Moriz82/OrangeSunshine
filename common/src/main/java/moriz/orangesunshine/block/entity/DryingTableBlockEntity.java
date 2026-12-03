@@ -6,7 +6,6 @@ import moriz.orangesunshine.recipe.DryingRecipe;
 import moriz.orangesunshine.recipe.PSRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -16,6 +15,8 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class DryingTableBlockEntity extends BlockEntityWithInventory {
     private static final int OUTPUT_SLOT_INDEX = 0;
@@ -154,19 +155,19 @@ public class DryingTableBlockEntity extends BlockEntityWithInventory {
     }
 
     @Override
-    protected void writeNbt(CompoundTag compound) {
-        super.writeNbt(compound);
-        compound.putBoolean("cooking", isCooking);
-        compound.putFloat("heatRatio", heatRatio);
-        compound.putFloat("dryingProgress", dryingProgress);
+    protected void writeData(ValueOutput output) {
+        super.writeData(output);
+        output.putBoolean("cooking", isCooking);
+        output.putFloat("heatRatio", heatRatio);
+        output.putFloat("dryingProgress", dryingProgress);
     }
 
     @Override
-    protected void readNbt(CompoundTag compound) {
-        super.readNbt(compound);
-        isCooking = compound.getBooleanOr("cooking", false);
-        heatRatio = compound.getFloatOr("heatRatio", 0);
-        dryingProgress = compound.getFloatOr("dryingProgress", 0);
+    protected void readData(ValueInput input) {
+        super.readData(input);
+        isCooking = input.getBooleanOr("cooking", false);
+        heatRatio = input.getFloatOr("heatRatio", 0);
+        dryingProgress = input.getFloatOr("dryingProgress", 0);
     }
 
     @Override

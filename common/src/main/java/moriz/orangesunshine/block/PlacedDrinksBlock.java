@@ -1,12 +1,16 @@
 package moriz.orangesunshine.block;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Stack;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.netty.util.collection.IntObjectHashMap;
 import io.netty.util.collection.IntObjectMap;
@@ -16,8 +20,6 @@ import moriz.orangesunshine.block.entity.PSBlockEntities;
 import moriz.orangesunshine.block.entity.SyncedBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -40,6 +42,8 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -216,6 +220,9 @@ public class PlacedDrinksBlock extends BaseEntityBlock implements EntityBlock {
         static final int MAX_INDEX = MAX_COORD * MAX_COORD;
         static final int MAX_STACK_HEIGHT = 5;
 
+        /** Entry index (as a string) to the drinks at that index, in placement order. */
+        private static final Codec<Map<String, List<Entry>>> ENTRIES_CODEC = Codec.unboundedMap(Codec.STRING, Entry.CODEC.listOf());
+
         private final IntObjectMap<Stack<Entry>> entries = new IntObjectHashMap<>(MAX_INDEX);
 
         public Data(BlockPos pos, BlockState state) {
@@ -298,33 +305,22 @@ public class PlacedDrinksBlock extends BaseEntityBlock implements EntityBlock {
         }
 
         @Override
-        protected void readNbt(CompoundTag nbt) {
-            readEntriesFromNbt(nbt.getCompoundOrEmpty("entries"));
-        }
-
-        @Override
-        protected void writeNbt(CompoundTag nbt) {
-            nbt.put("entries", writeEntriesToNbt(new CompoundTag()));
-        }
-
-        private void readEntriesFromNbt(CompoundTag nbt) {
+        protected void readData(ValueInput input) {
             entries.clear();
-            nbt.keySet().forEach(key -> {
-                int index = Integer.parseInt(key);
-                ListTag list = nbt.getListOrEmpty(key);
+            input.read("entries", ENTRIES_CODEC).orElse(Map.of()).forEach((key, list) -> {
                 if (!list.isEmpty()) {
-                    entries.put(index, list.compoundStream().map(Entry::new).collect(Collectors.toCollection(Stack::new)));
+                    Stack<Entry> drinks = new Stack<>();
+                    drinks.addAll(list);
+                    entries.put(Integer.parseInt(key), drinks);
                 }
             });
         }
 
-        private CompoundTag writeEntriesToNbt(CompoundTag nbt) {
-            entries.entries().forEach(entry -> {
-                ListTag list = new ListTag();
-                entry.value().forEach(drink -> list.add(drink.toNbt(new CompoundTag())));
-                nbt.put(Integer.toString(entry.key()), list);
-            });
-            return nbt;
+        @Override
+        protected void writeData(ValueOutput output) {
+            Map<String, List<Entry>> byIndex = new HashMap<>();
+            entries.entries().forEach(entry -> byIndex.put(Integer.toString(entry.key()), List.copyOf(entry.value())));
+            output.store("entries", ENTRIES_CODEC, byIndex);
         }
 
         public static Optional<BlockPos> getHitPos(BlockHitResult hit) {
@@ -373,23 +369,12 @@ public class PlacedDrinksBlock extends BaseEntityBlock implements EntityBlock {
         }
 
         public record Entry(float x, float z, float rotation, ItemStack stack) {
-
-            public Entry(CompoundTag compound) {
-                this(
-                        compound.getFloatOr("x", 0.0F),
-                        compound.getFloatOr("z", 0.0F),
-                        compound.getFloatOr("rotation", 0.0F),
-                        compound.read("stack", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY)
-                );
-            }
-
-            public CompoundTag toNbt(CompoundTag compound) {
-                compound.putFloat("x", x);
-                compound.putFloat("z", z);
-                compound.putFloat("rotation", rotation);
-                compound.store("stack", ItemStack.OPTIONAL_CODEC, stack);
-                return compound;
-            }
+            public static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                    Codec.FLOAT.optionalFieldOf("x", 0.0F).forGetter(Entry::x),
+                    Codec.FLOAT.optionalFieldOf("z", 0.0F).forGetter(Entry::z),
+                    Codec.FLOAT.optionalFieldOf("rotation", 0.0F).forGetter(Entry::rotation),
+                    ItemStack.OPTIONAL_CODEC.lenientOptionalFieldOf("stack", ItemStack.EMPTY).forGetter(Entry::stack)
+            ).apply(instance, Entry::new));
         }
 
         public interface DrinkConsumer {

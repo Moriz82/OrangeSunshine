@@ -3,12 +3,13 @@ package moriz.orangesunshine.block.entity;
 import moriz.orangesunshine.fluid.FluidVolumes;
 import moriz.orangesunshine.fluid.Processable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class BarrelBlockEntity extends FluidProcessingBlockEntity {
 
@@ -46,16 +47,16 @@ public class BarrelBlockEntity extends FluidProcessingBlockEntity {
     }
 
     @Override
-    protected void writeNbt(CompoundTag compound) {
-        super.writeNbt(compound);
-        compound.putInt("timeLeftTapOpen", timeLeftTapOpen);
-        compound.putFloat("tapRotation", tapRotation);
+    protected void writeData(ValueOutput output) {
+        super.writeData(output);
+        output.putInt("timeLeftTapOpen", timeLeftTapOpen);
+        output.putFloat("tapRotation", tapRotation);
     }
 
     @Override
-    protected void readNbt(CompoundTag compound) {
-        super.readNbt(compound);
-        timeLeftTapOpen = compound.getIntOr("timeLeftTapOpen", 0);
-        tapRotation = compound.getFloatOr("tapRotation", 0);
+    protected void readData(ValueInput input) {
+        super.readData(input);
+        timeLeftTapOpen = input.getIntOr("timeLeftTapOpen", 0);
+        tapRotation = input.getFloatOr("tapRotation", 0);
     }
 }

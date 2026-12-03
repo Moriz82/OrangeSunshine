@@ -4,12 +4,13 @@ import moriz.orangesunshine.fluid.Processable;
 import moriz.orangesunshine.fluid.container.Resovoir;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public abstract class FluidProcessingBlockEntity extends FlaskBlockEntity {
     private final Processable.ProcessType processType;
@@ -116,16 +117,16 @@ public abstract class FluidProcessingBlockEntity extends FlaskBlockEntity {
     }
 
     @Override
-    protected void writeNbt(CompoundTag compound) {
-        super.writeNbt(compound);
-        compound.putInt("timeProcessed", getTimeProcessed());
-        compound.putInt("timeNeeded", getTimeNeeded());
+    protected void writeData(ValueOutput output) {
+        super.writeData(output);
+        output.putInt("timeProcessed", getTimeProcessed());
+        output.putInt("timeNeeded", getTimeNeeded());
     }
 
     @Override
-    protected void readNbt(CompoundTag compound) {
-        super.readNbt(compound);
-        setTimeProcessed(compound.getIntOr("timeProcessed", 0));
-        setTimeNeeded(compound.getIntOr("timeNeeded", Processable.UNCONVERTABLE));
+    protected void readData(ValueInput input) {
+        super.readData(input);
+        setTimeProcessed(input.getIntOr("timeProcessed", 0));
+        setTimeNeeded(input.getIntOr("timeNeeded", Processable.UNCONVERTABLE));
     }
 }

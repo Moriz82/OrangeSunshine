@@ -23,37 +23,35 @@ public abstract class SyncedBlockEntity extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
+    /**
+     * The same data as a save, written with the registry context so that item stacks with
+     * enchantments and other registry entries encode.
+     */
     @Override
     public final CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag compound = super.getUpdateTag(registries);
-        CompoundTag data = new CompoundTag();
-        writeNbt(data);
-        if (!data.isEmpty()) {
-            compound.store("data", CompoundTag.CODEC, data);
-        }
-        return compound;
+        return saveCustomOnly(registries);
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
 
-        CompoundTag data = new CompoundTag();
-        writeNbt(data);
-        if (!data.isEmpty()) {
-            output.store("data", CompoundTag.CODEC, data);
+        ValueOutput data = output.child("data");
+        writeData(data);
+        if (data.isEmpty()) {
+            output.discard("data");
         }
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        input.read("data", CompoundTag.CODEC).ifPresent(this::readNbt);
+        input.child("data").ifPresent(this::readData);
     }
 
-    protected void writeNbt(CompoundTag compound) {
+    protected void writeData(ValueOutput output) {
     }
 
-    protected void readNbt(CompoundTag compound) {
+    protected void readData(ValueInput input) {
     }
 }

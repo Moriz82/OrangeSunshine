@@ -3,13 +3,12 @@ package moriz.orangesunshine.block.entity;
 import java.util.*;
 
 import moriz.orangesunshine.client.render.bezier.Bezier;
-import moriz.orangesunshine.entity.RealityRiftEntity;
 import moriz.orangesunshine.entity.PSEntities;
+import moriz.orangesunshine.entity.RealityRiftEntity;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.util.MathUtils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,6 +16,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -165,23 +166,23 @@ public class RiftJarBlockEntity extends SyncedBlockEntity {
     }
 
     @Override
-    protected void writeNbt(CompoundTag compound) {
-        compound.putFloat("currentRiftFraction", currentRiftFraction);
-        compound.putBoolean("isOpening", isOpening);
-        compound.putFloat("fractionOpen", fractionOpen);
-        compound.putBoolean("jarBroken", jarBroken);
-        compound.putBoolean("suckingRifts", suckingRifts);
-        compound.putFloat("fractionHandleUp", fractionHandleUp);
+    protected void writeData(ValueOutput output) {
+        output.putFloat("currentRiftFraction", currentRiftFraction);
+        output.putBoolean("isOpening", isOpening);
+        output.putFloat("fractionOpen", fractionOpen);
+        output.putBoolean("jarBroken", jarBroken);
+        output.putBoolean("suckingRifts", suckingRifts);
+        output.putFloat("fractionHandleUp", fractionHandleUp);
     }
 
     @Override
-    protected void readNbt(CompoundTag compound) {
-        currentRiftFraction = compound.getFloatOr("currentRiftFraction", 0);
-        isOpening = compound.getBooleanOr("isOpening", false);
-        fractionOpen = compound.getFloatOr("fractionOpen", 0);
-        jarBroken = compound.getBooleanOr("jarBroken", false);
-        suckingRifts = compound.getBooleanOr("suckingRifts", true);
-        fractionHandleUp = compound.getFloatOr("fractionHandleUp", 0);
+    protected void readData(ValueInput input) {
+        currentRiftFraction = input.getFloatOr("currentRiftFraction", 0);
+        isOpening = input.getBooleanOr("isOpening", false);
+        fractionOpen = input.getFloatOr("fractionOpen", 0);
+        jarBroken = input.getBooleanOr("jarBroken", false);
+        suckingRifts = input.getBooleanOr("suckingRifts", true);
+        fractionHandleUp = input.getFloatOr("fractionHandleUp", 0);
     }
 
     public static class JarRiftConnection {

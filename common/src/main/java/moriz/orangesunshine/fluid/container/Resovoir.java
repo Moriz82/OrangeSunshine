@@ -5,13 +5,13 @@ import java.util.function.IntConsumer;
 import org.jetbrains.annotations.Nullable;
 
 import moriz.orangesunshine.fluid.SimpleFluid;
-import moriz.orangesunshine.util.NbtSerialisable;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
-public class Resovoir implements NbtSerialisable, FluidStore {
+public class Resovoir implements FluidStore {
     private final FluidContainer container;
     private MutableFluidContainer stack;
 
@@ -123,14 +123,12 @@ public class Resovoir implements NbtSerialisable, FluidStore {
         return !FluidContainer.of(stack).getFluid(stack).isEmpty();
     }
 
-    @Override
-    public void toNbt(CompoundTag compound) {
-        compound.store("stack", ItemStack.OPTIONAL_CODEC, stack.asStack());
+    public void write(ValueOutput output) {
+        output.store("stack", ItemStack.OPTIONAL_CODEC, stack.asStack());
     }
 
-    @Override
-    public void fromNbt(CompoundTag compound) {
-        stack = container.toMutable(compound.read("stack", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
+    public void read(ValueInput input) {
+        stack = container.toMutable(input.read("stack", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
     }
 
     public interface ChangeListener {

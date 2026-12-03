@@ -5,6 +5,7 @@ import moriz.orangesunshine.PSGameRules;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.entity.PSEntities;
 import moriz.orangesunshine.fluid.PSFluids;
+import moriz.orangesunshine.item.PSDataComponents;
 import moriz.orangesunshine.item.PSItemGroups;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.neoforge.platform.NeoForgeFluidTypes;
@@ -37,6 +38,9 @@ public class EarlyRegistration {
         } else if (event.getRegistryKey().equals(Registries.ITEM)) {
             OrangeSunshine.LOGGER.info("NeoForge early registration: Items");
             PSItems.bootstrap();
+        } else if (event.getRegistryKey().equals(Registries.DATA_COMPONENT_TYPE)) {
+            OrangeSunshine.LOGGER.info("NeoForge early registration: Data components");
+            PSDataComponents.bootstrap();
         } else if (event.getRegistryKey().equals(Registries.FLUID)) {
             OrangeSunshine.LOGGER.info("NeoForge early registration: Fluids");
             PSFluids.bootstrap();

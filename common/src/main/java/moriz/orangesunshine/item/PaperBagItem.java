@@ -1,15 +1,18 @@
 package moriz.orangesunshine.item;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import moriz.orangesunshine.PSTags;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -23,7 +26,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -240,24 +242,15 @@ public class PaperBagItem extends Item {
     }
 
     public static Contents getContents(ItemStack stack) {
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        if (!tag.contains("contents")) {
-            return Contents.EMPTY;
-        }
-        return Contents.fromNbt(tag.getCompoundOrEmpty("contents"));
+        return stack.getOrDefault(PSDataComponents.PAPER_BAG_CONTENTS, Contents.EMPTY);
     }
 
     public static void setContents(ItemStack stack, Contents contents) {
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
-            if (contents.isEmpty()) {
-                tag.remove("contents");
-                return;
-            }
-
-            CompoundTag contentsTag = new CompoundTag();
-            contents.writeNbt(contentsTag);
-            tag.put("contents", contentsTag);
-        });
+        if (contents.isEmpty()) {
+            stack.remove(PSDataComponents.PAPER_BAG_CONTENTS);
+        } else {
+            stack.set(PSDataComponents.PAPER_BAG_CONTENTS, contents);
+        }
     }
 
     public static int getMaxCountForItem(Item item) {
@@ -267,17 +260,22 @@ public class PaperBagItem extends Item {
         return 64 * 1000;
     }
 
+    /**
+     * One kind of item (a stack of count 1) and how many of it the bag holds. Stored in the
+     * {@link PSDataComponents#PAPER_BAG_CONTENTS} component.
+     */
     public record Contents(ItemStack stack, int count) {
         static final Contents EMPTY = new Contents(ItemStack.EMPTY, 0);
 
-        public static Contents fromNbt(CompoundTag nbt) {
-            if (!nbt.contains("stack")) {
-                return EMPTY;
-            }
+        public static final Codec<Contents> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                ItemStack.CODEC.fieldOf("stack").forGetter(Contents::stack),
+                ExtraCodecs.POSITIVE_INT.fieldOf("count").forGetter(Contents::count)
+        ).apply(instance, Contents::from));
 
-            ItemStack stack = ItemStack.CODEC.parse(NbtOps.INSTANCE, nbt.get("stack")).result().orElse(ItemStack.EMPTY);
-            return from(stack, Math.max(0, nbt.getIntOr("count", 0)));
-        }
+        public static final StreamCodec<RegistryFriendlyByteBuf, Contents> STREAM_CODEC = StreamCodec.composite(
+                ItemStack.STREAM_CODEC, Contents::stack,
+                ByteBufCodecs.VAR_INT, Contents::count,
+                Contents::from);
 
         public static Contents from(ItemStack stack, int count) {
             if (count <= 0 || stack.isEmpty()) {
@@ -294,10 +292,14 @@ public class PaperBagItem extends Item {
             return stack.isEmpty() || count <= 0;
         }
 
-        public CompoundTag writeNbt(CompoundTag nbt) {
-            ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, stack).result().ifPresent(tag -> nbt.put("stack", tag));
-            nbt.putInt("count", count);
-            return nbt;
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Contents contents && count == contents.count && ItemStack.matches(stack, contents.stack);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * ItemStack.hashItemAndComponents(stack) + count;
         }
 
         static class Builder {

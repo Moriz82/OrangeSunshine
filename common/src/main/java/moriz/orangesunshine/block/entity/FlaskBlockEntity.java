@@ -8,10 +8,8 @@ import moriz.orangesunshine.fluid.FluidVolumes;
 import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.fluid.container.FluidContainer;
 import moriz.orangesunshine.fluid.container.Resovoir;
-import moriz.orangesunshine.util.NbtSerialisable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -25,6 +23,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class FlaskBlockEntity extends SyncedBlockEntity
         implements BlockWithFluid.DirectionalFluidResovoir,
@@ -123,25 +123,25 @@ public class FlaskBlockEntity extends SyncedBlockEntity
     }
 
     @Override
-    protected void writeNbt(CompoundTag compound) {
-        super.writeNbt(compound);
-        compound.put("tank", tank.toNbt());
-        compound.store("items", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(ioInventory.getItems()));
-        compound.put("inputSlot", inputSlot.toNbt());
-        compound.put("outputSlot", outputSlot.toNbt());
+    protected void writeData(ValueOutput output) {
+        super.writeData(output);
+        tank.write(output.child("tank"));
+        output.store("items", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(ioInventory.getItems()));
+        inputSlot.write(output.child("inputSlot"));
+        outputSlot.write(output.child("outputSlot"));
     }
 
     @Override
-    protected void readNbt(CompoundTag compound) {
-        super.readNbt(compound);
-        tank.fromNbt(compound.getCompoundOrEmpty("tank"));
-        var items = compound.read("items", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
+    protected void readData(ValueInput input) {
+        super.readData(input);
+        tank.read(input.childOrEmpty("tank"));
+        var items = input.read("items", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
         var slots = ioInventory.getItems();
         for (int i = 0; i < slots.size(); i++) {
             slots.set(i, i < items.size() ? items.get(i) : ItemStack.EMPTY);
         }
-        inputSlot.fromNbt(compound.getCompoundOrEmpty("inputSlot"));
-        outputSlot.fromNbt(compound.getCompoundOrEmpty("outputSlot"));
+        inputSlot.read(input.childOrEmpty("inputSlot"));
+        outputSlot.read(input.childOrEmpty("outputSlot"));
     }
 
     @Override
@@ -269,7 +269,7 @@ public class FlaskBlockEntity extends SyncedBlockEntity
         }
     }
 
-    public class IoSlot implements NbtSerialisable {
+    public class IoSlot {
         public final int index;
 
         private final int levelsTransferredIndex;
@@ -310,16 +310,14 @@ public class FlaskBlockEntity extends SyncedBlockEntity
             return container == null ? def : container.getFillPercentage(stack);
         }
 
-        @Override
-        public void toNbt(CompoundTag compound) {
-            compound.putInt("inputtedLevels", propertyDelegate.get(inputtedLevelsIndex));
-            compound.putInt("levelsTransferred", propertyDelegate.get(levelsTransferredIndex));
+        public void write(ValueOutput output) {
+            output.putInt("inputtedLevels", propertyDelegate.get(inputtedLevelsIndex));
+            output.putInt("levelsTransferred", propertyDelegate.get(levelsTransferredIndex));
         }
 
-        @Override
-        public void fromNbt(CompoundTag compound) {
-            propertyDelegate.set(inputtedLevelsIndex, compound.getIntOr("inputtedLevels", 0));
-            propertyDelegate.set(levelsTransferredIndex, compound.getIntOr("levelsTransferred", 0));
+        public void read(ValueInput input) {
+            propertyDelegate.set(inputtedLevelsIndex, input.getIntOr("inputtedLevels", 0));
+            propertyDelegate.set(levelsTransferredIndex, input.getIntOr("levelsTransferred", 0));
         }
     }
 }
