@@ -15,3 +15,8 @@ logs/
 classes/
 out/
 .vscode/launch.json
+*.log
+*.class
+__pycache__/
+*.tiny
+/out/
