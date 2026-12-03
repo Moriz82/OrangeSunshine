@@ -57,10 +57,14 @@ public interface BiomeSelector {
             return;
         }
         for (String selector : selectors) {
-            if (selector.startsWith("#")) {
-                tags.add(TagKey.create(Registries.BIOME, Identifier.parse(selector.substring(1))));
+            boolean isTag = selector != null && selector.startsWith("#");
+            Identifier id = selector == null ? null : Identifier.tryParse(isTag ? selector.substring(1) : selector);
+            if (id == null) {
+                OrangeSunshine.LOGGER.warn("Skipping biome config entry '{}': not a valid {}", selector, isTag ? "tag id" : "biome id");
+            } else if (isTag) {
+                tags.add(TagKey.create(Registries.BIOME, id));
             } else {
-                biomes.add(ResourceKey.create(Registries.BIOME, Identifier.parse(selector)));
+                biomes.add(ResourceKey.create(Registries.BIOME, id));
             }
         }
     }

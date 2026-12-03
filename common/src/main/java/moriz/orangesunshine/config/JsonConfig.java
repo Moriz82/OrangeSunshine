@@ -5,9 +5,11 @@ import java.nio.file.*;
 import java.util.function.Supplier;
 
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
 
 import com.google.common.base.Suppliers;
 import com.google.gson.*;
+import com.mojang.logging.LogUtils;
 
 import moriz.orangesunshine.platform.Services;
 
@@ -18,6 +20,7 @@ public interface JsonConfig {
     }
 
     static final class Loader<T> {
+        private static final Logger LOGGER = LogUtils.getLogger();
         private static final Gson GSON = new GsonBuilder()
                 .setLenient()
                 .setPrettyPrinting()
@@ -40,25 +43,53 @@ public interface JsonConfig {
             return data;
         }
 
+        /**
+         * Reads the file. A file that cannot be read is copied to {@code <name>.bak} (or the first
+         * free {@code <name>.bak.<n>}) before the defaults replace it. If the copy fails, the file
+         * stays unchanged and the defaults apply only in memory.
+         */
         @SuppressWarnings("unchecked")
         public void load() {
             T blank = initializer.get();
             data = null;
+            boolean writeFile = true;
             if (Files.exists(path)) {
                 try (var reader = Files.newBufferedReader(path)) {
                     data = (T) GSON.fromJson(reader, blank.getClass());
-                } catch (IOException | JsonParseException e) {}
+                } catch (IOException | JsonParseException e) {
+                    writeFile = backUpInvalidFile(e);
+                }
             }
             if (data == null) {
                 data = blank;
             }
-            save();
+            if (writeFile) {
+                save();
+            }
+        }
+
+        private boolean backUpInvalidFile(Exception reason) {
+            Path backup = path.resolveSibling(path.getFileName() + ".bak");
+            for (int i = 1; Files.exists(backup); i++) {
+                backup = path.resolveSibling(path.getFileName() + ".bak." + i);
+            }
+            try {
+                Files.copy(path, backup);
+            } catch (IOException e) {
+                LOGGER.warn("Config file {} is invalid ({}). Using the defaults. Could not copy it to {} ({}), so the file stays unchanged.",
+                        path, reason.getMessage(), backup, e.getMessage());
+                return false;
+            }
+            LOGGER.warn("Config file {} is invalid ({}). Copied it to {} and wrote the defaults.", path, reason.getMessage(), backup);
+            return true;
         }
 
         public void save() {
             try (var writer = Files.newBufferedWriter(path)) {
                 GSON.toJson(getData(), writer);
-            } catch (IOException e) {}
+            } catch (IOException e) {
+                LOGGER.warn("Could not write config file {}: {}", path, e.getMessage());
+            }
         }
     }
 }
