@@ -309,7 +309,7 @@ public class DrugProperties implements NbtSerialisable {
             // log non-zero drug values being synced
             drugs.forEach((type, drug) -> {
                 if (drug.getActiveValue() > 0.001 || ((drug instanceof moriz.orangesunshine.entity.drug.type.SimpleDrug sd) && sd.getDesiredValue() > 0.001)) {
-                    OrangeSunshine.LOGGER.info("[OrangeSunshine] S2C sync {} act={} des={}",
+                    OrangeSunshine.LOGGER.debug("[OrangeSunshine] S2C sync {} act={} des={}",
                             type.id().getPath(),
                             String.format("%.3f", drug.getActiveValue()),
                             (drug instanceof moriz.orangesunshine.entity.drug.type.SimpleDrug sd2)

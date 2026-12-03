@@ -22,7 +22,7 @@ public final class ClientPayloadHandlers {
 
     public static void onDrugProperties(MsgDrugProperties message) {
         findEntity(message.entityId()).flatMap(DrugProperties::of).ifPresentOrElse(properties -> {
-            OrangeSunshine.LOGGER.info("[OrangeSunshine] S2C drug state for entity {} ({} keys)",
+            OrangeSunshine.LOGGER.debug("[OrangeSunshine] S2C drug state for entity {} ({} keys)",
                     message.entityId(), message.compound().size());
             properties.fromNbt(message.compound());
         }, () -> OrangeSunshine.LOGGER.debug("[OrangeSunshine] S2C drug state for unknown entity {}", message.entityId()));
