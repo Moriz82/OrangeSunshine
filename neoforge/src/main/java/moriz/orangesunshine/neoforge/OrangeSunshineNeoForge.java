@@ -7,6 +7,7 @@ import moriz.orangesunshine.advancement.PSCriteria;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.command.PSCommands;
 import moriz.orangesunshine.entity.PSEntities;
+import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.item.PSItemGroups;
@@ -15,6 +16,7 @@ import moriz.orangesunshine.item.RiftJarItem;
 import moriz.orangesunshine.fluid.ChemicalExtractFluid;
 import moriz.orangesunshine.fluid.container.FluidContainer;
 import moriz.orangesunshine.network.Channel;
+import moriz.orangesunshine.neoforge.platform.NeoForgeNetworkHelper;
 import moriz.orangesunshine.particle.PSParticles;
 import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.screen.PSScreenHandlers;
@@ -35,6 +37,7 @@ public final class OrangeSunshineNeoForge {
         // Registration happens via @EventBusSubscriber in EarlyRegistration class
         modEventBus.addListener(this::onCommonSetup);
         modEventBus.addListener(this::onBuildCreativeTab);
+        NeoForgeNetworkHelper.register(modEventBus);
         NeoForgeGameTests.register(modEventBus);
     }
 
@@ -42,6 +45,7 @@ public final class OrangeSunshineNeoForge {
         OrangeSunshine.LOGGER.info("Initializing Orange Sunshine on NeoForge");
         PSTags.bootstrap();
         Channel.bootstrap();
+        DrugProperties.bootstrap();
         PSCriteria.bootstrap();
         PSWorldGen.bootstrap();
         PSCommands.bootstrap();

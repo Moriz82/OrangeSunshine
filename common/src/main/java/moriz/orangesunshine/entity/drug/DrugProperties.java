@@ -15,6 +15,7 @@ import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.mixin.MixinLivingEntity;
 import moriz.orangesunshine.network.Channel;
 import moriz.orangesunshine.network.MsgDrugProperties;
+import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.util.NbtSerialisable;
 import moriz.orangesunshine.PSDamageTypes;
 import moriz.orangesunshine.PSSounds;
@@ -276,11 +277,6 @@ public class DrugProperties implements NbtSerialisable {
             }
         }
 
-        if (dirty) {
-            dirty = false;
-            sendCapabilities();
-        }
-
         if (!entity.level().isClientSide() && OrangeSunshine.getConfig().balancing.randomTicksUntilRiftSpawn > 0) {
             if (random.nextInt(OrangeSunshine.getConfig().balancing.randomTicksUntilRiftSpawn) == 0) {
                 RealityRiftEntity.spawn(entity);
@@ -288,8 +284,28 @@ public class DrugProperties implements NbtSerialisable {
         }
     }
 
+    /**
+     * Registers the drug state sync. A player receives the full state when they join, respawn or
+     * change dimension. After that, the state is sent only when it changed (the dirty flag), at
+     * the end of the server tick.
+     */
+    public static void bootstrap() {
+        Services.events().onPlayerJoin(player -> of(player).sendCapabilities());
+        Services.events().onPlayerRespawnOrChangeDimension(player -> of(player).sendCapabilities());
+        Services.events().onServerTickEnd(server -> server.getPlayerList().getPlayers().forEach(player -> of(player).syncIfDirty()));
+    }
+
+    /** Sends the state if it changed since the last send. */
+    public void syncIfDirty() {
+        if (dirty) {
+            sendCapabilities();
+        }
+    }
+
+    /** Sends the full state to this player and to every player tracking them, and clears the dirty flag. */
     public void sendCapabilities() {
         if (!entity.level().isClientSide() && entity instanceof ServerPlayer serverPlayer) {
+            dirty = false;
             // log non-zero drug values being synced
             drugs.forEach((type, drug) -> {
                 if (drug.getActiveValue() > 0.001 || ((drug instanceof moriz.orangesunshine.entity.drug.type.SimpleDrug sd) && sd.getDesiredValue() > 0.001)) {
@@ -300,8 +316,7 @@ public class DrugProperties implements NbtSerialisable {
                                     ? String.format("%.3f", sd2.getDesiredValue()) : "?");
                 }
             });
-            Channel.UPDATE_DRUG_PROPERTIES.sendToSurroundingPlayers(new MsgDrugProperties(this), entity);
-            Channel.UPDATE_DRUG_PROPERTIES.sendToPlayer(new MsgDrugProperties(this), serverPlayer);
+            Channel.sendToTracking(serverPlayer, new MsgDrugProperties(this));
         }
     }
 

@@ -50,7 +50,7 @@ class HallucinateCommand {
 
     private static void sendHallucination(CommandContext<CommandSourceStack> ctx, ServerPlayer player, Optional<BlockPos> position) {
         Identifier type = IdentifierArgument.getId(ctx, "type");
-        Channel.HALLUCINATE.sendToPlayer(new MsgHallucinate(player.getId(), type, position), player);
+        Channel.sendToPlayer(player, new MsgHallucinate(player.getId(), type, position));
         ctx.getSource().sendSuccess(() -> Component.translatable("commands.hallucinate.success"), true);
     }
 }

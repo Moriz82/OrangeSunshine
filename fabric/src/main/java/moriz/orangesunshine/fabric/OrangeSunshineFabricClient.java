@@ -5,7 +5,7 @@ import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.client.OrangeSunshineClient;
 import moriz.orangesunshine.client.PSClientConfig;
 import moriz.orangesunshine.fabric.client.DrugDebugHud;
-import moriz.orangesunshine.fabric.network.FabricS2CNetworking;
+import moriz.orangesunshine.fabric.client.FabricClientNetworking;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -19,7 +19,7 @@ public final class OrangeSunshineFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        FabricS2CNetworking.registerClientReceivers();
+        FabricClientNetworking.registerReceivers();
         OrangeSunshine.LOGGER.info("[OrangeSunshine] S2C_RECEIVERS_REGISTERED");
         new OrangeSunshineClient().onInitializeClient();
 

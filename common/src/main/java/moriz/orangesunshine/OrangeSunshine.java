@@ -73,6 +73,7 @@ public class OrangeSunshine {
         PSSounds.bootstrap();
         PSScreenHandlers.bootstrap();
         Channel.bootstrap();
+        DrugProperties.bootstrap();
         PSCriteria.bootstrap();
         PSParticles.bootstrap();
     }

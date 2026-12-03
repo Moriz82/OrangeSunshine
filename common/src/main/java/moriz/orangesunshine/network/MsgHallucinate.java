@@ -2,36 +2,34 @@ package moriz.orangesunshine.network;
 
 import java.util.Optional;
 
-import moriz.orangesunshine.entity.drug.DrugProperties;
-import moriz.orangesunshine.entity.drug.hallucination.AbstractEntityHallucination;
+import moriz.orangesunshine.OrangeSunshine;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.player.Player;
 
-public record MsgHallucinate (
-        int entityId,
-        Identifier type,
-        Optional<BlockPos> position
-    ) implements HandledPacket<Player> {
+/**
+ * Server to client: start the hallucination {@code hallucinationId} for a player entity,
+ * optionally at a position.
+ */
+public record MsgHallucinate(int entityId, Identifier hallucinationId, Optional<BlockPos> position) implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<MsgHallucinate> TYPE =
+            new CustomPacketPayload.Type<>(OrangeSunshine.id("hallucinate"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, MsgHallucinate> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, MsgHallucinate::entityId,
+            Identifier.STREAM_CODEC, MsgHallucinate::hallucinationId,
+            ByteBufCodecs.optional(BlockPos.STREAM_CODEC), MsgHallucinate::position,
+            MsgHallucinate::new);
 
-    public MsgHallucinate(FriendlyByteBuf buffer) {
-        this(buffer.readVarInt(), buffer.readIdentifier(), buffer.readOptional(buf -> buf.readBlockPos()));
+    /** A payload with fixed values in every field, for the codec GameTest. */
+    public static MsgHallucinate sample() {
+        return new MsgHallucinate(42, OrangeSunshine.id("sample_hallucination"), Optional.of(new BlockPos(1, -2, 3)));
     }
 
     @Override
-    public void toBuffer(FriendlyByteBuf buffer) {
-        buffer.writeVarInt(entityId);
-        buffer.writeIdentifier(type);
-        buffer.writeOptional(position, (buf, pos) -> buf.writeBlockPos(pos));
-    }
-
-    @Override
-    public void handle(Player sender) {
-        DrugProperties.of(sender.level().getEntity(entityId)).ifPresent(properties -> {
-            if (properties.getHallucinations().getEntities().addHallucination(type, true) instanceof AbstractEntityHallucination e) {
-                position.map(BlockPos::getCenter).ifPresent(e.getEntity()::setPos);
-            }
-        });
+    public Type<MsgHallucinate> type() {
+        return TYPE;
     }
 }

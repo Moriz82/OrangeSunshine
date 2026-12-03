@@ -1,6 +1,7 @@
 package moriz.orangesunshine.platform;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.ServiceLoader;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -28,6 +29,19 @@ public final class Services {
 
     public static FluidContainerHelper fluidContainers() {
         return get(FluidContainerHelper.class);
+    }
+
+    public static NetworkHelper network() {
+        return get(NetworkHelper.class);
+    }
+
+    /**
+     * Replaces the implementation of {@code type}. Only GameTests call this (for example to install
+     * {@code moriz.orangesunshine.test.RecordingNetworkHelper}), and they restore the previous
+     * implementation when they finish.
+     */
+    public static <T> void overrideForTest(Class<T> type, T impl) {
+        INSTANCES.put(type, type.cast(Objects.requireNonNull(impl, "impl")));
     }
 
     private static <T> T get(Class<T> type) {

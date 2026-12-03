@@ -1,30 +1,41 @@
 package moriz.orangesunshine.network;
 
+import moriz.orangesunshine.client.network.ClientPayloadHandlers;
+import moriz.orangesunshine.platform.NetworkHelper;
+import moriz.orangesunshine.platform.Services;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 
 /**
- * Server-to-client packets. On Fabric, {@code fabric/.../FabricS2CNetworking} replaces
- * the no-op implementations with real networking during mod initialization.
+ * Server-to-client payloads ({@link MsgDrugProperties}, {@link MsgHallucinate}), sent through
+ * {@link Services#network()}.
  */
 public final class Channel {
-    public static S2CPacketType<MsgDrugProperties> UPDATE_DRUG_PROPERTIES = new NoopS2CPackets<>();
-    public static S2CPacketType<MsgHallucinate> HALLUCINATE = new NoopS2CPackets<>();
-
     private Channel() {
     }
 
+    /**
+     * Registers both payloads. Runs once during mod initialization on both sides.
+     *
+     * <p>The client handlers are lambdas, not method references: a method reference resolves
+     * {@link ClientPayloadHandlers} when this method runs, and the dedicated server must not load
+     * client classes. The lambda bodies run only on the client.
+     */
     public static void bootstrap() {
+        NetworkHelper network = Services.network();
+        network.registerClientbound(MsgDrugProperties.TYPE, MsgDrugProperties.STREAM_CODEC,
+                message -> ClientPayloadHandlers.onDrugProperties(message));
+        network.registerClientbound(MsgHallucinate.TYPE, MsgHallucinate.STREAM_CODEC,
+                message -> ClientPayloadHandlers.onHallucinate(message));
     }
 
-    private static final class NoopS2CPackets<T extends HandledPacket<? super Player>> implements S2CPacketType<T> {
-        @Override
-        public void sendToPlayer(T packet, ServerPlayer player) {
-        }
+    public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+        Services.network().sendToPlayer(player, payload);
+    }
 
-        @Override
-        public void sendToSurroundingPlayers(T packet, Entity entity) {
-        }
+    /** Sends to every player tracking the entity, and to the entity itself if it is a player. */
+    public static void sendToTracking(Entity entity, CustomPacketPayload payload) {
+        Services.network().sendToTracking(entity, payload);
     }
 }

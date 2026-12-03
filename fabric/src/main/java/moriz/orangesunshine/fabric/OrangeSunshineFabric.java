@@ -6,15 +6,12 @@ import moriz.orangesunshine.command.PSCommands;
 import moriz.orangesunshine.entity.PSTradeOffers;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.item.PSItems;
-import moriz.orangesunshine.fabric.network.FabricS2CNetworking;
 import moriz.orangesunshine.world.gen.PSWorldGen;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.fabricmc.fabric.api.registry.FuelRegistryEvents;
 import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
@@ -22,15 +19,8 @@ import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
 public final class OrangeSunshineFabric implements ModInitializer {
     @Override
     public void onInitialize() {
-        FabricS2CNetworking.registerPayloadTypes();
-        FabricS2CNetworking.bindChannelPackets();
-
-        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) ->
-                DrugProperties.of(player).sendCapabilities());
         ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) ->
                 DrugProperties.of(newPlayer).copyFrom(DrugProperties.of(oldPlayer), alive));
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-                DrugProperties.of(handler.player).sendCapabilities());
 
         OrangeSunshine.init();
         PSWorldGen.bootstrap();
