@@ -11,7 +11,7 @@ Sources: design spec `docs/superpowers/specs/2026-12-03-orangesunshine-remaster-
 - **Branches.** R = current 1.21.11 code. L16 = 1.16.5. L12 = 1.12.2.
 - **Ids.** All ids are canonical ids in the `orangesunshine` namespace (the 1.16.5 ids, spec section 9). R ids that change become aliases (section 14). `mc:` means the `minecraft` namespace.
 - **Status words.** existing = works on R and stays. changed = stays with a different id, input, output or behaviour. restored = from L16, L12 or the parked R data. new = not in any branch. removed = gone, old id aliased.
-- **Effect ids** use `orangesunshine:<visual|auditory|physical|cognitive>/<snake_case wiki effect name>`. A leading `visual_` or `auditory_` is dropped inside its own category (`Visual drifting` is `visual/drifting`). The render plan file `docs/effect-library.md` owns the list of effect modules and their shaders. This file owns which substance uses which effect. Mismatches are reconciled by the controller.
+- **Effect ids** use `orangesunshine:<visual|auditory|physical|cognitive>/<snake_case wiki effect name>`. The full wiki name is kept, so `Visual drifting` is `visual/visual_drifting` and `Auditory enhancement` is `auditory/auditory_enhancement`. Wiki variants (`Perception of eternalism`) follow the library's section 12 spelling (`cognitive/feelings_of_eternalism`). The render plan file `docs/effect-library.md` owns the list of effect modules and their shaders. This file owns which substance uses which effect. Mismatches are reconciled by the controller.
 - **Tiers.** threshold, light, common, strong, heavy (section 3).
 - **Game ticks.** 20 ticks are 1 second. 24000 ticks are 1 Minecraft day.
 
@@ -27,7 +27,7 @@ Sources: design spec `docs/superpowers/specs/2026-12-03-orangesunshine-remaster-
 
 Spec section 17 asks this file to list every judgment call. Each one is a default that Plan 3 builds unless the owner changes it.
 
-1. **Meth and PCP inputs collide.** The approved chains make both Glassmelt Base (meth) and Angel Wash (PCP) from Psych Dust + Sunshine Spirit on the mixing table. Default: a third mixing input tells them apart, glass pane for Glassmelt Base and feather for Angel Wash. Open question 16.1.
+1. **Meth and PCP inputs collide.** The approved chains make both Glassmelt Base (meth) and Angel Wash (PCP) from Psych Dust + Sunshine Spirit on the mixing table. Ruled (R24): a third mixing input tells them apart, glass pane for Glassmelt Base (meth) and feather for Angel Wash (PCP).
 2. **Shade Oil machine.** The approved list names no machine for Shade Oil (Psych Dust + Sunshine Spirit). Default: compound extractor, so it does not collide with the mixing table recipes.
 3. **Iron drying table merges into the drying table.** Spec section 9: one block per machine role. `iron_drying_table` becomes an alias of `drying_table`. Its faster timing config (`ironDryingTableTickDuration`) is removed. The L16 `drying_table_crafting` recipes convert to the `drying` type.
 4. **Dealer POI moves to the mixing table.** ShmokeStackz takes the drying table POI back (as on L16). Two professions cannot share one POI block. The drug dealer moves to the mixing table.
@@ -39,7 +39,7 @@ Spec section 17 asks this file to list every judgment call. Each one is a defaul
 10. **LSA blotter.** `lsa_blotter` applied `lsd` on R. It now applies `lsa`.
 11. **Rolling paper.** `rolling_paper` had no use. Joints, cigarettes, cigars and peyote joints use it instead of plain paper.
 12. **Uses for dead Psychedelicraft items.** `sulfur_powder` makes gunpowder with charcoal. `salt_powder` cures rotten flesh into leather. `manganese_dioxide_powder` tints glass purple. `ergopeptine_crystals` and `dissolved_ergopeptines_acid` lead to `lysergic_acid`. `dried_weed_leaf` smokes at threshold. `dried_coca_leaves` can be chewed. `tomato_leaf` and `vomit` compost.
-13. **Kava source.** Kava has a substance and a fluid on R but no source. Default: the dealer sells a bowl of kava (level 2). No kava plant is added (spec section 4).
+13. **Kava source.** Kava has a substance and a fluid on R but no source. Ruled (R24): the dealer sells a bowl of kava (level 2), and a wild kava plant grows in jungle biomes (block `kava_plant`, item `kava_root`, worldgen in section 11).
 14. **Bottle recipe.** The parked `bottle` recipe gives 8, but a bottle stacks to 1. Default: output 1.
 15. **Molotov removal.** `molotov_cocktail` aliases to `bottle`. Its entity, damage types `molotov` and `self_molotov`, and config `disableMolotovs` are removed. The damage types stay registered for old death messages.
 16. **Opium and heroin timelines.** The wiki Opium page has no durations. Opium uses Morphine oral (tincture) and Morphine intravenous (pipe, fast onset).
@@ -48,9 +48,10 @@ Spec section 17 asks this file to list every judgment call. Each one is a defaul
 19. **Prescription stacking.** Dealer and player-pressed counterfeit PERC-30 carry a hidden contents component, so they do not stack with pharmacy PERC-30. The tooltip is identical. Contents show only after the first use from that stack.
 20. **Smoker's cough.** The 1.16.5 todo "cake bar with cancer": heavy cumulative smoking (nicotine and cannabis smoked units over the last 3 Minecraft days) adds a cough sound and a short Slowness I. No permanent harm.
 21. **Ergot drop.** Breaking mature wheat or rye drops `ergorot_infected_wheat` with chance 1 in 20 (L16). The R recipe wheat + water bucket keeps working as a second source.
-22. **Steroids.** No PsychonautWiki page. Physical-only: `physical/strength_enhancement` (game-only effect id) and `physical/appetite_enhancement`.
-23. **Psychedelic overdose.** Classic psychedelics (LSD, ALD-52, psilocybin, mescaline, LSA, DMT, 5-MeO-DMT, 2C-B) have no damage overdose. Heavy tier gives the strongest visuals and loss of HUD instead. 25B-NBOMe keeps a damage overdose (seizure).
+22. **Steroids.** No PsychonautWiki page. Physical-only: `physical/strength_enhancement` (game-only effect, added to the effect library in reconcile) and `physical/appetite_enhancement`.
+23. **Psychedelic overdose.** Ruled (R24): classic psychedelics (LSD, ALD-52, psilocybin, mescaline, LSA, DMT, 5-MeO-DMT, 2C-B) have no damage overdose. They have only bad-trip and intensity effects: heavy tier gives the strongest visuals, loss of HUD and the bad-trip effects (`cognitive/anxiety`, `cognitive/paranoia`, `cognitive/feelings_of_impending_doom`). 25B-NBOMe keeps a damage overdose. Its seizure is pending the owner (judgment call 25).
 24. **Blotter sheets.** Owner addition 2026-12-03, details in 6.1. Tabs tear off with sneak + use, not with a crafting recipe. A printed sheet replaces the L12 bulk recipes `lsd_blotter_bulk` and `orangesunshine_blotter_bulk`, so they are not restored. The planned new item `25b_blotter` is renamed `nbome_blotter` before any release, so it needs no alias. The sheet shows no tab count in its tooltip (content rule).
+25. **Seizure depiction.** Pending owner; provisional default: no-flash collapse event (screen shake + dim + brief loss of control), no flashing. The library omits `physical/seizure`, and nothing is built until the owner decides. Open question 16.4.
 
 ## 3. Dose, potency, timeline and tolerance model
 
@@ -197,6 +198,7 @@ Spec section 17 asks this file to list every judgment call. Each one is a defaul
 | `kratom_powder` | `kratom` | oral | common | eat | existing |
 | `alcohol fluids (all mash drinks)` | `alcohol` | oral | light | one drink; distilled fluids common, twice distilled strong | existing |
 | `kava (fluid)` | `kava` | oral | light | drink | existing (source: dealer trade, 10.1) |
+| `kava_root` | `kava` | oral | light | chew (wild kava plant, section 11) | new |
 | `valium` | `diazepam` | oral | common | eat (pill) | new |
 | `xanax` | `alprazolam` | oral | common | eat (pill) | new |
 | `coffee (fluid)` | `caffeine` | oral | light | drink | existing |
@@ -369,9 +371,9 @@ A substance overdoses when its effective units reach its overdose line. Damage r
 | cocaine, methamphetamine, flakka, bath_salts, caffeine | 15 | `heart_attack` | |
 | mdma, mda | 15 | `kidney_failure` | |
 | pma | 10 | `heart_failure` | PMA is the riskiest MDMA-like substance on the wiki |
-| 25b_nbome | 12 | `heart_failure` | `physical/seizure` at heavy |
+| 25b_nbome | 12 | `heart_failure` | `physical/seizure` at heavy (pending owner; provisional default: no-flash collapse event (screen shake + dim + brief loss of control), no flashing) |
 | atropine | 12 | `heart_failure` | |
-| nicotine, kava, ketamine, pcp, salvia, steroids, psychedelics | none | none | heavy tier gives the strongest effects and blackout risk only |
+| nicotine, kava, ketamine, pcp, salvia, steroids, classic psychedelics (R24) | none | none | heavy tier gives the strongest effects, bad-trip effects and blackout risk only. No damage. |
 
 ### 4.7 Antidotes and counterfeit pills
 
@@ -393,466 +395,465 @@ These keep their current code. They emit intensities through the same `EffectFra
 
 ### 4.9 Effects per substance
 
-Every effect on each substance's PsychonautWiki page, as effect ids without the `orangesunshine:` prefix. Marks: † closest equivalent (the game form differs from the wiki effect), ‡ after-effect phase only. Omitted effects are listed with the reason code from 4.10. Start tiers come from 4.10. Default weight is 1.0. The substance JSON may tune weights.
+Every effect on each substance's PsychonautWiki page, as effect ids without the `orangesunshine:` prefix. Marks: † closest equivalent (the library maps the effect to another module as an alias), ‡ after-effect phase only. Omitted effects are listed with the reason code from 4.10. Start tiers come from 4.10. Default weight is 1.0. The substance JSON may tune weights.
 
 **cannabis** (Cannabis)
 
-- visual: `visual/colour_enhancement`, `visual/acuity_suppression`, `visual/brightness_alteration`, `visual/pattern_recognition_enhancement`†, `visual/tracers`, `visual/geometry`, `visual/internal_hallucination`†, `visual/peripheral_information_misinterpretation`, `visual/disconnection`†, `visual/synaesthesia`
-- auditory: `auditory/enhancement`, `auditory/distortion`
-- physical: `physical/sedation`, `physical/spontaneous_bodily_sensations`†, `physical/appetite_enhancement`, `physical/appetite_suppression`, `physical/gustatory_enhancement`, `physical/bronchodilation`, `physical/changes_in_felt_gravity`, `physical/increased_heart_rate`, `physical/decreased_blood_pressure`†, `physical/dizziness`, `physical/dehydration`, `physical/dry_mouth`†, `physical/increased_perspiration`†, `physical/insomnia`, `physical/motor_control_loss`, `physical/muscle_relaxation`, `physical/muscle_spasms`, `physical/nausea`, `physical/nausea_suppression`, `physical/pain_relief`, `physical/perception_of_bodily_lightness`, `physical/perception_of_bodily_heaviness`, `physical/physical_euphoria`, `physical/seizure_suppression`†, `physical/tactile_enhancement`†
-- cognitive: `cognitive/anxiety`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`†, `cognitive/delusion`, `cognitive/depersonalization`†, `cognitive/derealization`†, `cognitive/feelings_of_impending_doom`, `cognitive/focus_suppression`†, `cognitive/focus_enhancement`†, `cognitive/immersion_enhancement`, `cognitive/increased_music_appreciation`, `cognitive/increased_sense_of_humor`†, `cognitive/laughter_fits`, `cognitive/memory_suppression`, `cognitive/motivation_suppression`, `cognitive/paranoia`, `cognitive/psychosis`, `cognitive/sleepiness`, `cognitive/thought_deceleration`†, `cognitive/time_distortion`
-- omitted: `physical/bodily_pressures`, `physical/red_eye`, `physical/vasodilation`, `cognitive/analysis_enhancement`, `cognitive/analysis_suppression`, `cognitive/conceptual_thinking`, `cognitive/creativity_enhancement`, `cognitive/dream_suppression`, `cognitive/decreased_libido`, `cognitive/increased_libido`, `cognitive/emotion_enhancement`, `cognitive/mindfulness`, `cognitive/novelty_enhancement`, `cognitive/personal_meaning_enhancement`, `cognitive/suggestibility_enhancement`, `cognitive/thought_connectivity`
+- visual: `visual/colour_enhancement`, `visual/visual_acuity_suppression`, `visual/brightness_alteration`, `visual/pattern_recognition_enhancement`†, `visual/tracers`, `visual/geometry`, `visual/internal_hallucination`, `visual/peripheral_information_misinterpretation`, `visual/visual_disconnection`
+- auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`
+- physical: `physical/sedation`, `physical/appetite_enhancement`, `physical/appetite_suppression`, `physical/changes_in_felt_gravity`†, `physical/increased_heart_rate`, `physical/dizziness`, `physical/increased_perspiration`, `physical/motor_control_loss`, `physical/muscle_spasms`†, `physical/nausea`, `physical/pain_relief`, `physical/perception_of_bodily_lightness`, `physical/perception_of_bodily_heaviness`, `physical/physical_euphoria`
+- cognitive: `cognitive/synaesthesia`, `cognitive/anxiety`†, `cognitive/delusion`†, `cognitive/feelings_of_impending_doom`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/paranoia`†, `cognitive/psychosis`†, `cognitive/sleepiness`†, `cognitive/thought_deceleration`†, `cognitive/time_distortion`
+- omitted: `physical/spontaneous_bodily_sensations`, `physical/gustatory_enhancement`, `physical/bronchodilation`, `physical/decreased_blood_pressure`, `physical/dehydration`, `physical/dry_mouth`, `physical/insomnia`, `physical/muscle_relaxation`, `physical/nausea_suppression`, `physical/seizure_suppression`, `physical/tactile_enhancement`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`, `cognitive/depersonalization`, `cognitive/derealization`, `cognitive/focus_suppression`, `cognitive/focus_enhancement`, `cognitive/immersion_enhancement`, `cognitive/increased_sense_of_humor`, `cognitive/laughter_fits`, `cognitive/motivation_suppression`, `physical/bodily_pressures`, `physical/red_eye`, `physical/vasodilation`, `cognitive/analysis_enhancement`, `cognitive/analysis_suppression`, `cognitive/conceptual_thinking`, `cognitive/creativity_enhancement`, `cognitive/dream_suppression`, `cognitive/decreased_libido`, `cognitive/increased_libido`, `cognitive/emotion_enhancement`, `cognitive/mindfulness`, `cognitive/novelty_enhancement`, `cognitive/personal_meaning_enhancement`, `cognitive/suggestibility_enhancement`, `cognitive/thought_connectivity`
 
 **nicotine** (Nicotine)
 
-- physical: `physical/stimulation`, `physical/sedation`, `physical/dizziness`, `physical/abnormal_heartbeat`, `physical/increased_blood_pressure`†, `physical/increased_heart_rate`, `physical/increased_perspiration`†, `physical/dry_mouth`†, `physical/nausea`, `physical/physical_euphoria`, `physical/appetite_suppression`, `physical/pupil_constriction`†, `physical/vasoconstriction`†
-- cognitive: `cognitive/anxiety`, `cognitive/anxiety_suppression`, `cognitive/compulsive_redosing`, `cognitive/cognitive_euphoria`†, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/dream_potentiation`, `cognitive/focus_enhancement`†, `cognitive/increased_music_appreciation`, `cognitive/motivation_enhancement`, `cognitive/thought_acceleration`†, `cognitive/wakefulness`
-- omitted: `physical/increased_salivation`, `cognitive/increased_libido`, `cognitive/memory_enhancement`
+- physical: `physical/stimulation`, `physical/sedation`, `physical/dizziness`, `physical/increased_heart_rate`, `physical/increased_perspiration`, `physical/nausea`, `physical/physical_euphoria`, `physical/appetite_suppression`, `physical/pupil_constriction`†
+- cognitive: `cognitive/anxiety`†, `cognitive/dream_potentiation`†, `cognitive/increased_music_appreciation`, `cognitive/thought_acceleration`†, `cognitive/wakefulness`†
+- omitted: `physical/abnormal_heartbeat`, `physical/increased_blood_pressure`, `physical/dry_mouth`, `physical/vasoconstriction`, `cognitive/anxiety_suppression`, `cognitive/compulsive_redosing`, `cognitive/cognitive_euphoria`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/focus_enhancement`, `cognitive/motivation_enhancement`, `physical/increased_salivation`, `cognitive/increased_libido`, `cognitive/memory_enhancement`
 
 **cocaine** (Cocaine)
 
-- auditory: `auditory/tinnitus`
-- physical: `physical/stimulation`, `physical/abnormal_heartbeat`, `physical/physical_euphoria`, `physical/neurotoxicity`†, `physical/increased_heart_rate`, `physical/increased_blood_pressure`†, `physical/appetite_suppression`, `physical/bodily_control_enhancement`, `physical/bronchodilation`, `physical/dehydration`, `physical/increased_bodily_temperature`, `physical/increased_perspiration`†, `physical/pain_relief`, `physical/pupil_dilation`†, `physical/mouth_numbing`†, `physical/tactile_hallucination`, `physical/teeth_grinding`†, `physical/vasoconstriction`†, `physical/respiratory_depression`‡, `physical/headaches`‡
-- cognitive: `cognitive/anxiety`, `cognitive/anxiety_suppression`, `cognitive/compulsive_redosing`, `cognitive/cognitive_euphoria`†, `cognitive/focus_enhancement`†, `cognitive/increased_music_appreciation`, `cognitive/irritability`, `cognitive/mania`, `cognitive/memory_suppression`, `cognitive/motivation_enhancement`, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `cognitive/motivation_suppression`‡, `cognitive/thought_deceleration`†‡
-- omitted: `physical/frequent_urination`, `physical/bowel_movements`, `physical/temporary_erectile_dysfunction`, `cognitive/analysis_enhancement`, `cognitive/disinhibition`, `cognitive/ego_inflation`, `cognitive/increased_libido`, `cognitive/memory_enhancement`, `cognitive/suggestibility_suppression`, `cognitive/thought_organization`
+- auditory: `auditory/ringing_in_ears`†
+- physical: `physical/stimulation`, `physical/physical_euphoria`, `physical/increased_heart_rate`, `physical/appetite_suppression`, `physical/increased_bodily_temperature`, `physical/increased_perspiration`, `physical/pain_relief`, `physical/pupil_dilation`, `physical/respiratory_depression`‡
+- cognitive: `cognitive/anxiety`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`†, `cognitive/thought_deceleration`†‡
+- omitted: `physical/abnormal_heartbeat`, `physical/neurotoxicity`, `physical/increased_blood_pressure`, `physical/bodily_control_enhancement`, `physical/bronchodilation`, `physical/dehydration`, `physical/mouth_numbing`, `physical/tactile_hallucination`, `physical/teeth_grinding`, `physical/vasoconstriction`, `physical/headaches`‡, `cognitive/anxiety_suppression`, `cognitive/compulsive_redosing`, `cognitive/cognitive_euphoria`, `cognitive/focus_enhancement`, `cognitive/irritability`, `cognitive/mania`, `cognitive/motivation_enhancement`, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `cognitive/motivation_suppression`‡, `physical/frequent_urination`, `physical/bowel_movements`, `physical/temporary_erectile_dysfunction`, `cognitive/analysis_enhancement`, `cognitive/disinhibition`, `cognitive/ego_inflation`, `cognitive/increased_libido`, `cognitive/memory_enhancement`, `cognitive/suggestibility_suppression`, `cognitive/thought_organization`
 
 **lsd** (LSD)
 
-- visual: `visual/acuity_enhancement`, `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/magnification`, `visual/frame_rate_enhancement`†, `visual/drifting`, `visual/colour_shifting`, `visual/tracers`, `visual/after_images`, `visual/depth_perception_distortions`, `visual/environmental_patterning`, `visual/perspective_distortions`, `visual/recursion`, `visual/symmetrical_texture_repetition`, `visual/scenery_slicing`, `visual/geometry`, `visual/transformations`, `visual/machinescapes`†, `visual/internal_hallucination`†, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`†, `visual/external_hallucination`, `visual/synaesthesia`
-- auditory: `auditory/enhancement`, `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/stimulation`, `physical/spontaneous_bodily_sensations`†, `physical/physical_euphoria`, `physical/perception_of_bodily_lightness`, `physical/tactile_enhancement`†, `physical/changes_in_felt_bodily_form`†, `physical/pain_relief`, `physical/temperature_regulation_suppression`, `physical/increased_bodily_temperature`, `physical/nausea`, `physical/bodily_control_enhancement`, `physical/stamina_enhancement`, `physical/appetite_suppression`, `physical/dehydration`, `physical/increased_blood_pressure`†, `physical/increased_heart_rate`, `physical/increased_perspiration`†, `physical/muscle_contractions`, `physical/muscle_spasms`, `physical/excessive_yawning`, `physical/pupil_dilation`†, `physical/seizure`, `physical/teeth_grinding`†, `physical/vasoconstriction`†
-- cognitive: `cognitive/anxiety`, `cognitive/paranoia`, `cognitive/cognitive_euphoria`†, `cognitive/focus_enhancement`†, `cognitive/immersion_enhancement`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/delusion`, `cognitive/deja_vu`, `cognitive/increased_music_appreciation`, `cognitive/increased_sense_of_humor`†, `cognitive/laughter_fits`, `cognitive/memory_suppression`, `cognitive/ego_death`, `cognitive/motivation_enhancement`, `cognitive/thought_acceleration`†, `cognitive/thought_loops`, `cognitive/time_distortion`, `cognitive/wakefulness`, `cognitive/addiction_suppression`
-- omitted: `physical/neurogenesis`, `physical/difficulty_urinating`, `physical/increased_salivation`, `visual/scenarios_and_plots`, `cognitive/analysis_enhancement`, `cognitive/conceptual_thinking`, `cognitive/euthymia`, `cognitive/introspection`, `cognitive/personal_bias_suppression`, `cognitive/creativity_enhancement`, `cognitive/novelty_enhancement`, `cognitive/personal_meaning_enhancement`, `cognitive/emotion_enhancement`, `cognitive/increased_libido`, `cognitive/multiple_thought_streams`, `cognitive/ego_replacement`, `cognitive/personality_regression`, `cognitive/simultaneous_emotions`, `cognitive/suggestibility_enhancement`, `cognitive/thought_connectivity`, `cognitive/existential_self_realization`, `cognitive/spirituality_enhancement`, `cognitive/unity_and_interconnectedness`
+- visual: `visual/visual_acuity_enhancement`, `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/magnification`, `visual/visual_drifting`, `visual/colour_shifting`, `visual/tracers`, `visual/after_images`, `visual/depth_perception_distortions`, `visual/environmental_patterning`, `visual/perspective_distortions`, `visual/recursion`, `visual/symmetrical_texture_repetition`, `visual/scenery_slicing`, `visual/geometry`, `visual/transformations`, `visual/machinescapes`†, `visual/internal_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`, `visual/external_hallucination`, `visual/scenarios_and_plots`†
+- auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/stimulation`, `physical/physical_euphoria`, `physical/perception_of_bodily_lightness`, `physical/pain_relief`, `physical/temperature_regulation_suppression`, `physical/increased_bodily_temperature`, `physical/nausea`, `physical/stamina_enhancement`†, `physical/appetite_suppression`, `physical/increased_heart_rate`, `physical/increased_perspiration`, `physical/muscle_contractions`†, `physical/muscle_spasms`†, `physical/pupil_dilation`
+- cognitive: `cognitive/synaesthesia`, `cognitive/anxiety`†, `cognitive/paranoia`†, `cognitive/delusion`†, `cognitive/deja_vu`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`†, `cognitive/thought_acceleration`†, `cognitive/thought_loops`, `cognitive/time_distortion`, `cognitive/wakefulness`†
+- omitted: `visual/frame_rate_enhancement`, `physical/spontaneous_bodily_sensations`, `physical/tactile_enhancement`, `physical/changes_in_felt_bodily_form`, `physical/bodily_control_enhancement`, `physical/dehydration`, `physical/increased_blood_pressure`, `physical/excessive_yawning`, `physical/seizure`, `physical/teeth_grinding`, `physical/vasoconstriction`, `cognitive/cognitive_euphoria`, `cognitive/focus_enhancement`, `cognitive/immersion_enhancement`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/increased_sense_of_humor`, `cognitive/laughter_fits`, `cognitive/motivation_enhancement`, `cognitive/addiction_suppression`, `physical/neurogenesis`, `physical/difficulty_urinating`, `physical/increased_salivation`, `cognitive/analysis_enhancement`, `cognitive/conceptual_thinking`, `cognitive/euthymia`, `cognitive/introspection`, `cognitive/personal_bias_suppression`, `cognitive/creativity_enhancement`, `cognitive/novelty_enhancement`, `cognitive/personal_meaning_enhancement`, `cognitive/emotion_enhancement`, `cognitive/increased_libido`, `cognitive/multiple_thought_streams`, `cognitive/ego_replacement`, `cognitive/personality_regression`, `cognitive/simultaneous_emotions`, `cognitive/suggestibility_enhancement`, `cognitive/thought_connectivity`, `cognitive/existential_self_realization`, `cognitive/spirituality_enhancement`, `cognitive/unity_and_interconnectedness`
 
 **ald52** (ALD-52)
 
-- visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/acuity_enhancement`, `visual/drifting`, `visual/colour_shifting`, `visual/depth_perception_distortions`, `visual/perspective_distortions`, `visual/symmetrical_texture_repetition`, `visual/tracers`, `visual/geometry`, `visual/transformations`, `visual/internal_hallucination`†, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`†, `visual/external_hallucination`, `visual/synaesthesia`
-- auditory: `auditory/enhancement`, `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/stimulation`, `physical/spontaneous_bodily_sensations`†, `physical/physical_euphoria`, `physical/tactile_enhancement`†, `physical/changes_in_felt_bodily_form`†, `physical/perception_of_bodily_lightness`, `physical/nausea`, `physical/stamina_enhancement`, `physical/bodily_control_enhancement`, `physical/appetite_suppression`, `physical/increased_blood_pressure`†, `physical/increased_heart_rate`, `physical/increased_perspiration`†, `physical/muscle_contractions`, `physical/muscle_spasms`, `physical/excessive_yawning`, `physical/pupil_dilation`†, `physical/seizure`
-- cognitive: `cognitive/anxiety`, `cognitive/paranoia`, `cognitive/cognitive_euphoria`†, `cognitive/delusion`, `cognitive/deja_vu`, `cognitive/focus_enhancement`†, `cognitive/immersion_enhancement`, `cognitive/increased_music_appreciation`, `cognitive/laughter_fits`, `cognitive/memory_suppression`, `cognitive/ego_death`, `cognitive/thought_acceleration`†, `cognitive/thought_disorganization`†, `cognitive/thought_loops`, `cognitive/time_distortion`, `cognitive/wakefulness`
-- omitted: `physical/difficulty_urinating`, `physical/increased_salivation`, `visual/scenarios_and_plots`, `cognitive/analysis_enhancement`, `cognitive/conceptual_thinking`, `cognitive/creativity_enhancement`, `cognitive/ego_replacement`, `cognitive/emotion_enhancement`, `cognitive/increased_libido`, `cognitive/multiple_thought_streams`, `cognitive/novelty_enhancement`, `cognitive/personal_bias_suppression`, `cognitive/personal_meaning_enhancement`, `cognitive/personality_regression`, `cognitive/simultaneous_emotions`, `cognitive/suggestibility_enhancement`, `cognitive/spirituality_enhancement`, `cognitive/existential_self_realization`, `cognitive/unity_and_interconnectedness`
+- visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/visual_acuity_enhancement`, `visual/visual_drifting`, `visual/colour_shifting`, `visual/depth_perception_distortions`, `visual/perspective_distortions`, `visual/symmetrical_texture_repetition`, `visual/tracers`, `visual/geometry`, `visual/transformations`, `visual/internal_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`, `visual/external_hallucination`, `visual/scenarios_and_plots`†
+- auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/stimulation`, `physical/physical_euphoria`, `physical/perception_of_bodily_lightness`, `physical/nausea`, `physical/stamina_enhancement`†, `physical/appetite_suppression`, `physical/increased_heart_rate`, `physical/increased_perspiration`, `physical/muscle_contractions`†, `physical/muscle_spasms`†, `physical/pupil_dilation`
+- cognitive: `cognitive/synaesthesia`, `cognitive/anxiety`†, `cognitive/paranoia`†, `cognitive/delusion`†, `cognitive/deja_vu`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`†, `cognitive/thought_acceleration`†, `cognitive/thought_disorganization`†, `cognitive/thought_loops`, `cognitive/time_distortion`, `cognitive/wakefulness`†
+- omitted: `physical/spontaneous_bodily_sensations`, `physical/tactile_enhancement`, `physical/changes_in_felt_bodily_form`, `physical/bodily_control_enhancement`, `physical/increased_blood_pressure`, `physical/excessive_yawning`, `physical/seizure`, `cognitive/cognitive_euphoria`, `cognitive/focus_enhancement`, `cognitive/immersion_enhancement`, `cognitive/laughter_fits`, `physical/difficulty_urinating`, `physical/increased_salivation`, `cognitive/analysis_enhancement`, `cognitive/conceptual_thinking`, `cognitive/creativity_enhancement`, `cognitive/ego_replacement`, `cognitive/emotion_enhancement`, `cognitive/increased_libido`, `cognitive/multiple_thought_streams`, `cognitive/novelty_enhancement`, `cognitive/personal_bias_suppression`, `cognitive/personal_meaning_enhancement`, `cognitive/personality_regression`, `cognitive/simultaneous_emotions`, `cognitive/suggestibility_enhancement`, `cognitive/spirituality_enhancement`, `cognitive/existential_self_realization`, `cognitive/unity_and_interconnectedness`
 
 **psilocybin** (Psilocybin mushrooms)
 
-- visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/acuity_enhancement`, `visual/drifting`, `visual/colour_shifting`, `visual/colour_tinting`, `visual/haze`, `visual/diffraction`, `visual/tracers`, `visual/after_images`, `visual/symmetrical_texture_repetition`, `visual/perspective_distortions`, `visual/depth_perception_distortions`, `visual/recursion`, `visual/environmental_orbism`, `visual/scenery_slicing`, `visual/geometry`, `visual/machinescapes`†, `visual/transformations`, `visual/internal_hallucination`†, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`†, `visual/external_hallucination`, `visual/synaesthesia`
-- auditory: `auditory/enhancement`, `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/sedation`, `physical/spontaneous_bodily_sensations`†, `physical/perception_of_bodily_heaviness`, `physical/tactile_enhancement`†, `physical/changes_in_felt_bodily_form`†, `physical/pain_relief`, `physical/nausea`, `physical/changes_in_felt_gravity`, `physical/excessive_yawning`, `physical/watery_eyes`†, `physical/muscle_contractions`, `physical/pupil_dilation`†, `physical/brain_zaps`, `physical/seizure`
-- cognitive: `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/language_suppression`, `cognitive/enhancement_and_suppression_cycles`†, `cognitive/feelings_of_impending_doom`, `cognitive/cognitive_euphoria`†, `cognitive/autonomous_voice_communication`†, `cognitive/thought_deceleration`†, `cognitive/thought_loops`, `cognitive/confusion`, `cognitive/delusion`, `cognitive/deja_vu`, `cognitive/increased_music_appreciation`, `cognitive/immersion_enhancement`, `cognitive/memory_suppression`, `cognitive/ego_death`, `cognitive/addiction_suppression`, `cognitive/time_distortion`
-- omitted: `physical/neurogenesis`, `physical/frequent_urination`, `physical/olfactory_hallucination`, `physical/runny_nose`, `physical/increased_salivation`, `visual/scenarios_and_plots`, `cognitive/emotion_enhancement`, `cognitive/euthymia`, `cognitive/analysis_enhancement`, `cognitive/suggestibility_enhancement`, `cognitive/conceptual_thinking`, `cognitive/thought_connectivity`, `cognitive/thought_organization`, `cognitive/novelty_enhancement`, `cognitive/creativity_enhancement`, `cognitive/memory_enhancement`, `cognitive/mindfulness`, `cognitive/simultaneous_emotions`, `cognitive/personal_bias_suppression`, `cognitive/ego_replacement`, `cognitive/personality_regression`, `cognitive/catharsis`, `cognitive/rejuvenation`, `cognitive/spirituality_enhancement`, `cognitive/existential_self_realization`, `cognitive/unity_and_interconnectedness`
+- visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/visual_acuity_enhancement`, `visual/visual_drifting`, `visual/colour_shifting`, `visual/colour_tinting`, `visual/visual_haze`, `visual/diffraction`, `visual/tracers`, `visual/after_images`, `visual/symmetrical_texture_repetition`, `visual/perspective_distortions`, `visual/depth_perception_distortions`, `visual/recursion`, `visual/environmental_orbism`, `visual/scenery_slicing`, `visual/geometry`, `visual/machinescapes`†, `visual/transformations`, `visual/internal_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`, `visual/external_hallucination`, `visual/scenarios_and_plots`†
+- auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/sedation`, `physical/perception_of_bodily_heaviness`, `physical/pain_relief`, `physical/nausea`, `physical/changes_in_felt_gravity`†, `physical/muscle_contractions`†, `physical/pupil_dilation`
+- cognitive: `cognitive/synaesthesia`, `cognitive/language_suppression`, `cognitive/feelings_of_impending_doom`†, `cognitive/autonomous_voice_communication`†, `cognitive/thought_deceleration`†, `cognitive/thought_loops`, `cognitive/confusion`†, `cognitive/delusion`†, `cognitive/deja_vu`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`†, `cognitive/time_distortion`
+- omitted: `physical/spontaneous_bodily_sensations`, `physical/tactile_enhancement`, `physical/changes_in_felt_bodily_form`, `physical/excessive_yawning`, `physical/watery_eyes`, `physical/brain_zaps`, `physical/seizure`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/enhancement_and_suppression_cycles`, `cognitive/cognitive_euphoria`, `cognitive/immersion_enhancement`, `cognitive/addiction_suppression`, `physical/neurogenesis`, `physical/frequent_urination`, `physical/olfactory_hallucination`, `physical/runny_nose`, `physical/increased_salivation`, `cognitive/emotion_enhancement`, `cognitive/euthymia`, `cognitive/analysis_enhancement`, `cognitive/suggestibility_enhancement`, `cognitive/conceptual_thinking`, `cognitive/thought_connectivity`, `cognitive/thought_organization`, `cognitive/novelty_enhancement`, `cognitive/creativity_enhancement`, `cognitive/memory_enhancement`, `cognitive/mindfulness`, `cognitive/simultaneous_emotions`, `cognitive/personal_bias_suppression`, `cognitive/ego_replacement`, `cognitive/personality_regression`, `cognitive/catharsis`, `cognitive/rejuvenation`, `cognitive/spirituality_enhancement`, `cognitive/existential_self_realization`, `cognitive/unity_and_interconnectedness`
 
 **mescaline** (Mescaline)
 
-- visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/acuity_enhancement`, `visual/drifting`, `visual/after_images`, `visual/colour_shifting`, `visual/recursion`, `visual/scenery_slicing`, `visual/symmetrical_texture_repetition`, `visual/tracers`, `visual/geometry`, `visual/transformations`, `visual/internal_hallucination`†, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`†, `visual/external_hallucination`, `visual/synaesthesia`
-- auditory: `auditory/enhancement`, `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/stimulation`, `physical/spontaneous_bodily_sensations`†, `physical/physical_euphoria`, `physical/nausea`, `physical/tactile_enhancement`†, `physical/appetite_suppression`, `physical/bodily_control_enhancement`, `physical/stamina_enhancement`, `physical/increased_heart_rate`, `physical/muscle_contractions`, `physical/pupil_dilation`†, `physical/seizure`
-- cognitive: `cognitive/cognitive_euphoria`†, `cognitive/delusion`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/focus_enhancement`†, `cognitive/immersion_enhancement`, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`, `cognitive/motivation_enhancement`, `cognitive/autonomous_voice_communication`†, `cognitive/thought_acceleration`†, `cognitive/thought_loops`, `cognitive/time_distortion`, `cognitive/wakefulness`
-- omitted: `physical/increased_salivation`, `physical/olfactory_enhancement`, `physical/frequent_urination`, `cognitive/increased_libido`, `visual/scenarios_and_plots`, `cognitive/analysis_enhancement`, `cognitive/conceptual_thinking`, `cognitive/creativity_enhancement`, `cognitive/emotion_enhancement`, `cognitive/euthymia`, `cognitive/novelty_enhancement`, `cognitive/personal_bias_suppression`, `cognitive/personal_meaning_enhancement`, `cognitive/suggestibility_enhancement`, `cognitive/thought_connectivity`, `cognitive/spirituality_enhancement`, `cognitive/existential_self_realization`, `cognitive/unity_and_interconnectedness`
+- visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/visual_acuity_enhancement`, `visual/visual_drifting`, `visual/after_images`, `visual/colour_shifting`, `visual/recursion`, `visual/scenery_slicing`, `visual/symmetrical_texture_repetition`, `visual/tracers`, `visual/geometry`, `visual/transformations`, `visual/internal_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`, `visual/external_hallucination`, `visual/scenarios_and_plots`†
+- auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/stimulation`, `physical/physical_euphoria`, `physical/nausea`, `physical/appetite_suppression`, `physical/stamina_enhancement`†, `physical/increased_heart_rate`, `physical/muscle_contractions`†, `physical/pupil_dilation`
+- cognitive: `cognitive/synaesthesia`, `cognitive/delusion`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`†, `cognitive/autonomous_voice_communication`†, `cognitive/thought_acceleration`†, `cognitive/thought_loops`, `cognitive/time_distortion`, `cognitive/wakefulness`†
+- omitted: `physical/spontaneous_bodily_sensations`, `physical/tactile_enhancement`, `physical/bodily_control_enhancement`, `physical/seizure`, `cognitive/cognitive_euphoria`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/focus_enhancement`, `cognitive/immersion_enhancement`, `cognitive/motivation_enhancement`, `physical/increased_salivation`, `physical/olfactory_enhancement`, `physical/frequent_urination`, `cognitive/increased_libido`, `cognitive/analysis_enhancement`, `cognitive/conceptual_thinking`, `cognitive/creativity_enhancement`, `cognitive/emotion_enhancement`, `cognitive/euthymia`, `cognitive/novelty_enhancement`, `cognitive/personal_bias_suppression`, `cognitive/personal_meaning_enhancement`, `cognitive/suggestibility_enhancement`, `cognitive/thought_connectivity`, `cognitive/spirituality_enhancement`, `cognitive/existential_self_realization`, `cognitive/unity_and_interconnectedness`
 
 **lsa** (LSA)
 
-- visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/acuity_enhancement`, `visual/frame_rate_enhancement`†, `visual/depth_perception_distortions`, `visual/drifting`, `visual/colour_shifting`, `visual/tracers`, `visual/scenery_slicing`, `visual/symmetrical_texture_repetition`, `visual/geometry`, `visual/transformations`, `visual/internal_hallucination`†, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`†, `visual/external_hallucination`, `visual/peripheral_information_misinterpretation`
-- auditory: `auditory/enhancement`, `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/sedation`, `physical/spontaneous_bodily_sensations`†, `physical/perception_of_bodily_heaviness`, `physical/physical_euphoria`, `physical/motor_control_loss`, `physical/temperature_regulation_suppression`, `physical/nausea`, `physical/vasoconstriction`†, `physical/increased_heart_rate`, `physical/increased_blood_pressure`†, `physical/decreased_blood_pressure`†, `physical/muscle_contractions`, `physical/muscle_relaxation`, `physical/muscle_spasms`, `physical/dehydration`, `physical/dizziness`, `physical/headaches`, `physical/appetite_suppression`, `physical/gustatory_enhancement`, `physical/excessive_yawning`, `physical/pupil_dilation`†, `physical/photophobia`, `physical/increased_perspiration`†
-- cognitive: `cognitive/anxiety`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`†, `cognitive/deja_vu`, `cognitive/delusion`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/increased_music_appreciation`, `cognitive/immersion_enhancement`, `cognitive/language_suppression`, `cognitive/increased_sense_of_humor`†, `cognitive/laughter_fits`, `cognitive/memory_suppression`, `cognitive/ego_death`, `cognitive/autonomous_voice_communication`†, `cognitive/thought_acceleration`†, `cognitive/thought_loops`, `cognitive/time_distortion`, `cognitive/wakefulness`
-- omitted: `physical/orgasm_suppression`, `physical/difficulty_urinating`, `visual/scenarios_and_plots`, `cognitive/analysis_enhancement`, `cognitive/conceptual_thinking`, `cognitive/emotion_enhancement`, `cognitive/mindfulness`, `cognitive/novelty_enhancement`, `cognitive/rejuvenation`, `cognitive/thought_connectivity`, `cognitive/spirituality_enhancement`, `cognitive/existential_self_realization`, `cognitive/unity_and_interconnectedness`
+- visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/visual_acuity_enhancement`, `visual/depth_perception_distortions`, `visual/visual_drifting`, `visual/colour_shifting`, `visual/tracers`, `visual/scenery_slicing`, `visual/symmetrical_texture_repetition`, `visual/geometry`, `visual/transformations`, `visual/internal_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`, `visual/external_hallucination`, `visual/peripheral_information_misinterpretation`, `visual/scenarios_and_plots`†
+- auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/sedation`, `physical/perception_of_bodily_heaviness`, `physical/physical_euphoria`, `physical/motor_control_loss`, `physical/temperature_regulation_suppression`, `physical/nausea`, `physical/increased_heart_rate`, `physical/muscle_contractions`†, `physical/muscle_spasms`†, `physical/dizziness`, `physical/appetite_suppression`, `physical/pupil_dilation`, `physical/photophobia`†, `physical/increased_perspiration`
+- cognitive: `cognitive/anxiety`†, `cognitive/deja_vu`†, `cognitive/delusion`†, `cognitive/increased_music_appreciation`, `cognitive/language_suppression`, `cognitive/memory_suppression`, `cognitive/ego_death`†, `cognitive/autonomous_voice_communication`†, `cognitive/thought_acceleration`†, `cognitive/thought_loops`, `cognitive/time_distortion`, `cognitive/wakefulness`†
+- omitted: `visual/frame_rate_enhancement`, `physical/spontaneous_bodily_sensations`, `physical/vasoconstriction`, `physical/increased_blood_pressure`, `physical/decreased_blood_pressure`, `physical/muscle_relaxation`, `physical/dehydration`, `physical/headaches`, `physical/gustatory_enhancement`, `physical/excessive_yawning`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/immersion_enhancement`, `cognitive/increased_sense_of_humor`, `cognitive/laughter_fits`, `physical/orgasm_suppression`, `physical/difficulty_urinating`, `cognitive/analysis_enhancement`, `cognitive/conceptual_thinking`, `cognitive/emotion_enhancement`, `cognitive/mindfulness`, `cognitive/novelty_enhancement`, `cognitive/rejuvenation`, `cognitive/thought_connectivity`, `cognitive/spirituality_enhancement`, `cognitive/existential_self_realization`, `cognitive/unity_and_interconnectedness`
 
 **two_cb** (2C-B)
 
-- visual: `visual/colour_enhancement`, `visual/magnification`, `visual/pattern_recognition_enhancement`†, `visual/acuity_enhancement`, `visual/drifting`, `visual/after_images`, `visual/colour_shifting`, `visual/depth_perception_distortions`, `visual/recursion`, `visual/scenery_slicing`, `visual/symmetrical_texture_repetition`, `visual/tracers`, `visual/geometry`, `visual/transformations`, `visual/machinescapes`†, `visual/internal_hallucination`†, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`†, `visual/peripheral_information_misinterpretation`, `visual/synaesthesia`
-- auditory: `auditory/enhancement`, `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/stimulation`, `physical/spontaneous_bodily_sensations`†, `physical/nausea`, `physical/appetite_suppression`, `physical/bodily_control_enhancement`, `physical/increased_blood_pressure`†, `physical/increased_bodily_temperature`, `physical/increased_heart_rate`, `physical/increased_perspiration`†, `physical/dehydration`, `physical/pupil_dilation`†, `physical/tactile_enhancement`†, `physical/teeth_grinding`†
-- cognitive: `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/anxiety`, `cognitive/paranoia`, `cognitive/delusion`, `cognitive/immersion_enhancement`, `cognitive/increased_music_appreciation`, `cognitive/increased_sense_of_humor`†, `cognitive/laughter_fits`, `cognitive/memory_suppression`, `cognitive/ego_death`, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`
-- omitted: `visual/scenarios_and_plots`, `cognitive/analysis_enhancement`, `cognitive/conceptual_thinking`, `cognitive/creativity_enhancement`, `cognitive/emotion_enhancement`, `cognitive/novelty_enhancement`, `cognitive/increased_libido`, `cognitive/personal_bias_suppression`, `cognitive/rejuvenation`, `cognitive/thought_connectivity`, `cognitive/existential_self_realization`, `cognitive/spirituality_enhancement`, `cognitive/unity_and_interconnectedness`
+- visual: `visual/colour_enhancement`, `visual/magnification`, `visual/pattern_recognition_enhancement`†, `visual/visual_acuity_enhancement`, `visual/visual_drifting`, `visual/after_images`, `visual/colour_shifting`, `visual/depth_perception_distortions`, `visual/recursion`, `visual/scenery_slicing`, `visual/symmetrical_texture_repetition`, `visual/tracers`, `visual/geometry`, `visual/transformations`, `visual/machinescapes`†, `visual/internal_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`, `visual/peripheral_information_misinterpretation`, `visual/scenarios_and_plots`†
+- auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/stimulation`, `physical/nausea`, `physical/appetite_suppression`, `physical/increased_bodily_temperature`, `physical/increased_heart_rate`, `physical/increased_perspiration`, `physical/pupil_dilation`
+- cognitive: `cognitive/synaesthesia`, `cognitive/anxiety`†, `cognitive/paranoia`†, `cognitive/delusion`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`†, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`†
+- omitted: `physical/spontaneous_bodily_sensations`, `physical/bodily_control_enhancement`, `physical/increased_blood_pressure`, `physical/dehydration`, `physical/tactile_enhancement`, `physical/teeth_grinding`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/immersion_enhancement`, `cognitive/increased_sense_of_humor`, `cognitive/laughter_fits`, `cognitive/analysis_enhancement`, `cognitive/conceptual_thinking`, `cognitive/creativity_enhancement`, `cognitive/emotion_enhancement`, `cognitive/novelty_enhancement`, `cognitive/increased_libido`, `cognitive/personal_bias_suppression`, `cognitive/rejuvenation`, `cognitive/thought_connectivity`, `cognitive/existential_self_realization`, `cognitive/spirituality_enhancement`, `cognitive/unity_and_interconnectedness`
 
 **25b_nbome** (25B-NBOMe)
 
-- visual: `visual/acuity_enhancement`, `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/drifting`, `visual/tracers`, `visual/after_images`, `visual/symmetrical_texture_repetition`, `visual/colour_shifting`, `visual/scenery_slicing`, `visual/geometry`, `visual/transformations`, `visual/internal_hallucination`†
-- auditory: `auditory/enhancement`, `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/stimulation`, `physical/mouth_numbing`†, `physical/spontaneous_bodily_sensations`†, `physical/perception_of_bodily_lightness`, `physical/nausea`, `physical/vasoconstriction`†, `physical/increased_heart_rate`, `physical/pupil_dilation`†
-- cognitive: `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/thought_acceleration`†, `cognitive/wakefulness`, `cognitive/time_distortion`, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`, `cognitive/immersion_enhancement`
-- omitted: `cognitive/analysis_enhancement`, `cognitive/novelty_enhancement`, `cognitive/conceptual_thinking`, `cognitive/thought_connectivity`, `cognitive/emotion_enhancement`, `cognitive/personal_bias_suppression`, `cognitive/increased_libido`
+- visual: `visual/visual_acuity_enhancement`, `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/visual_drifting`, `visual/tracers`, `visual/after_images`, `visual/symmetrical_texture_repetition`, `visual/colour_shifting`, `visual/scenery_slicing`, `visual/geometry`, `visual/transformations`, `visual/internal_hallucination`
+- auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/stimulation`, `physical/perception_of_bodily_lightness`, `physical/nausea`, `physical/increased_heart_rate`, `physical/pupil_dilation`
+- cognitive: `cognitive/thought_acceleration`†, `cognitive/wakefulness`†, `cognitive/time_distortion`, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`†
+- omitted: `physical/mouth_numbing`, `physical/spontaneous_bodily_sensations`, `physical/vasoconstriction`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/immersion_enhancement`, `cognitive/analysis_enhancement`, `cognitive/novelty_enhancement`, `cognitive/conceptual_thinking`, `cognitive/thought_connectivity`, `cognitive/emotion_enhancement`, `cognitive/personal_bias_suppression`, `cognitive/increased_libido`
 
 **dmt** (DMT)
 
-- visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/acuity_enhancement`, `visual/magnification`, `visual/drifting`, `visual/colour_replacement`, `visual/colour_shifting`, `visual/colour_tinting`, `visual/after_images`, `visual/recursion`, `visual/scenery_slicing`, `visual/symmetrical_texture_repetition`, `visual/environmental_patterning`, `visual/geometry`, `visual/machinescapes`†, `visual/transformations`, `visual/internal_hallucination`†, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`†, `visual/external_hallucination`, `visual/synaesthesia`
-- auditory: `auditory/enhancement`, `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/changes_in_felt_bodily_form`†, `physical/increased_heart_rate`, `physical/increased_blood_pressure`†, `physical/pupil_dilation`†, `physical/physical_autonomy`†, `physical/spatial_disorientation`, `physical/temperature_regulation_suppression`, `physical/spontaneous_bodily_sensations`†, `physical/physical_euphoria`, `physical/changes_in_felt_gravity`, `physical/nausea`, `physical/seizure`
-- cognitive: `cognitive/anxiety`, `cognitive/feelings_of_impending_doom`, `cognitive/deja_vu`, `cognitive/delusion`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/immersion_enhancement`, `cognitive/cognitive_euphoria`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`, `cognitive/autonomous_voice_communication`†, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`, `cognitive/near_death_experience`†, `cognitive/perceived_exposure_to_inner_mechanics_of_consciousness`†
-- omitted: `physical/neurogenesis`, `physical/neuroplasticity`, `cognitive/increased_libido`, `visual/scenarios_and_plots`, `cognitive/ego_replacement`, `cognitive/emotion_enhancement`, `cognitive/euthymia`, `cognitive/catharsis`, `cognitive/analysis_enhancement`, `cognitive/creativity_enhancement`, `cognitive/memory_formation_enhancement`, `cognitive/mindfulness`, `cognitive/multiple_thought_streams`, `cognitive/novelty_enhancement`, `cognitive/personal_bias_suppression`, `cognitive/suggestibility_enhancement`, `cognitive/rejuvenation`, `cognitive/decreased_libido`, `cognitive/conceptual_thinking`, `cognitive/thought_connectivity`, `cognitive/thought_organization`, `cognitive/spirituality_enhancement`, `cognitive/existential_self_realization`, `cognitive/perception_of_eternalism`, `cognitive/perception_of_self_design`, `cognitive/unity_and_interconnectedness`
+- visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/visual_acuity_enhancement`, `visual/magnification`, `visual/visual_drifting`, `visual/colour_replacement`, `visual/colour_shifting`, `visual/colour_tinting`, `visual/after_images`, `visual/recursion`, `visual/scenery_slicing`, `visual/symmetrical_texture_repetition`, `visual/environmental_patterning`, `visual/geometry`, `visual/machinescapes`†, `visual/transformations`, `visual/internal_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`, `visual/external_hallucination`, `visual/scenarios_and_plots`†
+- auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/increased_heart_rate`, `physical/pupil_dilation`, `physical/temperature_regulation_suppression`, `physical/physical_euphoria`, `physical/changes_in_felt_gravity`†, `physical/nausea`
+- cognitive: `cognitive/synaesthesia`, `cognitive/anxiety`†, `cognitive/feelings_of_impending_doom`†, `cognitive/deja_vu`†, `cognitive/delusion`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`†, `cognitive/autonomous_voice_communication`†, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`†, `cognitive/perceived_exposure_to_inner_mechanics_of_consciousness`†
+- omitted: `physical/changes_in_felt_bodily_form`, `physical/increased_blood_pressure`, `physical/physical_autonomy`, `physical/spatial_disorientation`, `physical/spontaneous_bodily_sensations`, `physical/seizure`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/immersion_enhancement`, `cognitive/cognitive_euphoria`, `cognitive/near_death_experience`, `physical/neurogenesis`, `physical/neuroplasticity`, `cognitive/increased_libido`, `cognitive/ego_replacement`, `cognitive/emotion_enhancement`, `cognitive/euthymia`, `cognitive/catharsis`, `cognitive/analysis_enhancement`, `cognitive/creativity_enhancement`, `cognitive/memory_formation_enhancement`, `cognitive/mindfulness`, `cognitive/multiple_thought_streams`, `cognitive/novelty_enhancement`, `cognitive/personal_bias_suppression`, `cognitive/suggestibility_enhancement`, `cognitive/rejuvenation`, `cognitive/decreased_libido`, `cognitive/conceptual_thinking`, `cognitive/thought_connectivity`, `cognitive/thought_organization`, `cognitive/spirituality_enhancement`, `cognitive/existential_self_realization`, `cognitive/feelings_of_eternalism`, `cognitive/feelings_of_self_design`, `cognitive/unity_and_interconnectedness`
 
 **5_meo_dmt** (5-MeO-DMT)
 
-- visual: `visual/acuity_enhancement`, `visual/acuity_suppression`, `visual/drifting`, `visual/colour_shifting`, `visual/environmental_orbism`, `visual/recursion`, `visual/geometry`
-- auditory: `auditory/enhancement`, `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/spontaneous_bodily_sensations`†, `physical/physical_euphoria`, `physical/tactile_enhancement`†, `physical/perception_of_bodily_heaviness`, `physical/bodily_control_enhancement`, `physical/changes_in_felt_bodily_form`†, `physical/changes_in_felt_gravity`, `physical/physical_autonomy`†, `physical/muscle_contractions`, `physical/muscle_spasms`, `physical/muscle_tremors`, `physical/motor_control_loss`, `physical/respiratory_depression`, `physical/nausea`, `physical/pupil_dilation`†, `physical/spatial_disorientation`, `physical/temperature_regulation_suppression`
-- cognitive: `cognitive/amnesia`, `cognitive/anxiety`, `cognitive/addiction_suppression`, `cognitive/confusion`, `cognitive/delusion`, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`, `cognitive/autonomous_voice_communication`†, `cognitive/time_distortion`, `cognitive/wakefulness`, `cognitive/perceived_exposure_to_inner_mechanics_of_consciousness`†
-- omitted: `physical/bodily_pressures`, `physical/skin_flushing`, `cognitive/analysis_enhancement`, `cognitive/conceptual_thinking`, `cognitive/catharsis`, `cognitive/emotion_enhancement`, `cognitive/mindfulness`, `cognitive/rejuvenation`, `cognitive/thought_connectivity`, `cognitive/perception_of_eternalism`, `cognitive/perception_of_self_design`, `cognitive/perception_of_predeterminism`, `cognitive/unity_and_interconnectedness`
+- visual: `visual/visual_acuity_enhancement`, `visual/visual_acuity_suppression`, `visual/visual_drifting`, `visual/colour_shifting`, `visual/environmental_orbism`, `visual/recursion`, `visual/geometry`
+- auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/physical_euphoria`, `physical/perception_of_bodily_heaviness`, `physical/changes_in_felt_gravity`†, `physical/muscle_contractions`†, `physical/muscle_spasms`†, `physical/muscle_tremors`†, `physical/motor_control_loss`, `physical/respiratory_depression`, `physical/nausea`, `physical/pupil_dilation`, `physical/temperature_regulation_suppression`
+- cognitive: `cognitive/amnesia`†, `cognitive/anxiety`†, `cognitive/confusion`†, `cognitive/delusion`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`†, `cognitive/autonomous_voice_communication`†, `cognitive/time_distortion`, `cognitive/wakefulness`†, `cognitive/perceived_exposure_to_inner_mechanics_of_consciousness`†
+- omitted: `physical/spontaneous_bodily_sensations`, `physical/tactile_enhancement`, `physical/bodily_control_enhancement`, `physical/changes_in_felt_bodily_form`, `physical/physical_autonomy`, `physical/spatial_disorientation`, `cognitive/addiction_suppression`, `physical/bodily_pressures`, `physical/skin_flushing`, `cognitive/analysis_enhancement`, `cognitive/conceptual_thinking`, `cognitive/catharsis`, `cognitive/emotion_enhancement`, `cognitive/mindfulness`, `cognitive/rejuvenation`, `cognitive/thought_connectivity`, `cognitive/feelings_of_eternalism`, `cognitive/feelings_of_self_design`, `cognitive/feelings_of_predeterminism`, `cognitive/unity_and_interconnectedness`
 
 **ayahuasca** (Ayahuasca)
 
-- visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/acuity_enhancement`, `visual/magnification`, `visual/drifting`, `visual/tracers`, `visual/after_images`, `visual/colour_shifting`, `visual/colour_tinting`, `visual/scenery_slicing`, `visual/symmetrical_texture_repetition`, `visual/geometry`, `visual/machinescapes`†, `visual/transformations`, `visual/internal_hallucination`†, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`†, `visual/external_hallucination`, `visual/synaesthesia`
-- auditory: `auditory/enhancement`, `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/stimulation`, `physical/sedation`, `physical/perception_of_bodily_heaviness`, `physical/perception_of_bodily_lightness`, `physical/spontaneous_bodily_sensations`†, `physical/physical_euphoria`, `physical/nausea`, `physical/changes_in_felt_bodily_form`†, `physical/muscle_relaxation`, `physical/muscle_tension`, `physical/physical_autonomy`†, `physical/motor_control_loss`, `physical/sudden_loss_of_consciousness_when_walking`, `physical/muscle_contractions`, `physical/muscle_spasms`, `physical/appetite_suppression`, `physical/stomach_cramps`†, `physical/dehydration`, `physical/pupil_dilation`†
-- cognitive: `cognitive/addiction_suppression`, `cognitive/language_suppression`, `cognitive/delusion`, `cognitive/deja_vu`, `cognitive/autonomous_voice_communication`†, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/perceived_exposure_to_inner_mechanics_of_consciousness`†, `cognitive/enhancement_and_suppression_cycles`†, `cognitive/immersion_enhancement`, `cognitive/increased_music_appreciation`, `cognitive/increased_sense_of_humor`†, `cognitive/laughter_fits`, `cognitive/memory_suppression`, `cognitive/ego_death`, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`
-- omitted: `physical/diarrhea`, `visual/scenarios_and_plots`, `cognitive/mindfulness`, `cognitive/analysis_enhancement`, `cognitive/catharsis`, `cognitive/conceptual_thinking`, `cognitive/creativity_enhancement`, `cognitive/ego_replacement`, `cognitive/personality_regression`, `cognitive/emotion_enhancement`, `cognitive/euthymia`, `cognitive/decreased_libido`, `cognitive/personal_meaning_enhancement`, `cognitive/novelty_enhancement`, `cognitive/personal_bias_suppression`, `cognitive/suggestibility_enhancement`, `cognitive/rejuvenation`, `cognitive/multiple_thought_streams`, `cognitive/thought_connectivity`, `cognitive/thought_organization`, `cognitive/existential_self_realization`, `cognitive/spirituality_enhancement`, `cognitive/perception_of_self_design`, `cognitive/perception_of_eternalism`, `cognitive/perception_of_interdependent_opposites`, `cognitive/unity_and_interconnectedness`
+- visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/visual_acuity_enhancement`, `visual/magnification`, `visual/visual_drifting`, `visual/tracers`, `visual/after_images`, `visual/colour_shifting`, `visual/colour_tinting`, `visual/scenery_slicing`, `visual/symmetrical_texture_repetition`, `visual/geometry`, `visual/machinescapes`†, `visual/transformations`, `visual/internal_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`, `visual/external_hallucination`, `visual/scenarios_and_plots`†
+- auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/stimulation`, `physical/sedation`, `physical/perception_of_bodily_heaviness`, `physical/perception_of_bodily_lightness`, `physical/physical_euphoria`, `physical/nausea`, `physical/motor_control_loss`, `physical/muscle_contractions`†, `physical/muscle_spasms`†, `physical/appetite_suppression`, `physical/pupil_dilation`
+- cognitive: `cognitive/synaesthesia`, `cognitive/language_suppression`, `cognitive/delusion`†, `cognitive/deja_vu`†, `cognitive/autonomous_voice_communication`†, `cognitive/perceived_exposure_to_inner_mechanics_of_consciousness`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`†, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`†
+- omitted: `physical/spontaneous_bodily_sensations`, `physical/changes_in_felt_bodily_form`, `physical/muscle_relaxation`, `physical/muscle_tension`, `physical/physical_autonomy`, `physical/sudden_loss_of_consciousness_when_walking`, `physical/stomach_cramps`, `physical/dehydration`, `cognitive/addiction_suppression`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/enhancement_and_suppression_cycles`, `cognitive/immersion_enhancement`, `cognitive/increased_sense_of_humor`, `cognitive/laughter_fits`, `physical/diarrhea`, `cognitive/mindfulness`, `cognitive/analysis_enhancement`, `cognitive/catharsis`, `cognitive/conceptual_thinking`, `cognitive/creativity_enhancement`, `cognitive/ego_replacement`, `cognitive/personality_regression`, `cognitive/emotion_enhancement`, `cognitive/euthymia`, `cognitive/decreased_libido`, `cognitive/personal_meaning_enhancement`, `cognitive/novelty_enhancement`, `cognitive/personal_bias_suppression`, `cognitive/suggestibility_enhancement`, `cognitive/rejuvenation`, `cognitive/multiple_thought_streams`, `cognitive/thought_connectivity`, `cognitive/thought_organization`, `cognitive/existential_self_realization`, `cognitive/spirituality_enhancement`, `cognitive/feelings_of_self_design`, `cognitive/feelings_of_eternalism`, `cognitive/feelings_of_interdependent_opposites`, `cognitive/unity_and_interconnectedness`
 
 **salvia** (Salvinorin A)
 
-- visual: `visual/depth_perception_distortions`, `visual/drifting`, `visual/perspective_distortions`, `visual/environmental_cubism`, `visual/scenery_slicing`, `visual/disconnection`†, `visual/machinescapes`†, `visual/transformations`, `visual/internal_hallucination`†, `visual/synaesthesia`
-- auditory: `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/sedation`, `physical/changes_in_felt_gravity`, `physical/changes_in_felt_bodily_form`†, `physical/spontaneous_bodily_sensations`†, `physical/spatial_disorientation`, `physical/motor_control_loss`, `physical/pain_relief`
-- cognitive: `cognitive/anxiety`, `cognitive/amnesia`, `cognitive/cognitive_dysphoria`†, `cognitive/confusion`, `cognitive/delusion`, `cognitive/depersonalization`†, `cognitive/feelings_of_impending_doom`, `cognitive/increased_music_appreciation`, `cognitive/language_suppression`, `cognitive/laughter_fits`, `cognitive/memory_suppression`, `cognitive/thought_deceleration`†, `cognitive/time_distortion`, `cognitive/near_death_experience`†
-- omitted: `cognitive/ego_replacement`, `cognitive/analysis_suppression`, `cognitive/spirituality_enhancement`, `cognitive/unity_and_interconnectedness`
+- visual: `visual/depth_perception_distortions`, `visual/visual_drifting`, `visual/perspective_distortions`, `visual/environmental_cubism`, `visual/scenery_slicing`, `visual/visual_disconnection`, `visual/machinescapes`†, `visual/transformations`, `visual/internal_hallucination`
+- auditory: `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/sedation`, `physical/changes_in_felt_gravity`†, `physical/motor_control_loss`, `physical/pain_relief`
+- cognitive: `cognitive/synaesthesia`, `cognitive/anxiety`†, `cognitive/amnesia`†, `cognitive/confusion`†, `cognitive/delusion`†, `cognitive/feelings_of_impending_doom`†, `cognitive/increased_music_appreciation`, `cognitive/language_suppression`, `cognitive/memory_suppression`, `cognitive/thought_deceleration`†, `cognitive/time_distortion`
+- omitted: `physical/changes_in_felt_bodily_form`, `physical/spontaneous_bodily_sensations`, `physical/spatial_disorientation`, `cognitive/cognitive_dysphoria`, `cognitive/depersonalization`, `cognitive/laughter_fits`, `cognitive/near_death_experience`, `cognitive/ego_replacement`, `cognitive/analysis_suppression`, `cognitive/spirituality_enhancement`, `cognitive/unity_and_interconnectedness`
 
 **opium** (Opium)
 
-- visual: `visual/internal_hallucination`†
-- physical: `physical/pain_relief`, `physical/physical_euphoria`, `physical/respiratory_depression`, `physical/sedation`, `physical/stimulation`, `physical/itchiness`†, `physical/nausea`, `physical/pupil_constriction`†, `physical/stomach_cramps`†, `physical/appetite_suppression`, `physical/increased_perspiration`†
-- cognitive: `cognitive/cognitive_euphoria`†, `cognitive/cognitive_dysphoria`†, `cognitive/anxiety_suppression`, `cognitive/irritability`, `cognitive/compulsive_redosing`, `cognitive/dream_potentiation`, `cognitive/increased_music_appreciation`
-- omitted: `physical/constipation`, `physical/cough_suppression`, `cognitive/decreased_libido`, `cognitive/increased_libido`, `physical/difficulty_urinating`, `physical/orgasm_suppression`, `physical/skin_flushing`, `cognitive/ego_inflation`
+- visual: `visual/internal_hallucination`
+- physical: `physical/pain_relief`, `physical/physical_euphoria`, `physical/respiratory_depression`, `physical/sedation`, `physical/stimulation`, `physical/nausea`, `physical/pupil_constriction`†, `physical/appetite_suppression`, `physical/increased_perspiration`
+- cognitive: `cognitive/dream_potentiation`†, `cognitive/increased_music_appreciation`
+- omitted: `physical/itchiness`, `physical/stomach_cramps`, `cognitive/cognitive_euphoria`, `cognitive/cognitive_dysphoria`, `cognitive/anxiety_suppression`, `cognitive/irritability`, `cognitive/compulsive_redosing`, `physical/constipation`, `physical/cough_suppression`, `cognitive/decreased_libido`, `cognitive/increased_libido`, `physical/difficulty_urinating`, `physical/orgasm_suppression`, `physical/skin_flushing`, `cognitive/ego_inflation`
 
 **morphine** (Morphine)
 
-- visual: `visual/double_vision`, `visual/internal_hallucination`†
-- physical: `physical/sedation`, `physical/physical_euphoria`, `physical/muscle_relaxation`, `physical/itchiness`†, `physical/nausea`, `physical/pain_relief`, `physical/pupil_constriction`†, `physical/respiratory_depression`, `physical/appetite_suppression`
-- cognitive: `cognitive/cognitive_euphoria`†, `cognitive/anxiety_suppression`, `cognitive/thought_deceleration`†, `cognitive/compulsive_redosing`, `cognitive/dream_potentiation`, `cognitive/irritability`
-- omitted: `physical/constipation`, `physical/cough_suppression`, `cognitive/decreased_libido`, `physical/difficulty_urinating`, `physical/skin_flushing`, `physical/orgasm_suppression`
+- visual: `visual/double_vision`, `visual/internal_hallucination`
+- physical: `physical/sedation`, `physical/physical_euphoria`, `physical/nausea`, `physical/pain_relief`, `physical/pupil_constriction`†, `physical/respiratory_depression`, `physical/appetite_suppression`
+- cognitive: `cognitive/thought_deceleration`†, `cognitive/dream_potentiation`†
+- omitted: `physical/muscle_relaxation`, `physical/itchiness`, `cognitive/cognitive_euphoria`, `cognitive/anxiety_suppression`, `cognitive/compulsive_redosing`, `cognitive/irritability`, `physical/constipation`, `physical/cough_suppression`, `cognitive/decreased_libido`, `physical/difficulty_urinating`, `physical/skin_flushing`, `physical/orgasm_suppression`
 
 **codeine** (Codeine)
 
-- visual: `visual/double_vision`, `visual/internal_hallucination`†
-- physical: `physical/pain_relief`, `physical/physical_euphoria`, `physical/itchiness`†, `physical/respiratory_depression`, `physical/sedation`, `physical/appetite_suppression`, `physical/nausea`, `physical/pupil_constriction`†
-- cognitive: `cognitive/cognitive_euphoria`†, `cognitive/anxiety_suppression`, `cognitive/thought_deceleration`†, `cognitive/compulsive_redosing`, `cognitive/dream_potentiation`, `cognitive/sleepiness`
-- omitted: `physical/constipation`, `physical/cough_suppression`, `cognitive/decreased_libido`, `physical/difficulty_urinating`, `physical/orgasm_suppression`
+- visual: `visual/double_vision`, `visual/internal_hallucination`
+- physical: `physical/pain_relief`, `physical/physical_euphoria`, `physical/respiratory_depression`, `physical/sedation`, `physical/appetite_suppression`, `physical/nausea`, `physical/pupil_constriction`†
+- cognitive: `cognitive/thought_deceleration`†, `cognitive/dream_potentiation`†, `cognitive/sleepiness`†
+- omitted: `physical/itchiness`, `cognitive/cognitive_euphoria`, `cognitive/anxiety_suppression`, `cognitive/compulsive_redosing`, `physical/constipation`, `physical/cough_suppression`, `cognitive/decreased_libido`, `physical/difficulty_urinating`, `physical/orgasm_suppression`
 
 **heroin** (Heroin)
 
-- visual: `visual/double_vision`, `visual/internal_hallucination`†
-- auditory: `auditory/suppression`, `auditory/distortion`
-- physical: `physical/sedation`, `physical/physical_euphoria`, `physical/pain_relief`, `physical/respiratory_depression`, `physical/appetite_suppression`, `physical/dehydration`, `physical/decreased_heart_rate`, `physical/increased_perspiration`†, `physical/itchiness`†, `physical/nausea`, `physical/pupil_constriction`†
-- cognitive: `cognitive/cognitive_euphoria`†, `cognitive/anxiety_suppression`, `cognitive/compulsive_redosing`, `cognitive/dream_potentiation`
-- omitted: `physical/constipation`, `physical/cough_suppression`, `cognitive/decreased_libido`, `physical/difficulty_urinating`, `physical/orgasm_suppression`
+- visual: `visual/double_vision`, `visual/internal_hallucination`
+- auditory: `auditory/auditory_suppression`, `auditory/auditory_distortion`
+- physical: `physical/sedation`, `physical/physical_euphoria`, `physical/pain_relief`, `physical/respiratory_depression`, `physical/appetite_suppression`, `physical/increased_perspiration`, `physical/nausea`, `physical/pupil_constriction`†
+- cognitive: `cognitive/dream_potentiation`†
+- omitted: `physical/dehydration`, `physical/decreased_heart_rate`, `physical/itchiness`, `cognitive/cognitive_euphoria`, `cognitive/anxiety_suppression`, `cognitive/compulsive_redosing`, `physical/constipation`, `physical/cough_suppression`, `cognitive/decreased_libido`, `physical/difficulty_urinating`, `physical/orgasm_suppression`
 
 **oxycodone** (Oxycodone)
 
-- visual: `visual/internal_hallucination`†
-- physical: `physical/pain_relief`, `physical/physical_euphoria`, `physical/respiratory_depression`, `physical/sedation`, `physical/itchiness`†, `physical/nausea`, `physical/pupil_constriction`†, `physical/stomach_cramps`†, `physical/appetite_suppression`, `physical/increased_perspiration`†
-- cognitive: `cognitive/cognitive_euphoria`†, `cognitive/anxiety_suppression`, `cognitive/irritability`, `cognitive/compulsive_redosing`, `cognitive/dream_potentiation`, `cognitive/increased_music_appreciation`
-- omitted: `physical/constipation`, `physical/cough_suppression`, `cognitive/decreased_libido`, `physical/difficulty_urinating`, `physical/orgasm_suppression`, `physical/skin_flushing`, `cognitive/ego_inflation`
+- visual: `visual/internal_hallucination`
+- physical: `physical/pain_relief`, `physical/physical_euphoria`, `physical/respiratory_depression`, `physical/sedation`, `physical/nausea`, `physical/pupil_constriction`†, `physical/appetite_suppression`, `physical/increased_perspiration`
+- cognitive: `cognitive/dream_potentiation`†, `cognitive/increased_music_appreciation`
+- omitted: `physical/itchiness`, `physical/stomach_cramps`, `cognitive/cognitive_euphoria`, `cognitive/anxiety_suppression`, `cognitive/irritability`, `cognitive/compulsive_redosing`, `physical/constipation`, `physical/cough_suppression`, `cognitive/decreased_libido`, `physical/difficulty_urinating`, `physical/orgasm_suppression`, `physical/skin_flushing`, `cognitive/ego_inflation`
 
 **fentanyl** (Fentanyl)
 
 - visual: `visual/double_vision`
-- physical: `physical/sedation`, `physical/pain_relief`, `physical/physical_euphoria`, `physical/itchiness`†, `physical/respiratory_depression`, `physical/pupil_constriction`†, `physical/increased_perspiration`†, `physical/decreased_blood_pressure`†, `physical/appetite_suppression`
-- cognitive: `cognitive/cognitive_euphoria`†, `cognitive/anxiety_suppression`, `cognitive/compulsive_redosing`, `cognitive/dream_potentiation`
-- omitted: `physical/constipation`, `physical/cough_suppression`, `cognitive/decreased_libido`, `physical/difficulty_urinating`, `physical/orgasm_suppression`
+- physical: `physical/sedation`, `physical/pain_relief`, `physical/physical_euphoria`, `physical/respiratory_depression`, `physical/pupil_constriction`†, `physical/increased_perspiration`, `physical/appetite_suppression`
+- cognitive: `cognitive/dream_potentiation`†
+- omitted: `physical/itchiness`, `physical/decreased_blood_pressure`, `cognitive/cognitive_euphoria`, `cognitive/anxiety_suppression`, `cognitive/compulsive_redosing`, `physical/constipation`, `physical/cough_suppression`, `cognitive/decreased_libido`, `physical/difficulty_urinating`, `physical/orgasm_suppression`
 
 **kratom** (Kratom)
 
-- visual: `visual/disconnection`†, `visual/double_vision`, `visual/acuity_suppression`, `visual/internal_hallucination`†
-- physical: `physical/stimulation`, `physical/sedation`, `physical/physical_euphoria`, `physical/pain_relief`, `physical/nausea`, `physical/increased_perspiration`†, `physical/itchiness`†, `physical/stomach_cramps`†, `physical/appetite_suppression`, `physical/dizziness`, `physical/pupil_constriction`†
-- cognitive: `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`†, `cognitive/dream_potentiation`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/increased_music_appreciation`, `cognitive/focus_enhancement`†, `cognitive/motivation_enhancement`, `cognitive/sleepiness`, `cognitive/thought_acceleration`†, `cognitive/thought_deceleration`†, `cognitive/time_distortion`, `cognitive/irritability`
-- omitted: `physical/cough_suppression`, `physical/constipation`, `physical/body_odor_alteration`, `cognitive/decreased_libido`, `physical/difficulty_urinating`, `physical/orgasm_suppression`
+- visual: `visual/visual_disconnection`, `visual/double_vision`, `visual/visual_acuity_suppression`, `visual/internal_hallucination`
+- physical: `physical/stimulation`, `physical/sedation`, `physical/physical_euphoria`, `physical/pain_relief`, `physical/nausea`, `physical/increased_perspiration`, `physical/appetite_suppression`, `physical/dizziness`, `physical/pupil_constriction`†
+- cognitive: `cognitive/dream_potentiation`†, `cognitive/increased_music_appreciation`, `cognitive/sleepiness`†, `cognitive/thought_acceleration`†, `cognitive/thought_deceleration`†, `cognitive/time_distortion`
+- omitted: `physical/itchiness`, `physical/stomach_cramps`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/focus_enhancement`, `cognitive/motivation_enhancement`, `cognitive/irritability`, `physical/cough_suppression`, `physical/constipation`, `physical/body_odor_alteration`, `cognitive/decreased_libido`, `physical/difficulty_urinating`, `physical/orgasm_suppression`
 
 **alcohol** (Alcohol)
 
-- visual: `visual/acuity_suppression`, `visual/double_vision`, `visual/pattern_recognition_suppression`†, `visual/after_images`
-- auditory: `auditory/suppression`, `auditory/enhancement`
-- physical: `physical/neurotoxicity`†, `physical/sedation`, `physical/stimulation`, `physical/muscle_relaxation`, `physical/pain_relief`, `physical/physical_euphoria`, `physical/appetite_enhancement`, `physical/motor_control_loss`, `physical/increased_blood_pressure`†, `physical/increased_perspiration`†, `physical/nausea`, `physical/dehydration`, `physical/dizziness`, `physical/headaches`, `physical/temperature_regulation_suppression`, `physical/increased_bodily_temperature`, `physical/decreased_bodily_temperature`, `physical/respiratory_depression`, `physical/tactile_suppression`†, `physical/appetite_suppression`‡, `physical/physical_fatigue`‡
-- cognitive: `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`†, `cognitive/compulsive_redosing`, `cognitive/delusion`, `cognitive/depression`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/focus_suppression`†, `cognitive/increased_music_appreciation`, `cognitive/information_processing_suppression`†, `cognitive/language_suppression`, `cognitive/memory_suppression`, `cognitive/amnesia`, `cognitive/sleepiness`, `cognitive/irritability`, `cognitive/thought_deceleration`†, `cognitive/thought_disorganization`†, `cognitive/anxiety`‡, `cognitive/delirium_tremens`‡, `cognitive/cognitive_fatigue`‡, `cognitive/sleep_paralysis`‡
-- omitted: `physical/body_odor_alteration`, `physical/difficulty_urinating`, `physical/frequent_urination`, `physical/skin_flushing`, `physical/temporary_erectile_dysfunction`, `cognitive/analysis_suppression`, `cognitive/disinhibition`, `cognitive/creativity_suppression`, `cognitive/ego_inflation`, `cognitive/emotion_enhancement`, `cognitive/increased_libido`, `cognitive/suggestibility_suppression`
+- visual: `visual/visual_acuity_suppression`, `visual/double_vision`, `visual/pattern_recognition_suppression`†, `visual/after_images`
+- auditory: `auditory/auditory_suppression`, `auditory/auditory_enhancement`
+- physical: `physical/sedation`, `physical/stimulation`, `physical/pain_relief`, `physical/physical_euphoria`, `physical/appetite_enhancement`, `physical/motor_control_loss`, `physical/increased_perspiration`, `physical/nausea`, `physical/dizziness`, `physical/temperature_regulation_suppression`, `physical/increased_bodily_temperature`, `physical/respiratory_depression`, `physical/appetite_suppression`‡, `physical/physical_fatigue`†‡
+- cognitive: `cognitive/delusion`†, `cognitive/increased_music_appreciation`, `cognitive/language_suppression`, `cognitive/memory_suppression`, `cognitive/amnesia`†, `cognitive/sleepiness`†, `cognitive/thought_deceleration`†, `cognitive/thought_disorganization`†, `cognitive/anxiety`†‡
+- omitted: `physical/neurotoxicity`, `physical/muscle_relaxation`, `physical/increased_blood_pressure`, `physical/dehydration`, `physical/headaches`, `physical/decreased_bodily_temperature`, `physical/tactile_suppression`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`, `cognitive/compulsive_redosing`, `cognitive/depression`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/focus_suppression`, `cognitive/information_processing_suppression`, `cognitive/irritability`, `physical/delirium_tremens`‡, `cognitive/cognitive_fatigue`‡, `physical/sleep_paralysis`‡, `physical/body_odor_alteration`, `physical/difficulty_urinating`, `physical/frequent_urination`, `physical/skin_flushing`, `physical/temporary_erectile_dysfunction`, `cognitive/analysis_suppression`, `cognitive/disinhibition`, `cognitive/creativity_suppression`, `cognitive/ego_inflation`, `cognitive/emotion_enhancement`, `cognitive/increased_libido`, `cognitive/suggestibility_suppression`
 
 **kava** (Kava)
 
-- visual: `visual/colour_enhancement`, `visual/vibrating_vision`, `visual/after_images`, `visual/haze`
-- physical: `physical/spontaneous_bodily_sensations`†, `physical/motor_control_loss`, `physical/sedation`, `physical/pain_relief`, `physical/mouth_numbing`†, `physical/perception_of_bodily_heaviness`, `physical/physical_euphoria`, `physical/muscle_relaxation`, `physical/headaches`, `physical/dizziness`, `physical/spatial_disorientation`
-- cognitive: `cognitive/dream_potentiation`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/addiction_suppression`, `cognitive/cognitive_euphoria`†, `cognitive/increased_music_appreciation`, `cognitive/increased_sense_of_humor`†
-- omitted: `physical/increased_salivation`, `physical/temporary_erectile_dysfunction`, `cognitive/disinhibition`, `cognitive/increased_libido`, `cognitive/spirituality_enhancement`
+- visual: `visual/colour_enhancement`, `visual/vibrating_vision`, `visual/after_images`, `visual/visual_haze`
+- physical: `physical/motor_control_loss`, `physical/sedation`, `physical/pain_relief`, `physical/perception_of_bodily_heaviness`, `physical/physical_euphoria`, `physical/dizziness`
+- cognitive: `cognitive/dream_potentiation`†, `cognitive/increased_music_appreciation`
+- omitted: `physical/spontaneous_bodily_sensations`, `physical/mouth_numbing`, `physical/muscle_relaxation`, `physical/headaches`, `physical/spatial_disorientation`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/addiction_suppression`, `cognitive/cognitive_euphoria`, `cognitive/increased_sense_of_humor`, `physical/increased_salivation`, `physical/temporary_erectile_dysfunction`, `cognitive/disinhibition`, `cognitive/increased_libido`, `cognitive/spirituality_enhancement`
 
 **diazepam** (Diazepam)
 
-- visual: `visual/acuity_suppression`
-- physical: `physical/sedation`, `physical/muscle_relaxation`, `physical/motor_control_loss`, `physical/respiratory_depression`, `physical/dizziness`, `physical/seizure_suppression`†, `physical/physical_euphoria`
-- cognitive: `cognitive/anxiety_suppression`, `cognitive/delusion`, `cognitive/thought_deceleration`†, `cognitive/amnesia`, `cognitive/memory_suppression`, `cognitive/compulsive_redosing`, `cognitive/motivation_suppression`, `cognitive/language_suppression`, `cognitive/anxiety`‡, `cognitive/dream_potentiation`‡, `cognitive/sleepiness`‡, `cognitive/thought_disorganization`†‡, `cognitive/irritability`‡
-- omitted: `cognitive/disinhibition`, `cognitive/analysis_suppression`, `cognitive/emotion_suppression`, `cognitive/dream_suppression`
+- visual: `visual/visual_acuity_suppression`
+- physical: `physical/sedation`, `physical/motor_control_loss`, `physical/respiratory_depression`, `physical/dizziness`, `physical/physical_euphoria`
+- cognitive: `cognitive/delusion`†, `cognitive/thought_deceleration`†, `cognitive/amnesia`†, `cognitive/memory_suppression`, `cognitive/language_suppression`, `cognitive/anxiety`†‡, `cognitive/dream_potentiation`†‡, `cognitive/sleepiness`†‡, `cognitive/thought_disorganization`†‡
+- omitted: `physical/muscle_relaxation`, `physical/seizure_suppression`, `cognitive/anxiety_suppression`, `cognitive/compulsive_redosing`, `cognitive/motivation_suppression`, `cognitive/irritability`‡, `cognitive/disinhibition`, `cognitive/analysis_suppression`, `cognitive/emotion_suppression`, `cognitive/dream_suppression`
 
 **alprazolam** (Alprazolam)
 
-- visual: `visual/acuity_suppression`
-- physical: `physical/sedation`, `physical/perception_of_bodily_heaviness`, `physical/appetite_enhancement`, `physical/muscle_relaxation`, `physical/motor_control_loss`, `physical/respiratory_depression`, `physical/dizziness`, `physical/seizure_suppression`†, `physical/dry_mouth`†
-- cognitive: `cognitive/anxiety_suppression`, `cognitive/compulsive_redosing`, `cognitive/confusion`, `cognitive/delusion`, `cognitive/cognitive_euphoria`†, `cognitive/language_suppression`, `cognitive/memory_suppression`, `cognitive/amnesia`, `cognitive/motivation_suppression`, `cognitive/sleepiness`, `cognitive/thought_deceleration`†, `cognitive/anxiety`‡, `cognitive/dream_potentiation`‡, `cognitive/thought_disorganization`†‡, `cognitive/irritability`‡
-- omitted: `cognitive/analysis_suppression`, `cognitive/disinhibition`, `cognitive/dream_suppression`, `cognitive/emotion_suppression`
+- visual: `visual/visual_acuity_suppression`
+- physical: `physical/sedation`, `physical/perception_of_bodily_heaviness`, `physical/appetite_enhancement`, `physical/motor_control_loss`, `physical/respiratory_depression`, `physical/dizziness`
+- cognitive: `cognitive/confusion`†, `cognitive/delusion`†, `cognitive/language_suppression`, `cognitive/memory_suppression`, `cognitive/amnesia`†, `cognitive/sleepiness`†, `cognitive/thought_deceleration`†, `cognitive/anxiety`†‡, `cognitive/dream_potentiation`†‡, `cognitive/thought_disorganization`†‡
+- omitted: `physical/muscle_relaxation`, `physical/seizure_suppression`, `physical/dry_mouth`, `cognitive/anxiety_suppression`, `cognitive/compulsive_redosing`, `cognitive/cognitive_euphoria`, `cognitive/motivation_suppression`, `cognitive/irritability`‡, `cognitive/analysis_suppression`, `cognitive/disinhibition`, `cognitive/dream_suppression`, `cognitive/emotion_suppression`
 
 **caffeine** (Caffeine)
 
-- physical: `physical/stimulation`, `physical/physical_euphoria`, `physical/appetite_suppression`, `physical/bronchodilation`, `physical/dizziness`, `physical/headaches`, `physical/headache_suppression`†, `physical/increased_blood_pressure`†, `physical/increased_heart_rate`, `physical/increased_perspiration`†, `physical/nausea`, `physical/stamina_enhancement`, `physical/tactile_enhancement`†, `physical/teeth_grinding`†, `physical/vasoconstriction`†
-- cognitive: `cognitive/anxiety`, `cognitive/cognitive_euphoria`†, `cognitive/cognitive_dysphoria`†, `cognitive/compulsive_redosing`, `cognitive/focus_enhancement`†, `cognitive/increased_music_appreciation`, `cognitive/irritability`, `cognitive/motivation_enhancement`, `cognitive/thought_acceleration`†, `cognitive/wakefulness`, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `cognitive/motivation_suppression`‡, `cognitive/thought_deceleration`†‡
-- omitted: `physical/frequent_urination`, `physical/vasodilation`, `cognitive/analysis_enhancement`, `cognitive/ego_inflation`, `cognitive/increased_libido`, `cognitive/memory_enhancement`
+- physical: `physical/stimulation`, `physical/physical_euphoria`, `physical/appetite_suppression`, `physical/dizziness`, `physical/increased_heart_rate`, `physical/increased_perspiration`, `physical/nausea`, `physical/stamina_enhancement`†
+- cognitive: `cognitive/anxiety`†, `cognitive/increased_music_appreciation`, `cognitive/thought_acceleration`†, `cognitive/wakefulness`†, `cognitive/thought_deceleration`†‡
+- omitted: `physical/bronchodilation`, `physical/headaches`, `physical/headache_suppression`, `physical/increased_blood_pressure`, `physical/tactile_enhancement`, `physical/teeth_grinding`, `physical/vasoconstriction`, `cognitive/cognitive_euphoria`, `cognitive/cognitive_dysphoria`, `cognitive/compulsive_redosing`, `cognitive/focus_enhancement`, `cognitive/irritability`, `cognitive/motivation_enhancement`, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `cognitive/motivation_suppression`‡, `physical/frequent_urination`, `physical/vasodilation`, `cognitive/analysis_enhancement`, `cognitive/ego_inflation`, `cognitive/increased_libido`, `cognitive/memory_enhancement`
 
 **methamphetamine** (Methamphetamine)
 
-- visual: `visual/vibrating_vision`, `visual/double_vision`, `visual/drifting`, `visual/brightness_alteration`, `visual/transformations`
-- physical: `physical/stimulation`, `physical/physical_euphoria`, `physical/abnormal_heartbeat`, `physical/increased_blood_pressure`†, `physical/increased_heart_rate`, `physical/appetite_suppression`, `physical/bronchodilation`, `physical/dehydration`, `physical/increased_bodily_temperature`, `physical/increased_perspiration`†, `physical/muscle_contractions`, `physical/muscle_spasms`, `physical/neurotoxicity`†, `physical/stamina_enhancement`, `physical/tactile_enhancement`†, `physical/tactile_hallucination`, `physical/teeth_grinding`†, `physical/vasoconstriction`†, `physical/pupil_dilation`†, `physical/seizure`
-- cognitive: `cognitive/compulsive_redosing`, `cognitive/cognitive_euphoria`†, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/focus_enhancement`†, `cognitive/immersion_enhancement`, `cognitive/increased_music_appreciation`, `cognitive/motivation_enhancement`, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`, `cognitive/anxiety`‡, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `cognitive/irritability`‡, `cognitive/motivation_suppression`‡, `cognitive/sleep_paralysis`‡, `cognitive/thought_deceleration`†‡, `cognitive/psychosis`‡
-- omitted: `physical/body_odor_alteration`, `physical/frequent_urination`, `physical/temporary_erectile_dysfunction`, `cognitive/analysis_enhancement`, `cognitive/ego_inflation`, `cognitive/increased_libido`, `cognitive/memory_enhancement`, `cognitive/thought_organization`, `cognitive/suicidal_ideation`
+- visual: `visual/vibrating_vision`, `visual/double_vision`, `visual/visual_drifting`, `visual/brightness_alteration`, `visual/transformations`
+- physical: `physical/stimulation`, `physical/physical_euphoria`, `physical/increased_heart_rate`, `physical/appetite_suppression`, `physical/increased_bodily_temperature`, `physical/increased_perspiration`, `physical/muscle_contractions`†, `physical/muscle_spasms`†, `physical/stamina_enhancement`†, `physical/pupil_dilation`
+- cognitive: `cognitive/increased_music_appreciation`, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`†, `cognitive/anxiety`†‡, `cognitive/thought_deceleration`†‡, `cognitive/psychosis`†‡
+- omitted: `physical/abnormal_heartbeat`, `physical/increased_blood_pressure`, `physical/bronchodilation`, `physical/dehydration`, `physical/neurotoxicity`, `physical/tactile_enhancement`, `physical/tactile_hallucination`, `physical/teeth_grinding`, `physical/vasoconstriction`, `physical/seizure`, `cognitive/compulsive_redosing`, `cognitive/cognitive_euphoria`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/focus_enhancement`, `cognitive/immersion_enhancement`, `cognitive/motivation_enhancement`, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `cognitive/irritability`‡, `cognitive/motivation_suppression`‡, `physical/sleep_paralysis`‡, `physical/body_odor_alteration`, `physical/frequent_urination`, `physical/temporary_erectile_dysfunction`, `cognitive/analysis_enhancement`, `cognitive/ego_inflation`, `cognitive/increased_libido`, `cognitive/memory_enhancement`, `cognitive/thought_organization`, `cognitive/suicidal_ideation`
 
 **flakka** (α-PVP)
 
-- visual: `visual/vibrating_vision`, `visual/brightness_alteration`, `visual/drifting`, `visual/acuity_suppression`, `visual/peripheral_information_misinterpretation`
-- auditory: `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/neurotoxicity`†, `physical/stimulation`, `physical/spontaneous_bodily_sensations`†, `physical/tactile_enhancement`†, `physical/appetite_suppression`, `physical/abnormal_heartbeat`, `physical/increased_blood_pressure`†, `physical/increased_heart_rate`, `physical/dehydration`, `physical/dry_mouth`†, `physical/mouth_numbing`†, `physical/increased_perspiration`†, `physical/headaches`, `physical/muscle_spasms`, `physical/restless_leg_syndrome`†, `physical/vasoconstriction`†, `physical/teeth_grinding`†, `physical/seizure`
-- cognitive: `cognitive/anxiety`, `cognitive/paranoia`, `cognitive/thought_acceleration`†, `cognitive/cognitive_euphoria`†, `cognitive/immersion_enhancement`, `cognitive/focus_enhancement`†, `cognitive/increased_music_appreciation`, `cognitive/motivation_enhancement`, `cognitive/compulsive_redosing`, `cognitive/feelings_of_impending_doom`, `cognitive/time_distortion`, `cognitive/psychosis`, `cognitive/wakefulness`, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `cognitive/dream_potentiation`‡, `cognitive/sleep_paralysis`‡, `cognitive/irritability`‡, `cognitive/motivation_suppression`‡, `cognitive/thought_deceleration`†‡
-- omitted: `physical/difficulty_urinating`, `visual/scenarios_and_plots`, `cognitive/disinhibition`, `cognitive/ego_inflation`, `cognitive/increased_libido`, `cognitive/analysis_enhancement`
+- visual: `visual/vibrating_vision`, `visual/brightness_alteration`, `visual/visual_drifting`, `visual/visual_acuity_suppression`, `visual/peripheral_information_misinterpretation`, `visual/scenarios_and_plots`†
+- auditory: `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/stimulation`, `physical/appetite_suppression`, `physical/increased_heart_rate`, `physical/increased_perspiration`, `physical/muscle_spasms`†
+- cognitive: `cognitive/anxiety`†, `cognitive/paranoia`†, `cognitive/thought_acceleration`†, `cognitive/increased_music_appreciation`, `cognitive/feelings_of_impending_doom`†, `cognitive/time_distortion`, `cognitive/psychosis`†, `cognitive/wakefulness`†, `cognitive/dream_potentiation`†‡, `cognitive/thought_deceleration`†‡
+- omitted: `physical/neurotoxicity`, `physical/spontaneous_bodily_sensations`, `physical/tactile_enhancement`, `physical/abnormal_heartbeat`, `physical/increased_blood_pressure`, `physical/dehydration`, `physical/dry_mouth`, `physical/mouth_numbing`, `physical/headaches`, `physical/restless_legs`, `physical/vasoconstriction`, `physical/teeth_grinding`, `physical/seizure`, `cognitive/cognitive_euphoria`, `cognitive/immersion_enhancement`, `cognitive/focus_enhancement`, `cognitive/motivation_enhancement`, `cognitive/compulsive_redosing`, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `physical/sleep_paralysis`‡, `cognitive/irritability`‡, `cognitive/motivation_suppression`‡, `physical/difficulty_urinating`, `cognitive/disinhibition`, `cognitive/ego_inflation`, `cognitive/increased_libido`, `cognitive/analysis_enhancement`
 
 **bath_salts** (MDPV)
 
-- auditory: `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/neurotoxicity`†, `physical/stimulation`, `physical/stamina_enhancement`, `physical/abnormal_heartbeat`, `physical/increased_heart_rate`, `physical/muscle_contractions`, `physical/muscle_spasms`, `physical/appetite_suppression`, `physical/headaches`, `physical/nausea`, `physical/restless_leg_syndrome`†
-- cognitive: `cognitive/anxiety`, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `cognitive/irritability`‡, `cognitive/motivation_suppression`‡, `cognitive/thought_deceleration`†‡, `cognitive/wakefulness`, `cognitive/cognitive_euphoria`†, `cognitive/compulsive_redosing`, `cognitive/confusion`, `cognitive/delusion`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/focus_enhancement`†, `cognitive/motivation_enhancement`, `cognitive/paranoia`, `cognitive/psychosis`, `cognitive/time_distortion`, `cognitive/thought_acceleration`†, `cognitive/thought_disorganization`†
-- omitted: `physical/gustatory_hallucination`, `physical/diarrhea`, `cognitive/creativity_enhancement`, `cognitive/ego_inflation`, `cognitive/increased_libido`, `cognitive/thought_organization`
+- auditory: `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/stimulation`, `physical/stamina_enhancement`†, `physical/increased_heart_rate`, `physical/muscle_contractions`†, `physical/muscle_spasms`†, `physical/appetite_suppression`, `physical/nausea`
+- cognitive: `cognitive/anxiety`†, `cognitive/thought_deceleration`†‡, `cognitive/wakefulness`†, `cognitive/confusion`†, `cognitive/delusion`†, `cognitive/paranoia`†, `cognitive/psychosis`†, `cognitive/time_distortion`, `cognitive/thought_acceleration`†, `cognitive/thought_disorganization`†
+- omitted: `physical/neurotoxicity`, `physical/abnormal_heartbeat`, `physical/headaches`, `physical/restless_legs`, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `cognitive/irritability`‡, `cognitive/motivation_suppression`‡, `cognitive/cognitive_euphoria`, `cognitive/compulsive_redosing`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/focus_enhancement`, `cognitive/motivation_enhancement`, `physical/gustatory_hallucination`, `physical/diarrhea`, `cognitive/creativity_enhancement`, `cognitive/ego_inflation`, `cognitive/increased_libido`, `cognitive/thought_organization`
 
 **mdma** (MDMA)
 
-- visual: `visual/vibrating_vision`, `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/double_vision`, `visual/tracers`, `visual/symmetrical_texture_repetition`, `visual/geometry`, `visual/external_hallucination`, `visual/internal_hallucination`†, `visual/peripheral_information_misinterpretation`
-- auditory: `auditory/enhancement`, `auditory/hallucinations`, `auditory/distortion`, `auditory/tinnitus`
-- physical: `physical/abnormal_heartbeat`, `physical/appetite_suppression`, `physical/bodily_control_enhancement`, `physical/bronchodilation`, `physical/dehydration`, `physical/dry_mouth`†, `physical/excessive_yawning`, `physical/increased_blood_pressure`†, `physical/increased_bodily_temperature`, `physical/increased_heart_rate`, `physical/increased_perspiration`†, `physical/muscle_contractions`, `physical/nausea`, `physical/neurotoxicity`†, `physical/pain_relief`, `physical/pupil_dilation`†, `physical/seizure`, `physical/spontaneous_bodily_sensations`†, `physical/physical_euphoria`, `physical/stamina_enhancement`, `physical/stimulation`, `physical/tactile_enhancement`†, `physical/teeth_grinding`†, `physical/temperature_regulation_suppression`, `physical/vasoconstriction`†, `physical/brain_zaps`‡, `physical/headaches`‡
-- cognitive: `cognitive/amnesia`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`†, `cognitive/compulsive_redosing`, `cognitive/delirium`, `cognitive/confusion`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/focus_enhancement`†, `cognitive/immersion_enhancement`, `cognitive/increased_music_appreciation`, `cognitive/motivation_enhancement`, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`, `cognitive/anxiety`‡, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `cognitive/derealization`†‡, `cognitive/dream_potentiation`‡, `cognitive/irritability`‡, `cognitive/motivation_suppression`‡, `cognitive/thought_deceleration`†‡, `cognitive/thought_disorganization`†‡
-- omitted: `physical/difficulty_urinating`, `physical/temporary_erectile_dysfunction`, `physical/orgasm_suppression`, `cognitive/creativity_enhancement`, `cognitive/decreased_libido`, `cognitive/disinhibition`, `cognitive/ego_inflation`, `cognitive/emotion_enhancement`, `cognitive/mindfulness`, `cognitive/rejuvenation`, `cognitive/existential_self_realization`, `cognitive/unity_and_interconnectedness`, `cognitive/dream_suppression`, `cognitive/suicidal_ideation`, `cognitive/euthymia`
+- visual: `visual/vibrating_vision`, `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/double_vision`, `visual/tracers`, `visual/symmetrical_texture_repetition`, `visual/geometry`, `visual/external_hallucination`, `visual/internal_hallucination`, `visual/peripheral_information_misinterpretation`
+- auditory: `auditory/auditory_enhancement`, `auditory/auditory_hallucinations`, `auditory/auditory_distortion`, `auditory/ringing_in_ears`†
+- physical: `physical/appetite_suppression`, `physical/increased_bodily_temperature`, `physical/increased_heart_rate`, `physical/increased_perspiration`, `physical/muscle_contractions`†, `physical/nausea`, `physical/pain_relief`, `physical/pupil_dilation`, `physical/physical_euphoria`, `physical/stamina_enhancement`†, `physical/stimulation`, `physical/temperature_regulation_suppression`
+- cognitive: `cognitive/amnesia`†, `cognitive/delirium`†, `cognitive/confusion`†, `cognitive/increased_music_appreciation`, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`†, `cognitive/anxiety`†‡, `cognitive/dream_potentiation`†‡, `cognitive/thought_deceleration`†‡, `cognitive/thought_disorganization`†‡
+- omitted: `physical/abnormal_heartbeat`, `physical/bodily_control_enhancement`, `physical/bronchodilation`, `physical/dehydration`, `physical/dry_mouth`, `physical/excessive_yawning`, `physical/increased_blood_pressure`, `physical/neurotoxicity`, `physical/seizure`, `physical/spontaneous_bodily_sensations`, `physical/tactile_enhancement`, `physical/teeth_grinding`, `physical/vasoconstriction`, `physical/brain_zaps`‡, `physical/headaches`‡, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`, `cognitive/compulsive_redosing`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/focus_enhancement`, `cognitive/immersion_enhancement`, `cognitive/motivation_enhancement`, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `cognitive/derealization`‡, `cognitive/irritability`‡, `cognitive/motivation_suppression`‡, `physical/difficulty_urinating`, `physical/temporary_erectile_dysfunction`, `physical/orgasm_suppression`, `cognitive/creativity_enhancement`, `cognitive/decreased_libido`, `cognitive/disinhibition`, `cognitive/ego_inflation`, `cognitive/emotion_enhancement`, `cognitive/mindfulness`, `cognitive/rejuvenation`, `cognitive/existential_self_realization`, `cognitive/unity_and_interconnectedness`, `cognitive/dream_suppression`, `cognitive/suicidal_ideation`, `cognitive/euthymia`
 
 **mda** (MDA)
 
-- visual: `visual/vibrating_vision`, `visual/acuity_enhancement`, `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/tracers`, `visual/after_images`, `visual/symmetrical_texture_repetition`, `visual/geometry`, `visual/peripheral_information_misinterpretation`, `visual/transformations`, `visual/external_hallucination`, `visual/internal_hallucination`†
-- auditory: `auditory/enhancement`, `auditory/hallucinations`, `auditory/distortion`
-- physical: `physical/neurotoxicity`†, `physical/stimulation`, `physical/sedation`, `physical/perception_of_bodily_heaviness`, `physical/perception_of_bodily_lightness`, `physical/spontaneous_bodily_sensations`†, `physical/physical_euphoria`, `physical/tactile_enhancement`†, `physical/bodily_control_enhancement`, `physical/temperature_regulation_suppression`, `physical/increased_bodily_temperature`, `physical/increased_blood_pressure`†, `physical/increased_heart_rate`, `physical/increased_perspiration`†, `physical/dehydration`, `physical/appetite_suppression`, `physical/pupil_dilation`†, `physical/excessive_yawning`, `physical/stamina_enhancement`, `physical/teeth_grinding`†, `physical/seizure`, `physical/brain_zaps`‡
-- cognitive: `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`†, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/time_distortion`, `cognitive/increased_music_appreciation`, `cognitive/increased_sense_of_humor`†, `cognitive/laughter_fits`, `cognitive/compulsive_redosing`, `cognitive/focus_enhancement`†, `cognitive/immersion_enhancement`, `cognitive/motivation_enhancement`, `cognitive/thought_acceleration`†, `cognitive/wakefulness`, `cognitive/anxiety`‡, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `cognitive/derealization`†‡, `cognitive/dream_potentiation`‡, `cognitive/irritability`‡, `cognitive/motivation_suppression`‡, `cognitive/thought_deceleration`†‡, `cognitive/thought_disorganization`†‡
-- omitted: `physical/difficulty_urinating`, `physical/temporary_erectile_dysfunction`, `cognitive/emotion_enhancement`, `cognitive/disinhibition`, `cognitive/novelty_enhancement`, `cognitive/creativity_enhancement`, `cognitive/increased_libido`, `cognitive/mindfulness`, `cognitive/existential_self_realization`, `cognitive/unity_and_interconnectedness`, `cognitive/suicidal_ideation`
+- visual: `visual/vibrating_vision`, `visual/visual_acuity_enhancement`, `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/tracers`, `visual/after_images`, `visual/symmetrical_texture_repetition`, `visual/geometry`, `visual/peripheral_information_misinterpretation`, `visual/transformations`, `visual/external_hallucination`, `visual/internal_hallucination`
+- auditory: `auditory/auditory_enhancement`, `auditory/auditory_hallucinations`, `auditory/auditory_distortion`
+- physical: `physical/stimulation`, `physical/sedation`, `physical/perception_of_bodily_heaviness`, `physical/perception_of_bodily_lightness`, `physical/physical_euphoria`, `physical/temperature_regulation_suppression`, `physical/increased_bodily_temperature`, `physical/increased_heart_rate`, `physical/increased_perspiration`, `physical/appetite_suppression`, `physical/pupil_dilation`, `physical/stamina_enhancement`†
+- cognitive: `cognitive/time_distortion`, `cognitive/increased_music_appreciation`, `cognitive/thought_acceleration`†, `cognitive/wakefulness`†, `cognitive/anxiety`†‡, `cognitive/dream_potentiation`†‡, `cognitive/thought_deceleration`†‡, `cognitive/thought_disorganization`†‡
+- omitted: `physical/neurotoxicity`, `physical/spontaneous_bodily_sensations`, `physical/tactile_enhancement`, `physical/bodily_control_enhancement`, `physical/increased_blood_pressure`, `physical/dehydration`, `physical/excessive_yawning`, `physical/teeth_grinding`, `physical/seizure`, `physical/brain_zaps`‡, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/increased_sense_of_humor`, `cognitive/laughter_fits`, `cognitive/compulsive_redosing`, `cognitive/focus_enhancement`, `cognitive/immersion_enhancement`, `cognitive/motivation_enhancement`, `cognitive/cognitive_fatigue`‡, `cognitive/depression`‡, `cognitive/derealization`‡, `cognitive/irritability`‡, `cognitive/motivation_suppression`‡, `physical/difficulty_urinating`, `physical/temporary_erectile_dysfunction`, `cognitive/emotion_enhancement`, `cognitive/disinhibition`, `cognitive/novelty_enhancement`, `cognitive/creativity_enhancement`, `cognitive/increased_libido`, `cognitive/mindfulness`, `cognitive/existential_self_realization`, `cognitive/unity_and_interconnectedness`, `cognitive/suicidal_ideation`
 
 **pma** (PMA)
 
-- visual: `visual/vibrating_vision`, `visual/double_vision`, `visual/drifting`, `visual/tracers`
-- physical: `physical/neurotoxicity`†, `physical/stimulation`, `physical/abnormal_heartbeat`, `physical/appetite_suppression`, `physical/dehydration`, `physical/dizziness`, `physical/increased_bodily_temperature`, `physical/increased_blood_pressure`†, `physical/increased_heart_rate`, `physical/increased_perspiration`†, `physical/nausea`, `physical/pupil_dilation`†, `physical/rapid_breathing`, `physical/seizure`, `physical/teeth_grinding`†, `physical/vasoconstriction`†
-- cognitive: `cognitive/anxiety`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`†, `cognitive/cognitive_dysphoria`†, `cognitive/time_distortion`, `cognitive/wakefulness`
-- omitted: `physical/temporary_erectile_dysfunction`, `cognitive/dream_suppression`
+- visual: `visual/vibrating_vision`, `visual/double_vision`, `visual/visual_drifting`, `visual/tracers`
+- physical: `physical/stimulation`, `physical/appetite_suppression`, `physical/dizziness`, `physical/increased_bodily_temperature`, `physical/increased_heart_rate`, `physical/increased_perspiration`, `physical/nausea`, `physical/pupil_dilation`
+- cognitive: `cognitive/anxiety`†, `cognitive/time_distortion`, `cognitive/wakefulness`†
+- omitted: `physical/neurotoxicity`, `physical/abnormal_heartbeat`, `physical/dehydration`, `physical/increased_blood_pressure`, `physical/rapid_breathing`, `physical/seizure`, `physical/teeth_grinding`, `physical/vasoconstriction`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`, `cognitive/cognitive_dysphoria`, `physical/temporary_erectile_dysfunction`, `cognitive/dream_suppression`
 
 **ketamine** (Ketamine)
 
-- visual: `visual/double_vision`, `visual/pattern_recognition_suppression`†, `visual/acuity_suppression`, `visual/frame_rate_suppression`, `visual/perspective_distortions`, `visual/environmental_cubism`, `visual/environmental_orbism`, `visual/scenery_slicing`, `visual/machinescapes`†, `visual/internal_hallucination`†, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`†, `visual/external_hallucination`, `visual/disconnection`†, `visual/synaesthesia`
-- auditory: `auditory/suppression`, `auditory/distortion`, `auditory/hallucinations`
-- physical: `physical/sedation`, `physical/spontaneous_bodily_sensations`†, `physical/changes_in_felt_bodily_form`†, `physical/changes_in_felt_gravity`, `physical/physical_euphoria`, `physical/perception_of_bodily_lightness`, `physical/motor_control_loss`, `physical/increased_blood_pressure`†, `physical/dehydration`, `physical/tactile_suppression`†, `physical/pain_relief`, `physical/optical_sliding`, `physical/dizziness`, `physical/nausea`, `physical/physical_autonomy`†, `physical/pupil_dilation`†, `physical/spatial_disorientation`, `physical/physical_disconnection`
-- cognitive: `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`†, `cognitive/compulsive_redosing`, `cognitive/deja_vu`, `cognitive/delusion`, `cognitive/depersonalization`†, `cognitive/derealization`†, `cognitive/depression_reduction`†, `cognitive/dream_potentiation`, `cognitive/focus_suppression`†, `cognitive/immersion_enhancement`, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/amnesia`, `cognitive/mania`, `cognitive/psychosis`, `cognitive/thought_deceleration`†, `cognitive/time_distortion`, `cognitive/addiction_suppression`, `cognitive/cognitive_disconnection`, `cognitive/near_death_experience`†
-- omitted: `physical/increased_salivation`, `physical/gustatory_hallucination`, `physical/difficulty_urinating`, `cognitive/decreased_libido`, `physical/orgasm_suppression`, `visual/scenarios_and_plots`, `cognitive/analysis_suppression`, `cognitive/conceptual_thinking`, `cognitive/disinhibition`, `cognitive/ego_inflation`, `cognitive/introspection`, `cognitive/personal_bias_suppression`, `cognitive/suggestibility_enhancement`, `cognitive/existential_self_realization`, `cognitive/identity_alteration`, `cognitive/spirituality_enhancement`
+- visual: `visual/double_vision`, `visual/pattern_recognition_suppression`†, `visual/visual_acuity_suppression`, `visual/frame_rate_suppression`, `visual/perspective_distortions`, `visual/environmental_cubism`, `visual/environmental_orbism`, `visual/scenery_slicing`, `visual/machinescapes`†, `visual/internal_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`, `visual/external_hallucination`, `visual/visual_disconnection`, `visual/scenarios_and_plots`†
+- auditory: `auditory/auditory_suppression`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
+- physical: `physical/sedation`, `physical/changes_in_felt_gravity`†, `physical/physical_euphoria`, `physical/perception_of_bodily_lightness`, `physical/motor_control_loss`, `physical/pain_relief`, `physical/optical_sliding`†, `physical/dizziness`, `physical/nausea`, `physical/pupil_dilation`, `physical/physical_disconnection`†
+- cognitive: `cognitive/synaesthesia`, `cognitive/deja_vu`†, `cognitive/delusion`†, `cognitive/dream_potentiation`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/amnesia`†, `cognitive/psychosis`†, `cognitive/thought_deceleration`†, `cognitive/time_distortion`, `cognitive/cognitive_disconnection`†
+- omitted: `physical/spontaneous_bodily_sensations`, `physical/changes_in_felt_bodily_form`, `physical/increased_blood_pressure`, `physical/dehydration`, `physical/tactile_suppression`, `physical/physical_autonomy`, `physical/spatial_disorientation`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`, `cognitive/compulsive_redosing`, `cognitive/depersonalization`, `cognitive/derealization`, `cognitive/depression_reduction`, `cognitive/focus_suppression`, `cognitive/immersion_enhancement`, `cognitive/mania`, `cognitive/addiction_suppression`, `cognitive/near_death_experience`, `physical/increased_salivation`, `physical/gustatory_hallucination`, `physical/difficulty_urinating`, `cognitive/decreased_libido`, `physical/orgasm_suppression`, `cognitive/analysis_suppression`, `cognitive/conceptual_thinking`, `cognitive/disinhibition`, `cognitive/ego_inflation`, `cognitive/introspection`, `cognitive/personal_bias_suppression`, `cognitive/suggestibility_enhancement`, `cognitive/existential_self_realization`, `cognitive/identity_alteration`, `cognitive/spirituality_enhancement`
 
 **pcp** (PCP)
 
-- visual: `visual/double_vision`, `visual/frame_rate_suppression`, `visual/pattern_recognition_suppression`†, `visual/acuity_suppression`, `visual/environmental_orbism`, `visual/perspective_distortions`, `visual/geometry`, `visual/internal_hallucination`†, `visual/external_hallucination`
-- auditory: `auditory/distortion`, `auditory/hallucinations`, `auditory/suppression`
-- physical: `physical/neurotoxicity`†, `physical/stimulation`, `physical/pain_relief`, `physical/dizziness`, `physical/motor_control_loss`, `physical/nausea`, `physical/optical_sliding`, `physical/perception_of_bodily_lightness`, `physical/physical_autonomy`†, `physical/spontaneous_bodily_sensations`†, `physical/physical_euphoria`, `physical/tactile_suppression`†, `physical/appetite_enhancement`, `physical/physical_disconnection`
-- cognitive: `cognitive/cognitive_disconnection`, `cognitive/temporal_spatial_cognitive_distortion`†, `cognitive/amnesia`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`†, `cognitive/compulsive_redosing`, `cognitive/delusion`, `cognitive/depersonalization`†, `cognitive/derealization`†, `cognitive/deja_vu`, `cognitive/ego_death`, `cognitive/feelings_of_impending_doom`, `cognitive/immersion_enhancement`, `cognitive/mania`, `cognitive/memory_suppression`, `cognitive/psychosis`, `cognitive/thought_acceleration`†, `cognitive/thought_deceleration`†, `cognitive/thought_disorganization`†, `cognitive/time_distortion`
-- omitted: `cognitive/increased_libido`, `physical/bowel_movements`, `cognitive/analysis_suppression`, `cognitive/conceptual_thinking`, `cognitive/creativity_enhancement`, `cognitive/disinhibition`, `cognitive/ego_inflation`, `cognitive/introspection`, `cognitive/suicidal_ideation`, `cognitive/thought_connectivity`
+- visual: `visual/double_vision`, `visual/frame_rate_suppression`, `visual/pattern_recognition_suppression`†, `visual/visual_acuity_suppression`, `visual/environmental_orbism`, `visual/perspective_distortions`, `visual/geometry`, `visual/internal_hallucination`, `visual/external_hallucination`
+- auditory: `auditory/auditory_distortion`, `auditory/auditory_hallucinations`, `auditory/auditory_suppression`
+- physical: `physical/stimulation`, `physical/pain_relief`, `physical/dizziness`, `physical/motor_control_loss`, `physical/nausea`, `physical/optical_sliding`†, `physical/perception_of_bodily_lightness`, `physical/physical_euphoria`, `physical/appetite_enhancement`, `physical/physical_disconnection`†
+- cognitive: `cognitive/cognitive_disconnection`†, `cognitive/amnesia`†, `cognitive/delusion`†, `cognitive/deja_vu`†, `cognitive/ego_death`†, `cognitive/feelings_of_impending_doom`†, `cognitive/memory_suppression`, `cognitive/psychosis`†, `cognitive/thought_acceleration`†, `cognitive/thought_deceleration`†, `cognitive/thought_disorganization`†, `cognitive/time_distortion`
+- omitted: `physical/neurotoxicity`, `physical/physical_autonomy`, `physical/spontaneous_bodily_sensations`, `physical/tactile_suppression`, `cognitive/visual_temporal_spatial_cognitive_distortion`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`, `cognitive/compulsive_redosing`, `cognitive/depersonalization`, `cognitive/derealization`, `cognitive/immersion_enhancement`, `cognitive/mania`, `cognitive/increased_libido`, `physical/bowel_movements`, `cognitive/analysis_suppression`, `cognitive/conceptual_thinking`, `cognitive/creativity_enhancement`, `cognitive/disinhibition`, `cognitive/ego_inflation`, `cognitive/introspection`, `cognitive/suicidal_ideation`, `cognitive/thought_connectivity`
 
 **atropine** (Datura)
 
-- visual: `visual/acuity_suppression`, `visual/double_vision`, `visual/pattern_recognition_suppression`†, `visual/vibrating_vision`, `visual/drifting`, `visual/after_images`, `visual/haze`, `visual/object_alteration`†, `visual/external_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`†, `visual/internal_hallucination`†, `visual/peripheral_information_misinterpretation`, `visual/shadow_people`, `visual/unspeakable_horrors`†, `visual/object_activation`, `visual/brightness_alteration`‡
-- auditory: `auditory/suppression`, `auditory/hallucinations`
-- physical: `physical/sedation`, `physical/stimulation`, `physical/perception_of_bodily_heaviness`, `physical/spontaneous_bodily_sensations`†, `physical/abnormal_heartbeat`, `physical/bronchodilation`, `physical/dehydration`, `physical/respiratory_depression`, `physical/dizziness`, `physical/increased_blood_pressure`†, `physical/increased_bodily_temperature`, `physical/increased_heart_rate`, `physical/increased_perspiration`†, `physical/motor_control_loss`, `physical/muscle_cramps`, `physical/muscle_spasms`, `physical/nausea`, `physical/nausea_suppression`, `physical/physical_fatigue`, `physical/restless_leg_syndrome`†, `physical/seizure`, `physical/tactile_enhancement`†, `physical/tactile_hallucination`, `physical/tactile_suppression`†, `physical/photosensitivity`†, `physical/pupil_dilation`†
-- cognitive: `cognitive/sleepiness`, `cognitive/wakefulness`, `cognitive/motivation_suppression`, `cognitive/amnesia`, `cognitive/anxiety`, `cognitive/cognitive_dysphoria`†, `cognitive/cognitive_fatigue`, `cognitive/confusion`, `cognitive/delirium`, `cognitive/delusion`, `cognitive/depersonalization`†, `cognitive/depression`, `cognitive/derealization`†, `cognitive/dream_potentiation`, `cognitive/feelings_of_impending_doom`, `cognitive/focus_suppression`†, `cognitive/information_processing_suppression`†, `cognitive/language_suppression`, `cognitive/memory_suppression`, `cognitive/paranoia`, `cognitive/psychosis`, `cognitive/time_distortion`, `cognitive/thought_deceleration`†, `cognitive/thought_disorganization`†
-- omitted: `physical/constipation`, `physical/gustatory_hallucination`, `physical/olfactory_hallucination`, `physical/temporary_erectile_dysfunction`, `physical/difficulty_urinating`, `physical/frequent_urination`, `visual/scenarios_and_plots`, `cognitive/increased_libido`, `cognitive/emotion_suppression`, `cognitive/suggestibility_enhancement`
+- visual: `visual/visual_acuity_suppression`, `visual/double_vision`, `visual/pattern_recognition_suppression`†, `visual/vibrating_vision`, `visual/visual_drifting`, `visual/after_images`, `visual/visual_haze`, `visual/object_alteration`, `visual/external_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`, `visual/internal_hallucination`, `visual/peripheral_information_misinterpretation`, `visual/shadow_people`, `visual/unspeakable_horrors`†, `visual/object_activation`, `visual/brightness_alteration`‡, `visual/scenarios_and_plots`†
+- auditory: `auditory/auditory_suppression`, `auditory/auditory_hallucinations`
+- physical: `physical/sedation`, `physical/stimulation`, `physical/perception_of_bodily_heaviness`, `physical/respiratory_depression`, `physical/dizziness`, `physical/increased_bodily_temperature`, `physical/increased_heart_rate`, `physical/increased_perspiration`, `physical/motor_control_loss`, `physical/muscle_spasms`†, `physical/nausea`, `physical/physical_fatigue`†, `physical/pupil_dilation`
+- cognitive: `cognitive/sleepiness`†, `cognitive/wakefulness`†, `cognitive/amnesia`†, `cognitive/anxiety`†, `cognitive/confusion`†, `cognitive/delirium`†, `cognitive/delusion`†, `cognitive/dream_potentiation`†, `cognitive/feelings_of_impending_doom`†, `cognitive/language_suppression`, `cognitive/memory_suppression`, `cognitive/paranoia`†, `cognitive/psychosis`†, `cognitive/time_distortion`, `cognitive/thought_deceleration`†, `cognitive/thought_disorganization`†
+- omitted: `physical/spontaneous_bodily_sensations`, `physical/abnormal_heartbeat`, `physical/bronchodilation`, `physical/dehydration`, `physical/increased_blood_pressure`, `physical/muscle_cramps`, `physical/nausea_suppression`, `physical/restless_legs`, `physical/seizure`, `physical/tactile_enhancement`, `physical/tactile_hallucination`, `physical/tactile_suppression`, `physical/photosensitivity`, `cognitive/motivation_suppression`, `cognitive/cognitive_dysphoria`, `cognitive/cognitive_fatigue`, `cognitive/depersonalization`, `cognitive/depression`, `cognitive/derealization`, `cognitive/focus_suppression`, `cognitive/information_processing_suppression`, `physical/constipation`, `physical/gustatory_hallucination`, `physical/olfactory_hallucination`, `physical/temporary_erectile_dysfunction`, `physical/difficulty_urinating`, `physical/frequent_urination`, `cognitive/increased_libido`, `cognitive/emotion_suppression`, `cognitive/suggestibility_enhancement`
 
 **steroids** (none (game-defined))
 
 - physical: `physical/strength_enhancement`, `physical/appetite_enhancement`
 
-Overrides to the global start tier: cannabis `visual/geometry`, `visual/internal_hallucination`, `cognitive/psychosis` and `visual/disconnection` start at heavy. Nicotine `physical/stimulation` starts at threshold. Alcohol `cognitive/delirium_tremens` is after-effect only and needs 3 heavy days in a row. Psilocybin, LSD and ALD-52 `visual/geometry` starts at threshold.
+Overrides to the global start tier: cannabis `visual/geometry`, `visual/internal_hallucination`, `cognitive/psychosis`† and `visual/visual_disconnection` start at heavy. Nicotine `physical/stimulation` starts at threshold. Alcohol `physical/delirium_tremens` is after-effect only and needs 3 heavy days in a row. Psilocybin, LSD and ALD-52 `visual/geometry` starts at threshold.
 
 ### 4.10 Effect catalog
 
-224 effects. Kind: module = shown as the wiki describes, closest = shown through the named game form, omitted = not shown (reason in the last column).
+224 effects. Kind comes from `docs/effect-library.md`, which is the authority. module = the library has a module for it. closest = the library maps it to another effect (alias), and its intensity is added to that effect. omitted = no module (reason in the last column).
 
 | Effect id | Wiki effect | Start tier | Kind | Game form or reason | Used by |
 |---|---|---|---|---|---|
-| `auditory/distortion` | Auditory distortion | light | module | Sound engine: pitch wobble and filtering. | 19 |
-| `auditory/enhancement` | Auditory enhancement | light | module | Sound engine: louder, clearer sounds (volume up, no muffling). | 14 |
-| `auditory/hallucinations` | Auditory hallucinations | common | module | Sound engine: phantom sounds (footsteps, voices, mob noises). | 18 |
-| `auditory/suppression` | Auditory suppression | light | module | Sound engine: muffled, quieter sounds. | 5 |
-| `auditory/tinnitus` | Tinnitus | light | module | Sound engine: high tone that fades. | 2 |
-| `cognitive/addiction_suppression` | Addiction suppression | light | module | Reduces craving (compulsive redosing) of other active substances. | 6 |
-| `cognitive/amnesia` | Amnesia | strong | module | Coordinates, map markers and recent chat hidden for the rest of the trip. | 9 |
-| `cognitive/analysis_enhancement` | Analysis enhancement | light | omitted | Omitted: inner thought, no game form. | 15 |
-| `cognitive/analysis_suppression` | Analysis suppression | light | omitted | Omitted: inner thought, no game form. | 7 |
-| `cognitive/anxiety` | Anxiety | light | module | Dark pulsing vignette with heartbeat. | 21 |
-| `cognitive/anxiety_suppression` | Anxiety suppression | light | module | Removes anxiety from other sources. | 19 |
-| `cognitive/autonomous_voice_communication` | Autonomous voice communication | light | closest | Closest: whispered voice sounds (auditory hallucinations). | 6 |
-| `cognitive/catharsis` | Catharsis | light | omitted | Omitted: inner feeling, no game form. | 4 |
-| `cognitive/cognitive_disconnection` | Cognitive disconnection | strong | module | HUD fades out; chat hidden (K-hole). | 2 |
-| `cognitive/cognitive_dysphoria` | Cognitive dysphoria | light | closest | Closest: colours slightly darker and desaturated. | 5 |
-| `cognitive/cognitive_euphoria` | Cognitive euphoria | threshold | closest | Closest: warm colour tint; drug music plays. | 28 |
-| `cognitive/cognitive_fatigue` | Cognitive fatigue | light | module | Mining fatigue I (after-effect). | 9 |
-| `cognitive/compulsive_redosing` | Compulsive redosing | light | module | Craving: hint message and HUD icon when the dose wears off. | 19 |
-| `cognitive/conceptual_thinking` | Conceptual thinking | light | omitted | Omitted: inner thought, no game form. | 13 |
-| `cognitive/confusion` | Confusion | light | module | Hotbar slot changes now and then. | 7 |
-| `cognitive/creativity_enhancement` | Creativity enhancement | light | omitted | Omitted: inner thought, no game form. | 12 |
-| `cognitive/creativity_suppression` | Creativity suppression | light | omitted | Omitted: inner thought, no game form. | 1 |
-| `cognitive/decreased_libido` | Decreased libido | light | omitted | Omitted: sexual content not depicted. | 12 |
-| `cognitive/deja_vu` | Déjà vu | light | module | Replays a recent sound or chat line. | 8 |
-| `cognitive/delirium` | Delirium | common | module | Object activation plus confusion plus chat distortion. | 2 |
-| `cognitive/delirium_tremens` | Delirium tremens | light | module | Alcohol after-effect: hand tremble plus anxiety plus shadow people. | 1 |
-| `cognitive/delusion` | Delusion | light | module | Fake chat lines and fake toasts (MessageDistorter). | 18 |
-| `cognitive/depersonalization` | Depersonalization | common | closest | Closest: brief forced third-person camera. | 5 |
-| `cognitive/depression` | Depression | light | module | Desaturation plus motivation suppression (after-effect). | 9 |
-| `cognitive/depression_reduction` | Depression reduction | light | closest | Closest: removes depression after-effects. | 1 |
-| `cognitive/derealization` | Derealization | common | closest | Closest: desaturation plus visual haze. | 6 |
-| `cognitive/disinhibition` | Disinhibition | light | omitted | Omitted: social behaviour, no game form. | 10 |
-| `cognitive/dream_potentiation` | Dream potentiation | light | module | Sleeping while affected shows a short hallucination on waking. | 16 |
-| `cognitive/dream_suppression` | Dream suppression | light | omitted | Omitted: dreams are not shown in game. | 5 |
-| `cognitive/ego_death` | Ego death | heavy | module | Heavy tier: full HUD hidden, inventory icons swapped (memory suppression level 4). | 11 |
-| `cognitive/ego_inflation` | Ego inflation | light | omitted | Omitted: inner feeling, no game form. | 11 |
-| `cognitive/ego_replacement` | Ego replacement | light | omitted | Omitted: inner feeling, no game form. | 6 |
-| `cognitive/emotion_enhancement` | Emotion enhancement | light | omitted | Omitted: inner feeling, no game form. | 14 |
-| `cognitive/emotion_suppression` | Emotion suppression | light | omitted | Omitted: inner feeling, no game form. | 3 |
-| `cognitive/empathy_affection_and_sociability_enhancement` | Empathy, affection, and sociability enhancement | light | module | Villager trades slightly cheaper; passive mobs do not flee. | 16 |
-| `cognitive/enhancement_and_suppression_cycles` | Enhancement and suppression cycles | light | closest | Closest: intensity of the other effects pulses slowly. | 2 |
-| `cognitive/euthymia` | Euthymia | light | omitted | Omitted: inner feeling, no game form. | 6 |
-| `cognitive/existential_self_realization` | Existential self-realization | light | omitted | Omitted: transpersonal, no game form. | 11 |
-| `cognitive/feelings_of_impending_doom` | Feelings of impending doom | light | module | Dark vignette pulse with a low drone. | 7 |
-| `cognitive/focus_enhancement` | Focus enhancement | light | closest | Closest: slight FOV narrowing. | 13 |
-| `cognitive/focus_suppression` | Focus suppression | light | closest | Closest: camera drifts off target. | 4 |
-| `cognitive/identity_alteration` | Identity alteration | light | omitted | Omitted: transpersonal, no game form. | 1 |
-| `cognitive/immersion_enhancement` | Immersion enhancement | light | module | HUD fades while the player does not move. | 16 |
-| `cognitive/increased_libido` | Increased libido | light | omitted | Omitted: sexual content not depicted. | 19 |
+| `auditory/auditory_distortion` | Auditory distortion | light | module | Sound engine: pitch wobble and filtering. | 19 |
+| `auditory/auditory_enhancement` | Auditory enhancement | light | module | Sound engine: louder, clearer sounds (volume up, no muffling). | 14 |
+| `auditory/auditory_hallucinations` | Auditory hallucinations | common | module | Sound engine: phantom sounds (footsteps, voices, mob noises). | 18 |
+| `auditory/auditory_suppression` | Auditory suppression | light | module | Sound engine: muffled, quieter sounds. | 5 |
+| `auditory/ringing_in_ears` | Tinnitus | light | closest | Closest: intensity is added to `auditory/auditory_distortion` (library alias). | 2 |
+| `cognitive/addiction_suppression` | Addiction suppression | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 6 |
+| `cognitive/amnesia` | Amnesia | strong | closest | Closest: intensity is added to `cognitive/memory_suppression` (library alias). | 9 |
+| `cognitive/analysis_enhancement` | Analysis enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 15 |
+| `cognitive/analysis_suppression` | Analysis suppression | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 7 |
+| `cognitive/anxiety` | Anxiety | light | closest | Closest: intensity is added to `physical/increased_heart_rate` (library alias). | 21 |
+| `cognitive/anxiety_suppression` | Anxiety suppression | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 19 |
+| `cognitive/autonomous_voice_communication` | Autonomous voice communication | light | closest | Closest: intensity is added to `visual/autonomous_entities` (library alias). | 6 |
+| `cognitive/catharsis` | Catharsis | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 4 |
+| `cognitive/cognitive_disconnection` | Cognitive disconnection | strong | closest | Closest: intensity is added to `cognitive/memory_suppression` (library alias). | 2 |
+| `cognitive/cognitive_dysphoria` | Cognitive dysphoria | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 5 |
+| `cognitive/cognitive_euphoria` | Cognitive euphoria | threshold | omitted | Omitted: an inner feeling with no honest game channel (section 12 class A). | 28 |
+| `cognitive/cognitive_fatigue` | Cognitive fatigue | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 9 |
+| `cognitive/compulsive_redosing` | Compulsive redosing | light | omitted | Omitted as a module: the craving and redosing mechanic belongs to the Plan 3 substance engine. | 19 |
+| `cognitive/conceptual_thinking` | Conceptual thinking | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 13 |
+| `cognitive/confusion` | Confusion | light | closest | Closest: intensity is added to `cognitive/language_suppression` (library alias). | 7 |
+| `cognitive/creativity_enhancement` | Creativity enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 12 |
+| `cognitive/creativity_suppression` | Creativity suppression | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 1 |
+| `cognitive/decreased_libido` | Decreased libido | light | omitted | Omitted: out of scope for the game. | 12 |
+| `cognitive/deja_vu` | Déjà vu | light | closest | Closest: intensity is added to `cognitive/thought_loops` (library alias). | 8 |
+| `cognitive/delirium` | Delirium | common | closest | Closest: intensity is added to `visual/external_hallucination` (library alias). | 2 |
+| `cognitive/delusion` | Delusion | light | closest | Closest: intensity is added to `visual/external_hallucination` (library alias). | 18 |
+| `cognitive/depersonalization` | Depersonalization | common | omitted | Omitted: inner feeling or thought with no honest game channel. | 5 |
+| `cognitive/depression` | Depression | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 9 |
+| `cognitive/depression_reduction` | Depression reduction | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 1 |
+| `cognitive/derealization` | Derealization | common | omitted | Omitted: inner feeling or thought with no honest game channel. | 6 |
+| `cognitive/disinhibition` | Disinhibition | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 10 |
+| `cognitive/dream_potentiation` | Dream potentiation | light | closest | Closest: intensity is added to `visual/internal_hallucination` (library alias). | 16 |
+| `cognitive/dream_suppression` | Dream suppression | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 5 |
+| `cognitive/ego_death` | Ego death | heavy | closest | Closest: intensity is added to `cognitive/memory_suppression` (library alias). | 11 |
+| `cognitive/ego_inflation` | Ego inflation | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 11 |
+| `cognitive/ego_replacement` | Ego replacement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 6 |
+| `cognitive/emotion_enhancement` | Emotion enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 14 |
+| `cognitive/emotion_suppression` | Emotion suppression | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 3 |
+| `cognitive/empathy_affection_and_sociability_enhancement` | Empathy, affection, and sociability enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 16 |
+| `cognitive/enhancement_and_suppression_cycles` | Enhancement and suppression cycles | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 2 |
+| `cognitive/euthymia` | Euthymia | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 6 |
+| `cognitive/existential_self_realization` | Existential self-realization | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 11 |
+| `cognitive/feelings_of_eternalism` | Perception of eternalism | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 3 |
+| `cognitive/feelings_of_impending_doom` | Feelings of impending doom | light | closest | Closest: intensity is added to `visual/shadow_people` (library alias). | 7 |
+| `cognitive/feelings_of_interdependent_opposites` | Perception of interdependent opposites | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 1 |
+| `cognitive/feelings_of_predeterminism` | Perception of predeterminism | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 1 |
+| `cognitive/feelings_of_self_design` | Perception of self-design | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 3 |
+| `cognitive/focus_enhancement` | Focus enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 13 |
+| `cognitive/focus_suppression` | Focus suppression | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 4 |
+| `cognitive/identity_alteration` | Identity alteration | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 1 |
+| `cognitive/immersion_enhancement` | Immersion enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 16 |
+| `cognitive/increased_libido` | Increased libido | light | omitted | Omitted: out of scope for the game. | 19 |
 | `cognitive/increased_music_appreciation` | Increased music appreciation | light | module | Music volume up; drug music (DrugMusicManager) plays. | 25 |
-| `cognitive/increased_sense_of_humor` | Increased sense of humor | light | closest | Closest: laughter sounds (laughter fits). | 7 |
-| `cognitive/information_processing_suppression` | Information processing suppression | light | closest | Closest: HUD text blurred. | 2 |
-| `cognitive/introspection` | Introspection | light | omitted | Omitted: inner thought, no game form. | 3 |
-| `cognitive/irritability` | Irritability | light | module | Random punch chance (randomPunch). | 14 |
+| `cognitive/increased_sense_of_humor` | Increased sense of humor | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 7 |
+| `cognitive/information_processing_suppression` | Information processing suppression | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 2 |
+| `cognitive/introspection` | Introspection | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 3 |
+| `cognitive/irritability` | Irritability | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 14 |
 | `cognitive/language_suppression` | Language suppression | light | module | Chat distortion in and out (MessageDistorter). | 8 |
-| `cognitive/laughter_fits` | Laughter fits | light | module | Laughter sound now and then. | 8 |
-| `cognitive/mania` | Mania | light | module | Random jump chance (randomJump). | 3 |
-| `cognitive/memory_enhancement` | Memory enhancement | light | omitted | Omitted: no memory mechanic to enhance. | 5 |
-| `cognitive/memory_formation_enhancement` | Memory formation enhancement | light | omitted | Omitted: no memory mechanic to enhance. | 1 |
+| `cognitive/laughter_fits` | Laughter fits | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 8 |
+| `cognitive/mania` | Mania | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 3 |
+| `cognitive/memory_enhancement` | Memory enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 5 |
+| `cognitive/memory_formation_enhancement` | Memory formation enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 1 |
 | `cognitive/memory_suppression` | Memory suppression | common | module | HUD and inventory obscuring: item names, then coordinates, then hotbar. | 19 |
-| `cognitive/mindfulness` | Mindfulness | light | omitted | Omitted: inner state, no game form. | 8 |
-| `cognitive/motivation_enhancement` | Motivation enhancement | light | module | Dig speed up a little. | 11 |
-| `cognitive/motivation_suppression` | Motivation suppression | light | module | Dig speed down a little. | 11 |
-| `cognitive/multiple_thought_streams` | Multiple thought streams | light | omitted | Omitted: inner thought, no game form. | 4 |
-| `cognitive/near_death_experience` | Near-death experience | heavy | closest | Closest: white-out fade at heavy tier. | 3 |
-| `cognitive/novelty_enhancement` | Novelty enhancement | light | omitted | Omitted: inner feeling, no game form. | 11 |
-| `cognitive/paranoia` | Paranoia | light | module | Footstep sounds behind the player plus shadow people. | 7 |
-| `cognitive/perceived_exposure_to_inner_mechanics_of_consciousness` | Perceived exposure to inner mechanics of consciousness | heavy | closest | Closest: geometry level 8B. | 3 |
-| `cognitive/perception_of_eternalism` | Perception of eternalism | light | omitted | Omitted: transpersonal, no game form. | 3 |
-| `cognitive/perception_of_interdependent_opposites` | Perception of interdependent opposites | light | omitted | Omitted: transpersonal, no game form. | 1 |
-| `cognitive/perception_of_predeterminism` | Perception of predeterminism | light | omitted | Omitted: transpersonal, no game form. | 1 |
-| `cognitive/perception_of_self_design` | Perception of self-design | light | omitted | Omitted: transpersonal, no game form. | 3 |
-| `cognitive/personal_bias_suppression` | Personal bias suppression | light | omitted | Omitted: inner thought, no game form. | 9 |
-| `cognitive/personal_meaning_enhancement` | Personal meaning enhancement | light | omitted | Omitted: inner thought, no game form. | 5 |
-| `cognitive/personality_regression` | Personality regression | light | omitted | Omitted: inner state, no game form. | 4 |
-| `cognitive/psychosis` | Psychosis | strong | module | Hostile hallucinations (hostile_villagers, friendly_zombies) plus paranoia. | 7 |
-| `cognitive/rejuvenation` | Rejuvenation | light | omitted | Omitted: inner feeling, no game form. | 7 |
-| `cognitive/simultaneous_emotions` | Simultaneous emotions | light | omitted | Omitted: inner feeling, no game form. | 3 |
-| `cognitive/sleep_paralysis` | Sleep paralysis | strong | module | On waking: cannot move for a few seconds, shadow people. | 3 |
-| `cognitive/sleepiness` | Sleepiness | light | module | Screen blinks (TirednessScreenEffect, drowsiness). | 7 |
-| `cognitive/spirituality_enhancement` | Spirituality enhancement | light | omitted | Omitted: transpersonal, no game form. | 11 |
-| `cognitive/suggestibility_enhancement` | Suggestibility enhancement | light | omitted | Omitted: social behaviour, no game form. | 9 |
-| `cognitive/suggestibility_suppression` | Suggestibility suppression | light | omitted | Omitted: social behaviour, no game form. | 2 |
-| `cognitive/suicidal_ideation` | Suicidal ideation | light | omitted | Omitted by policy: not depicted. | 4 |
-| `cognitive/temporal_spatial_cognitive_distortion` | Temporal-spatial-cognitive distortion | light | closest | Closest: time distortion plus spatial disorientation. | 1 |
-| `cognitive/thought_acceleration` | Thought acceleration | light | closest | Closest: dig speed up a little. | 18 |
-| `cognitive/thought_connectivity` | Thought connectivity | light | omitted | Omitted: inner thought, no game form. | 11 |
-| `cognitive/thought_deceleration` | Thought deceleration | light | closest | Closest: dig speed down a little. | 19 |
-| `cognitive/thought_disorganization` | Thought disorganization | light | closest | Closest: mild chat distortion. | 9 |
+| `cognitive/mindfulness` | Mindfulness | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 8 |
+| `cognitive/motivation_enhancement` | Motivation enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 11 |
+| `cognitive/motivation_suppression` | Motivation suppression | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 11 |
+| `cognitive/multiple_thought_streams` | Multiple thought streams | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 4 |
+| `cognitive/near_death_experience` | Near-death experience | heavy | omitted | Omitted: inner feeling or thought with no honest game channel. | 3 |
+| `cognitive/novelty_enhancement` | Novelty enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 11 |
+| `cognitive/paranoia` | Paranoia | light | closest | Closest: intensity is added to `visual/shadow_people` (library alias). | 7 |
+| `cognitive/perceived_exposure_to_inner_mechanics_of_consciousness` | Perceived exposure to inner mechanics of consciousness | heavy | closest | Closest: intensity is added to `visual/geometry` (library alias). | 3 |
+| `cognitive/personal_bias_suppression` | Personal bias suppression | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 9 |
+| `cognitive/personal_meaning_enhancement` | Personal meaning enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 5 |
+| `cognitive/personality_regression` | Personality regression | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 4 |
+| `cognitive/psychosis` | Psychosis | strong | closest | Closest: intensity is added to `visual/external_hallucination` (library alias). | 7 |
+| `cognitive/rejuvenation` | Rejuvenation | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 7 |
+| `cognitive/simultaneous_emotions` | Simultaneous emotions | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 3 |
+| `cognitive/sleepiness` | Sleepiness | light | closest | Closest: intensity is added to `physical/sedation` (library alias). | 7 |
+| `cognitive/spirituality_enhancement` | Spirituality enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 11 |
+| `cognitive/suggestibility_enhancement` | Suggestibility enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 9 |
+| `cognitive/suggestibility_suppression` | Suggestibility suppression | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 2 |
+| `cognitive/suicidal_ideation` | Suicidal ideation | light | omitted | Omitted: out of scope for the game. | 4 |
+| `cognitive/synaesthesia` | Synaesthesia | light | module | Sounds spawn colour flashes at their source (client particles). | 10 |
+| `cognitive/thought_acceleration` | Thought acceleration | light | closest | Closest: intensity is added to `physical/stimulation` (library alias). | 18 |
+| `cognitive/thought_connectivity` | Thought connectivity | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 11 |
+| `cognitive/thought_deceleration` | Thought deceleration | light | closest | Closest: intensity is added to `physical/sedation` (library alias). | 19 |
+| `cognitive/thought_disorganization` | Thought disorganization | light | closest | Closest: intensity is added to `cognitive/language_suppression` (library alias). | 9 |
 | `cognitive/thought_loops` | Thought loops | light | module | Recent chat line or sound repeats. | 5 |
-| `cognitive/thought_organization` | Thought organization | light | omitted | Omitted: inner thought, no game form. | 6 |
+| `cognitive/thought_organization` | Thought organization | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 6 |
 | `cognitive/time_distortion` | Time distortion | light | module | HUD clock drift; day-time display runs fast or slow. | 23 |
-| `cognitive/unity_and_interconnectedness` | Unity and interconnectedness | light | omitted | Omitted: transpersonal, no game form. | 12 |
-| `cognitive/wakefulness` | Wakefulness | threshold | module | Cannot sleep in a bed (trySleep). | 19 |
-| `physical/abnormal_heartbeat` | Abnormal heartbeat | light | module | Irregular heartbeat sound; adds to cardiac risk in interactions. | 8 |
+| `cognitive/unity_and_interconnectedness` | Unity and interconnectedness | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 12 |
+| `cognitive/visual_temporal_spatial_cognitive_distortion` | Temporal-spatial-cognitive distortion | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 1 |
+| `cognitive/wakefulness` | Wakefulness | threshold | closest | Closest: intensity is added to `physical/stimulation` (library alias). | 19 |
+| `physical/abnormal_heartbeat` | Abnormal heartbeat | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 8 |
 | `physical/appetite_enhancement` | Appetite enhancement | threshold | module | Hunger drains faster. | 5 |
 | `physical/appetite_suppression` | Appetite suppression | threshold | module | Hunger drains slower (hungerSuppression). | 24 |
-| `physical/bodily_control_enhancement` | Bodily control enhancement | light | module | Knockback resistance up. | 8 |
-| `physical/bodily_pressures` | Bodily pressures | light | omitted | Omitted: internal body feeling, no game form. | 2 |
-| `physical/body_odor_alteration` | Body odor alteration | light | omitted | Omitted: no smell in game. | 3 |
-| `physical/bowel_movements` | Bowel movements | light | omitted | Omitted: bodily function, not shown. | 2 |
-| `physical/brain_zaps` | Brain zaps | light | module | Brief screen flicker with a zap sound (after-effect). | 3 |
-| `physical/bronchodilation` | Bronchodilation | light | module | Air supply lasts longer underwater. | 6 |
-| `physical/changes_in_felt_bodily_form` | Changes in felt bodily form | light | closest | Closest: first-person hand model stretches. | 8 |
-| `physical/changes_in_felt_gravity` | Changes in felt gravity | light | module | Jump height and fall speed change (weightlessness). | 6 |
-| `physical/constipation` | Constipation | light | omitted | Omitted: bodily function, not shown. | 8 |
-| `physical/cough_suppression` | Cough suppression | light | omitted | Omitted: no coughing mechanic to suppress. | 7 |
-| `physical/decreased_blood_pressure` | Decreased blood pressure | light | closest | Closest: brief dizziness when sprinting starts. | 3 |
-| `physical/decreased_bodily_temperature` | Decreased bodily temperature | light | module | Freezing overlay builds faster in cold biomes. | 1 |
-| `physical/decreased_heart_rate` | Decreased heart rate | light | module | Slow heartbeat sound. | 1 |
-| `physical/dehydration` | Dehydration | light | module | Exhaustion rises faster (thirst as hunger cost). | 15 |
-| `physical/diarrhea` | Diarrhea | light | omitted | Omitted: bodily function, not shown. | 2 |
-| `physical/difficulty_urinating` | Difficulty urinating | light | omitted | Omitted: bodily function, not shown. | 16 |
+| `physical/bodily_control_enhancement` | Bodily control enhancement | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 8 |
+| `physical/bodily_pressures` | Bodily pressures | light | omitted | Omitted: sensory channel the game does not have. | 2 |
+| `physical/body_odor_alteration` | Body odor alteration | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 3 |
+| `physical/bowel_movements` | Bowel movements | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 2 |
+| `physical/brain_zaps` | Brain zaps | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 3 |
+| `physical/bronchodilation` | Bronchodilation | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 6 |
+| `physical/changes_in_felt_bodily_form` | Changes in felt bodily form | light | omitted | Omitted: sensory channel the game does not have. | 8 |
+| `physical/changes_in_felt_gravity` | Changes in felt gravity | light | closest | Closest: intensity is added to `physical/perception_of_bodily_lightness` (library alias). | 6 |
+| `physical/constipation` | Constipation | light | omitted | Omitted: bodily function with no game analogue. | 8 |
+| `physical/cough_suppression` | Cough suppression | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 7 |
+| `physical/decreased_blood_pressure` | Decreased blood pressure | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 3 |
+| `physical/decreased_bodily_temperature` | Decreased bodily temperature | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 1 |
+| `physical/decreased_heart_rate` | Decreased heart rate | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 1 |
+| `physical/dehydration` | Dehydration | light | omitted | Omitted: the game has no thirst need, and food already maps to appetite. | 15 |
+| `physical/delirium_tremens` | Delirium tremens | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 1 |
+| `physical/diarrhea` | Diarrhea | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 2 |
+| `physical/difficulty_urinating` | Difficulty urinating | light | omitted | Omitted: bodily function with no game analogue. | 16 |
 | `physical/dizziness` | Dizziness | light | module | Camera sway (viewWobblyness). | 13 |
-| `physical/dry_mouth` | Dry mouth | light | closest | Closest: dehydration cost. | 5 |
-| `physical/excessive_yawning` | Excessive yawning | light | module | Yawn sound with a short vignette. | 6 |
-| `physical/frequent_urination` | Frequent urination | light | omitted | Omitted: bodily function, not shown. | 7 |
-| `physical/gustatory_enhancement` | Gustatory enhancement | light | module | Food restores a little more saturation. | 2 |
-| `physical/gustatory_hallucination` | Gustatory hallucination | light | omitted | Omitted: no taste in game. | 3 |
-| `physical/headache_suppression` | Headache suppression | light | closest | Closest: removes the headache effect. | 1 |
-| `physical/headaches` | Headaches | light | module | Mining fatigue I with a pulsing vignette. | 8 |
-| `physical/increased_blood_pressure` | Increased blood pressure | light | closest | Closest: adds to cardiac risk in interactions; not shown alone. | 16 |
+| `physical/dry_mouth` | Dry mouth | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 5 |
+| `physical/excessive_yawning` | Excessive yawning | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 6 |
+| `physical/frequent_urination` | Frequent urination | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 7 |
+| `physical/gustatory_enhancement` | Gustatory enhancement | light | omitted | Omitted: sensory channel the game does not have. | 2 |
+| `physical/gustatory_hallucination` | Gustatory hallucination | light | omitted | Omitted: sensory channel the game does not have. | 3 |
+| `physical/headache_suppression` | Headache suppression | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 1 |
+| `physical/headaches` | Headaches | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 8 |
+| `physical/increased_blood_pressure` | Increased blood pressure | light | omitted | Omitted: no perceivable game channel. | 16 |
 | `physical/increased_bodily_temperature` | Increased bodily temperature | light | module | Heat haze overlay; exhaustion rises in hot biomes; hyperthermia risk in interactions. | 9 |
 | `physical/increased_heart_rate` | Increased heart rate | threshold | module | Heartbeat sound speeds up (heartbeat channel). | 18 |
-| `physical/increased_perspiration` | Increased perspiration | light | closest | Closest: drip particles from the player at strong tier. | 20 |
-| `physical/increased_salivation` | Increased salivation | light | omitted | Omitted: bodily function, not shown. | 7 |
-| `physical/insomnia` | Insomnia | light | module | Cannot sleep in a bed (trySleep). | 1 |
-| `physical/itchiness` | Itchiness | light | closest | Closest: occasional scratch arm swing. | 7 |
+| `physical/increased_perspiration` | Increased perspiration | light | module | Module: see `docs/effect-library.md`. | 20 |
+| `physical/increased_salivation` | Increased salivation | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 7 |
+| `physical/insomnia` | Insomnia | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 1 |
+| `physical/itchiness` | Itchiness | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 7 |
 | `physical/motor_control_loss` | Motor control loss | common | module | Slower turning, input jitter and stumbles (handTremble, movement modifier). | 12 |
-| `physical/mouth_numbing` | Mouth numbing | light | closest | Closest: chat distortion at low strength. | 4 |
-| `physical/muscle_contractions` | Muscle contractions | light | module | Hand tremble pulses. | 10 |
-| `physical/muscle_cramps` | Muscle cramps | light | module | Brief slowness pulses. | 1 |
-| `physical/muscle_relaxation` | Muscle relaxation | light | module | Lower jump height, lower fall damage. | 8 |
-| `physical/muscle_spasms` | Muscle spasms | light | module | Camera twitch pulses. | 10 |
-| `physical/muscle_tension` | Muscle tension | light | module | Hand tremble pulses. | 1 |
-| `physical/muscle_tremors` | Muscle tremors | light | module | Hand tremble. | 1 |
+| `physical/mouth_numbing` | Mouth numbing | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 4 |
+| `physical/muscle_contractions` | Muscle contractions | light | closest | Closest: intensity is added to `physical/motor_control_loss` (library alias). | 10 |
+| `physical/muscle_cramps` | Muscle cramps | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 1 |
+| `physical/muscle_relaxation` | Muscle relaxation | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 8 |
+| `physical/muscle_spasms` | Muscle spasms | light | closest | Closest: intensity is added to `physical/motor_control_loss` (library alias). | 10 |
+| `physical/muscle_tension` | Muscle tension | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 1 |
+| `physical/muscle_tremors` | Muscle tremors | light | closest | Closest: intensity is added to `physical/motor_control_loss` (library alias). | 1 |
 | `physical/nausea` | Nausea | common | module | Vanilla nausea wobble; vomiting (existing vomit system) at strong tier. | 26 |
-| `physical/nausea_suppression` | Nausea suppression | light | module | Reduces nausea from other sources. | 2 |
-| `physical/neurogenesis` | Neurogenesis | light | omitted | Omitted: long-term brain change, no game form. | 3 |
-| `physical/neuroplasticity` | Neuroplasticity | light | omitted | Omitted: long-term brain change, no game form. | 1 |
-| `physical/neurotoxicity` | Neurotoxicity | light | closest | Closest: repeated heavy doses raise tolerance faster; no permanent damage. | 9 |
-| `physical/olfactory_enhancement` | Olfactory enhancement | light | omitted | Omitted: no smell in game. | 1 |
-| `physical/olfactory_hallucination` | Olfactory hallucination | light | omitted | Omitted: no smell in game. | 2 |
-| `physical/optical_sliding` | Optical sliding | light | module | Camera drifts sideways (DriftingCamera). | 2 |
-| `physical/orgasm_suppression` | Orgasm suppression | light | omitted | Omitted: sexual content not depicted. | 10 |
+| `physical/nausea_suppression` | Nausea suppression | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 2 |
+| `physical/neurogenesis` | Neurogenesis | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 3 |
+| `physical/neuroplasticity` | Neuroplasticity | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 1 |
+| `physical/neurotoxicity` | Neurotoxicity | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 9 |
+| `physical/olfactory_enhancement` | Olfactory enhancement | light | omitted | Omitted: sensory channel the game does not have. | 1 |
+| `physical/olfactory_hallucination` | Olfactory hallucination | light | omitted | Omitted: sensory channel the game does not have. | 2 |
+| `physical/optical_sliding` | Optical sliding | light | closest | Closest: intensity is added to `visual/visual_drifting` (library alias). | 2 |
+| `physical/orgasm_suppression` | Orgasm suppression | light | omitted | Omitted: out of scope for the game. | 10 |
 | `physical/pain_relief` | Pain relief | threshold | module | Damage taken reduced; hurt camera shake reduced. | 17 |
 | `physical/perception_of_bodily_heaviness` | Perception of bodily heaviness | light | module | Movement speed and jump height down. | 9 |
 | `physical/perception_of_bodily_lightness` | Perception of bodily lightness | light | module | Jump height up, slower falling (weightlessness). | 8 |
-| `physical/photophobia` | Photophobia | light | module | Bright light glare: bloom rises in daylight. | 1 |
-| `physical/photosensitivity` | Photosensitivity | light | closest | Same as photophobia. | 1 |
-| `physical/physical_autonomy` | Physical autonomy | light | closest | Closest: movement keeps going briefly after input stops (headMotionInertness). | 5 |
-| `physical/physical_disconnection` | Physical disconnection | strong | module | Movement input dampened; hurt shake removed (K-hole body numbness). | 2 |
+| `physical/photophobia` | Photophobia | light | closest | Closest: intensity is added to `physical/pupil_dilation` (library alias). | 1 |
+| `physical/photosensitivity` | Photosensitivity | light | omitted | Omitted: sensory channel the game does not have. | 1 |
+| `physical/physical_autonomy` | Physical autonomy | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 5 |
+| `physical/physical_disconnection` | Physical disconnection | strong | closest | Closest: intensity is added to `physical/motor_control_loss` (library alias). | 2 |
 | `physical/physical_euphoria` | Physical euphoria | threshold | module | Slow regeneration. | 26 |
-| `physical/physical_fatigue` | Physical fatigue | light | module | Movement and attack speed down (after-effect). | 2 |
-| `physical/pupil_constriction` | Pupil constriction | light | closest | Closest: scene slightly darker. | 8 |
-| `physical/pupil_dilation` | Pupil dilation | light | closest | Closest: scene slightly brighter with more bloom. | 17 |
-| `physical/rapid_breathing` | Rapid breathing | light | module | Breath sound speeds up (breath channel). | 1 |
-| `physical/red_eye` | Red eye | light | omitted | Omitted: not visible to the player. | 1 |
+| `physical/physical_fatigue` | Physical fatigue | light | closest | Closest: intensity is added to `physical/sedation` (library alias). | 2 |
+| `physical/pupil_constriction` | Pupil constriction | light | closest | Closest: intensity is added to `visual/brightness_alteration` (library alias). | 8 |
+| `physical/pupil_dilation` | Pupil dilation | light | module | Module: see `docs/effect-library.md`. | 17 |
+| `physical/rapid_breathing` | Rapid breathing | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 1 |
+| `physical/red_eye` | Red eye | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 1 |
 | `physical/respiratory_depression` | Respiratory depression | strong | module | Air drains on land at strong tier; respiratory_failure damage when it runs out (overdose path). | 12 |
-| `physical/restless_leg_syndrome` | Restless leg syndrome | light | closest | Closest: hand tremble. | 3 |
-| `physical/runny_nose` | Runny nose | light | omitted | Omitted: bodily function, not shown. | 1 |
+| `physical/restless_legs` | Restless leg syndrome | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 3 |
+| `physical/runny_nose` | Runny nose | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 1 |
 | `physical/sedation` | Sedation | threshold | module | Movement, attack and dig speed down; drowsiness channel. | 20 |
-| `physical/seizure` | Seizure | heavy | module | Heavy tier or risky interaction only: short loss of control with strong camera shake. | 11 |
-| `physical/seizure_suppression` | Seizure suppression | light | closest | Closest: cancels seizure from other sources. | 3 |
-| `physical/skin_flushing` | Skin flushing | light | omitted | Omitted: not visible to the player. | 5 |
-| `physical/spatial_disorientation` | Spatial disorientation | light | module | Camera drift and brief control rotation (DriftingCamera). | 5 |
-| `physical/spontaneous_bodily_sensations` | Spontaneous bodily sensations | light | closest | Closest: faint vignette tingles. | 19 |
-| `physical/stamina_enhancement` | Stamina enhancement | light | module | Sprinting costs less hunger. | 8 |
+| `physical/seizure` | Seizure | heavy | omitted | Omitted as a module. Pending owner; provisional default: no-flash collapse event (screen shake + dim + brief loss of control), no flashing. | 11 |
+| `physical/seizure_suppression` | Seizure suppression | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 3 |
+| `physical/skin_flushing` | Skin flushing | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 5 |
+| `physical/sleep_paralysis` | Sleep paralysis | strong | omitted | Omitted: bodily function or vital sign with no game analogue. | 3 |
+| `physical/spatial_disorientation` | Spatial disorientation | light | omitted | Omitted: inner feeling or thought with no honest game channel. | 5 |
+| `physical/spontaneous_bodily_sensations` | Spontaneous bodily sensations | light | omitted | Omitted: no tactile channel. | 19 |
+| `physical/stamina_enhancement` | Stamina enhancement | light | closest | Closest: intensity is added to `physical/stimulation` (library alias). | 8 |
 | `physical/stimulation` | Stimulation | threshold | module | Movement, attack and dig speed up; randomJump at strong tier. | 20 |
-| `physical/stomach_cramps` | Stomach cramps | light | closest | Closest: brief slowness with a stomach sound. | 4 |
+| `physical/stomach_cramps` | Stomach cramps | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 4 |
 | `physical/strength_enhancement` | Strength enhancement | light | module | Game-only (steroids): attack damage up. | 1 |
-| `physical/sudden_loss_of_consciousness_when_walking` | Sudden loss of consciousness when walking | heavy | module | Blackout: screen fades to black, player stops for a few seconds (heavy tier). | 1 |
-| `physical/tactile_enhancement` | Tactile enhancement | light | closest | Closest: stronger hurt camera shake. | 13 |
-| `physical/tactile_hallucination` | Tactile hallucination | light | module | Phantom hit: hurt sound and shake with no damage. | 3 |
-| `physical/tactile_suppression` | Tactile suppression | light | closest | Closest: hurt camera shake removed. | 4 |
-| `physical/teeth_grinding` | Teeth grinding | light | closest | Closest: occasional grinding sound. | 9 |
+| `physical/sudden_loss_of_consciousness_when_walking` | Sudden loss of consciousness when walking | heavy | omitted | Omitted: bodily function or vital sign with no game analogue. | 1 |
+| `physical/tactile_enhancement` | Tactile enhancement | light | omitted | Omitted: no tactile channel. | 13 |
+| `physical/tactile_hallucination` | Tactile hallucination | light | omitted | Omitted: sensory channel the game does not have. | 3 |
+| `physical/tactile_suppression` | Tactile suppression | light | omitted | Omitted: sensory channel the game does not have. | 4 |
+| `physical/teeth_grinding` | Teeth grinding | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 9 |
 | `physical/temperature_regulation_suppression` | Temperature regulation suppression | light | module | Biome cold and heat effects build faster. | 7 |
-| `physical/temporary_erectile_dysfunction` | Temporary erectile dysfunction | light | omitted | Omitted: sexual content not depicted. | 8 |
-| `physical/vasoconstriction` | Vasoconstriction | light | closest | Closest: adds to cardiac risk in interactions. | 10 |
-| `physical/vasodilation` | Vasodilation | light | omitted | Omitted: not visible to the player. | 2 |
-| `physical/watery_eyes` | Watery eyes | light | closest | Closest: slight acuity suppression. | 1 |
-| `visual/acuity_enhancement` | Visual acuity enhancement | light | module | Plan 4 colour pass: sharpen. | 11 |
-| `visual/acuity_suppression` | Visual acuity suppression | light | module | Plan 4 module: blur. | 10 |
+| `physical/temporary_erectile_dysfunction` | Temporary erectile dysfunction | light | omitted | Omitted: out of scope for the game. | 8 |
+| `physical/vasoconstriction` | Vasoconstriction | light | omitted | Omitted: no perceivable game channel. | 10 |
+| `physical/vasodilation` | Vasodilation | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 2 |
+| `physical/watery_eyes` | Watery eyes | light | omitted | Omitted: bodily function or vital sign with no game analogue. | 1 |
 | `visual/after_images` | After images | common | module | Plan 4 module: persistent-target afterglow of bright areas. | 11 |
 | `visual/autonomous_entities` | Autonomous entities | strong | module | Hallucination entities with ChatBot lines; speech level follows intensity. | 10 |
 | `visual/brightness_alteration` | Brightness alteration | light | module | Plan 4 colour pass: brightness up or down. | 4 |
@@ -862,38 +863,39 @@ Overrides to the global start tier: cannabis `visual/geometry`, `visual/internal
 | `visual/colour_tinting` | Colour tinting | light | module | Plan 4 colour pass: full-screen tint. | 3 |
 | `visual/depth_perception_distortions` | Depth perception distortions | light | module | Plan 4 distortion pass: depth-weighted displacement. | 6 |
 | `visual/diffraction` | Diffraction | light | module | Plan 4 bloom: rainbow fringes on bright areas. | 1 |
-| `visual/disconnection` | Visual disconnection | strong | closest | Closest: world dims, HUD fades, geometry structures (K-hole); controls dampened. | 4 |
 | `visual/double_vision` | Double vision | common | module | Plan 4 distortion pass: double vision. | 12 |
-| `visual/drifting` | Visual drifting | light | module | Plan 4 distortion pass: drifting (breathing, flowing, melting, morphing); old waves effects. | 15 |
 | `visual/environmental_cubism` | Environmental cubism | common | module | Plan 4 module: square segmentation that drifts. | 2 |
 | `visual/environmental_orbism` | Environmental orbism | common | module | Plan 4 module: round segmentation that drifts. | 4 |
 | `visual/environmental_patterning` | Environmental patterning | light | module | Plan 4 module: texture-locked patterns. | 2 |
 | `visual/external_hallucination` | External hallucination | common | module | Hallucination entities (HallucinationManager), drawn through entity render state. | 12 |
-| `visual/frame_rate_enhancement` | Frame rate enhancement | light | closest | Closest: acuity sharpening plus slight motion-blur reduction. | 2 |
+| `visual/frame_rate_enhancement` | Frame rate enhancement | light | omitted | Omitted: the game cannot show more frames than it renders, and no gameplay equivalent exists. | 2 |
 | `visual/frame_rate_suppression` | Frame rate suppression | light | module | Plan 4 module: held frames (stutter). | 2 |
 | `visual/geometry` | Geometry | light | module | Plan 4 module: geometry overlay, wiki levels 1 to 8 map to intensity bands. | 14 |
-| `visual/haze` | Visual haze | light | module | Plan 4 module: haze or fog. | 3 |
-| `visual/internal_hallucination` | Internal hallucination | light | closest | Closest: geometry and imagery shown only while the screen is dark (blink, sleep fade, blindness). | 22 |
-| `visual/machinescapes` | Machinescapes | heavy | closest | Closest: geometry style "mechanical" at high intensity. | 7 |
+| `visual/internal_hallucination` | Internal hallucination | light | module | Module: see `docs/effect-library.md`. | 22 |
+| `visual/machinescapes` | Machinescapes | heavy | closest | Closest: intensity is added to `visual/geometry` (library alias). | 7 |
 | `visual/magnification` | Magnification | light | module | FOV narrowing (zoom) through the FOV hook. | 4 |
 | `visual/object_activation` | Object activation | common | module | Client-side fake animations: doors, trapdoors and item frames move without changing the world. | 1 |
-| `visual/object_alteration` | Object alteration | light | closest | Closest: local drifting on the looked-at block. | 1 |
-| `visual/pattern_recognition_enhancement` | Pattern recognition enhancement | light | closest | Closest: low-weight environmental patterning. | 12 |
-| `visual/pattern_recognition_suppression` | Pattern recognition suppression | light | closest | Closest: entity name tags and item names hidden plus acuity suppression. | 4 |
+| `visual/object_alteration` | Object alteration | light | module | Module: see `docs/effect-library.md`. | 1 |
+| `visual/pattern_recognition_enhancement` | Pattern recognition enhancement | light | closest | Closest: intensity is added to `visual/environmental_patterning` (library alias). | 12 |
+| `visual/pattern_recognition_suppression` | Pattern recognition suppression | light | closest | Closest: intensity is added to `cognitive/memory_suppression` (library alias). | 4 |
 | `visual/peripheral_information_misinterpretation` | Peripheral information misinterpretation | common | module | Hallucination entity at the screen edge that vanishes when looked at. | 7 |
 | `visual/perspective_distortions` | Perspective distortions | light | module | FOV oscillation through the FOV hook. | 6 |
-| `visual/perspective_hallucinations` | Perspective hallucinations | strong | closest | Closest: brief forced third-person camera. | 10 |
+| `visual/perspective_hallucinations` | Perspective hallucinations | strong | module | Module: see `docs/effect-library.md`. | 10 |
 | `visual/recursion` | Recursion | strong | module | Plan 4 module: recursion (kaleidoscope_recursion). | 6 |
-| `visual/scenarios_and_plots` | Scenarios and plots | light | omitted | Omitted: needs scripted narrative hallucinations; no fair game form. | 11 |
+| `visual/scenarios_and_plots` | Scenarios and plots | light | closest | Closest: intensity is added to `visual/internal_hallucination` (library alias). | 11 |
 | `visual/scenery_slicing` | Scenery slicing | common | module | Plan 4 module: sliced screen sections that drift and reset. | 10 |
-| `visual/settings_sceneries_and_landscapes` | Settings, sceneries, and landscapes | strong | closest | Closest: geometry at level 6 and higher fills the view. Full scenes omitted (no world replacement). | 10 |
+| `visual/settings_sceneries_and_landscapes` | Settings, sceneries, and landscapes | strong | closest | Closest: intensity is added to `visual/internal_hallucination` (library alias). | 10 |
 | `visual/shadow_people` | Shadow people | common | module | Dark humanoid hallucination entity in the periphery. | 1 |
 | `visual/symmetrical_texture_repetition` | Symmetrical texture repetition | light | module | Plan 4 module: mirrored texture repetition. | 11 |
-| `visual/synaesthesia` | Synaesthesia | light | module | Sounds spawn colour flashes at their source (client particles). | 10 |
 | `visual/tracers` | Tracers | common | module | Plan 4 module: real motion trails on a persistent target. | 12 |
 | `visual/transformations` | Transformations | common | module | EntityIdentitySwapHallucination: mobs look like other mobs. | 12 |
-| `visual/unspeakable_horrors` | Unspeakable horrors | heavy | closest | Closest: hostile hallucination entities plus dark tint at heavy tier. | 1 |
+| `visual/unspeakable_horrors` | Unspeakable horrors | heavy | closest | Closest: intensity is added to `visual/shadow_people` (library alias). | 1 |
 | `visual/vibrating_vision` | Vibrating vision | light | module | Camera micro-shake (viewTremble). | 7 |
+| `visual/visual_acuity_enhancement` | Visual acuity enhancement | light | module | Plan 4 colour pass: sharpen. | 11 |
+| `visual/visual_acuity_suppression` | Visual acuity suppression | light | module | Plan 4 module: blur. | 10 |
+| `visual/visual_disconnection` | Visual disconnection | strong | module | Module: see `docs/effect-library.md`. | 4 |
+| `visual/visual_drifting` | Visual drifting | light | module | Plan 4 distortion pass: drifting (breathing, flowing, melting, morphing); old waves effects. | 15 |
+| `visual/visual_haze` | Visual haze | light | module | Plan 4 module: haze or fog. | 3 |
 
 ## 5. Production chains (item and machine names only)
 
@@ -942,7 +944,7 @@ Arrows mean "becomes". Brackets name the machine. "crafting" is the crafting tab
 
 ## 6. Items
 
-220 items after Plan 3 (198 on R, 11 removed into aliases, 33 new or restored). "Obtain" lists recipe ids (section 9) or the mechanic. "Use" lists the substance use (4.2), recipes that consume it, or the mechanic. Every row has both, except the two exempt lattice crop states.
+221 items after Plan 3 (198 on R, 11 removed into aliases, 34 new or restored). "Obtain" lists recipe ids (section 9) or the mechanic. "Use" lists the substance use (4.2), recipes that consume it, or the mechanic. Every row has both, except the two exempt lattice crop states.
 
 | Id | Name | R id (alias) | Obtain | Use | Status |
 |---|---|---|---|---|---|
@@ -1057,6 +1059,7 @@ Arrows mean "becomes". Brackets name the machine. "crafting" is the crafting tab
 | `juniper_stairs` | Juniper Stairs | - | juniper_stairs | building | existing |
 | `juniper_trapdoor` | Juniper Trapdoor | - | juniper_trapdoor | building | existing |
 | `juniper_wood` | Juniper Wood | - | juniper_wood | building | existing |
+| `kava_root` | Kava Root | - | wild `kava_plant` drop (jungle worldgen patch) | dose: kava light (chew) | new |
 | `ketamine_powder` | Ketamine Powder | - | compound_compressor/ketamine_powder | dose: ketamine common; in ketamine_vial | existing |
 | `ketamine_vial` | Ketamine Vial | - | ketamine_vial | dose: ketamine strong | existing |
 | `kratom_leaves` | Kratom Leaves | - | kratom crop drop | in drying_table/kratom_leaves, kratom_seeds | existing |
@@ -1200,7 +1203,7 @@ Blotters come as perforated sheets, like real blotter art. Judgment call 24 reco
 
 ## 7. Blocks
 
-All 75 R blocks stay, with these changes. Every block has a loot table after Plan 3, except `glitch` (no drops by design), `mash_tub_edge` and `placed_drink` (drop through their parent).
+All 75 R blocks stay (plus 1 new block, `kava_plant`), with these changes. Every block has a loot table after Plan 3, except `glitch` (no drops by design), `mash_tub_edge` and `placed_drink` (drop through their parent).
 
 | Block | Change | Status |
 |---|---|---|
@@ -1210,6 +1213,7 @@ All 75 R blocks stay, with these changes. Every block has a loot table after Pla
 | `ayahuasca` | R `ayahuasca_block`; jungle vine; block item `ayahuasca_block`; parked loot table restored | changed (id) |
 | `red_shrooms, brown_shrooms` | crop blocks (L16), placeable by their item, grow on dirt in low light; parked loot tables restored | restored |
 | `rye_crop` | crop (1.12.2 assets); drops rye, rye_seed, chance of ergorot_infected_wheat | new |
+| `kava_plant` | wild kava plant (jungle); drops `kava_root`; loot table; no crop stages | new |
 | `mushroom_cubensis` | mushroom plant; worldgen in swamp and dark forest; drops itself | new |
 | `drying_table` | absorbs `iron_drying_table` (alias) | changed |
 | `fridge, compound_extractor, compound_compressor` | full block entities with menu, screen and recipe type (section 8) | restored |
@@ -1560,12 +1564,13 @@ L16 trades used `maxUses` 10 and 20 villager XP for every entry. Restored entrie
 | red_shrooms, brown_shrooms patches | random patch | every non-jungle overworld biome, low light (L16) | restored |
 | peyote and san_pedro patches | random patch | desert and beach (L16); R peyote tag kept | restored |
 | mushroom_cubensis patch | rarity 1/24 | swamp, mangrove swamp, dark forest | new |
+| kava_plant patch | random patch | jungle, sparse jungle, bamboo jungle (R24) | new |
 | sulfur_ore, salt_deposit, pyrolusite, phosphorus_ore | as R | overworld | existing (loot fixed) |
 | morning_glory, belladonna, jimsonweed, tomato, agave patches | as R | as R | existing |
 
 Chest loot: the R tables under `orangesunshine:chests/*` are never added to vanilla chests today (bug 15.8). Plan 3 injects them, plus `orangesunshine:chests/pharmacy` (prescriptions) into village temple chests (weight high), dungeons and mineshafts (weight low). How-to books go into the same injected pools.
 
-Each feature keeps its `PSConfig.balancing.worldGeneration` toggle. New toggles: `psychOre`, `ayahuasca`, `shrooms`, `sanPedro`, `mushroomCubensis`.
+Each feature keeps its `PSConfig.balancing.worldGeneration` toggle. New toggles: `psychOre`, `ayahuasca`, `shrooms`, `sanPedro`, `mushroomCubensis`, `kava`.
 
 ## 12. How-to books
 
@@ -1700,7 +1705,7 @@ Blotter sheets (6.1) change no existing id. `blotter`, `lsd_blotter` and `orange
 
 Only questions whose answer changes what gets built.
 
-1. **Meth and PCP inputs.** Both approved chains start with Psych Dust + Sunshine Spirit on the mixing table. Plan 3 adds a third input to tell them apart (glass pane for meth, feather for PCP). Keep this, or change one chain?
-2. **Kava source.** Keep kava with a dealer-only source, or remove kava (alias its fluid to water)?
-3. **Psychedelic overdose.** Should classic psychedelics stay non-lethal at heavy tier (judgment call 23)?
-
+1. **Meth and PCP inputs.** Ruled (R24): glass pane for meth, feather for PCP. Closed.
+2. **Kava source.** Ruled (R24): kava stays, with the dealer trade and a wild kava plant in jungle biomes. Closed.
+3. **Psychedelic overdose.** Ruled (R24): classic psychedelics have no damage overdose, only bad-trip and intensity effects. Closed.
+4. **Seizure depiction.** Pending owner; provisional default: no-flash collapse event (screen shake + dim + brief loss of control), no flashing. Should the game depict a seizure at all, and if so how? Nothing is built until the owner answers.
