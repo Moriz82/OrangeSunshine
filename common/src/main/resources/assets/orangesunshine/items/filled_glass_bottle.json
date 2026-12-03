@@ -1,6 +1,11 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "orangesunshine:item/filled_glass_bottle"
+    "model": "orangesunshine:item/filled_glass_bottle",
+    "tints": [
+      {
+        "type": "orangesunshine:fluid"
+      }
+    ]
   }
 }

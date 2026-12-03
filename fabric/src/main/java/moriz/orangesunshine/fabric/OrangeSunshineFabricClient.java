@@ -43,10 +43,6 @@ public final class OrangeSunshineFabricClient implements ClientModInitializer {
             }
         });
         HudRenderCallback.EVENT.register((guiGraphics, deltaTick) -> DrugDebugHud.render(guiGraphics, net.minecraft.client.Minecraft.getInstance()));
-
-        // TODO: Item tint sources (CompoundItem/MixtureItem colors) are now data-driven
-        // via ItemTintSource in 1.21.11. ColorProviderRegistry.ITEM no longer exists.
-        // Dynamic item color providers need to be ported to JSON tint sources or a custom
-        // ItemTintSource implementation. Deferred for visual layer pass.
+        // Item tints: client/item/PSItemTintSources (common), registered by PSClient.bootstrap().
     }
 }

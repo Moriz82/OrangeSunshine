@@ -8,6 +8,8 @@ import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.block.entity.PSBlockEntities;
 import moriz.orangesunshine.client.render.blocks.*;
 import moriz.orangesunshine.entity.PSEntities;
+import moriz.orangesunshine.platform.ClientHelper;
+import moriz.orangesunshine.platform.Services;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -20,8 +22,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /**
- * The client render registrations, as plain data. Each loader module registers these
- * entries through its own API. Fluid render handlers are built by the loaders from
+ * The client render registrations, as plain data. {@link #register()} hands them to the
+ * loader through {@link Services#client()}. Fluid render handlers are built by the loaders from
  * {@link moriz.orangesunshine.fluid.SimpleFluid#all()}.
  */
 public interface PSRenderers {
@@ -85,6 +87,23 @@ public interface PSRenderers {
                 PSBlocks.POTTED_COFFEA
         ).forEach(block -> layers.put(block, ChunkSectionLayer.CUTOUT));
         return layers;
+    }
+
+    /** Registers every renderer and block render layer through {@link Services#client()}. */
+    static void register() {
+        ClientHelper client = Services.client();
+        entityRenderers().forEach(entry -> register(client, entry));
+        blockEntityRenderers().forEach(entry -> register(client, entry));
+        blockRenderLayers().forEach(client::registerBlockRenderLayer);
+    }
+
+    private static <T extends Entity> void register(ClientHelper client, EntityRendererEntry<T> entry) {
+        client.registerEntityRenderer(entry.type(), entry.provider());
+    }
+
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void register(
+            ClientHelper client, BlockEntityRendererEntry<T, S> entry) {
+        client.registerBlockEntityRenderer(entry.type(), entry.provider());
     }
 
     private static <T extends Entity> EntityRendererEntry<T> entity(EntityType<? extends T> type, EntityRendererProvider<T> provider) {

@@ -40,6 +40,14 @@ public final class Services {
     }
 
     /**
+     * Client-only registrations. Call it only from client code that a client entrypoint reaches:
+     * the implementations load client-only classes, so a dedicated server must never resolve it.
+     */
+    public static ClientHelper client() {
+        return get(ClientHelper.class);
+    }
+
+    /**
      * Replaces the implementation of {@code type}. Only GameTests call this (for example to install
      * {@code moriz.orangesunshine.test.RecordingNetworkHelper}), and they restore the previous
      * implementation when they finish.

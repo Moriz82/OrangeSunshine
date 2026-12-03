@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
+import moriz.orangesunshine.config.JsonConfig;
 import moriz.orangesunshine.entity.drug.DrugType;
 import org.joml.Vector2f;
 import net.minecraft.world.phys.Vec2;
@@ -12,17 +13,16 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.resources.Identifier;
 
 public class PSClientConfig {
-    private static Supplier<PSClientConfig> configSupplier = PSClientConfig::new;
+    /** {@code orangesunshine_client.json} in the loader's config folder, the same on both loaders. */
+    private static final Supplier<JsonConfig.Loader<PSClientConfig>> CONFIG_LOADER =
+            JsonConfig.create("orangesunshine_client.json", PSClientConfig::new);
 
-    /**
-     * Sets the config supplier. Called by each platform's client initializer.
-     */
-    public static void setConfigSupplier(Supplier<PSClientConfig> supplier) {
-        configSupplier = supplier;
+    public static JsonConfig.Loader<PSClientConfig> getConfigLoader() {
+        return CONFIG_LOADER.get();
     }
 
     public static PSClientConfig getConfig() {
-        return configSupplier.get();
+        return getConfigLoader().getData();
     }
 
     public PSClientConfig.Audio audio = new Audio();

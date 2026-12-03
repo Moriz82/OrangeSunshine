@@ -1,6 +1,11 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "orangesunshine:item/defat_ergot"
+    "model": "orangesunshine:item/defat_ergot",
+    "tints": [
+      {
+        "type": "orangesunshine:chemical"
+      }
+    ]
   }
 }

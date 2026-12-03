@@ -6,6 +6,7 @@ import java.util.*;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.entity.drug.Drug;
 import moriz.orangesunshine.entity.drug.DrugType;
+import moriz.orangesunshine.platform.Services;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -25,8 +26,8 @@ import static moriz.orangesunshine.client.render.shader.UniformBinding.UboFieldT
 import static moriz.orangesunshine.client.render.shader.UniformBinding.UboFieldType.VEC4;
 
 /**
- * Loads the post-effect shaders. The list of shaders is plain data. Each loader module
- * registers {@link #POST_EFFECTS} as a client reload listener under {@link #ID}.
+ * Loads the post-effect shaders. The list of shaders is plain data. {@link #register()} adds
+ * {@link #POST_EFFECTS} as a client reload listener under {@link #ID}.
  */
 public class ShaderLoader implements ResourceManagerReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -275,6 +276,11 @@ public class ShaderLoader implements ResourceManagerReloadListener {
     private final Map<Identifier, UniformBinding.Set> activeShaderIds = new LinkedHashMap<>();
 
     private final PostEffectRenderer renderer;
+
+    /** Adds {@link #POST_EFFECTS} as a client reload listener through {@link Services#client()}. */
+    public static void register() {
+        Services.client().registerReloadListener(ID, POST_EFFECTS);
+    }
 
     public ShaderLoader(PostEffectRenderer renderer) {
         this.renderer = renderer;

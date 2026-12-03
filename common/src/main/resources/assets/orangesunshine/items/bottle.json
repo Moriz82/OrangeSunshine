@@ -1,6 +1,15 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "orangesunshine:item/bottle"
+    "model": "orangesunshine:item/bottle",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -1
+      },
+      {
+        "type": "orangesunshine:fluid"
+      }
+    ]
   }
 }

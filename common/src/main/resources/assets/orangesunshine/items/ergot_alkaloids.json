@@ -1,6 +1,11 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "orangesunshine:item/ergot_alkaloids"
+    "model": "orangesunshine:item/ergot_alkaloids",
+    "tints": [
+      {
+        "type": "orangesunshine:chemical"
+      }
+    ]
   }
 }

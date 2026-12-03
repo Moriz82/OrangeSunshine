@@ -1,6 +1,11 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "orangesunshine:item/dissolved_ergopeptines_acid"
+    "model": "orangesunshine:item/dissolved_ergopeptines_acid",
+    "tints": [
+      {
+        "type": "orangesunshine:chemical"
+      }
+    ]
   }
 }

@@ -66,3 +66,10 @@ tasks.register('prodServerSmoke', Exec) {
          '--java', java.get().executablePath.asFile.absolutePath]
     } as CommandLineArgumentProvider)
 }
+
+tasks.register('smokeClient', Exec) {
+    group = 'verification'
+    description = 'Runs :neoforge:runClient until the client logs CLIENT_SMOKE_OK and loads every post shader (dev-tools/run_client_smoke.sh; needs xvfb-run on headless Linux).'
+    workingDir = rootProject.projectDir
+    commandLine 'bash', new File(rootProject.projectDir, 'dev-tools/run_client_smoke.sh').absolutePath, 'neoforge'
+}

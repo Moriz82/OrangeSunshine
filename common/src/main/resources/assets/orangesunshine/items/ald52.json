@@ -1,6 +1,11 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "orangesunshine:item/ald52"
+    "model": "orangesunshine:item/ald52",
+    "tints": [
+      {
+        "type": "orangesunshine:chemical"
+      }
+    ]
   }
 }

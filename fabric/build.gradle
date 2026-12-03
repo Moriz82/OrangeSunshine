@@ -90,9 +90,9 @@ tasks.register('prodServerSmoke', Exec) {
 
 tasks.register('smokeClient', Exec) {
     group = 'verification'
-    description = 'Runs :fabric:runClient with a timeout and checks logs for CLIENT_SMOKE_OK (needs xvfb-run on headless Linux).'
+    description = 'Runs :fabric:runClient until the client logs CLIENT_SMOKE_OK and loads every post shader (dev-tools/run_client_smoke.sh; needs xvfb-run on headless Linux).'
     workingDir = rootProject.projectDir
-    commandLine 'bash', new File(rootProject.projectDir, 'dev-tools/run_client_smoke.sh').absolutePath
+    commandLine 'bash', new File(rootProject.projectDir, 'dev-tools/run_client_smoke.sh').absolutePath, 'fabric'
 }
 
 tasks.register('visualSmokeCompile', Exec) {

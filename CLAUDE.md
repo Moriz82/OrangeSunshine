@@ -25,6 +25,7 @@ JDK 21: /Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home
 - Release jar check: `./gradlew verifyReleaseJar` (part of `check`)
 - Production server smoke: `./gradlew :fabric:prodServerSmoke :neoforge:prodServerSmoke` (official server, downloads cached in `build/prod-smoke/cache/`, logs in `build/prod-smoke/<loader>/smoke.log`)
 - Dev server: `./gradlew :fabric:runServer --args=nogui` (or `:neoforge:runServer`)
+- Client smoke (needs a display, one client at a time): `./gradlew :fabric:smokeClient :neoforge:smokeClient` (log in `build/smoke/client_smoke_<loader>.log`)
 - Smoke test: `bash dev-tools/smoke-test.sh`
 
 ## Registration notes

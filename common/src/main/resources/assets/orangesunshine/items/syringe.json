@@ -1,6 +1,15 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "orangesunshine:item/syringe"
+    "model": "orangesunshine:item/syringe",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      },
+      {
+        "type": "orangesunshine:fluid"
+      }
+    ]
   }
 }

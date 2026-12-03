@@ -183,7 +183,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--log",
-        default=str(ROOT / "build" / "smoke" / "client_smoke.log"),
+        default=str(ROOT / "build" / "smoke" / "client_smoke_fabric.log"),
         help="Path to the client log file (for smoke tier)",
     )
     parser.add_argument(

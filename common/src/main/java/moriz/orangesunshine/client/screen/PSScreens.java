@@ -3,6 +3,8 @@ package moriz.orangesunshine.client.screen;
 import java.util.List;
 
 import moriz.orangesunshine.block.entity.FlaskBlockEntity;
+import moriz.orangesunshine.platform.ClientHelper;
+import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.screen.PSScreenHandlers;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
@@ -12,8 +14,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 
 /**
- * The menu screen registrations, as plain data. Each loader module registers these
- * entries through its own API.
+ * The menu screen registrations, as plain data. {@link #register()} hands them to the
+ * loader through {@link Services#client()}.
  *
  * @author Sollace
  * @since 13 Jan 2023
@@ -40,6 +42,17 @@ public interface PSScreens {
                 entry(PSScreenHandlers.MORTAR_PESTLE, MortarPestleScreen::new),
                 entry(PSScreenHandlers.MIXING_TABLE, MixingTableScreen::new)
         );
+    }
+
+    /** Registers every menu screen through {@link Services#client()}. */
+    static void register() {
+        ClientHelper client = Services.client();
+        entries().forEach(entry -> register(client, entry));
+    }
+
+    private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
+            ClientHelper client, Entry<M, U> entry) {
+        client.registerMenuScreen(entry.type(), entry.constructor());
     }
 
     private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> Entry<M, U> entry(

@@ -23,6 +23,7 @@
       "WoodTypeInvoker"
     ],
     "client": [
+      "client.AccessorItemTintSources",
       "client.AccessorPostChain",
       "client.AccessorPostPass",
       "client.MixinCamera",

@@ -126,9 +126,9 @@ Run these before pushing anything that touches rendering or shaders:
 # 1) Fast — Java only
 ./gradlew :fabric:compileJava
 
-# 2) Client bootstrap + post-shader pipeline (DISPLAY or xvfb-run on Linux)
-./gradlew :fabric:smokeClient
-# same as: bash dev-tools/run_client_smoke.sh
+# 2) Client bootstrap + post-shader pipeline, per loader (DISPLAY or xvfb-run on Linux)
+./gradlew :fabric:smokeClient :neoforge:smokeClient
+# same as: bash dev-tools/run_client_smoke.sh fabric (or neoforge)
 
 # 3) Orchestrator: compile + client smoke + optional server RCON scenarios
 python3 dev-tools/visual_test/run_visual_tests.py --tier smoke   # compile + client
@@ -139,7 +139,7 @@ bash dev-tools/smoke-test.sh
 bash dev-tools/smoke-test.sh --skip-build
 ```
 
-`smokeClient` checks the log for `CLIENT_SMOKE_OK`, **all 6 post shaders** (`Post-effect shader pipeline:`), and fails on known regressions (e.g. `USAGE_COPY_DST` UBO crashes). It does **not** prove pixels are correct—after changes, still open a world and confirm the screen is not black.
+`smokeClient` runs the dev client until it logs `CLIENT_SMOKE_OK` and `Post-effect shader pipeline:`, then stops it. It checks that **all 9 post shaders** loaded, and fails on known regressions (e.g. `USAGE_COPY_DST` UBO crashes). It does **not** prove pixels are correct—after changes, still open a world and confirm the screen is not black.
 
 **Rendering note:** 2D post chains must run in `GameRenderer` **before** the GUI depth clear (same phase as vanilla’s `postEffectId`). Running them from the HUD mixin or at `render` tail caused double processing and black screens.
 

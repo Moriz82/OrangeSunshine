@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.function.Function;
 
 import moriz.orangesunshine.particle.PSParticles;
+import moriz.orangesunshine.platform.ClientHelper;
+import moriz.orangesunshine.platform.Services;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -13,8 +15,8 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.util.RandomSource;
 
 /**
- * The particle provider registrations, as plain data. Each loader module registers these
- * entries through its own API.
+ * The particle provider registrations, as plain data. {@link #register()} hands them to the
+ * loader through {@link Services#client()}.
  *
  * @author Sollace
  * @since 1 Jan 2023
@@ -27,6 +29,16 @@ public interface PSParticleFactories {
                 entry(PSParticles.EXHALED_SMOKE, ExhaledSmokeParticle::new),
                 entry(PSParticles.BUBBLE, BubbleParticle::new)
         );
+    }
+
+    /** Registers every particle provider through {@link Services#client()}. */
+    static void register() {
+        ClientHelper client = Services.client();
+        entries().forEach(entry -> register(client, entry));
+    }
+
+    private static <T extends ParticleOptions> void register(ClientHelper client, Entry<T> entry) {
+        client.registerParticleProvider(entry.type(), entry.factory());
     }
 
     private static <T extends ParticleOptions> Entry<T> entry(ParticleType<T> type, ParticleSupplier<T> supplier) {
