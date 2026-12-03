@@ -297,3 +297,4 @@ the remaining Psychedelicraft-only items.
 ## Owner decision 2026-12-03
 
 Owner: "go back to the old single tab design and then its perfect". Single tabs `blotter`, `lsd_blotter`, `orangesunshine_blotter`, `nbome_blotter` restored to the batch 1 diamond sprites (commit 73a990e2); `lsa_blotter` restored to its original texture (unchanged in batch 1). Everything else in batches 1, 1b and 1c is approved as is.
+Owner 2026-12-03: `rolling_paper` restored to its batch 1b version (commit e75e09a0).
