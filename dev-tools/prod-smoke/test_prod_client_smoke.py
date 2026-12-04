@@ -1,5 +1,8 @@
+import hashlib
+import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -86,6 +89,227 @@ class ClientLogTest(unittest.TestCase):
                 self.assertEqual(check(FABRIC + line), 1)
                 # The dev smoke keeps its earlier rules.
                 self.assertEqual(check(FABRIC + line, dev=True), 0)
+
+
+# A vanilla version JSON and a loader profile that inherits from it, cut down to the cases the
+# launcher must handle: OS and architecture rules, feature rules, a library that both declare.
+VANILLA = {
+    "id": "1.21.11",
+    "type": "release",
+    "mainClass": "net.minecraft.client.main.Main",
+    "assetIndex": {"id": "29", "sha1": "c" * 40, "url": "https://piston-meta.mojang.com/v1/packages/x/29.json"},
+    "arguments": {
+        "game": [
+            "--username", "${auth_player_name}",
+            {"rules": [{"action": "allow", "features": {"is_demo_user": True}}], "value": "--demo"},
+            {"rules": [{"action": "allow", "features": {"is_quick_play_singleplayer": True}}],
+             "value": ["--quickPlaySingleplayer", "${quickPlaySingleplayer}"]},
+        ],
+        "jvm": [
+            {"rules": [{"action": "allow", "os": {"name": "osx"}}], "value": ["-XstartOnFirstThread"]},
+            {"rules": [{"action": "allow", "os": {"arch": "x86"}}], "value": ["-Xss1M"]},
+            "-Djava.library.path=${natives_directory}",
+            "-cp", "${classpath}",
+        ],
+    },
+    "libraries": [
+        {"name": "org.lwjgl:lwjgl:3.3.3", "downloads": {"artifact": {
+            "path": "org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar", "sha1": "1" * 40, "size": 1,
+            "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar"}}},
+        {"name": "org.lwjgl:lwjgl:3.3.3:natives-macos-arm64", "downloads": {"artifact": {
+            "path": "org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar", "sha1": "2" * 40, "size": 1,
+            "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar"}},
+         "rules": [{"action": "allow", "os": {"name": "osx"}}]},
+        {"name": "org.lwjgl:lwjgl:3.3.3:natives-linux", "downloads": {"artifact": {
+            "path": "org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar", "sha1": "3" * 40, "size": 1,
+            "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar"}},
+         "rules": [{"action": "allow", "os": {"name": "linux"}}]},
+        {"name": "org.ow2.asm:asm:9.6", "downloads": {"artifact": {
+            "path": "org/ow2/asm/asm/9.6/asm-9.6.jar", "sha1": "4" * 40, "size": 1,
+            "url": "https://libraries.minecraft.net/org/ow2/asm/asm/9.6/asm-9.6.jar"}}},
+    ],
+}
+
+# The Fabric meta profile layout: maven coordinates with a repository URL, a hash only for some.
+FABRIC_PROFILE = {
+    "id": "fabric-loader-0.20.1-1.21.11",
+    "inheritsFrom": "1.21.11",
+    "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+    "arguments": {"game": [], "jvm": ["-DFabricMcEmu= net.minecraft.client.main.Main "]},
+    "libraries": [
+        {"name": "org.ow2.asm:asm:9.10.1", "url": "https://maven.fabricmc.net/", "sha1": "5" * 40},
+        {"name": "net.fabricmc:intermediary:1.21.11", "url": "https://maven.fabricmc.net/"},
+    ],
+}
+
+QUICK_PLAY = {"is_quick_play_singleplayer": True}
+
+
+def variables(**extra):
+    values = {"auth_player_name": "Smoke", "quickPlaySingleplayer": "os_smoke", "natives_directory": "/game/natives",
+              "classpath": "a.jar" + os.pathsep + "b.jar"}
+    values.update(extra)
+    return values
+
+
+class RulesTest(unittest.TestCase):
+    def test_no_rules_allow(self):
+        self.assertTrue(client.rules_allow(None, "osx", "arm64", {}))
+        self.assertTrue(client.rules_allow([], "linux", "x86_64", {}))
+
+    def test_os_name(self):
+        rules = [{"action": "allow", "os": {"name": "osx"}}]
+        self.assertTrue(client.rules_allow(rules, "osx", "arm64", {}))
+        self.assertFalse(client.rules_allow(rules, "linux", "x86_64", {}))
+
+    def test_last_matching_rule_wins(self):
+        rules = [{"action": "allow"}, {"action": "disallow", "os": {"name": "osx"}}]
+        self.assertFalse(client.rules_allow(rules, "osx", "arm64", {}))
+        self.assertTrue(client.rules_allow(rules, "windows", "x86_64", {}))
+
+    def test_arch(self):
+        rules = [{"action": "allow", "os": {"arch": "x86"}}]
+        self.assertFalse(client.rules_allow(rules, "osx", "arm64", {}))
+        self.assertTrue(client.rules_allow(rules, "windows", "x86", {}))
+
+    def test_features(self):
+        rules = [{"action": "allow", "features": {"is_quick_play_singleplayer": True}}]
+        self.assertTrue(client.rules_allow(rules, "osx", "arm64", QUICK_PLAY))
+        self.assertFalse(client.rules_allow(rules, "osx", "arm64", {}))
+
+
+class ProfileTest(unittest.TestCase):
+    def test_maven_path(self):
+        self.assertEqual(client.maven_path("net.fabricmc:intermediary:1.21.11"),
+                         "net/fabricmc/intermediary/1.21.11/intermediary-1.21.11.jar")
+        self.assertEqual(client.maven_path("net.neoforged:mergetool:2.0.0:api"),
+                         "net/neoforged/mergetool/2.0.0/mergetool-2.0.0-api.jar")
+        self.assertEqual(client.maven_path("a.b:c:1@zip"), "a/b/c/1/c-1.zip")
+
+    def test_merge_puts_the_loader_first_and_drops_duplicates(self):
+        merged = client.merge_profiles(FABRIC_PROFILE, VANILLA)
+        self.assertEqual([lib["name"] for lib in merged["libraries"]], [
+            "org.ow2.asm:asm:9.10.1", "net.fabricmc:intermediary:1.21.11", "org.lwjgl:lwjgl:3.3.3",
+            "org.lwjgl:lwjgl:3.3.3:natives-macos-arm64", "org.lwjgl:lwjgl:3.3.3:natives-linux"])
+        self.assertEqual(merged["mainClass"], FABRIC_PROFILE["mainClass"])
+        self.assertEqual(merged["id"], FABRIC_PROFILE["id"])
+        self.assertEqual(merged["jar"], "1.21.11")
+        self.assertEqual(merged["assetIndex"]["id"], "29")
+        self.assertEqual(merged["arguments"]["jvm"][-1], "-DFabricMcEmu= net.minecraft.client.main.Main ")
+        self.assertEqual(merged["arguments"]["game"], VANILLA["arguments"]["game"])
+
+    def test_library_downloads_follow_the_rules(self):
+        merged = client.merge_profiles(FABRIC_PROFILE, VANILLA)
+        downloads = client.library_downloads(merged, "osx", "arm64")
+        self.assertEqual(downloads, [
+            ("org/ow2/asm/asm/9.10.1/asm-9.10.1.jar", "https://maven.fabricmc.net/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar", "5" * 40),
+            ("net/fabricmc/intermediary/1.21.11/intermediary-1.21.11.jar",
+             "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.11/intermediary-1.21.11.jar", None),
+            ("org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar", "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar", "1" * 40),
+            ("org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar",
+             "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar", "2" * 40),
+        ])
+
+    def test_launch_command(self):
+        merged = client.merge_profiles(FABRIC_PROFILE, VANILLA)
+        command = client.launch_command(merged, "/jdk/bin/java", ["-Xmx4G"], variables(), "osx", "arm64", QUICK_PLAY)
+        main = command.index(FABRIC_PROFILE["mainClass"])
+        self.assertEqual(command[:2], ["/jdk/bin/java", "-Xmx4G"])
+        jvm, game = command[2:main], command[main + 1:]
+        self.assertIn("-XstartOnFirstThread", jvm)
+        self.assertNotIn("-Xss1M", jvm)
+        self.assertEqual(jvm[jvm.index("-cp") + 1], "a.jar" + os.pathsep + "b.jar")
+        self.assertIn("-Djava.library.path=/game/natives", jvm)
+        self.assertEqual(game, ["--username", "Smoke", "--quickPlaySingleplayer", "os_smoke"])
+
+    def test_launch_command_without_the_feature_or_on_linux(self):
+        merged = client.merge_profiles(FABRIC_PROFILE, VANILLA)
+        command = client.launch_command(merged, "java", [], variables(), "linux", "x86_64", {})
+        self.assertNotIn("-XstartOnFirstThread", command)
+        self.assertNotIn("--quickPlaySingleplayer", command)
+
+    def test_unknown_placeholder_fails(self):
+        merged = client.merge_profiles(FABRIC_PROFILE, VANILLA)
+        values = variables()
+        del values["natives_directory"]
+        with self.assertRaises(client.server_smoke.SetupError):
+            client.launch_command(merged, "java", [], values, "osx", "arm64", QUICK_PLAY)
+
+    def test_offline_uuid_matches_java(self):
+        # java.util.UUID.nameUUIDFromBytes("OfflinePlayer:Smoke".getBytes(UTF_8)), as the vanilla server computes it.
+        self.assertEqual(client.offline_uuid("Smoke"), "29ce51dd-0c61-3f2f-b62b-b6f22b2ff44b")
+
+    def test_options_keep_the_client_quiet_and_running(self):
+        with tempfile.TemporaryDirectory() as d:
+            client.write_options(Path(d))
+            options = (Path(d) / "options.txt").read_text(encoding="utf-8").splitlines()
+        for option in ("onboardAccessibility:false", "pauseOnLostFocus:false", "soundCategory_master:0.0"):
+            self.assertIn(option, options)
+
+
+class AssetsTest(unittest.TestCase):
+    def test_link_assets_verifies_each_source_object(self):
+        good, bad = b"good object", b"bad object"
+        good_hash, bad_hash = hashlib.sha1(good).hexdigest(), hashlib.sha1(bad).hexdigest()
+        index = {"objects": {"minecraft/sounds/a.ogg": {"hash": good_hash, "size": len(good)},
+                             "minecraft/lang/b.json": {"hash": bad_hash, "size": len(bad)}}}
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d) / "source"
+            for digest, content in ((good_hash, good), (bad_hash, b"corrupted!")):
+                path = source / "objects" / digest[:2] / digest
+                path.parent.mkdir(parents=True)
+                path.write_bytes(content)
+            objects = Path(d) / "assets" / "objects"
+            missing = client.link_assets(index, objects, [Path(d) / "no-such-store", source])
+            self.assertEqual(missing, [(bad_hash, len(bad))])
+            linked = objects / good_hash[:2] / good_hash
+            self.assertEqual(linked.read_bytes(), good)
+            self.assertFalse((objects / bad_hash[:2] / bad_hash).exists())
+            # A second run keeps the object it has.
+            self.assertEqual(client.link_assets(index, objects, []), [(bad_hash, len(bad))])
+
+
+FAKE_CLIENT = Path(__file__).resolve().parent / "fake_client.py"
+
+
+class RunClientTest(unittest.TestCase):
+    """run_client against fake_client.py: markers, world join, settle time, then SIGTERM."""
+
+    def run_fake(self, *options, timeout=20):
+        with tempfile.TemporaryDirectory() as d:
+            game_dir = Path(d)
+            command = [sys.executable, "-I", str(FAKE_CLIENT), *options]
+            started = time.monotonic()
+            code = client.run_client(command, game_dir, timeout=timeout, settle=0.5, stop_timeout=5)
+            return code, (game_dir / "smoke.log").read_text(encoding="utf-8"), time.monotonic() - started
+
+    def test_complete_client_passes_and_is_stopped(self):
+        code, client_log, _ = self.run_fake()
+        self.assertEqual(code, 0)
+        self.assertIn("joined the game", client_log)
+        self.assertIn("fake client got SIGTERM", client_log)
+
+    def test_fail_marker_fails_at_once(self):
+        code, _, seconds = self.run_fake("--fail-marker")
+        self.assertEqual(code, 1)
+        self.assertLess(seconds, 15)
+
+    def test_production_line_rules_apply(self):
+        code, _, _ = self.run_fake("--stderr-exception")
+        self.assertEqual(code, 1)
+
+    def test_exit_before_the_world_join_fails(self):
+        code, _, _ = self.run_fake("--exit-early")
+        self.assertEqual(code, 1)
+
+    def test_missing_world_join_times_out(self):
+        code, _, _ = self.run_fake("--no-join", timeout=3)
+        self.assertEqual(code, 1)
+
+    def test_error_while_stopping_fails(self):
+        code, client_log, _ = self.run_fake("--error-on-stop")
+        self.assertEqual(code, 1)
+        self.assertIn("fake client got SIGTERM", client_log)
 
 
 if __name__ == "__main__":

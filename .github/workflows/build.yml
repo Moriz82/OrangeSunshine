@@ -41,6 +41,10 @@ jobs:
         timeout-minutes: 15
         run: ./gradlew :fabric:prodServerSmoke :neoforge:prodServerSmoke --no-daemon
 
+      # The production client smoke (:fabric:prodClientSmoke, :neoforge:prodClientSmoke) and the
+      # dev client smoke (smokeClient) open a game window. This runner has no display, so they
+      # are not run here. Run them locally before a release.
+
       - name: Upload release jars
         if: success()
         uses: actions/upload-artifact@v4

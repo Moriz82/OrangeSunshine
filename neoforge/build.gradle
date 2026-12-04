@@ -140,6 +140,27 @@ tasks.register('prodServerSmoke', Exec) {
     } as CommandLineArgumentProvider)
 }
 
+tasks.register('prodClientSmoke', Exec) {
+    group = 'verification'
+    description = 'Runs the production NeoForge client (the NeoForge installer client profile) with the release jar, joins a singleplayer world from the production server smoke and checks the client markers (dev-tools/prod-smoke/prod_client_smoke.py; opens a window, not run in CI).'
+    def releaseJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    def java = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(java_version as int) }
+    // Asset objects that Loom and the NeoForm runtime already downloaded. The smoke checks the
+    // SHA-1 of each object before it links it.
+    def assetSources = ['caches/fabric-loom/assets', 'caches/neoformruntime/assets'].collect { new File(gradle.gradleUserHomeDir, it) }
+    inputs.file(releaseJar)
+    workingDir = rootProject.projectDir
+    executable = 'python3'
+    argumentProviders.add({
+        ['-I', rootProject.file('dev-tools/prod-smoke/prod_client_smoke.py').absolutePath,
+         '--loader', 'neoforge', '--mc', minecraft_version,
+         '--jar', releaseJar.get().asFile.absolutePath,
+         '--loader-version', neoforge_version,
+         '--java', java.get().executablePath.asFile.absolutePath] +
+            assetSources.findAll { it.directory }.collectMany { ['--asset-source', it.absolutePath] }
+    } as CommandLineArgumentProvider)
+}
+
 tasks.register('smokeClient', Exec) {
     group = 'verification'
     description = 'Runs :neoforge:runClient until the client logs CLIENT_SMOKE_OK, loads every post shader and finds a renderer for every mod entity type (dev-tools/run_client_smoke.sh; needs xvfb-run on headless Linux).'

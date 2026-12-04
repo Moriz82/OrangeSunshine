@@ -63,6 +63,20 @@ Production server smoke test for a release jar. It installs a real dedicated ser
 python3 -I dev-tools/prod-smoke/prod_server_smoke.py --loader fabric --mc 1.21.11 --jar fabric/build/libs/orangesunshine-fabric-1.21.11-1.0.0-alpha.1.jar
 ```
 
+## prod-smoke/prod_client_smoke.py
+
+Production client smoke test for a release jar. It first runs the production server smoke with the same jar, and the server's world (with the villagers of the villager window) becomes the singleplayer world `os_smoke`. It then builds a vanilla launcher layout in `build/prod-smoke/cache/launcher/`: the client jar, libraries and assets from Mojang (SHA-1 checked), plus the loader. Fabric uses the Fabric Loader client profile from meta.fabricmc.net and Fabric API from Modrinth in the mods folder. NeoForge uses the installer's client profile (`--install-client`). Asset objects are hard-linked from `--asset-source` stores (the Gradle tasks pass the Loom and NeoForm runtime asset caches) after a SHA-1 check of each object. Missing objects are downloaded.
+
+The client starts in `build/prod-smoke/client-<loader>/` as an offline player with `--quickPlaySingleplayer os_smoke` and `--offlineDeveloperMode`. The smoke waits for `RENDERERS_OK`, `PARTICLES_OK`, `SHADERS_OK`, `CLIENT_SMOKE_OK`, `ENTITY_RENDERER_CHECK_OK`, the shader line with every registered post shader loaded and `joined the game`, keeps the client running for `--settle` seconds (default 20) and stops it with SIGTERM. Every line, also during the stop, goes through the client rules and the server smoke rules. The client opens a window, so the smoke needs a display and is not run in CI. The log is `build/prod-smoke/client-<loader>/smoke.log`. The unit tests (`test_prod_client_smoke.py`, with the stand-in client `fake_client.py`) run with the prod_server_smoke command above.
+
+```bash
+# Through Gradle (builds the release jar and passes the pinned versions and asset stores)
+./gradlew :fabric:prodClientSmoke :neoforge:prodClientSmoke
+
+# Apply the client rules to a saved log (--dev: the rules of dev-tools/run_client_smoke.sh)
+python3 -I dev-tools/prod-smoke/prod_client_smoke.py --check-log build/prod-smoke/client-fabric/smoke.log
+```
+
 ## rcon.py
 
 Minimal RCON client (Python stdlib, no dependencies).

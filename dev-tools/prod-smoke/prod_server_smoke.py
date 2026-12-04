@@ -105,6 +105,12 @@ def failure_marker(line):
     return next((name for name, pattern in FAILURE_PATTERNS if pattern.search(line)), None)
 
 
+def failure_description(line):
+    """Returns "<rule>: <line>" when line is a failure line, or None."""
+    marker = failure_marker(line)
+    return None if marker is None else f"{marker}: {line.strip()}"
+
+
 def check_log(log_path):
     """Applies the smoke rules to a saved log: 0 when it has "Done (" and no failure line, else 1.
 
@@ -151,12 +157,14 @@ def file_digest(path, algorithm):
     return digest.hexdigest()
 
 
-def download(url, dest, algorithm=None, expected=None):
+def download(url, dest, algorithm=None, expected=None, quiet=False):
     """Downloads url to dest unless a cached copy with the expected hash exists."""
     if dest.is_file() and (expected is None or file_digest(dest, algorithm) == expected):
-        log(f"cached {dest.name}")
+        if not quiet:
+            log(f"cached {dest.name}")
         return dest
-    log(f"downloading {url}")
+    if not quiet:
+        log(f"downloading {url}")
     dest.parent.mkdir(parents=True, exist_ok=True)
     partial = dest.with_name(dest.name + ".part")
     partial.write_bytes(http_get(url))
@@ -210,30 +218,39 @@ def write_server_files(server_dir, port):
     )
 
 
-def prepare_fabric(args, server_dir, cache):
-    mc = args.mc
-    loader_version = args.loader_version or next(
+def fabric_loader_version(mc, version=None):
+    """The given Fabric Loader version, or the newest stable one for Minecraft mc."""
+    return version or next(
         entry["loader"]["version"] for entry in http_json(f"{FABRIC_META}/versions/loader/{mc}")
         if entry["loader"]["stable"])
+
+
+def fabric_api(mc, version, cache):
+    """Downloads Fabric API from Modrinth (SHA-512 checked): the given version, or the newest for mc."""
+    query = urllib.parse.urlencode({"loaders": json.dumps(["fabric"]), "game_versions": json.dumps([mc])})
+    versions = http_json(f"{MODRINTH_API}/project/fabric-api/version?{query}")
+    if version:
+        versions = [v for v in versions if v["version_number"] == version]
+    if not versions:
+        raise SetupError(f"Modrinth has no Fabric API {version or ''} for Minecraft {mc}")
+    api_file = next(f for f in versions[0]["files"] if f["primary"])
+    if urllib.parse.urlparse(api_file["url"]).hostname != MODRINTH_CDN_HOST:
+        raise SetupError(f"unexpected Fabric API download host: {api_file['url']}")
+    log(f"Fabric API {versions[0]['version_number']}")
+    return download(api_file["url"], cache / api_file["filename"], "sha512", api_file["hashes"]["sha512"])
+
+
+def prepare_fabric(args, server_dir, cache):
+    mc = args.mc
+    loader_version = fabric_loader_version(mc, args.loader_version)
     installer_version = args.installer_version or next(
         entry["version"] for entry in http_json(f"{FABRIC_META}/versions/installer") if entry["stable"])
     launcher = download(
         f"{FABRIC_META}/versions/loader/{mc}/{loader_version}/{installer_version}/server/jar",
         cache / f"fabric-server-mc.{mc}-loader.{loader_version}-launcher.{installer_version}.jar")
-
-    query = urllib.parse.urlencode({"loaders": json.dumps(["fabric"]), "game_versions": json.dumps([mc])})
-    versions = http_json(f"{MODRINTH_API}/project/fabric-api/version?{query}")
-    if args.fabric_api_version:
-        versions = [v for v in versions if v["version_number"] == args.fabric_api_version]
-    if not versions:
-        raise SetupError(f"Modrinth has no Fabric API {args.fabric_api_version or ''} for Minecraft {mc}")
-    api_file = next(f for f in versions[0]["files"] if f["primary"])
-    if urllib.parse.urlparse(api_file["url"]).hostname != MODRINTH_CDN_HOST:
-        raise SetupError(f"unexpected Fabric API download host: {api_file['url']}")
-    fabric_api = download(api_file["url"], cache / api_file["filename"], "sha512", api_file["hashes"]["sha512"])
-
-    log(f"Fabric loader {loader_version}, installer {installer_version}, Fabric API {versions[0]['version_number']}")
-    shutil.copy2(fabric_api, server_dir / "mods" / fabric_api.name)
+    api = fabric_api(mc, args.fabric_api_version, cache)
+    log(f"Fabric loader {loader_version}, installer {installer_version}")
+    shutil.copy2(api, server_dir / "mods" / api.name)
     return [str(launcher)]
 
 
@@ -250,11 +267,16 @@ def latest_neoforge(mc):
     return versions[-1]
 
 
-def prepare_neoforge(args, server_dir, cache, java):
-    version = args.loader_version or latest_neoforge(args.mc)
+def neoforge_installer(mc, version, cache):
+    """Downloads the NeoForge installer (SHA-256 checked). Returns the version and the installer path."""
+    version = version or latest_neoforge(mc)
     base = f"{NEOFORGE_MAVEN}/{version}/neoforge-{version}-installer.jar"
     sha256 = http_get(base + ".sha256").decode("ascii").split()[0].lower()
-    installer = download(base, cache / f"neoforge-{version}-installer.jar", "sha256", sha256)
+    return version, download(base, cache / f"neoforge-{version}-installer.jar", "sha256", sha256)
+
+
+def prepare_neoforge(args, server_dir, cache, java):
+    version, installer = neoforge_installer(args.mc, args.loader_version, cache)
 
     args_file = Path("libraries/net/neoforged/neoforge") / version / ("win_args.txt" if os.name == "nt" else "unix_args.txt")
     if not (server_dir / args_file).is_file():
@@ -350,9 +372,11 @@ class ServerSession:
 
     TIMEOUT = object()
 
-    def __init__(self, process, server_log):
+    def __init__(self, process, server_log, check=failure_description):
         self.process = process
         self.server_log = server_log
+        # check(line) returns a failure description or None.
+        self.check = check
         self.lines = queue.Queue()
         threading.Thread(target=self._read_output, daemon=True).start()
 
@@ -382,10 +406,10 @@ class ServerSession:
             if line is None:
                 return None
             self.echo(line)
-            marker = failure_marker(line)
-            if marker is not None:
+            failure = self.check(line)
+            if failure is not None:
                 self._echo_context(5)
-                raise SmokeFailure(f"{marker}: {line.strip()}")
+                raise SmokeFailure(failure)
             return line
 
     def _echo_context(self, seconds):
@@ -411,7 +435,7 @@ class ServerSession:
             if match:
                 return match
 
-    def pump(self, seconds, deadline):
+    def pump(self, seconds, deadline, what="the villager window"):
         """Reads and checks lines for the given time."""
         until = min(time.monotonic() + seconds, deadline)
         while True:
@@ -419,7 +443,7 @@ class ServerSession:
             if line is self.TIMEOUT:
                 return
             if line is None:
-                raise SmokeFailure(f"server exited with code {self.process.wait()} during the villager window")
+                raise SmokeFailure(f"process exited with code {self.process.wait()} during {what}")
 
     def send(self, command):
         self.echo(f"[prod-smoke] > {command}\n")
@@ -498,7 +522,7 @@ def default_java():
     return "java"
 
 
-def main():
+def build_parser():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--loader", choices=["fabric", "neoforge"])
     parser.add_argument("--mc", help="Minecraft version, for example 1.21.11")
@@ -512,16 +536,29 @@ def main():
     parser.add_argument("--timeout", type=int, default=300, help="seconds to wait for 'Done (' (default 300)")
     parser.add_argument("--xmx", default="2G", help="server heap size (default 2G)")
     parser.add_argument("--work-dir", type=Path, default=ROOT / "build" / "prod-smoke")
+    return parser
+
+
+def exit_on_signals():
+    for name in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), exit_on_signal)
+
+
+def main():
+    parser = build_parser()
     args = parser.parse_args()
     if args.check_log is not None:
         return check_log(args.check_log)
     missing = [name for name in ("loader", "mc", "jar") if getattr(args, name) is None]
     if missing:
         parser.error("the following arguments are required: " + ", ".join("--" + name for name in missing))
-    for name in ("SIGTERM", "SIGHUP"):
-        if hasattr(signal, name):
-            signal.signal(getattr(signal, name), exit_on_signal)
+    exit_on_signals()
+    return smoke(args)
 
+
+def smoke(args):
+    """Installs the server for args.loader in args.work_dir/<loader> and runs the smoke. Returns the exit code."""
     jar = args.jar.resolve()
     if not jar.is_file():
         log(f"release jar not found: {jar}")
