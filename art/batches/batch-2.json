@@ -17,7 +17,7 @@
   "family": "cannabis",
   "stage": 0,
   "model": "weed_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "cannabis",
@@ -37,7 +37,7 @@
   "family": "cannabis",
   "stage": 1,
   "model": "weed_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "cannabis",
@@ -57,7 +57,7 @@
   "family": "cannabis",
   "stage": 2,
   "model": "weed_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "cannabis",
@@ -77,7 +77,7 @@
   "family": "cannabis",
   "stage": 3,
   "model": "weed_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coca",
@@ -96,7 +96,7 @@
   "family": "coca",
   "stage": 0,
   "model": "coca_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coca",
@@ -115,7 +115,7 @@
   "family": "coca",
   "stage": 1,
   "model": "coca_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coca",
@@ -134,7 +134,7 @@
   "family": "coca",
   "stage": 2,
   "model": "coca_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coca",
@@ -153,7 +153,7 @@
   "family": "coca",
   "stage": 3,
   "model": "coca_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "tobacco",
@@ -172,7 +172,7 @@
   "family": "tobacco",
   "stage": 0,
   "model": "tobacco_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "tobacco",
@@ -191,7 +191,7 @@
   "family": "tobacco",
   "stage": 1,
   "model": "tobacco_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "tobacco",
@@ -210,7 +210,7 @@
   "family": "tobacco",
   "stage": 2,
   "model": "tobacco_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "tobacco",
@@ -229,7 +229,7 @@
   "family": "tobacco",
   "stage": 3,
   "model": "tobacco_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "tobacco",
@@ -248,7 +248,7 @@
   "family": "tobacco_top",
   "stage": 0,
   "model": "tobacco_top_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "tobacco",
@@ -267,7 +267,7 @@
   "family": "tobacco_top",
   "stage": 1,
   "model": "tobacco_top_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "tobacco",
@@ -286,7 +286,7 @@
   "family": "tobacco_top",
   "stage": 2,
   "model": "tobacco_top_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "tobacco",
@@ -305,7 +305,7 @@
   "family": "tobacco_top",
   "stage": 3,
   "model": "tobacco_top_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coffea",
@@ -324,7 +324,7 @@
   "family": "coffea",
   "stage": 0,
   "model": "coffea_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coffea",
@@ -343,7 +343,7 @@
   "family": "coffea",
   "stage": 1,
   "model": "coffea_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coffea",
@@ -362,7 +362,7 @@
   "family": "coffea",
   "stage": 2,
   "model": "coffea_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coffea",
@@ -381,7 +381,7 @@
   "family": "coffea",
   "stage": 3,
   "model": "coffea_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coffea",
@@ -400,7 +400,7 @@
   "family": "coffea",
   "stage": 4,
   "model": "coffea_stage4",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coffea",
@@ -419,7 +419,7 @@
   "family": "coffea",
   "stage": 5,
   "model": "coffea_stage5",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coffea",
@@ -438,7 +438,7 @@
   "family": "coffea",
   "stage": 6,
   "model": "coffea_stage6",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coffea",
@@ -457,7 +457,7 @@
   "family": "coffea",
   "stage": 7,
   "model": "coffea_stage7",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coffea",
@@ -476,7 +476,7 @@
   "family": "coffea_top",
   "stage": 0,
   "model": "coffea_top_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coffea",
@@ -495,7 +495,7 @@
   "family": "coffea_top",
   "stage": 1,
   "model": "coffea_top_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coffea",
@@ -514,7 +514,7 @@
   "family": "coffea_top",
   "stage": 2,
   "model": "coffea_top_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "coffea",
@@ -533,7 +533,7 @@
   "family": "coffea_top",
   "stage": 3,
   "model": "coffea_top_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "hop",
@@ -552,7 +552,7 @@
   "family": "hop",
   "stage": 0,
   "model": "hop_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "hop",
@@ -571,7 +571,7 @@
   "family": "hop",
   "stage": 1,
   "model": "hop_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "hop",
@@ -590,7 +590,7 @@
   "family": "hop",
   "stage": 2,
   "model": "hop_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "hop",
@@ -609,7 +609,7 @@
   "family": "hop",
   "stage": 3,
   "model": "hop_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "jimsonweed",
@@ -628,7 +628,7 @@
   "family": "jimsonweed",
   "stage": 0,
   "model": "jimsonweed_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "jimsonweed",
@@ -647,7 +647,7 @@
   "family": "jimsonweed",
   "stage": 1,
   "model": "jimsonweed_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "jimsonweed",
@@ -666,7 +666,7 @@
   "family": "jimsonweed",
   "stage": 2,
   "model": "jimsonweed_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "jimsonweed",
@@ -685,7 +685,7 @@
   "family": "jimsonweed",
   "stage": 3,
   "model": "jimsonweed_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "jimsonweed",
@@ -704,7 +704,7 @@
   "family": "jimsonweed",
   "stage": 4,
   "model": "jimsonweed_stage4",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "jimsonweed",
@@ -723,7 +723,7 @@
   "family": "jimsonweed",
   "stage": 5,
   "model": "jimsonweed_stage5",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "jimsonweed",
@@ -742,7 +742,7 @@
   "family": "jimsonweed",
   "stage": 6,
   "model": "jimsonweed_stage6",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "jimsonweed",
@@ -761,7 +761,7 @@
   "family": "jimsonweed",
   "stage": 7,
   "model": "jimsonweed_stage7",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "belladonna",
@@ -780,7 +780,7 @@
   "family": "belladonna",
   "stage": 7,
   "model": "belladonna_stage7",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "tomatoes",
@@ -799,7 +799,7 @@
   "family": "tomatoes",
   "stage": 5,
   "model": "tomatoes_stage5",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "tomatoes",
@@ -818,7 +818,7 @@
   "family": "tomatoes",
   "stage": 6,
   "model": "tomatoes_stage6",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "tomatoes",
@@ -837,7 +837,7 @@
   "family": "tomatoes",
   "stage": 7,
   "model": "tomatoes_stage7",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "kratom",
@@ -856,7 +856,7 @@
   "family": "kratom",
   "stage": 0,
   "model": "kratom_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "kratom",
@@ -875,7 +875,7 @@
   "family": "kratom",
   "stage": 1,
   "model": "kratom_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "kratom",
@@ -894,7 +894,7 @@
   "family": "kratom",
   "stage": 2,
   "model": "kratom_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "kratom",
@@ -913,7 +913,7 @@
   "family": "kratom",
   "stage": 3,
   "model": "kratom_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "salvia",
@@ -932,7 +932,7 @@
   "family": "salvia",
   "stage": 0,
   "model": "salvia_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "salvia",
@@ -951,7 +951,7 @@
   "family": "salvia",
   "stage": 1,
   "model": "salvia_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "salvia",
@@ -970,7 +970,7 @@
   "family": "salvia",
   "stage": 2,
   "model": "salvia_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "salvia",
@@ -989,7 +989,7 @@
   "family": "salvia",
   "stage": 3,
   "model": "salvia_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "peyote",
@@ -1008,7 +1008,7 @@
   "family": "peyote",
   "stage": 0,
   "model": "peyote_plant_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "peyote",
@@ -1027,7 +1027,7 @@
   "family": "peyote",
   "stage": 1,
   "model": "peyote_plant_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "peyote",
@@ -1046,7 +1046,7 @@
   "family": "peyote",
   "stage": 2,
   "model": "peyote_plant_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "peyote",
@@ -1065,7 +1065,7 @@
   "family": "peyote",
   "stage": 3,
   "model": "peyote_plant_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "san_pedro",
@@ -1084,7 +1084,7 @@
   "family": "san_pedro",
   "stage": 0,
   "model": "san_pedro_plant_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "san_pedro",
@@ -1103,7 +1103,7 @@
   "family": "san_pedro",
   "stage": 1,
   "model": "san_pedro_plant_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "san_pedro",
@@ -1122,7 +1122,7 @@
   "family": "san_pedro",
   "stage": 2,
   "model": "san_pedro_plant_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "san_pedro",
@@ -1141,7 +1141,7 @@
   "family": "san_pedro",
   "stage": 3,
   "model": "san_pedro_plant_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "morning_glory",
@@ -1160,7 +1160,7 @@
   "family": "morning_glory",
   "stage": 0,
   "model": "morning_glory_stage_0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "morning_glory",
@@ -1179,7 +1179,7 @@
   "family": "morning_glory",
   "stage": 1,
   "model": "morning_glory_stage_1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "morning_glory",
@@ -1198,7 +1198,7 @@
   "family": "morning_glory",
   "stage": 2,
   "model": "morning_glory_stage_2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "morning_glory",
@@ -1217,7 +1217,7 @@
   "family": "morning_glory",
   "stage": 3,
   "model": "morning_glory_stage_3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "morning_glory",
@@ -1236,7 +1236,7 @@
   "family": "morning_glory",
   "stage": null,
   "model": "morning_glory_connection",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "morning_glory",
@@ -1255,7 +1255,7 @@
   "family": "morning_glory_lattice",
   "stage": 0,
   "model": "morning_glory_lattice_0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "morning_glory",
@@ -1274,7 +1274,7 @@
   "family": "morning_glory_lattice",
   "stage": 1,
   "model": "morning_glory_lattice_1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "morning_glory",
@@ -1293,7 +1293,7 @@
   "family": "morning_glory_lattice",
   "stage": 2,
   "model": "morning_glory_lattice_2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "morning_glory",
@@ -1312,7 +1312,7 @@
   "family": "morning_glory_lattice",
   "stage": 3,
   "model": "morning_glory_lattice_3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "wine_grapes",
@@ -1331,7 +1331,7 @@
   "family": "wine_grape_lattice",
   "stage": 0,
   "model": "wine_grape_lattice_0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "wine_grapes",
@@ -1350,7 +1350,7 @@
   "family": "wine_grape_lattice",
   "stage": 1,
   "model": "wine_grape_lattice_1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "wine_grapes",
@@ -1369,7 +1369,7 @@
   "family": "wine_grape_lattice",
   "stage": 2,
   "model": "wine_grape_lattice_2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "wine_grapes",
@@ -1388,7 +1388,7 @@
   "family": "wine_grape_lattice",
   "stage": 3,
   "model": "wine_grape_lattice_3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "agave",
@@ -1407,7 +1407,7 @@
   "family": "agave",
   "stage": null,
   "model": "agave_stage5",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "agave",
@@ -1426,7 +1426,7 @@
   "family": "agave",
   "stage": null,
   "model": null,
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "agave",
@@ -1445,7 +1445,7 @@
   "family": "agave",
   "stage": null,
   "model": null,
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "ayahuasca",
@@ -1464,7 +1464,7 @@
   "family": "ayahuasca",
   "stage": 0,
   "model": "ayahuasca_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "ayahuasca",
@@ -1483,7 +1483,7 @@
   "family": "ayahuasca",
   "stage": 1,
   "model": "ayahuasca_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "ayahuasca",
@@ -1502,7 +1502,7 @@
   "family": "ayahuasca",
   "stage": 2,
   "model": "ayahuasca_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "ayahuasca",
@@ -1521,7 +1521,7 @@
   "family": "ayahuasca",
   "stage": 3,
   "model": "ayahuasca_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "brown_shrooms",
@@ -1540,7 +1540,7 @@
   "family": "shrooms",
   "stage": null,
   "model": "brown_shrooms",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "red_shrooms",
@@ -1559,7 +1559,7 @@
   "family": "shrooms",
   "stage": null,
   "model": "red_shrooms",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "cut_poppy",
@@ -1578,7 +1578,7 @@
   "family": "cut_poppy",
   "stage": 0,
   "model": "cut_poppy_stage0",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "cut_poppy",
@@ -1597,7 +1597,7 @@
   "family": "cut_poppy",
   "stage": 1,
   "model": "cut_poppy_stage1",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "cut_poppy",
@@ -1616,7 +1616,7 @@
   "family": "cut_poppy",
   "stage": 2,
   "model": "cut_poppy_stage2",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "cut_poppy",
@@ -1635,7 +1635,7 @@
   "family": "cut_poppy",
   "stage": 3,
   "model": "cut_poppy_stage3",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "sulfur_ore",
@@ -1654,7 +1654,7 @@
   "family": "ore",
   "stage": null,
   "model": "sulfur_ore",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "phosphorus_ore",
@@ -1673,7 +1673,7 @@
   "family": "ore",
   "stage": null,
   "model": "phosphorus_ore",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "pyrolusite",
@@ -1692,7 +1692,7 @@
   "family": "ore",
   "stage": null,
   "model": "pyrolusite",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "salt_deposit",
@@ -1711,7 +1711,7 @@
   "family": "ore",
   "stage": null,
   "model": "salt_deposit",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  },
  {
   "id": "psych_ore",
@@ -1730,6 +1730,6 @@
   "family": "ore",
   "stage": null,
   "model": "psych_ore",
-  "status": "draft, awaiting owner review (batch 2)"
+  "status": "owner approved (batch 2)"
  }
 ]

@@ -39,7 +39,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "juniper_log",
@@ -81,7 +81,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "stripped_juniper_log",
@@ -115,7 +115,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "stripped_juniper_log",
@@ -149,7 +149,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "stripped_juniper_log",
@@ -174,7 +174,7 @@
   "frames": 1,
   "mock": null,
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "juniper_planks",
@@ -216,7 +216,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "juniper_leaves",
@@ -258,7 +258,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fruiting_juniper_leaves",
@@ -300,7 +300,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "juniper_sapling",
@@ -334,7 +334,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "juniper_door",
@@ -376,7 +376,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "juniper_door",
@@ -418,7 +418,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "juniper_trapdoor",
@@ -460,7 +460,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "juniper_boat",
@@ -485,7 +485,7 @@
   "frames": 1,
   "mock": "boat",
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "juniper_chest_boat",
@@ -510,7 +510,7 @@
   "frames": 1,
   "mock": "chest_boat",
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "juniper_sign",
@@ -535,7 +535,7 @@
   "frames": 1,
   "mock": "sign",
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "juniper_hanging_sign",
@@ -560,7 +560,7 @@
   "frames": 1,
   "mock": "hanging_sign",
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "drying_table",
@@ -594,7 +594,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "drying_table",
@@ -628,7 +628,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "drying_table",
@@ -662,7 +662,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "drying_table",
@@ -687,7 +687,7 @@
   "frames": 1,
   "mock": null,
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "iron_drying_table",
@@ -721,7 +721,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "iron_drying_table",
@@ -755,7 +755,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "iron_drying_table",
@@ -789,7 +789,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fridge",
@@ -823,7 +823,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fridge",
@@ -857,7 +857,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fridge",
@@ -891,7 +891,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fridge",
@@ -925,7 +925,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "compound_extractor",
@@ -959,7 +959,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "compound_extractor",
@@ -993,7 +993,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "compound_extractor",
@@ -1027,7 +1027,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "compound_extractor",
@@ -1061,7 +1061,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "compound_extractor",
@@ -1086,7 +1086,7 @@
   "frames": 1,
   "mock": null,
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "compound_compressor",
@@ -1120,7 +1120,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "compound_compressor",
@@ -1154,7 +1154,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "compound_compressor",
@@ -1188,7 +1188,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "compound_compressor",
@@ -1222,7 +1222,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "glitch",
@@ -1256,7 +1256,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "lattice",
@@ -1299,7 +1299,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "rift_jar",
@@ -1324,7 +1324,7 @@
   "frames": 1,
   "mock": null,
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "mortar_pestle",
@@ -1358,7 +1358,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "bunsen_burner",
@@ -1392,7 +1392,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "bunsen_burner",
@@ -1426,7 +1426,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "distillery",
@@ -1468,7 +1468,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "flask",
@@ -1502,7 +1502,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "mixing_table",
@@ -1536,7 +1536,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "wooden_vat",
@@ -1570,7 +1570,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "bottle_rack",
@@ -1604,7 +1604,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "tray",
@@ -1638,7 +1638,7 @@
    ]
   ],
   "tint": null,
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_beer",
@@ -1663,7 +1663,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#feaa08",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_beer",
@@ -1688,7 +1688,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#feaa08",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_cider",
@@ -1713,7 +1713,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#edc13b",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_cider",
@@ -1738,7 +1738,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#edc13b",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_clear",
@@ -1763,7 +1763,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#ffffff",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_clear",
@@ -1788,7 +1788,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#ffffff",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_coffee",
@@ -1813,7 +1813,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#a77d55",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_coffee",
@@ -1838,7 +1838,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#a77d55",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_ketchup",
@@ -1863,7 +1863,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#ffaa08",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_ketchup",
@@ -1888,7 +1888,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#ffaa08",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_mead",
@@ -1913,7 +1913,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#e9ae3b",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_mead",
@@ -1938,7 +1938,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#e9ae3b",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_rice_wine",
@@ -1963,7 +1963,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#cac4b2",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_rice_wine",
@@ -1988,7 +1988,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#cac4b2",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_rum_mature",
@@ -2013,7 +2013,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#feaa08",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_rum_mature",
@@ -2038,7 +2038,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#feaa08",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_rum_semi_mature",
@@ -2063,7 +2063,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#feaa08",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_rum_semi_mature",
@@ -2088,7 +2088,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#feaa08",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_slurry",
@@ -2113,7 +2113,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#704e21",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_slurry",
@@ -2138,7 +2138,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#704e21",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_tea",
@@ -2163,7 +2163,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#9bab62",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_tea",
@@ -2188,7 +2188,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#9bab62",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_tomato_juice",
@@ -2213,7 +2213,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#ffaa08",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_tomato_juice",
@@ -2238,7 +2238,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#ffaa08",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_wine",
@@ -2263,7 +2263,7 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#feaa08",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  },
  {
   "id": "fluid_wine",
@@ -2288,6 +2288,6 @@
   "frames": 32,
   "mock": "fluid",
   "tint": "#feaa08",
-  "status": "draft, awaiting owner review (batch 3)"
+  "status": "owner approved (batch 3)"
  }
 ]
