@@ -54,13 +54,18 @@ NEOFORGE_MAVEN = "https://maven.neoforged.net/releases/net/neoforged/neoforge"
 DONE_MARKER = "Done ("
 # A line fails the smoke when it is an ERROR or FATAL log line ("[main/ERROR]" on Fabric,
 # "[main/ERROR] [logger/]" on NeoForge), an uncaught exception, the first line of a stack trace
-# (a throwable class name at the start of the line, also after "Caused by: "), or a known fatal
-# message. A WARN or INFO line that only mentions an exception in its text does not fail it.
+# (a throwable class name at the start of the line, also after "Caused by: "), a System.err line
+# with a throwable class name or a stack frame ("[STDERR]: " on Fabric, "[STDERR/]: " on
+# NeoForge), a Mixin failure that Mixin logs at WARN, or a known fatal message. Any other WARN or
+# INFO line that only mentions an exception in its text does not fail it.
+THROWABLE_NAME = r"(?:[A-Za-z_$][\w$]*\.)+[A-Za-z_$][\w$]*(?:Exception|Error|Throwable)"
 FAILURE_PATTERNS = (
     ("ERROR log line", re.compile(r"\[[^\]]*/(?:ERROR|FATAL)\]")),
     ("uncaught exception", re.compile(r"Exception in ")),
-    ("stack trace", re.compile(r"^(?:Caused by: )?(?:[A-Za-z_$][\w$]*\.)+[A-Za-z_$][\w$]*(?:Exception|Error|Throwable)(?::|\s*$)")),
-    ("Mixin apply failed", re.compile(r"Mixin apply failed")),
+    ("stack trace", re.compile(r"^(?:Caused by: )?" + THROWABLE_NAME + r"(?::|\s*$)")),
+    ("STDERR exception", re.compile(r"\[STDERR[\]/].*?(?:" + THROWABLE_NAME + r"\b|\bat [\w$.<>/]+\()")),
+    ("Mixin apply failed", re.compile(r"Mixin apply (?:for mod \S+ )?failed")),
+    ("Mixin target not found", re.compile(r"@Mixin target \S+ was not found")),
     ("NoClassDefFoundError", re.compile(r"NoClassDefFoundError")),
 )
 # Paths in a server directory that are reset before every run.
@@ -77,18 +82,24 @@ def failure_marker(line):
 
 
 def check_log(log_path):
-    """Applies the smoke rules to a saved log: 0 when "Done (" comes before any failure line, else 1."""
+    """Applies the smoke rules to a saved log: 0 when it has "Done (" and no failure line, else 1.
+
+    The whole log counts: a smoke run goes on after "Done (" (villager window, shutdown).
+    """
+    done_line = None
     with open(log_path, encoding="utf-8", errors="replace") as saved_log:
         for number, line in enumerate(saved_log, start=1):
             marker = failure_marker(line)
             if marker is not None:
                 log(f"FAIL: {marker} at line {number}: {line.strip()}")
                 return 1
-            if DONE_MARKER in line:
-                log(f"PASS: '{DONE_MARKER}' at line {number}")
-                return 0
-    log(f"FAIL: no '{DONE_MARKER}' in {log_path}")
-    return 1
+            if done_line is None and DONE_MARKER in line:
+                done_line = number
+    if done_line is None:
+        log(f"FAIL: no '{DONE_MARKER}' in {log_path}")
+        return 1
+    log(f"PASS: '{DONE_MARKER}' at line {done_line}, no failure line")
+    return 0
 
 
 def log(message):
