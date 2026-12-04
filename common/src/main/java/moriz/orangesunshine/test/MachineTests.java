@@ -27,6 +27,7 @@ import moriz.orangesunshine.block.entity.FluidProcessingBlockEntity;
 import moriz.orangesunshine.block.entity.MashTubBlockEntity;
 import moriz.orangesunshine.block.entity.MixingTableBlockEntity;
 import moriz.orangesunshine.block.entity.MortarPestleBlockEntity;
+import moriz.orangesunshine.fluid.AlcoholicFluid;
 import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.fluid.Processable;
 import moriz.orangesunshine.fluid.SimpleFluid;
@@ -71,6 +72,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.AABB;
 
+import org.jetbrains.annotations.Nullable;
+
 /**
  * GameTests that run every machine of the mod on one recipe: the custom recipe types
  * ({@link PSRecipes}) and the fluid processes ({@link Processable.ProcessType}) that the fluids
@@ -85,10 +88,14 @@ import net.minecraft.world.phys.AABB;
  * refuses all its stages is a problem. A fluid process takes 30 to 100 minutes of game time
  * ({@code PSConfig} tick info), so the test skips ahead to {@link #FLUID_TICKS_LEFT} ticks before
  * the end of each step with {@link FluidProcessingBlockEntity#setTimeProcessed}. The process
- * itself (the tick that completes it and what it changes) runs unchanged.
+ * itself (the tick that completes it and what it changes) runs unchanged. The alcohol fluids
+ * declare MATURE stages that the barrel refuses (RC-16); each such stage also runs from full
+ * fermentation ({@code /fermented}), so every barrel has a case that must pass.
  *
  * <p>The tests collect problems like {@link RegistryCoverageTests} and use the same exact
- * known-gap list ({@link KnownGaps}).
+ * known-gap list ({@link KnownGaps}). Each check has its own key suffix, so a known gap of one
+ * check does not hide a new problem of another: a run that throws is {@code /threw}, and a
+ * machine that disappears is {@code /gone}.
  */
 final class MachineTests {
     static final String PROCESS = "every_machine_processes_one_recipe";
@@ -98,7 +105,6 @@ final class MachineTests {
     private static final String FINDINGS = "docs/playtest-findings.md, \"Machine, crop and command GameTests\"";
 
     private static final String RC_18 = "RC-18: slurry never hardens into dirt (SlurryFluid.process makes 1 / 4000 = 0 dirt)";
-    private static final String[] BARRELS = {"acacia_barrel", "birch_barrel", "dark_oak_barrel", "jungle_barrel", "oak_barrel", "spruce_barrel"};
 
     /** Problems each test knows about, mapped to their finding. The lists are exact ({@link KnownGaps#finish}). */
     static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of(
@@ -116,20 +122,18 @@ final class MachineTests {
                     .add("RC-17: the declared acetification stage resets fermentation to 0, but the mash tub keeps 2",
                             keys("ferment/mash_tub/", "/output", "apple", "corn", "honey", "juniper", "pineapple", "red_grapes", "rice",
                                     "sugar_cane", "wheat_hop"))
-                    .add(RC_18, "ferment/mash_tub/slurry/output")
-                    .add(RC_18, keys("mature/", "/slurry/output", BARRELS))
+                    .add(RC_18, "ferment/mash_tub/slurry/output", "mature/acacia_barrel/slurry/output")
                     .build(),
             HOPPER, new KnownGaps.Builder()
                     .add("RC-11: a hopper above the drying table fills its output slot, so the inputs never dry",
-                            "drying/drying_table/hopper", "drying/iron_drying_table/hopper")
+                            "drying/drying_table/hopper/delivery", "drying/iron_drying_table/hopper/delivery")
                     .add("RC-12: a hopper below the machine pulls the unprocessed input",
-                            "mortar_pestle_recipe/mortar_pestle/hopper", "mixing/mixing_table/hopper")
-                    .add("RC-14: the mash tub refuses solid ingredients from a hopper", "mashing/mash_tub/hopper")
+                            "mortar_pestle_recipe/mortar_pestle/hopper/delivery", "mixing/mixing_table/hopper/delivery")
+                    .add("RC-14: the mash tub refuses solid ingredients from a hopper", "mashing/mash_tub/hopper/delivery")
                     .build(),
             SAVE_LOAD, new KnownGaps.Builder()
                     .add("RC-15: the mash tub does not save its stew, so a reload mid-stew never finishes it",
                             "mashing/mash_tub/resume")
-                    .add(RC_18, keys("mature/", "/slurry/resume", BARRELS))
                     .build());
 
     /** The machine, on the test origin column. A hopper test puts one hopper above it and one below it. */
@@ -184,8 +188,10 @@ final class MachineTests {
 
     /**
      * A hopper above each machine block inserts the inputs of its first case, and a hopper below
-     * extracts. The bottom hopper must end up with the outputs and nothing else: every input is
-     * consumed as the recipe defines, and no item is lost or duplicated.
+     * extracts. The bottom hopper must end up with the outputs ({@code /hopper/delivery}). Every
+     * machine must also conserve the items ({@code /hopper/count}): the hoppers, the machine and
+     * the dropped items together hold as many items as the outputs if the recipe ran, and as the
+     * inputs if it did not.
      */
     static void machineHopperRoundTripConservesItems(GameTestHelper helper) {
         KnownGaps.start();
@@ -196,11 +202,13 @@ final class MachineTests {
     }
 
     /**
-     * Each machine block starts its first case, and in the middle of the process the test saves
-     * the block entity ({@code saveWithFullMetadata}) and loads it into a new one
-     * ({@code loadStatic}). The progress and the inventory must be equal, and the loaded block
-     * entity, put back into the level like after a chunk reload, must finish in the remaining
-     * time. The mash tub's solid contents and the placed drinks also survive a save and load.
+     * Each machine block runs its first case once without interruption, then again: in the middle
+     * of the process (its progress differs from a fresh machine's) the test saves the block entity
+     * ({@code saveWithFullMetadata}) and loads it into a new one ({@code loadStatic}). The
+     * progress and the inventory must be equal, and the loaded block entity, put back into the
+     * level like after a chunk reload, must finish in the remaining time with exactly what the
+     * uninterrupted run ended with. The mash tub's solid contents and the placed drinks also
+     * survive a save and load.
      */
     static void machineSaveLoadMidProcess(GameTestHelper helper) {
         KnownGaps.start();
@@ -274,10 +282,7 @@ final class MachineTests {
             List<FluidCase> chosen = new ArrayList<>();
             declared.forEach((fluid, stages) -> {
                 String key = name + "/" + path(blocks.get(0)) + "/" + fluid.getId().getPath();
-                FluidCase best = stages.stream()
-                        .map(stage -> new FluidCase(key, blocks.get(0), type, stage))
-                        .min(Comparator.comparingInt(MachineTests::rank))
-                        .orElseThrow();
+                FluidCase best = bestCase(name, blocks.get(0), type, stages);
                 if (best.accepted()) {
                     chosen.add(best);
                 } else {
@@ -285,15 +290,37 @@ final class MachineTests {
                             + " stages it declares (Processable.getProcessingTime returns UNCONVERTABLE); the first starts from "
                             + MutableFluidContainer.of(stages.get(0).input()).getAttributes() + " and ends at "
                             + MutableFluidContainer.of(stages.get(0).expected()).getAttributes());
+                    if (type == Processable.ProcessType.MATURE && fluid instanceof AlcoholicFluid) {
+                        FluidCase fermented = bestCase(name, blocks.get(0), type, stages.stream().map(MachineTests::fermented).toList());
+                        if (fermented.accepted()) {
+                            chosen.add(fermented);
+                        } else {
+                            problems.put(key + "/fermented/stages", "the fluid refuses all " + stages.size() + " " + type
+                                    + " stages it declares, also from full fermentation");
+                        }
+                    }
                 }
             });
             cases.addAll(chosen);
             // Each other machine block of the type runs the best of those stages.
             chosen.stream().min(Comparator.comparingInt(MachineTests::rank)).ifPresent(best ->
                     blocks.subList(1, blocks.size()).forEach(block -> cases.add(new FluidCase(
-                            name + "/" + path(block) + "/" + best.stage.fluid().getId().getPath(), block, type, best.stage))));
+                            caseKey(name, block, best.stage), block, type, best.stage))));
         }
         return cases;
+    }
+
+    /** The case of the best rank ({@link #rank}) among {@code stages} in {@code block}. */
+    private static FluidCase bestCase(String type, Block block, Processable.ProcessType process, List<Stage> stages) {
+        return stages.stream()
+                .map(stage -> new FluidCase(caseKey(type, block, stage), block, process, stage))
+                .min(Comparator.comparingInt(MachineTests::rank))
+                .orElseThrow();
+    }
+
+    /** {@code <type>/<block>/<fluid>[<variant>]}. */
+    private static String caseKey(String type, Block block, Stage stage) {
+        return type + "/" + path(block) + "/" + stage.fluid().getId().getPath() + stage.variant();
     }
 
     /** The mod's blocks grouped by the class of the block entity they create. */
@@ -336,8 +363,23 @@ final class MachineTests {
         return (c.accepted() ? 0 : 4) + (c.solidResult() ? 2 : 0) + (c.steps() == 1 ? 0 : 1);
     }
 
-    /** One step of a fluid process: its time, how many steps it changes, and the fluid before and after. */
-    private record Stage(SimpleFluid fluid, int time, int steps, ItemStack input, ItemStack expected) {
+    /**
+     * One step of a fluid process: its time, how many steps it changes, and the fluid before and
+     * after. {@code variant} is empty for a declared stage and is added to the case key otherwise.
+     */
+    private record Stage(SimpleFluid fluid, int time, int steps, ItemStack input, ItemStack expected, String variant) {
+    }
+
+    /**
+     * The stage from full fermentation ({@link AlcoholicFluid#FERMENTATION} at its maximum), key
+     * suffix {@code /fermented}. The alcohol fluids declare MATURE stages below full fermentation,
+     * which the barrel refuses (RC-16). The fermented stage gives every barrel a case that must pass.
+     */
+    private static Stage fermented(Stage stage) {
+        int[] full = {0};
+        AlcoholicFluid.FERMENTATION.forEachStep((from, to) -> full[0] = Math.max(full[0], to));
+        return new Stage(stage.fluid(), stage.time(), stage.steps(), AlcoholicFluid.FERMENTATION.set(stage.input().copy(), full[0]),
+                AlcoholicFluid.FERMENTATION.set(stage.expected().copy(), full[0]), "/fermented");
     }
 
     /** The stages of {@code type} that each fluid declares, applied to buckets of the fluid, by fluid id. */
@@ -355,7 +397,7 @@ final class MachineTests {
                 List<ItemStack> in = from.apply(filled(Items.BUCKET, fluid, null));
                 List<ItemStack> out = to.apply(filled(Items.BUCKET, fluid, null));
                 if (!in.isEmpty() && !out.isEmpty()) {
-                    stages.add(new Stage(fluid, time, Math.max(1, Math.abs(change)), in.get(0), out.get(0)));
+                    stages.add(new Stage(fluid, time, Math.max(1, Math.abs(change)), in.get(0), out.get(0), ""));
                 }
             });
             if (!stages.isEmpty()) {
@@ -432,6 +474,17 @@ final class MachineTests {
 
         /** The stacks a hopper below the machine must end up with. */
         abstract List<ItemStack> outputs();
+
+        /**
+         * True when the recipe has run: {@code everything} (all items around the machine) holds an
+         * output item that is not an input item. The hopper count expects the outputs then, and
+         * the inputs otherwise.
+         */
+        boolean produced(GameTestHelper helper, BlockEntity machine, List<ItemStack> everything) {
+            Set<Item> inputItems = inputs().stream().map(ItemStack::getItem).collect(Collectors.toSet());
+            return everything.stream().anyMatch(stack -> !inputItems.contains(stack.getItem())
+                    && outputs().stream().anyMatch(output -> stack.is(output.getItem())));
+        }
 
         /** The progress as the machine shows it, for the save test. */
         abstract String progress(GameTestHelper helper, BlockEntity machine);
@@ -606,6 +659,12 @@ final class MachineTests {
             return List.of(new ItemStack(Items.BUCKET));
         }
 
+        /** The empty bucket appears as soon as the base fluid goes in, so the recipe has run when the tank holds its result. */
+        @Override
+        boolean produced(GameTestHelper helper, BlockEntity machine, List<ItemStack> everything) {
+            return missingOutput(helper, machine).isEmpty();
+        }
+
         /** The mash tub shows the supplied ingredients and the tank. The stew progress is private and not shown. */
         @Override
         String progress(GameTestHelper helper, BlockEntity machine) {
@@ -620,7 +679,7 @@ final class MachineTests {
         private final Stage stage;
 
         FluidCase(String key, Block block, Processable.ProcessType type, Stage stage) {
-            super(key, block, stage.fluid().getId() + " " + type + " stage");
+            super(key, block, stage.fluid().getId() + " " + type + " stage" + (stage.variant().isEmpty() ? "" : " (" + stage.variant().substring(1) + ")"));
             this.type = type;
             this.stage = stage;
         }
@@ -722,7 +781,7 @@ final class MachineTests {
                         + expectedFluid.getId() + " " + attributes + " (" + progress(helper, machine) + ")");
             }
             boolean solids = machine instanceof MashTubBlockEntity tub && tub.solidContents.is(stage.expected().getItem())
-                    || !droppedItems(helper, stage.expected().getItem()).isEmpty();
+                    || droppedItems(helper).stream().anyMatch(entity -> entity.getItem().is(stage.expected().getItem()));
             return solids ? Optional.empty() : Optional.of("no " + stage.expected() + " in the machine or on the ground; the tanks hold "
                     + tanks.stream().map(MachineTests::describe).toList() + " (" + progress(helper, machine) + ")");
         }
@@ -754,8 +813,8 @@ final class MachineTests {
             this.problems = problems;
         }
 
-        /** The problem key suffix of this run's failures. */
-        abstract String check();
+        /** Where the run is, for the messages of {@code /threw} and {@code /gone}. */
+        abstract String phase();
 
         void setUp(BlockEntity machine) {
             c.insert(machine, problems);
@@ -768,6 +827,7 @@ final class MachineTests {
             try {
                 if (ticks < 0) {
                     RegistryCoverageTests.clearArea(helper);
+                    droppedItems(helper).forEach(ItemEntity::discard);
                     helper.assertTrue(helper.getLevel().isPositionEntityTicking(helper.absolutePos(MACHINE)),
                             "the machine position is in an entity-ticking chunk");
                     c.place(helper);
@@ -778,13 +838,14 @@ final class MachineTests {
                 ticks++;
                 BlockEntity machine = machine();
                 if (machine == null) {
-                    problems.put(c.key + "/" + check(), "the machine is gone after " + ticks + " ticks: " + helper.getBlockState(MACHINE));
+                    problems.put(c.key + "/gone", "the machine is gone after " + ticks + " ticks (" + phase() + "): "
+                            + helper.getBlockState(MACHINE));
                     return true;
                 }
                 return step(machine);
             } catch (RuntimeException e) {
-                OrangeSunshine.LOGGER.error("[{}] {} threw", c.key, check(), e);
-                problems.put(c.key + "/" + check(), "threw after " + ticks + " ticks: " + e);
+                OrangeSunshine.LOGGER.error("[{}] threw ({})", c.key, phase(), e);
+                problems.put(c.key + "/threw", "threw after " + ticks + " ticks (" + phase() + "): " + e);
                 return true;
             }
         }
@@ -802,8 +863,8 @@ final class MachineTests {
         }
 
         @Override
-        String check() {
-            return "output";
+        String phase() {
+            return "process";
         }
 
         @Override
@@ -831,14 +892,19 @@ final class MachineTests {
         }
     }
 
-    /** A hopper above inserts the inputs, a hopper below extracts the outputs. */
+    /**
+     * A hopper above inserts the inputs, a hopper below extracts the outputs. Two checks with
+     * their own keys, so a known gap of one does not hide the other: {@code /hopper/delivery}
+     * (the bottom hopper ends with the outputs and the top hopper is empty) and
+     * {@code /hopper/count} (no item is lost or duplicated, wherever it ends up).
+     */
     private static final class HopperRun extends Run {
         HopperRun(GameTestHelper helper, Case c, Map<String, String> problems) {
             super(helper, c, problems);
         }
 
         @Override
-        String check() {
+        String phase() {
             return "hopper";
         }
 
@@ -849,36 +915,63 @@ final class MachineTests {
             Container top = helper.getBlockEntity(ABOVE, HopperBlockEntity.class);
             List<ItemStack> inputs = merged(c.inputs());
             if (inputs.size() > top.getContainerSize()) {
-                problems.put(c.key + "/hopper", "the inputs " + inputs + " need more slots than a hopper has");
+                problems.put(c.key + "/hopper/slots", "the inputs " + inputs + " need more slots than a hopper has");
             }
             for (int slot = 0; slot < Math.min(inputs.size(), top.getContainerSize()); slot++) {
                 top.setItem(slot, inputs.get(slot));
             }
         }
 
+        /**
+         * Skips ahead ({@link Case#beforeTick}) only when every input is in the machine. A tank
+         * that has processed refuses more fluid with other attributes (a matured alcohol refuses
+         * an unmatured bucket), and in real time every bucket is in long before a step ends.
+         */
         @Override
         boolean step(BlockEntity machine) {
-            c.beforeTick(machine, true);
             Container top = helper.getBlockEntity(ABOVE, HopperBlockEntity.class);
             Container bottom = helper.getBlockEntity(BELOW, HopperBlockEntity.class);
+            Set<Item> inputItems = c.inputs().stream().map(ItemStack::getItem).collect(Collectors.toSet());
+            boolean delivered = top.isEmpty() && !(machine instanceof Container container
+                    && stacks(container).stream().anyMatch(stack -> inputItems.contains(stack.getItem())));
+            c.beforeTick(machine, delivered);
             boolean done = top.isEmpty() && holds(bottom, c.outputs());
             int budget = c.budget() + HOPPER_TICKS_PER_ITEM * (count(c.inputs()) + count(c.outputs()) + 2);
             if (!done && ticks < budget) {
                 return false;
             }
             List<ItemStack> machineItems = machine instanceof Container container ? stacks(container) : List.of();
-            int total = count(stacks(top)) + count(machineItems) + count(stacks(bottom));
-            if (!done || total != count(c.outputs())) {
-                problems.put(c.key + "/hopper", "after " + ticks + " ticks the top hopper holds " + stacks(top)
-                        + ", the machine " + machineItems + ", the bottom hopper " + stacks(bottom) + " (" + total
-                        + " items); expected only " + c.outputs() + " in the bottom hopper from the inputs " + c.inputs());
+            List<ItemStack> dropped = droppedItems(helper).stream().map(ItemEntity::getItem).toList();
+            List<ItemStack> everything = new ArrayList<>(stacks(top));
+            everything.addAll(machineItems);
+            everything.addAll(stacks(bottom));
+            everything.addAll(dropped);
+            String where = "after " + ticks + " ticks the top hopper holds " + stacks(top) + ", the machine " + machineItems
+                    + ", the bottom hopper " + stacks(bottom) + ", the ground " + dropped;
+            if (!done) {
+                problems.put(c.key + "/hopper/delivery", where + "; expected only " + c.outputs() + " in the bottom hopper from the inputs "
+                        + c.inputs());
+            }
+            boolean produced = c.produced(helper, machine, everything);
+            int expected = produced ? count(c.outputs()) : count(c.inputs());
+            if (count(everything) != expected) {
+                problems.put(c.key + "/hopper/count", where + " (" + count(everything) + " items); expected " + expected
+                        + (produced ? " items, the outputs " + c.outputs() : " items, the inputs " + c.inputs() + ", as the recipe did not run"));
             }
             return true;
         }
     }
 
-    /** Saves and loads the machine in the middle of the process, then waits for the output. */
+    /**
+     * Runs the case once without interruption and records what the machine ends with
+     * ({@link #snapshot}). Then runs it again, saves and loads the machine in the middle of the
+     * process, and waits for the output. The resumed machine must end with exactly the same
+     * inventory, tanks and dropped items, so a load that restores consumed inputs or doubles the
+     * output fails ({@code /final}).
+     */
     private static final class SaveLoadRun extends Run {
+        private boolean referenceDone;
+        private @Nullable List<String> reference;
         private int savedAt = -1;
 
         SaveLoadRun(GameTestHelper helper, Case c, Map<String, String> problems) {
@@ -886,12 +979,27 @@ final class MachineTests {
         }
 
         @Override
-        String check() {
-            return savedAt < 0 ? "save" : "resume";
+        String phase() {
+            return !referenceDone ? "uninterrupted run" : savedAt < 0 ? "before the save" : "after the load";
         }
 
         @Override
         boolean step(BlockEntity machine) {
+            if (!referenceDone) {
+                c.beforeTick(machine, true);
+                Optional<String> missing = c.missingOutput(helper, machine);
+                if (missing.isEmpty()) {
+                    reference = snapshot(helper, machine);
+                } else if (ticks >= c.budget()) {
+                    problems.put(c.key + "/reference", "no output in an uninterrupted run after " + ticks + " ticks: " + missing.get());
+                } else {
+                    return false;
+                }
+                referenceDone = true;
+                // Set up the case again for the interrupted run (Run#tick).
+                ticks = -1;
+                return false;
+            }
             if (savedAt < 0) {
                 c.beforeTick(machine, true);
                 if (ticks < c.saveTick()) {
@@ -901,6 +1009,13 @@ final class MachineTests {
                     problems.put(c.key + "/save", "finished before tick " + c.saveTick() + ", so the test cannot save it mid-process");
                     return true;
                 }
+                String before = c.progress(helper, machine);
+                String fresh = c.progress(helper, freshMachine(helper, machine));
+                if (before.equals(fresh)) {
+                    problems.put(c.key + "/save", "at tick " + ticks + " the progress (" + before
+                            + ") equals that of a freshly placed machine, so the test cannot save it mid-process");
+                    return true;
+                }
                 RegistryAccess registries = helper.getLevel().registryAccess();
                 CompoundTag saved = machine.saveWithFullMetadata(registries);
                 BlockEntity loaded = BlockEntity.loadStatic(machine.getBlockPos(), machine.getBlockState(), saved, registries);
@@ -908,7 +1023,6 @@ final class MachineTests {
                     problems.put(c.key + "/save", "loadStatic returned null for " + saved);
                     return true;
                 }
-                String before = c.progress(helper, machine);
                 String after = c.progress(helper, loaded);
                 if (!before.equals(after)) {
                     problems.put(c.key + "/progress", "progress before the save: " + before + "; after the load: " + after);
@@ -921,6 +1035,11 @@ final class MachineTests {
             }
             Optional<String> missing = c.missingOutput(helper, machine);
             if (missing.isEmpty()) {
+                List<String> finished = snapshot(helper, machine);
+                if (reference != null && !finished.equals(reference)) {
+                    problems.put(c.key + "/final", "after the reload at tick " + savedAt + " the machine finished with " + finished
+                            + "; the uninterrupted run finished with " + reference);
+                }
                 return true;
             }
             if (ticks >= c.budget()) {
@@ -930,6 +1049,42 @@ final class MachineTests {
             }
             return false;
         }
+    }
+
+    /** A new block entity of the machine's block, as a freshly placed machine has it. */
+    private static BlockEntity freshMachine(GameTestHelper helper, BlockEntity machine) {
+        BlockEntity fresh = ((EntityBlock) machine.getBlockState().getBlock()).newBlockEntity(machine.getBlockPos(), machine.getBlockState());
+        Objects.requireNonNull(fresh, "no block entity for " + machine.getBlockState()).setLevel(helper.getLevel());
+        return fresh;
+    }
+
+    /**
+     * What the machine holds and what lies around it when a case finishes: every slot, its tanks,
+     * a mash tub's supplied ingredients and solid contents, the flask a distillery fills, and the
+     * dropped items. Two runs of one case must end with the same snapshot.
+     */
+    private static List<String> snapshot(GameTestHelper helper, BlockEntity machine) {
+        List<String> state = new ArrayList<>();
+        if (machine instanceof Container container) {
+            for (int slot = 0; slot < container.getContainerSize(); slot++) {
+                state.add("slot " + slot + ": " + describe(container.getItem(slot)));
+            }
+        }
+        if (machine instanceof FlaskBlockEntity flask) {
+            state.add("tank: " + describe(flask.getTank(Direction.UP)));
+            if (flask.getTank(Direction.DOWN) != flask.getTank(Direction.UP)) {
+                state.add("lower tank: " + describe(flask.getTank(Direction.DOWN)));
+            }
+        }
+        if (machine instanceof MashTubBlockEntity tub) {
+            state.add("supplied: " + supplied(tub));
+            state.add("solid contents: " + describe(tub.solidContents));
+        }
+        if (helper.getLevel().getBlockEntity(helper.absolutePos(MACHINE.east())) instanceof FlaskBlockEntity flask) {
+            state.add("east flask: " + describe(flask.getTank(Direction.WEST)));
+        }
+        droppedItems(helper).stream().map(entity -> "dropped: " + describe(entity.getItem())).sorted().forEach(state::add);
+        return state;
     }
 
     // Storage that must survive a save and load
@@ -1059,9 +1214,13 @@ final class MachineTests {
         return tank.isEmpty() ? "nothing" : tank.getLevel() + " " + tank.getFluidType().getId() + " " + tank.getContents().getAttributes();
     }
 
-    private static List<ItemEntity> droppedItems(GameTestHelper helper, Item item) {
-        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(MACHINE)).inflate(2),
-                entity -> entity.getItem().is(item));
+    /** The item entities around the machine and its hoppers. */
+    private static List<ItemEntity> droppedItems(GameTestHelper helper) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(MACHINE)).inflate(2));
+    }
+
+    private static String describe(ItemStack stack) {
+        return stack.isEmpty() ? "empty" : stack.getCount() + " " + BuiltInRegistries.ITEM.getKey(stack.getItem()) + " " + stack.getComponentsPatch();
     }
 
     private static List<ItemStack> stacks(Container container) {
