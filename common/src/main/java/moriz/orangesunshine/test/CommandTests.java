@@ -3,9 +3,11 @@ package moriz.orangesunshine.test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -22,6 +24,7 @@ import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -64,6 +67,17 @@ final class CommandTests {
     private static final String RC_23 = "RC-23: /drug with an unknown drug sends its failure message as a success and returns normally";
     private static final String RC_24 = "RC-24: /drug sends a message key that en_us.json does not have";
 
+    /**
+     * The exception text of RC-22: NeoForge (dev runs) refuses an {@code Identifier} as the
+     * argument of a {@code /drug} message. Only a command that throws with this text gets the key
+     * {@code <case>/threw}, which the RC-22 known gaps list for every drug. Any other exception is
+     * {@code <case>/threw_other}, which is never a known gap, so the RC-22 gaps cannot hide it.
+     */
+    private static final Pattern RC_22_EXCEPTION = Pattern.compile("TranslatableContents' arguments must be either a Component, "
+            + "Number, Boolean, or a String\\. Was given [a-z0-9_.-]+:[a-z0-9_./-]+ for commands\\.drug\\.[a-z0-9_.]+");
+    private static final String THREW = "/threw";
+    private static final String THREW_OTHER = "/threw_other";
+
     /** Problems each test knows about, mapped to their finding. The lists are exact ({@link KnownGaps#finish}). */
     static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of(
             SET_ADD_LOCK, NEOFORGE
@@ -86,6 +100,15 @@ final class CommandTests {
                             .build(),
             HALLUCINATE_VOMIT, new KnownGaps.Builder()
                     .build());
+
+    static {
+        KNOWN_GAPS.forEach((test, gaps) -> gaps.keySet().stream()
+                .filter(key -> key.endsWith(THREW_OTHER))
+                .findAny()
+                .ifPresent(key -> {
+                    throw new IllegalStateException(test + ": " + key + " cannot be a known gap, only the RC-22 exception can");
+                }));
+    }
 
     /** Message keys of the mod's commands; each must be in the language file. */
     private static final List<String> MOD_KEY_PREFIXES = List.of("commands.drug.", "commands.hallucinate.", "commands.vomit.");
@@ -223,7 +246,6 @@ final class CommandTests {
 
     // Running commands
 
-    /** Who runs a command: the target player itself, or a source without an entity (the console). */
     /** {@code <sender>/<check>} for each sender and check. */
     private static String[] everySender(String... checks) {
         List<String> keys = new ArrayList<>();
@@ -246,6 +268,7 @@ final class CommandTests {
         return everySender(keys.toArray(String[]::new));
     }
 
+    /** Who runs a command: the target player itself, or a source without an entity (the console). */
     private enum Sender {
         SELF("self"),
         OTHER("other");
@@ -267,8 +290,9 @@ final class CommandTests {
             return results.contains(false) || results.isEmpty() && !messages.isEmpty();
         }
 
-        boolean threw() {
-            return messages.stream().anyMatch(message -> keys(message).contains(COMMAND_THREW));
+        /** The text of the exception the command threw ({@link #thrownText}), or empty when it did not throw. */
+        Optional<String> thrown() {
+            return messages.stream().map(CommandTests::thrownText).flatMap(Optional::stream).findFirst();
         }
 
         Set<String> modKeys() {
@@ -324,9 +348,7 @@ final class CommandTests {
     private static void expectSuccess(GameTestHelper helper, Sender sender, ServerPlayer player, String command, String key,
             Map<String, String> problems) {
         Outcome outcome = run(helper, sender, player, command);
-        if (outcome.threw()) {
-            problems.put(key + "/threw", "/" + command + " threw: " + outcome);
-        } else if (!outcome.succeeded()) {
+        if (!recordThrow(outcome, key, problems) && !outcome.succeeded()) {
             problems.put(key + "/result", "/" + command + " did not succeed: " + outcome);
         }
         checkLanguage(outcome, problems);
@@ -335,12 +357,35 @@ final class CommandTests {
     private static void expectFailure(GameTestHelper helper, Sender sender, ServerPlayer player, String command, String key,
             Map<String, String> problems) {
         Outcome outcome = run(helper, sender, player, command);
-        if (outcome.threw()) {
-            problems.put(key + "/threw", "/" + command + " threw: " + outcome);
-        } else if (!outcome.failed()) {
+        if (!recordThrow(outcome, key, problems) && !outcome.failed()) {
             problems.put(key + "/result", "/" + command + " reported success, expected a failure: " + outcome);
         }
         checkLanguage(outcome, problems);
+    }
+
+    /**
+     * Records a command that threw: {@code <key>/threw} for the RC-22 exception
+     * ({@link #RC_22_EXCEPTION}), {@code <key>/threw_other} for any other. Returns whether it threw.
+     */
+    private static boolean recordThrow(Outcome outcome, String key, Map<String, String> problems) {
+        Optional<String> thrown = outcome.thrown();
+        thrown.ifPresent(text -> problems.put(key + (RC_22_EXCEPTION.matcher(text).matches() ? THREW : THREW_OTHER),
+                "/" + outcome.command() + " threw \"" + text + "\": " + outcome));
+        return thrown.isPresent();
+    }
+
+    /**
+     * The exception text of a {@code command.failed} message in {@code message} or its
+     * siblings. {@code Commands.performCommand} sends that message when a command throws, with the
+     * exception's message (or class name) as the hover text. Only the first line counts: a debug
+     * log level appends stack frames.
+     */
+    private static Optional<String> thrownText(Component message) {
+        if (message.getContents() instanceof TranslatableContents translatable && COMMAND_THREW.equals(translatable.getKey())) {
+            String hover = message.getStyle().getHoverEvent() instanceof HoverEvent.ShowText(Component text) ? text.getString() : "";
+            return Optional.of(hover.lines().findFirst().orElse(""));
+        }
+        return message.getSiblings().stream().map(CommandTests::thrownText).flatMap(Optional::stream).findFirst();
     }
 
     /**
