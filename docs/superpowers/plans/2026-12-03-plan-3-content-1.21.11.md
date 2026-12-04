@@ -32,13 +32,13 @@
 - No Architectury plugins or Architectury API. No Forge module in this plan (Forge returns for 1.20.1 in Plan 7).
 - License `GPL-3.0-only`. Authors: `Moriz, lolrow, TripleHeadedSheep`. Keep the upstream notices: Lukas Tenbrink (MIT, 2014 to 2022), Sollace (MIT).
 - **Storage rule:** run every Gradle command with `GRADLE_USER_HOME=/Volumes/SillyM.2/.gradle-home`. The repo lives at `/Volumes/SillyM.2/Projects/OrangeSunshine`. Nothing heavy goes on the internal disk.
-- Commit locally on branch `remaster`. **Never push, publish or upload** without explicit owner approval.
+- Commit locally on branch `1.21.11-remastered` (renamed from `remaster`, owner 2026-12-03). **Never push, publish or upload** without explicit owner approval.
 - Resolve plugin and dependency versions at execution time: the latest stable Fabric Loom remap plugin, Fabric Loader, Fabric API for 1.21.11, ModDevGradle 2.x, NeoForge 21.11.x and NeoForm for 1.21.11. Record the chosen versions in `gradle.properties`.
 - Keep the existing package layout. Moving files between modules keeps their package names.
 
 Plan 3 additions:
 
-- **Gate.** Do not start before the owner approves `docs/feature-spec.md` (spec section 17). Apply the owner's answers to FS section 16 first.
+- **Gate.** Open: the owner approved `docs/feature-spec.md` on 2026-12-03. FS section 16 answers are applied (16.1–16.5).
 - **Content rule (FS section 1).** No quantities, temperatures, conditions or procedure text in any lang string, tooltip or book page. New synthetic chains use exactly the approved items and machines. Task 15 adds a test that scans the lang file.
 - **Ids.** Every new or renamed id is the canonical id from FS sections 6, 7 and 14. Effect ids follow `orangesunshine:<visual|auditory|physical|cognitive>/<snake_case wiki name>` and are checked against `docs/effect-library.md` (`Effects.isKnown`), which wins over FS 4.10 when they differ.
 - **Effect contract with Plan 4 (fixed names).** Plan 4 Tasks 1 to 3 land before Plan 3 Task 2, because Tasks 2 and 4 use and implement their interfaces: `Effects`, `EffectKey`, `EffectSink`, `EffectIntensities` (package `moriz.orangesunshine.effect`), `ServerEffectSource`, `EffectSources.setServer` (same package), and `ClientEffectSource`, `ClientEffectSources.set`, `EffectFrame` (package `moriz.orangesunshine.client.effect`). Plan 3 uses these names and signatures exactly and never declares a second type with one of these simple names. Plan 3 owns substance data, doses, timelines, tolerance, interactions, overdose and the intensities it writes. Plan 4 owns every visual, auditory and cognitive module and the hallucination rendering. Physical modules are Plan 4 as well, as the library says (attributes, nausea sway, vomit trigger, appetite). The library omits `cognitive/compulsive_redosing` as a module, so Plan 3 owns the craving mechanic (Task 6).
@@ -247,6 +247,7 @@ static void sourcesReplaceLegacyDefaults(GameTestHelper h) { /* after init, Effe
 - Create: `substance/PotencyTooltip.java`: `static List<Component> lines(ItemStack stack, ItemStack offHand, SubstanceIndex index)`. Returns `Potency: <tier>` for doses, and for bong, smoking_pipe and rig the line `tooltip.orangesunshine.device_hint` ("Hold something to smoke in your off hand"). No numbers.
 - Modify: `platform/ClientHelper.java` add `void addTooltipListener(TooltipListener listener)` (`@FunctionalInterface TooltipListener { void append(ItemStack stack, List<Component> lines); }`). Fabric: `ItemTooltipCallback.EVENT`. NeoForge: `ItemTooltipEvent`.
 - Modify: `BongItem`: using it with an empty or unsupported off hand shows the device hint on the action bar.
+- Modify: `BongItem` and the rig (FS 16.5, owner 2026-12-03): a water-charge data component (`orangesunshine:water_charges`, int). Using the item on a water source fills it to `bong_water_uses` (config, default 8) like a glass bottle (fill sound, `GameEvent.FLUID_PICKUP`); `bong_fill` / `rig_fill` also fill it. Each rip or dab uses one charge; at 0 it cannot be used and shows the device hint. The item definition selects `filled_bong` / `filled_rig` while charges > 0 (a `minecraft:condition` on a custom property or `minecraft:has_component` style check). Tests: `bongFillsFromWaterAndEmptiesAfterConfiguredUses`, `emptyBongCannotBeSmoked`.
 - Modify: `assets/orangesunshine/lang/en_us.json`: potency and hint keys.
 - Test: GameTests.
 

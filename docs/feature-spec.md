@@ -1,6 +1,6 @@
 # Orange Sunshine Feature Specification
 
-Date: 2026-12-03. Status: draft for owner review. Spec section 17 makes this review a gate before phase 3 and before any legacy work.
+Date: 2026-12-03. Status: approved by the owner on 2026-12-03 ("spec approved"). Spec section 17 made this review the gate before phase 3 and before any legacy work; the gate is open.
 
 This file is the single source of truth for every target, including the 1.16.5 and 1.12.2 branches (design spec section 12). It lists every substance, item, block, machine, recipe, mechanic, entity, villager, worldgen feature, effect and command, with expected behaviour. Plan 3 (`docs/superpowers/plans/2026-12-03-plan-3-content-1.21.11.md`) implements it on 1.21.11.
 
@@ -969,7 +969,7 @@ Arrows mean "becomes". Brackets name the machine. "crafting" is the crafting tab
 | `black_tar` | Black Tar | - | bunsen_burner/black_tar | dose: heroin strong | new |
 | `blotter` | Blotter Paper | - | blotter | in lsd_blotter, orangesunshine_blotter, nbome_blotter | existing |
 | `blotter_sheet` | Blotter Sheet | - | blotter_sheet | print with a substance (6.1); in lsd_blotter_sheet, orangesunshine_blotter_sheet, nbome_blotter_sheet | new |
-| `bong` | Bong | - | bong, bong_fill | dose: cannabis light, nicotine light (+9); smoke the off-hand item; in bong_fill | existing |
+| `bong` | Bong | - | bong, bong_fill | dose: cannabis light, nicotine light (+9); smoke the off-hand item; in bong_fill; holds water (16.5): filled by using it on water like a glass bottle or by bong_fill, empty after `bong_water_uses` rips, cannot be smoked empty; filled/empty sprite follows the water | changed (water level) |
 | `bottle` | Bottle | - | bottle | fluid container (drinks) | existing |
 | `bottle_rack` | Bottle Rack | - | bottle_rack | storage block | existing |
 | `brown_shrooms` | Brown Magic Mushrooms | `brown_magic_mushrooms` | brown_shrooms crop drop; worldgen; drying table; drying_table/brown_shrooms | dose: psilocybin light; in drying_table/dried_brown_shrooms | changed (id); block restored, edible |
@@ -1118,7 +1118,7 @@ Arrows mean "becomes". Brackets name the machine. "crafting" is the crafting tab
 | `red_shrooms` | Red Magic Mushrooms | `red_magic_mushrooms` | red_shrooms crop drop; worldgen; drying table; drying_table/red_shrooms | dose: psilocybin light; in drying_table/dried_red_shrooms | changed (id); block restored, edible |
 | `rift_jar` | Rift Jar | - | rift_jar | place (rift jar) | existing |
 | `rift_salt` | Rift Salt | - | reality rift closes (chance, config `riftSaltDropChance`) | in compound_extractor/void_paste | new |
-| `rig` | Rig | - | rig, rig_fill | dose: cannabis strong, dmt heavy (+1); dab the off-hand item; in rig_fill | existing |
+| `rig` | Rig | - | rig, rig_fill | dose: cannabis strong, dmt heavy (+1); dab the off-hand item; in rig_fill; holds water (16.5) like the bong | changed (water level) |
 | `rolling_paper` | Rolling Paper | - | rolling_paper | joints, cigarettes, cigars; in weed_joint, cigarette, cigar (+1) | changed: used by joints and cigarettes |
 | `root_bark` | Root Bark | - | root_bark | in ayahuasca, bark_solution_1 | existing |
 | `rose_dust` | Rose Dust | - | rose_dust | in compound_compressor/two_cb_from_rose_dust | new |
@@ -1710,3 +1710,4 @@ Only questions whose answer changes what gets built.
 2. **Kava source.** Ruled (R24): kava stays, with the dealer trade and a wild kava plant in jungle biomes. Closed.
 3. **Psychedelic overdose.** Ruled (R24): classic psychedelics have no damage overdose, only bad-trip and intensity effects. Closed.
 4. **Seizure depiction.** Resolved (owner, 2026-12-03): seizures are implemented as a no-flash collapse event (judgment call 25). Closed.
+5. **Bong and rig water.** Resolved (owner, 2026-12-03): "filled when water is added like how a water bottle works and water runs out after x uses". The bong and the rig are filled by using them on a water source (like a glass bottle) or with the existing `bong_fill` / `rig_fill` recipes. Each use (rip or dab) uses one charge; after `bong_water_uses` charges the item is empty again and cannot be used until refilled. The item model shows the filled sprite while it holds water and the empty sprite otherwise (approved batch-1 sprites `filled_bong`, `filled_rig`). `bong_water_uses` is a config value, default 8 (Claude's call; owner can change it). Closed.
