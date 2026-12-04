@@ -108,7 +108,7 @@ Known defects in `1.21.11`:
 - Mojang removed obfuscation from 26.1. 26.x uses `net.fabricmc.fabric-loom` (no remap) and Java 25. 1.21.11 and older use `net.fabricmc.fabric-loom-remap`. Fabric API class names changed to Mojang names in 26.1.
 - Rendering differs by era:
   - R1: 1.20.1 and 1.21.1 use `ShaderInstance`, program-based `PostChain` JSON, and GLSL 150.
-  - R2: 1.21.11 uses `RenderPipeline` and `GpuDevice`, `post_effect` JSON with std140 uniform blocks, GLSL 330, and render-state extraction.
+  - R2: 1.21.11 uses `RenderPipeline` and `GpuDevice`, direct `RenderPipeline` passes with std140 uniform blocks, GLSL 330, persistent backend-owned render targets and render-state extraction (ruling R21: `post_effect` JSON and the vanilla target pool allocate every frame on 1.21.11).
   - R3: 26.x is like R2, plus ShaderC compilation (`#include`, `#version` first, explicit `in`/`out` locations), `GuiGraphicsExtractor`, `ChunkSectionLayer`, SDL input instead of GLFW, and an experimental Vulkan backend. No raw GL calls.
   - Legacy (R0): 1.12.2 and 1.16.5 use old GL and their own shader loaders.
 - Libraries have dropped Forge after 1.20.x: Architectury API, JEI, REI, Jade and Curios.
@@ -244,7 +244,11 @@ The feature spec lists, per in-game substance, every effect on its PsychonautWik
 ### Recipes and how-to notes
 
 - Recipes follow each substance's real-world source category, with a game spin: plant, fungus, animal or mineral sources, processed through gamified machine steps (harvest, dry, grind, extract, purify, crystallise, dose form). The original chains in 1.16.5 `how-to-dmt.txt` and `how-to-lsd.txt` are the model for these.
-- **Content rule.** Recipes and notes describe in-game steps only. They contain no real reagents, quantities, temperatures or procedures that would work as real-world synthesis or extraction instructions. Synthetic substances use fictionalised in-game chains, as the original LSD chain already does.
+- **Content rule** (owner decision 2026-12-03, replaces the earlier wording):
+  - Original chains keep their real item names, including the existing reagent items: ergot to lysergic acid to LSD, opium and morphine, DMT, mescaline, cocaine, cannabis, and the existing ketamine chain.
+  - No quantities, temperatures, conditions or procedure text appear anywhere: recipes, tooltips and how-to books. Potency words in tooltips are the only "amount" a player sees.
+  - New synthetic substances follow the owner-approved chains in `.superpowers/research/synthetic-chains-approved.md` exactly: real product and natural-source names, with made-up intermediates that match no real chemical.
+  - `docs/feature-spec.md` section 1 holds the full rule.
 - **How-to notes** are vanilla written-book items titled "How to <substance>". They are found in loot chests and sold by the dealer villager, and they explain the in-game process. They need no extra dependency and work on every target, including legacy.
 
 ## 11. Rendering design
@@ -261,9 +265,11 @@ One interface, `DrugRenderBackend`, has three implementations: R1 for 1.20.1 and
   - a distortion pass: heat, BUMPY, water distortion, double vision, kaleidoscope.
 
   Multi-pass effects (bloom, blur, depth of field, radial blur, recursion) remain separate. The target is at most 4 full-screen passes with all effects active, measured.
-- **Pooled render targets.** Use the vanilla pool, and persistent targets where the version supports them (real motion blur on R2/R3).
+- **Pooled render targets.** No per-frame allocation, using persistent targets owned by the backend. Vanilla pool use is optional where it does not allocate per frame (ruling R21: on 1.21.11 the vanilla pool and `post_effect` JSON both allocate every frame).
 - **No allocation in the render path.** No per-frame heap allocation (maps, arrays, lists, strings, `String.format`) and no per-entity streams. Uniform buffers are reused.
 - **Correct timing.** Use partial tick for interpolation and a monotonic game-time value for shader time.
+- **Photosensitivity.** The 3 Hz flash limit is on by default (ruling R23): no effect changes scene luminance faster than 3 Hz. The player can turn it off in the config.
+- **Close eyes key.** The "Close eyes" key is unbound by default (ruling R23). While closed-eye visuals are active and the player has not closed their eyes, an in-game hint names the key.
 - **No raw GL.** No raw GL state calls on R2/R3.
 - **Hallucinations render.** Hallucinations draw through real entity render state on R2/R3, and through `EntityRenderer` on R1.
 - **Hard-fail broken mixins.** Mixins whose target no longer exists must fail the build or the dev launch (`require = 1`), not fail silently.
@@ -279,8 +285,8 @@ One interface, `DrugRenderBackend`, has three implementations: R1 for 1.20.1 and
 
 - Detect a shaderpack via the Iris API (`isShaderPackInUse`).
 - Register custom pipelines with `assignPipeline` where the API exists.
-- Offer a config option for effects under a shaderpack: full, reduced or off. The default is chosen after testing.
-- How a `PostChain` composites over an Iris shaderpack is unverified and must be tested on each modern node.
+- Offer a config option for effects under a shaderpack: full, reduced or off. Under a shaderpack the default is REDUCED until Iris testing decides otherwise (ruling R22).
+- How the post passes composite over an Iris shaderpack is unverified and must be tested on each modern node.
 
 ## 12. Content specification
 
@@ -369,6 +375,7 @@ Every mixin is audited:
 - **Client smoke.** The existing `dev-tools` smoke harness is extended per node. It launches the client, applies every drug and checks for errors and a non-black frame.
 - **Performance check.**
   - A fixed test scene compares frame time sober against frame time with all effects.
+  - The performance reference is the owner's Mac laptop (Apple Silicon, 18 GB) at 1080p (ruling R22).
   - A JFR allocation profile confirms no allocation in the render path.
   - A server profile (spark) of a test world with 100 idle machines and 20 sober players shows no measurable tick cost from this mod.
 - **Compat smoke.** Each modern node is launched with Sodium + Iris (Fabric and NeoForge), JEI, and AppleSkin.
