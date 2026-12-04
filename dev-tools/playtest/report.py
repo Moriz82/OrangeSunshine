@@ -42,14 +42,24 @@ def unreadable(suite, path, err):
             "failures": [{"test": "(results file)", "message": msg}]}
 
 
-def read_json(path):
+def fallback_suite(path, loader):
+    """The suite of a results file that names none or cannot be read: its folder name. The
+    known-gap file of a loader (<loader>/build/playtest/server/results.json) is
+    server-<loader>-known-gaps, so the two loaders stay apart."""
+    if loader and path.parent.name == "server":
+        return "server-%s-known-gaps" % loader
+    return path.parent.name
+
+
+def read_json(path, suite=None):
+    suite = suite or path.parent.name
     try:
-        return _read_json(path)
+        return _read_json(path, suite)
     except (OSError, ValueError, TypeError, AttributeError) as err:
-        return unreadable(path.parent.name, path, err)
+        return unreadable(suite, path, err)
 
 
-def _read_json(path):
+def _read_json(path, suite):
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError("top level is not an object")
@@ -58,7 +68,7 @@ def _read_json(path):
     skips = [s if isinstance(s, dict) else {"test": "?", "message": str(s)}
              for s in data.get("skips", [])]
     return {
-        "suite": data.get("suite") or path.parent.name,
+        "suite": data.get("suite") or suite,
         "passed": int(data.get("passed", 0)),
         "failed": int(data.get("failed", 0)),
         "skipped": int(data.get("skipped", 0)),
@@ -95,11 +105,11 @@ def _read_junit(path, suite):
 
 def collect(root):
     rows = []
-    for base in [root] + [root / loader for loader in LOADERS]:
-        pattern_dir = base / "build" / "playtest"
+    for loader in (None,) + LOADERS:
+        pattern_dir = (root if loader is None else root / loader) / "build" / "playtest"
         if pattern_dir.is_dir():
             for path in sorted(pattern_dir.glob("*/results.json")):
-                rows.append(read_json(path))
+                rows.append(read_json(path, fallback_suite(path, loader)))
     for loader in LOADERS:
         junit = root / loader / "build" / "gametest" / "junit.xml"
         if junit.is_file():
@@ -145,11 +155,13 @@ def render(rows):
     return "\n".join(lines) + "\n"
 
 
-def build_report(root):
+def build_report(root, rows=None):
     root = Path(root)
+    if rows is None:
+        rows = collect(root)
     out = root / "build" / "playtest" / "REPORT.md"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render(collect(root)), encoding="utf-8")
+    out.write_text(render(rows), encoding="utf-8")
     return out
 
 
@@ -158,9 +170,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", default=str(default_root))
     args = ap.parse_args(argv)
-    out = build_report(args.root)
-    print(out)
-    return 1 if any(r["failed"] for r in collect(Path(args.root))) else 0
+    rows = collect(Path(args.root))
+    print(build_report(args.root, rows))
+    return 1 if any(r["failed"] for r in rows) else 0
 
 
 if __name__ == "__main__":

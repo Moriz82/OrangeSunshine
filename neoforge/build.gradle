@@ -127,6 +127,22 @@ tasks.matching { it.name in ['runClient', 'runClientPlaytest'] }.configureEach {
     finalizedBy finishClientConfig
 }
 
+// A server GameTest run that stops early (crash, kill, timeout) must not leave the JUnit report
+// and the known gaps of an earlier run behind: dev-tools/playtest/report.py would show them as
+// current. The files are resolved here, so the action needs no project at execution time.
+def serverGameTestResults = [layout.buildDirectory.file('gametest/junit.xml').get().asFile,
+                             layout.buildDirectory.dir('playtest/server').get().asFile]
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst {
+        serverGameTestResults.each { File stale ->
+            stale.isDirectory() ? stale.deleteDir() : stale.delete()
+            if (stale.exists()) {
+                throw new GradleException("cannot delete the earlier server GameTest results ${stale}")
+            }
+        }
+    }
+}
+
 // The client playtest exits normally also when checks fail, so the task reads its results. A
 // suite that does not run must not leave the results of an earlier run behind, and each profile
 // clears only its own suite, so both can be reported.

@@ -104,6 +104,22 @@ fabricApi {
 
 def playtestDir = layout.buildDirectory.dir('playtest')
 
+// A server GameTest run that stops early (crash, kill, timeout) must not leave the JUnit report
+// and the known gaps of an earlier run behind: dev-tools/playtest/report.py would show them as
+// current. The files are resolved here, so the action needs no project at execution time.
+def serverGameTestResults = [layout.buildDirectory.file('gametest/junit.xml').get().asFile,
+                             playtestDir.get().dir('server').asFile]
+tasks.matching { it.name == 'runGametest' }.configureEach {
+    doFirst {
+        serverGameTestResults.each { File stale ->
+            stale.isDirectory() ? stale.deleteDir() : stale.delete()
+            if (stale.exists()) {
+                throw new GradleException("cannot delete the earlier server GameTest results ${stale}")
+            }
+        }
+    }
+}
+
 loom.runs.named('clientGameTest') {
     // The playtests write build/playtest/<suite>/ (results.json and screenshots) for
     // dev-tools/playtest/report.py.

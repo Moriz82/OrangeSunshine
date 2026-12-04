@@ -117,6 +117,21 @@ class ReportTest(unittest.TestCase):
             self.assertIn("- `server-fabric-known-gaps` / `every_item_obtainable / ammonia`: no source [RC-6]", text)
             self.assertIn("a\\|b", text)
 
+    def test_names_broken_known_gap_files_by_loader(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write(root / "fabric/build/playtest/server/results.json", "{not json")
+            write(root / "neoforge/build/playtest/server/results.json", json.dumps(
+                {"passed": 0, "failed": 0, "skipped": 1, "failures": [],
+                 "skips": [{"test": "every_item_obtainable / ammonia", "message": "no source [RC-6]"}]}))
+            self.assertEqual(report.main(["--root", str(root)]), 1)
+            text = (root / "build/playtest/REPORT.md").read_text(encoding="utf-8")
+            self.assertIn("| server-fabric-known-gaps | 0 | 1 | 0 |", text)
+            self.assertIn("- `server-fabric-known-gaps` / `(results file)`: unreadable results:", text)
+            self.assertIn("| server-neoforge-known-gaps | 0 | 0 | 1 |", text)
+            self.assertIn("- `server-neoforge-known-gaps` / `every_item_obtainable / ammonia`: no source [RC-6]", text)
+            self.assertNotIn("| server |", text)
+
     def test_lists_every_expected_suite(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
