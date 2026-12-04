@@ -46,6 +46,9 @@ TINTS: dict[str, list[dict]] = {
     "syringe": [NO_TINT, FLUID],
     "filled_glass_bottle": [FLUID],
 }
+# Smoking items with a lit "<id>_using" model. Vanilla's using_item condition (as on goat_horn)
+# replaces the 1.20 "orangesunshine:using" model override, which 1.21.4+ ignores.
+USING_ITEMS = {"joint", "peyote_joint", "cigarette"}
 # Chemistry items get CHEMICAL on layer0 when their model is one of the grey compound_* templates.
 # Items with their own colored texture (lysergic_acid) stay untinted.
 CHEMICAL_ITEM = re.compile(r"new (?:CompoundItem|MixtureItem|EdibleCompoundItem)\(\s*\"([^\"]+)\"")
@@ -99,6 +102,13 @@ def main() -> None:
         tints = tints_for(item_id, chemical_ids)
         if tints:
             data["model"]["tints"] = tints
+        if item_id in USING_ITEMS:
+            data = {"model": {
+                "type": "minecraft:condition",
+                "property": "minecraft:using_item",
+                "on_true": {"type": "minecraft:model", "model": f"{model}_using"},
+                "on_false": data["model"],
+            }}
         out = ITEMS_DIR / f"{item_id}.json"
         out.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {len(ids)} files under {ITEMS_DIR.relative_to(ROOT)}")

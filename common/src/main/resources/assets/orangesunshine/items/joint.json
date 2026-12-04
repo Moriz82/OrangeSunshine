@@ -1,6 +1,14 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "orangesunshine:item/joint"
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "orangesunshine:item/joint_using"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "orangesunshine:item/joint"
+    }
   }
 }
