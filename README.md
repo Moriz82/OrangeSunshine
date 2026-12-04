@@ -133,7 +133,7 @@ Run these before pushing anything that touches rendering or shaders:
 
 # 2b) Release jars on the real loaders: production server, then production client in a world
 ./gradlew :fabric:prodServerSmoke :neoforge:prodServerSmoke
-./gradlew :fabric:prodClientSmoke :neoforge:prodClientSmoke   # opens a window, not in CI
+./gradlew :fabric:prodClientSmoke :neoforge:prodClientSmoke   # opens a window, verified on macOS only (Linux/xvfb untested), not in CI
 
 # 3) Orchestrator: compile + client smoke + optional server RCON scenarios
 python3 dev-tools/visual_test/run_visual_tests.py --tier smoke   # compile + client

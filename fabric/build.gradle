@@ -140,7 +140,7 @@ tasks.register('prodServerSmoke', Exec) {
 
 tasks.register('prodClientSmoke', Exec) {
     group = 'verification'
-    description = 'Runs the production Fabric client (Fabric Loader and Fabric API) with the release jar, joins a singleplayer world from the production server smoke and checks the client markers (dev-tools/prod-smoke/prod_client_smoke.py; opens a window, not run in CI).'
+    description = 'Runs the production Fabric client (Fabric Loader and Fabric API) with the release jar, joins a singleplayer world from the production server smoke and checks the client markers (dev-tools/prod-smoke/prod_client_smoke.py; opens a window, verified on macOS only, Linux/xvfb untested, not run in CI).'
     def releaseJar = tasks.named('remapJar').flatMap { it.archiveFile }
     def java = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(java_version as int) }
     // Asset objects that Loom and the NeoForm runtime already downloaded. The smoke checks the

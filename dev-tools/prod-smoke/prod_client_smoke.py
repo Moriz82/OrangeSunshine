@@ -16,7 +16,8 @@ singleplayer world and watches the log:
    and NeoForm runtime asset caches in the Gradle user home, after a SHA-1 check of each
    object. Missing objects are downloaded.
 3. The client starts in build/prod-smoke/client-<loader>/ as an offline player with
-   --quickPlaySingleplayer os_smoke and --offlineDeveloperMode (no Mojang account services).
+   --quickPlaySingleplayer os_smoke and --offlineDeveloperMode (offline developer mode, no
+   account authentication).
    The smoke waits for the mod client markers (CLIENT_MARKERS), the shader line with every
    registered post shader loaded and the world join, keeps the client running --settle seconds,
    then stops it with SIGTERM.
@@ -24,8 +25,10 @@ singleplayer world and watches the log:
 Exit codes: 0 pass; 1 when a failure line appears at any time (the client rules in
 CLIENT_FAILURES and the server smoke rules), when the client exits early or on a timeout;
 2 when the setup fails; the exit code of the server smoke when that fails. The client opens a
-window, so it needs a display (on headless Linux run it under xvfb-run). After SIGTERM the
-client's Log4j is already shut down, so the shutdown itself prints almost nothing to check.
+window and needs a display. It is verified on macOS only. Linux, also under xvfb-run, is
+untested: without an audio device the client may log an error that the strict rules fail.
+After SIGTERM the client's Log4j is already shut down, so the shutdown itself prints almost
+nothing to check.
 
   python3 -I dev-tools/prod-smoke/prod_client_smoke.py --loader fabric --mc 1.21.11 --jar <path>
 
