@@ -43,8 +43,10 @@ Plan 3 additions:
 - **Ids.** Every new or renamed id is the canonical id from FS sections 6, 7 and 14. Effect ids follow `orangesunshine:<visual|auditory|physical|cognitive>/<snake_case wiki name>` and are checked against `docs/effect-library.md` (`Effects.isKnown`), which wins over FS 4.10 when they differ.
 - **Effect contract with Plan 4 (fixed names).** Plan 4 Tasks 1 to 3 land before Plan 3 Task 2, because Tasks 2 and 4 use and implement their interfaces: `Effects`, `EffectKey`, `EffectSink`, `EffectIntensities` (package `moriz.orangesunshine.effect`), `ServerEffectSource`, `EffectSources.setServer` (same package), and `ClientEffectSource`, `ClientEffectSources.set`, `EffectFrame` (package `moriz.orangesunshine.client.effect`). Plan 3 uses these names and signatures exactly and never declares a second type with one of these simple names. Plan 3 owns substance data, doses, timelines, tolerance, interactions, overdose and the intensities it writes. Plan 4 owns every visual, auditory and cognitive module and the hallucination rendering. Physical modules are Plan 4 as well, as the library says (attributes, nausea sway, vomit trigger, appetite). The library omits `cognitive/compulsive_redosing` as a module, so Plan 3 owns the craving mechanic (Task 6).
 - **Seizure depiction (decided, owner 2026-12-03, FS judgment call 25).** `physical/seizure` is a module in the library (no-flash collapse event). Plan 3 owns the trigger, chance and cooldown (Task 6). Plan 4 Task 13 owns the client presentation. The 3 Hz flash limit (R23) applies.
-- **Tests.** Every task adds GameTests to `PSGameTests.ALL` with a Fabric `@GameTest` stub of the same camel-case name in `FabricGameTests`. Each test calls `succeed()` within `PSGameTests.MAX_TICKS` (20). Tests that need long processing call the block entity or engine tick method in a loop inside one game tick. Pure logic gets JUnit tests in `common/src/test/java` (no Minecraft bootstrap).
+- **Tests.** Every task adds GameTests to `PSGameTests.ALL` as `PSGameTests.Entry(name, test, maxTicks)` (Plan 1b). `maxTicks` is the time limit of the test on both loaders: the test calls `succeed()` within it. `new Entry(name, test)` uses `PSGameTests.MAX_TICKS` (20). A test that needs more game ticks gives its own limit, as `MachineTests` (`MACHINE_MAX_TICKS`) and `CropTests` (`CROP_MAX_TICKS`) do, and runs its phases on real server ticks with `TickSteps.run`. Each entry needs a Fabric `@GameTest` stub of the same camel-case name in `FabricGameTests`, with `maxTicks` equal to the entry's limit. The Fabric run fails when a stub is missing or has another limit. Pure logic gets JUnit tests in `common/src/test/java` (no Minecraft bootstrap).
 - **Verification command** for every task: `./gradlew :common:test :fabric:runGametest :neoforge:runGameTestServer` (with the storage rule). Expected: all pass on both loaders.
+- **Known gaps (Plan 1b).** A task that fixes an RC finding removes that finding's KNOWN_GAPS keys in the same commit and updates its status in `docs/playtest-findings.md`. The lists are in `RegistryCoverageTests`, `MachineTests`, `CropTests` and `CommandTests`. They are exact: a listed gap that passes fails the verification command with "listed in KNOWN_GAPS but passes now".
+- **First new fluid (Plan 1b final review, triage 7).** No task below names a new fluid. The first task that registers one, or that leaves a `SimpleFluid` without a physical fluid, first changes the NeoForge client driver (`ClientTestDriver`) to list the mod fluids from `BuiltInRegistries.FLUID`, as the Fabric `SingleplayerPlaytest` does. The driver lists them through `SimpleFluid.all()` now: a fluid without a physical form throws a `NullPointerException` there and stops the whole NeoForge scenario (`run_completes`), and the NeoForge set differs from the Fabric set.
 - `EXPECTED_RECIPE_COUNT` in `PSGameTests` changes with every task that adds or removes recipe files. The final value is 214 (FS section 9).
 
 ## Review Focus
@@ -249,6 +251,7 @@ static void sourcesReplaceLegacyDefaults(GameTestHelper h) { /* after init, Effe
 - Modify: `BongItem`: using it with an empty or unsupported off hand shows the device hint on the action bar.
 - Modify: `BongItem` and the rig (FS 16.5, owner 2026-12-03): a water-charge data component (`orangesunshine:water_charges`, int). Using the item on a water source fills it to `bong_water_uses` (config, default 8) like a glass bottle (fill sound, `GameEvent.FLUID_PICKUP`); `bong_fill` / `rig_fill` also fill it. Each rip or dab uses one charge; at 0 it cannot be used and shows the device hint. The item definition selects `filled_bong` / `filled_rig` while charges > 0 (a `minecraft:condition` on a custom property or `minecraft:has_component` style check). Tests: `bongFillsFromWaterAndEmptiesAfterConfiguredUses`, `emptyBongCannotBeSmoked`.
 - Modify: `assets/orangesunshine/lang/en_us.json`: potency and hint keys.
+- Port: the Plan 1b tests that read the legacy dose API. They are the consumables test `RegistryCoverageTests.everyConsumableAppliesItsSubstance` (reads `EdibleItem.getDrugInfluence`, `SmokeableItem.getDrugInfluences`, `BongItem.consumables` and `DrugFluid.getDrugInfluencesPerLiter`), `CommandTests` (`/drug set|add|lock|get`, reads `SimpleDrug.getDesiredValue`) and `PlaytestDrugs` (`Tier` holds the legacy values 0 to 1 for `/drug set`, `State` reads `SimpleDrug.getDesiredValue`). Both client drivers use `PlaytestDrugs`: the Fabric client playtests in `fabric/src/gametest` and the NeoForge `ClientTestDriver`. Port each one that this task's change breaks in this task, with every check as strong as before on the new dose state. Do not skip or weaken them.
 - Test: GameTests.
 
 **Interfaces:**
@@ -331,6 +334,11 @@ static void lacedPerc30RevealsOnlyAfterUse(GameTestHelper h) { /* stack of 3 FEN
 
 **Interfaces:**
 - Produces: `recipe/MachineInput.java`; `MixingTableRecipe.matches(MachineInput, Level)`.
+
+- [ ] **Step 0: Plan 1b machine harness first (final review, triage 4 to 6).** This is the first task that changes a machine, so fix three gaps of Plan 1b `MachineTests` before the machine work. Then run the verification command. Expected: all pass, with the same known gaps.
+  1. Tick budget: at test start, add up the tick budget of every case and fail with the list of cases when the sum exceeds `PSGameTests.MACHINE_MAX_TICKS` (or log the progress of each case). An overflow now ends in a bare GameTest timeout without a problem list or known-gap record. The RC-16 fix turns about 28 refused fluid stages into running cases, and Tasks 8 and 9 add machines.
+  2. Stage durations: the fluid skip-ahead (`FluidCase.beforeTick`) asserts `getTimeNeeded() == stage.time()` before it skips. Without it the fluid cases cannot verify the barrel and distillery durations that the RC-16 fix changes.
+  3. Machine grouping: `MachineTests.machineBlocks` groups blocks by the exact class of their block entity (`getClass()`). A machine whose block entity subclasses an existing one gets no case and no failure. Group by type, or fail for every mod block entity class without a case, so every new machine block fails until it has a case, as the `MachineTests` Javadoc says.
 
 - [ ] **Step 1: Write the failing tests.**
 
@@ -585,7 +593,10 @@ static void dealerSellsHowToBooks(GameTestHelper h) { /* level 5 listings includ
 - Modify: `command/PSCommands.java` (or the drug command class): `/drug <targets> dose <substance> <tier>`, `get [substance]`, `clear [substance]`, `tolerance <substance> <value>` (FS 13). The substance argument suggests ids and accepts aliases. Keep `lock`, `set`, `add` for game-only states; `set` on a substance doses the nearest tier.
 - Check: `config/PSConfig.java` matches FS 13. Task 1 removed `ironDryingTableTickDuration` and `disableMolotovs`, Task 3 added `balancing.substances` and Task 13 added the worldgen toggles of FS 11. This task proves that an old config file with the removed keys still loads.
 - Modify: lang keys `commands.drug.*`.
+- Port: the Plan 1b tests that read the legacy command API. They are `CommandTests` (`drug_set_add_lock_unlock` and `drug_commands_reject_bad_input` run `/drug set|add|lock|get` and read `SimpleDrug.getDesiredValue`) and `PlaytestDrugs` (`setCommand`, `setAllCommand` and the legacy `Tier` values 0 to 1). Both client drivers use `PlaytestDrugs`: the Fabric client playtests in `fabric/src/gametest` and the NeoForge `ClientTestDriver`. Port them in this task, with every check as strong as before. Keep what Task 5 already ported. Do not skip or weaken them.
 - Test: JUnit and GameTests.
+
+- [ ] **Step 0: RC-22 known gaps (Plan 1b final review, triage 3).** The Plan 1b final fix wave narrowed the NeoForge RC-22 known gaps in `CommandTests`: only the RC-22 exception text (`CommandTests.RC_22_EXCEPTION`, NeoForge refuses an `Identifier` as a translatable argument) gives `<case>/threw`, and any other exception is `<case>/threw_other`, which is never a known gap. When this task fixes RC-22, remove the `lock/threw`, `unlock/threw` and `unknown_drug/*/threw` keys from the NeoForge lists in the same commit (Global Constraints, known gaps). Without the throw, the NeoForge run reaches the RC-23 and RC-24 checks as the Fabric run does: fix those findings in this task too, or give the NeoForge lists the same RC-23 and RC-24 keys as Fabric. Update RC-22 to RC-24 in `docs/playtest-findings.md`.
 
 - [ ] **Step 1: Write the failing tests.**
 
@@ -607,7 +618,8 @@ static void drugToleranceCommandSetsValue(GameTestHelper h) { /* tolerance lsd 0
 ### Task 17: Coverage close-out
 
 **Files:**
-- Modify: Plan 1b `everyItemObtainable`: empty `KNOWN_GAPS`; keep only `morning_glory_lattice` and `wine_grape_lattice` in an exempt list with the reason from FS 6.
+- Modify: Plan 1b `everyItemObtainable`: empty `KNOWN_GAPS`. Keep the five entries of `RegistryCoverageTests.SOURCES_OUTSIDE_SIMULATION`: the two lattice states `morning_glory_lattice` and `wine_grape_lattice` (creative-only, reason from FS 6), and `vomit`, `bag_o_vomit` and `fruiting_juniper_leaves`, whose sources exist (vomiting, juniper leaves that fruit by random tick) but are not simulated. The list is exact, so remove an entry only in a change that adds a simulation of its source.
+- Modify: Plan 1b `everyItemObtainable` to a fixed point (final review M4 and triage 8). An item counts as obtainable only when one of its sources has all inputs obtainable. Seed the mod fluids from their real sources (machines, fill recipes), and count a `filled_*` container only for a fluid that is obtainable. Today the test checks one hop: a recipe output counts even when an input has no source, and every filled container counts for every mod fluid.
 - Modify: `PSGameTests.EXPECTED_RECIPE_COUNT` to 214.
 - Create: `PSGameTests.everySubstanceSourceItemIsRegistered`: every `item` and `via` id in every substance file is a registered item (this ends the Task 5 skip).
 - Create: `PSGameTests.featureSpecRecipeIdsLoaded`: the recipe ids of FS 9.2, kept as `static final List<String> FEATURE_SPEC_RECIPES` in `common/src/main/java/moriz/orangesunshine/test/FeatureSpecIds.java`, all load; none of the FS 9.3 ids load.
@@ -615,7 +627,7 @@ static void drugToleranceCommandSetsValue(GameTestHelper h) { /* tolerance lsd 0
 
 - [ ] **Step 1:** Write `featureSpecRecipeIdsLoaded` and run the verification command. Expected: FAIL until the list matches.
 - [ ] **Step 2:** Fix any id that differs from FS 9.2 (in data or, if the feature spec is wrong, in the feature spec with a note to the owner).
-- [ ] **Step 3:** Run `./gradlew build :fabric:runGametest :neoforge:runGameTestServer :fabric:prodServerSmoke :neoforge:prodServerSmoke` and the Plan 1b suites. Expected: all pass; `everyItemObtainable` passes with only the two exempt items.
+- [ ] **Step 3:** Run `./gradlew build :fabric:runGametest :neoforge:runGameTestServer :fabric:prodServerSmoke :neoforge:prodServerSmoke` and the Plan 1b suites. Expected: all pass; `everyItemObtainable` passes as a fixed point, with empty `KNOWN_GAPS` and only the five `SOURCES_OUTSIDE_SIMULATION` items not simulated.
 - [ ] **Step 4:** Commit: `test: close Plan 3 coverage against the feature spec`.
 
 ## Hand-off to Plan 4
@@ -629,6 +641,6 @@ static void drugToleranceCommandSetsValue(GameTestHelper h) { /* tolerance lsd 0
 
 - Every row of FS 4.2, 5, 6, 7, 8, 9.2, 10, 11, 12, 13, 14 and 15 is implemented, and each has a passing GameTest or JUnit test on both loaders.
 - 36 substance files load, and every dose item applies its tier.
-- 214 recipes load. Every item is obtainable and has a use (Plan 1b, two exempt lattice states).
+- 214 recipes load. Every item is obtainable through a chain of obtainable inputs and has a use (Plan 1b fixed-point check; the five `SOURCES_OUTSIDE_SIMULATION` items: two exempt lattice states and three items with sources that the test does not simulate).
 - Both production servers reach `Done (`, and both clients pass the smoke with drugs applied.
 - The owner has reviewed the Dr. Fleur screenshot and the first contact sheet of new item placeholders.

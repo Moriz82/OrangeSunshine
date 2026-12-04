@@ -228,6 +228,19 @@ need the synchronizer. Turn it back on when Fabric API fixes the race.
 
 Open item (Task 6): the synchronizer is still off in `fabric/build.gradle:122`, and nothing in the build detects a Fabric API fix. On the next Fabric API update for 1.21.11 (above 4.3.5 of `fabric-client-gametest-api-v1`), read its change log for `NetworkSynchronizer`, remove the `disableNetworkSynchronizer` property and run `./gradlew :fabric:runClientGameTest` 3 times. Keep the property off if any run crashes with `Network synchronizer in invalid state`.
 
+## Open test-harness items
+
+Gaps in the playtest harness itself, not product findings, from the Plan 1b reviews (final review
+of 2026-12-04, triage items in brackets). Each has an owner plan.
+
+- Plan 4 [triage 10, M2]: clear the dose in `finally`. Fabric `SingleplayerPlaytest.doseAndShoot` sends `set 0` in `finally` but waits for the clear after the `try`, and NeoForge `ClientTestDriver.doseAndShoot` and Fabric `CommonModsPlaytest.allDrugsHeavy` skip the clear and `removeAllEffects` on an `AssertionError`, so a failed drug leaks into the next shot (ledger: "doseAndShoot/allDrugsHeavy skip clear+removeAllEffects on AssertionError (cascade false failures) and sync timeout drops collected problems").
+- Plan 4 [triage 11]: share the camera constants and helpers between the loaders. `ClientTestDriver` duplicates `STAND`, `HORIZON`, `GROUND`, `PLACE_FLAGS`, `onlyPlayer`, `waitForPeak` and the profile check `commonModsProblems` (Fabric `PlaytestProfile`) from the Fabric playtests, and a camera drift breaks the RC-28 and RC-29 cross-loader comparisons.
+- Plan 4 [triage 12]: give the magenta (missing texture) heuristic, the black-frame check and the client log scan a positive control (one missing texture, one black frame, one planted log line), and report the block entity types without a renderer and the non-machine blocks that the render checks skip silently.
+- Plan 2 (rewrite) [T1a, deferred to Plan 2]: "JarVerifier rejectTestCode scans only .class slash-form (dotted names in resources slip)".
+- Plan 2 (rewrite) [T1a, deferred to Plan 2 hardening]: "unhashed metadata redirects lack https check" (production smoke downloads in `dev-tools/prod-smoke`).
+- Plan 6: add a NeoForge all-drugs-heavy check with Iris loaded. Only the Fabric `CommonModsPlaytest.allDrugsHeavyWithCommonMods` runs it, and Iris already needed a NeoForge-specific workaround (`enableB3DValidationLayer`, section "Common-mods dev profile").
+- Owner decision before the first release or upload: the `-sources.jar` of both loaders contains the test sources that the release jars leave out (`moriz.build.JarVerifier.TEST_CODE`). CI does not upload it.
+
 ## Common-mods and NeoForge client playtests (Plan 1b Task 5)
 
 `CommonModsPlaytest` (Fabric client GameTest, suite `fabric-client-compat-common-mods`) runs
