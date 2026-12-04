@@ -40,6 +40,16 @@ public class DrugFluid extends SimpleFluid implements ConsumableFluid, Combustab
         this.drugInfluences = settings.drugInfluences;
     }
 
+    /** Whether a player can drink this fluid ({@link ConsumptionType#DRINK}). */
+    public boolean isDrinkable() {
+        return settings.drinkable;
+    }
+
+    /** Whether a player can inject this fluid ({@link ConsumptionType#INJECT}). */
+    public boolean isInjectable() {
+        return settings.injectable;
+    }
+
     @Nullable
     public FoodProperties getFoodLevel(ItemStack fluidStack) {
         return foodLevel;

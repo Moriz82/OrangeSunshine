@@ -45,6 +45,11 @@ public class DrinkableItem extends Item implements FluidContainer {
         return capacity;
     }
 
+    /** How the player takes in the fluid: drinking or injecting. */
+    public ConsumableFluid.ConsumptionType getConsumptionType() {
+        return consumptionType;
+    }
+
     @Override
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
         return getFluid(stack).isEmpty() ? ItemUseAnimation.NONE

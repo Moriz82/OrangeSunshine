@@ -40,6 +40,7 @@ import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.entity.drug.influence.DrugInfluence;
+import moriz.orangesunshine.fluid.ConsumableFluid;
 import moriz.orangesunshine.fluid.DrugFluid;
 import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.fluid.container.FluidContainer;
@@ -112,6 +113,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Data-driven server GameTests over every item, block and recipe of the {@code orangesunshine}
@@ -147,10 +149,11 @@ public final class RegistryCoverageTests {
                     .build(),
             BLOCK_DROPS, new Gaps()
                     .add("RC-2: no loot table (feature spec 15.9, PSGameTests.BLOCKS_WITHOUT_LOOT_TABLE)",
-                            "agave_plant", "ayahuasca_block", "belladonna", "coke_cake", "cut_poppy", "jimsonweed",
-                            "juniper_wall_hanging_sign", "tomatoes")
-                    .add("RC-3: coffea loot table drops nothing at age 0", "coffea")
-                    .add("RC-4: needs the correct tool for drops, but no mineable tag names it", "mortar_pestle", "psych_ore")
+                            "agave_plant/no_drops", "ayahuasca_block/no_drops", "belladonna/no_drops", "coke_cake/no_drops",
+                            "cut_poppy/no_drops", "jimsonweed/no_drops", "juniper_wall_hanging_sign/no_drops", "tomatoes/no_drops")
+                    .add("RC-3: coffea loot table drops nothing at age 0", "coffea/no_drops")
+                    .add("RC-4: needs the correct tool for drops, but no mineable tag names it",
+                            "mortar_pestle/no_drops", "psych_ore/no_drops")
                     .build(),
             OBTAINABLE, new Gaps()
                     .add("RC-5: shears do nothing on agave and nightshade crops (tag c:shears is empty), and the crops have no loot table",
@@ -178,7 +181,12 @@ public final class RegistryCoverageTests {
                             "fluids/mash_table_with_banana/placement", "fluids/mash_table_with_corn/placement",
                             "fluids/mash_table_with_pineapple/placement", "fluids/mash_table_with_rice/placement")
                     .build(),
-            CONSUMABLES, new Gaps().build());
+            CONSUMABLES, new Gaps()
+                    .add("RC-9: cocaine_syringe and morphine_syringe hold only drinkable fluids, which injection refuses (feature spec 15.14)",
+                            "cocaine_syringe/no_consumable_fluid", "morphine_syringe/no_consumable_fluid")
+                    .add("RC-9: the only syringe fill recipe for cocaine is shadowed by cocaine_syringe (feature spec 15.1)",
+                            "cocaine/no_consumer")
+                    .build());
 
     /**
      * Items of {@code every_item_obtainable} whose only survival source is one the test does not
@@ -191,6 +199,15 @@ public final class RegistryCoverageTests {
             "fruiting_juniper_leaves", "JuniperLeavesBlock.randomTick turns generated juniper leaves into fruiting leaves, whose loot table drops them with shears",
             "morning_glory_lattice", "feature spec section 6: creative-only crop state of the lattice (exempt)",
             "wine_grape_lattice", "feature spec section 6: creative-only crop state of the lattice (exempt)");
+
+    /**
+     * Mod {@code blocks/*} loot tables that no block owns but code rolls, mapped to that code.
+     * {@code every_item_obtainable} does not count them as loot: their items count only when the
+     * block use simulation runs that code. The list is exact.
+     */
+    static final Map<String, String> CODE_ROLLED_LOOT_TABLES = Map.of(
+            "blocks/morning_glory_lattice_farming", "BurdenedLatticeBlock.useItemOn rolls <table>_farming when shears cut a grown, non-persistent lattice",
+            "blocks/wine_grape_lattice_farming", "BurdenedLatticeBlock.useItemOn rolls <table>_farming when shears cut a grown, non-persistent lattice");
 
     /** Builds one test's known gaps: problem key to finding. A key may appear only once. */
     private static final class Gaps {
@@ -267,6 +284,7 @@ public final class RegistryCoverageTests {
      * not checked.
      */
     static void everyItemHasModelTextureAndName(GameTestHelper helper) {
+        KnownGapReport.start();
         Map<String, String> problems = new TreeMap<>();
         JsonObject lang = readModJson("assets/orangesunshine/lang/en_us.json")
                 .filter(JsonElement::isJsonObject)
@@ -386,8 +404,11 @@ public final class RegistryCoverageTests {
      *       drop the block's own item (the block adds it with its contents). A table whose drops
      *       depend on chance is broken up to {@link #MAX_BREAKS} times.</li>
      * </ol>
+     * Problem keys are {@code <block>/place}, {@code /no_drops}, {@code /unexpected_drop} and
+     * {@code /threw}, so a known gap of one check does not hide a new problem of another.
      */
     static void everyBlockPlaceBreakDrops(GameTestHelper helper) {
+        KnownGapReport.start();
         ServerLevel level = helper.getLevel();
         Map<String, String> problems = new TreeMap<>();
         LootWalker loot = new LootWalker(level.getServer());
@@ -400,9 +421,10 @@ public final class RegistryCoverageTests {
                 }
                 String id = BuiltInRegistries.BLOCK.getKey(block).getPath();
                 try {
-                    checkPlaceBreakDrops(helper, player, loot, block, item).ifPresent(problem -> problems.put(id, problem));
+                    checkPlaceBreakDrops(helper, player, loot, block, item)
+                            .ifPresent(problem -> problems.put(id + "/" + problem.kind(), problem.problem()));
                 } catch (RuntimeException e) {
-                    problems.put(id, "threw " + e);
+                    problems.put(id + "/threw", e.toString());
                 } finally {
                     clearArea(helper);
                 }
@@ -423,11 +445,12 @@ public final class RegistryCoverageTests {
         return blocks;
     }
 
-    private static Optional<String> checkPlaceBreakDrops(GameTestHelper helper, ServerPlayer player, LootWalker loot, Block block, Item item) {
+    /** The problem of one block, keyed {@code place}, {@code no_drops} or {@code unexpected_drop}, or empty. */
+    private static Optional<Outcome> checkPlaceBreakDrops(GameTestHelper helper, ServerPlayer player, LootWalker loot, Block block, Item item) {
         Optional<Support> support = SUPPORTS.stream().filter(candidate -> place(helper, player, block, item, candidate)).findFirst();
         if (support.isEmpty()) {
-            return Optional.of("its item " + BuiltInRegistries.ITEM.getKey(item) + " places no " + BuiltInRegistries.BLOCK.getKey(block)
-                    + " on farmland, dirt, stone or sand, against a stone wall or under a stone ceiling");
+            return Optional.of(new Outcome("place", "its item " + BuiltInRegistries.ITEM.getKey(item) + " places no " + BuiltInRegistries.BLOCK.getKey(block)
+                    + " on farmland, dirt, stone or sand, against a stone wall or under a stone ceiling"));
         }
         ResourceKey<LootTable> tableKey = block.getLootTable().orElse(null);
         LootItems possible = tableKey == null ? LootItems.NONE : loot.items(tableKey);
@@ -442,7 +465,7 @@ public final class RegistryCoverageTests {
         List<ItemStack> drops = List.of();
         for (int attempt = 0; attempt < breaks && drops.isEmpty(); attempt++) {
             if (attempt > 0 && !place(helper, player, block, item, support.get())) {
-                return Optional.of("placing it again on " + BuiltInRegistries.BLOCK.getKey(support.get().block()) + " failed");
+                return Optional.of(new Outcome("place", "placing it again on " + BuiltInRegistries.BLOCK.getKey(support.get().block()) + " failed"));
             }
             player.setItemInHand(InteractionHand.MAIN_HAND, tool.copy());
             player.gameMode.destroyBlock(helper.absolutePos(TARGET));
@@ -460,7 +483,7 @@ public final class RegistryCoverageTests {
             if (placed.requiresCorrectToolForDrops() && tool.isEmpty()) {
                 problem.append(": it needs the correct tool for drops, but no vanilla mineable tag names it");
             }
-            return Optional.of(problem.toString());
+            return Optional.of(new Outcome("no_drops", problem.toString()));
         }
         List<String> unexpected = drops.stream()
                 .filter(stack -> !allowed.contains(stack.getItem()))
@@ -468,8 +491,8 @@ public final class RegistryCoverageTests {
                 .distinct()
                 .toList();
         if (!unexpected.isEmpty()) {
-            return Optional.of("dropped " + unexpected + ", which its loot table " + (tableKey == null ? "(none)" : tableKey.identifier())
-                    + " cannot drop");
+            return Optional.of(new Outcome("unexpected_drop", "dropped " + unexpected + ", which its loot table "
+                    + (tableKey == null ? "(none)" : tableKey.identifier()) + " cannot drop"));
         }
         return Optional.empty();
     }
@@ -506,15 +529,18 @@ public final class RegistryCoverageTests {
      * Every item of the mod has a survival source (Review Focus 1). The obtainable items are the
      * union of:
      * <ul>
-     *   <li>recipe outputs: the items in the {@code result} (vanilla and most mod types) or
-     *       {@code output} (mortar and pestle, mixing table) of every loaded recipe, and what each
-     *       crafting recipe of the mod assembles from its own ingredients;</li>
+     *   <li>recipe outputs: the item stacks ({@code id}) in the {@code result} (vanilla and most
+     *       mod types) or {@code output} (mortar and pestle, mixing table) of every loaded recipe,
+     *       not a {@code fluid} result, and what each crafting recipe of the mod assembles from
+     *       its own ingredients;</li>
      *   <li>loot: every {@code minecraft} and {@code orangesunshine} loot table with the tables
      *       it nests, read from its pools ({@link LootTableAccessor}). The mod's
      *       {@code chests/*} tables count only when a walked table nests them: no code adds
-     *       them to a vanilla chest (feature spec bug 15.8). A block's own loot table does not
-     *       make the block's own item obtainable (the player needs the item to place the
-     *       block), unless world generation places the block;</li>
+     *       them to a vanilla chest (feature spec bug 15.8). A {@code blocks/*} table counts only
+     *       when a registered block owns it. Problem {@code loot <table>/orphan} reports one
+     *       that no block owns, unless {@link #CODE_ROLLED_LOOT_TABLES} lists it. A block's own
+     *       loot table does not make the block's own item obtainable (the player needs the item
+     *       to place the block), unless world generation places the block;</li>
      *   <li>villager and wandering trader trades (vanilla treasure maps are skipped: they search
      *       the world for a structure and sell only maps);</li>
      *   <li>block use: every mod block without a block entity, at every age, used with an empty
@@ -533,6 +559,7 @@ public final class RegistryCoverageTests {
      * source is one that the test does not simulate.
      */
     static void everyItemObtainable(GameTestHelper helper) {
+        KnownGapReport.start();
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
         Set<Item> obtainable = new HashSet<>();
@@ -542,7 +569,7 @@ public final class RegistryCoverageTests {
         Set<Block> worldgen = worldgenBlocks(server, problems);
         OrangeSunshine.LOGGER.info("[{}] world generation places {} mod blocks: {}", OBTAINABLE, worldgen.size(),
                 worldgen.stream().map(block -> BuiltInRegistries.BLOCK.getKey(block).getPath()).sorted().toList());
-        addLootOutputs(server, worldgen, obtainable);
+        addLootOutputs(server, worldgen, obtainable, problems);
         addTradeOutputs(helper, obtainable, problems);
         addHarvestOutputs(helper, new LootWalker(server), worldgen, obtainable);
         addFilledContainers(obtainable);
@@ -592,41 +619,53 @@ public final class RegistryCoverageTests {
         }
     }
 
-    /** Item ids under {@code id} keys (the item stack codec) in a recipe result or output. */
+    /**
+     * Item ids under {@code id} keys (the item stack codec) in a recipe result or output. A
+     * {@code fluid} subtree is skipped: a fluid id can equal an item id (the tomato fluid and item).
+     */
     private static void collectItemIds(JsonElement node, Set<Item> out) {
         if (node.isJsonObject()) {
             for (Map.Entry<String, JsonElement> entry : node.getAsJsonObject().entrySet()) {
                 if (entry.getKey().equals("id") && entry.getValue().isJsonPrimitive()) {
                     item(entry.getValue().getAsString()).ifPresent(out::add);
-                } else {
+                } else if (!entry.getKey().equals("fluid")) {
                     collectItemIds(entry.getValue(), out);
                 }
             }
         } else if (node.isJsonArray()) {
             node.getAsJsonArray().forEach(element -> collectItemIds(element, out));
-        } else if (node.isJsonPrimitive() && node.getAsJsonPrimitive().isString()) {
-            // The short form of an item stack is the item id alone.
-            item(node.getAsString()).ifPresent(out::add);
         }
     }
 
-    private static void addLootOutputs(MinecraftServer server, Set<Block> worldgen, Set<Item> out) {
+    private static void addLootOutputs(MinecraftServer server, Set<Block> worldgen, Set<Item> out, Map<String, String> problems) {
         LootWalker loot = new LootWalker(server);
         Map<ResourceKey<LootTable>, Block> owners = new HashMap<>();
         for (Block block : BuiltInRegistries.BLOCK) {
             block.getLootTable().ifPresent(key -> owners.putIfAbsent(key, block));
         }
+        Set<String> rolledByCode = new TreeSet<>(CODE_ROLLED_LOOT_TABLES.keySet());
         server.reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds()
                 .filter(key -> key.identifier().getNamespace().equals("minecraft")
                         || isOurs(key.identifier()) && !key.identifier().getPath().startsWith("chests/"))
                 .forEach(key -> {
-                    Set<Item> items = new HashSet<>(loot.items(key).items());
                     Block owner = owners.get(key);
+                    String path = key.identifier().getPath();
+                    if (path.startsWith("blocks/") && owner == null) {
+                        boolean listed = isOurs(key.identifier()) && rolledByCode.remove(path);
+                        if (!listed) {
+                            problems.put("loot " + key.identifier() + "/orphan",
+                                    "no registered block owns this blocks/ loot table, so nothing rolls it");
+                        }
+                        return;
+                    }
+                    Set<Item> items = new HashSet<>(loot.items(key).items());
                     if (owner != null && !worldgen.contains(owner)) {
                         items.remove(owner.asItem());
                     }
                     out.addAll(items);
                 });
+        rolledByCode.forEach(path -> problems.put("loot " + OrangeSunshine.MOD_ID + ":" + path + "/orphan",
+                "listed in CODE_ROLLED_LOOT_TABLES, but it is not an unowned blocks/ table: remove it"));
     }
 
     private static void addTradeOutputs(GameTestHelper helper, Set<Item> out, Map<String, String> problems) {
@@ -802,6 +841,7 @@ public final class RegistryCoverageTests {
      * declare no ingredients.
      */
     static void everyRecipeCraftable(GameTestHelper helper) {
+        KnownGapReport.start();
         ServerLevel level = helper.getLevel();
         Map<String, String> problems = new TreeMap<>();
         int crafting = 0;
@@ -891,73 +931,164 @@ public final class RegistryCoverageTests {
     // ------------------------------------------------------------------------------------------
 
     /**
-     * Every item whose use applies a drug raises that drug for the player who uses it. The
-     * expected drugs come from the item's code: the influence of an {@link EdibleItem}, the
-     * influences of a {@link SmokeableItem}, each consumable of a {@link BongItem} (held in the
-     * off hand), and for a {@link DrinkableItem} (cups, bottles, syringes) each {@link DrugFluid}
-     * that suits it, in each variant the fluid offers ({@code getDefaultStacks}, one variant per
-     * set of drugs).
+     * Every item whose use applies a drug raises that drug for the player who uses it, and every
+     * drug fluid has a container that consumes it. The expected drugs come from the code: the
+     * influence of an {@link EdibleItem}, the influences of a {@link SmokeableItem}, each
+     * consumable of a {@link BongItem} (held in the off hand), and the per-liter influences of
+     * each {@link DrugFluid} in a {@link DrinkableItem} (cups, bottles, syringes), in each variant
+     * the fluid offers ({@code getDefaultStacks}, one variant per set of drugs).
+     *
+     * <p>A container holds a fluid when the fluid calls it suitable
+     * ({@code SimpleFluid.isSuitableContainer}) or when a crafting fill recipe that the recipe
+     * manager returns for its own grid puts the fluid into it (its receptical ingredient). The expected answer of {@code use} comes from the fluid
+     * settings and the container's consumption type: a drinking container accepts a drinkable
+     * fluid, an injecting container accepts an injectable fluid, and it refuses the others. An
+     * item whose use ends on release (the molotov cocktail is thrown) is not a consumable.
      *
      * <p>A mock server player (joined through {@code PlayerList.placeNewPlayer}, survival,
-     * hungry) uses the item through {@code ItemStack.use}; an edible, smokeable or bong item must
-     * start being used, a container whose fluid cannot be consumed this way
-     * ({@code ConsumableFluid.canConsume}) is skipped and logged. An item whose use ends on
-     * release (the molotov cocktail is thrown) is not a consumable. Then
-     * {@code ItemStack.finishUsingItem} runs, and the drug state ticks until every expected drug
-     * level is above 0, for at most the longest influence delay.
+     * hungry) uses the item through {@code ItemStack.use}, then {@code ItemStack.finishUsingItem}
+     * runs, and the drug state ticks until every expected drug level is above 0, for at most the
+     * longest influence delay. Problem keys:
+     * <ul>
+     *   <li>{@code <case>/refused}, {@code <case>/accepted}: {@code use} did not give the expected answer;</li>
+     *   <li>{@code <case>/no_effect}, {@code <case>/died}, {@code <case>/threw}: an accepted use did not raise its drugs;</li>
+     *   <li>{@code <fluid>/no_consumer}: no container that holds the drug fluid consumes it and raises its drugs;</li>
+     *   <li>{@code <container>/no_consumable_fluid}: the container consumes none of the fluids it holds.</li>
+     * </ul>
      */
     static void everyConsumableAppliesItsSubstance(GameTestHelper helper) {
+        KnownGapReport.start();
         Map<String, String> problems = new TreeMap<>();
+        Map<SimpleFluid, Set<Item>> filled = fillRecipeContainers(helper.getLevel());
         List<Consumption> cases = new ArrayList<>();
         for (Item item : modItems()) {
-            consumptions(item, cases::add);
+            consumptions(item, filled, cases::add);
         }
         helper.assertTrue(!cases.isEmpty(), "no item of the mod applies a drug");
-        List<String> refused = new ArrayList<>();
+        Set<String> effective = new HashSet<>();
+        int effects = 0;
+        int refusedAsExpected = 0;
         try (MockServerPlayer mock = MockServerPlayer.join(helper)) {
             for (Consumption consumption : cases) {
                 try {
-                    consume(helper, mock.player(), consumption, refused).ifPresent(problem -> problems.put(consumption.name(), problem));
+                    Outcome outcome = consume(helper, mock.player(), consumption);
+                    if (outcome.problem() != null) {
+                        problems.put(consumption.name() + "/" + outcome.kind(), outcome.problem());
+                    } else if (outcome.kind().equals("effect")) {
+                        effects++;
+                        if (consumption.fluid() != null) {
+                            effective.add("fluid " + consumption.fluid());
+                            effective.add("container " + consumption.container());
+                        }
+                    } else {
+                        refusedAsExpected++;
+                    }
                 } catch (RuntimeException e) {
-                    problems.put(consumption.name(), "threw " + e);
+                    problems.put(consumption.name() + "/threw", e.toString());
                 }
             }
         }
-        long containerCases = cases.stream().filter(Consumption::optional).count();
-        OrangeSunshine.LOGGER.info("[{}] {} cases, {} container cases refused by ConsumableFluid.canConsume: {}",
-                CONSUMABLES, cases.size(), refused.size(), refused);
-        helper.assertTrue(refused.size() < containerCases, "every container case was refused: " + refused);
+        Set<String> drugFluids = drugFluidsWithInfluence();
+        for (String fluid : drugFluids) {
+            if (!effective.contains("fluid " + fluid)) {
+                problems.put(fluid + "/no_consumer",
+                        "no container that holds it (suitable or by a fill recipe) consumes it and raises its drugs");
+            }
+        }
+        for (Consumption consumption : cases) {
+            if (consumption.container() != null && !effective.contains("container " + consumption.container())) {
+                problems.put(consumption.container() + "/no_consumable_fluid",
+                        "it consumes none of the drug fluids it holds (suitable or by a fill recipe)");
+            }
+        }
+        OrangeSunshine.LOGGER.info("[{}] {} cases, {} raised their drugs, {} refused as the fluid settings expect, {} drug fluids checked",
+                CONSUMABLES, cases.size(), effects, refusedAsExpected, drugFluids.size());
         finish(helper, CONSUMABLES, problems);
     }
 
     /**
      * One use of an item: the stack in the main hand, the stack in the off hand, the influences
-     * that its code declares, and whether the use may be refused (a container whose fluid cannot
-     * be consumed that way).
+     * that its code declares, and whether {@code use} must accept it. For a container case,
+     * {@code fluid} and {@code container} name the drug fluid and the container (else null).
      */
-    private record Consumption(String name, ItemStack stack, ItemStack offhand, List<DrugInfluence> influences, boolean optional) {
+    private record Consumption(String name, ItemStack stack, ItemStack offhand, List<DrugInfluence> influences,
+            boolean accepts, @Nullable String fluid, @Nullable String container) {
+        static Consumption item(String name, ItemStack stack, ItemStack offhand, List<DrugInfluence> influences) {
+            return new Consumption(name, stack, offhand, influences, true, null, null);
+        }
     }
 
-    private static void consumptions(Item item, Consumer<Consumption> out) {
+    /** The result of one use: {@code effect}, {@code refused_as_expected}, or a problem of kind {@code kind}. */
+    private record Outcome(String kind, @Nullable String problem) {
+        static Outcome ok(String kind) {
+            return new Outcome(kind, null);
+        }
+    }
+
+    /** The ids of the drug fluids that raise a drug in at least one of their variants, sorted. */
+    private static Set<String> drugFluidsWithInfluence() {
+        Set<String> fluids = new TreeSet<>();
+        for (SimpleFluid fluid : SimpleFluid.all()) {
+            if (fluid instanceof DrugFluid drug) {
+                fluid.getDefaultStacks(FluidContainer.UNLIMITED, stack -> drug.getDrugInfluencesPerLiter(stack, influence -> {
+                    if (influence.getMaxInfluence() > 0) {
+                        fluids.add(fluid.getId().getPath());
+                    }
+                }));
+            }
+        }
+        return fluids;
+    }
+
+    /**
+     * The containers that a crafting fill recipe of the mod fills with each fluid (its receptical
+     * ingredient). A recipe counts only when the recipe manager returns it for its own grid: a
+     * shadowed recipe ({@code PSGameTests.SHADOWED_CRAFTING_RECIPES}) never runs in survival.
+     */
+    private static Map<SimpleFluid, Set<Item>> fillRecipeContainers(ServerLevel level) {
+        Map<SimpleFluid, Set<Item>> filled = new HashMap<>();
+        for (RecipeHolder<?> holder : level.getServer().getRecipeManager().getRecipes()) {
+            if (isOurs(holder.id().identifier()) && holder.value() instanceof FillRecepticalRecipe fill
+                    && fill.getType() == RecipeType.CRAFTING && reachable(level, holder, fill)) {
+                fill.getReceptical().ifPresent(receptical -> filled
+                        .computeIfAbsent(fill.getOutputFluid().fluid(), fluid -> new HashSet<>())
+                        .addAll(PSGameTests.items(receptical)));
+            }
+        }
+        return filled;
+    }
+
+    private static boolean reachable(ServerLevel level, RecipeHolder<?> holder, CraftingRecipe recipe) {
+        return PSGameTests.ownGrid(recipe)
+                .flatMap(grid -> level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, level))
+                .filter(found -> found.id().equals(holder.id()))
+                .isPresent();
+    }
+
+    private static void consumptions(Item item, Map<SimpleFluid, Set<Item>> filled, Consumer<Consumption> out) {
         String id = BuiltInRegistries.ITEM.getKey(item).getPath();
         if (item instanceof EdibleItem edible) {
-            out.accept(new Consumption(id, new ItemStack(item), ItemStack.EMPTY, List.of(edible.getDrugInfluence()), false));
+            out.accept(Consumption.item(id, new ItemStack(item), ItemStack.EMPTY, List.of(edible.getDrugInfluence())));
         } else if (item instanceof SmokeableItem smokeable) {
-            out.accept(new Consumption(id, new ItemStack(item), ItemStack.EMPTY, smokeable.getDrugInfluences(), false));
+            out.accept(Consumption.item(id, new ItemStack(item), ItemStack.EMPTY, smokeable.getDrugInfluences()));
         } else if (item instanceof BongItem bong) {
             for (BongItem.Consumable consumable : bong.consumables) {
                 ItemStack consumed = consumable.consumedItem().copy();
-                out.accept(new Consumption(id + " with " + BuiltInRegistries.ITEM.getKey(consumed.getItem()).getPath(),
-                        new ItemStack(item), consumed, consumable.drugInfluences().apply(consumed), false));
+                out.accept(Consumption.item(id + " with " + BuiltInRegistries.ITEM.getKey(consumed.getItem()).getPath(),
+                        new ItemStack(item), consumed, consumable.drugInfluences().apply(consumed)));
             }
         } else if (item instanceof DrinkableItem container
                 // An item whose use ends on release (the molotov cocktail) throws its fluid
                 // instead of drinking it.
                 && !item.useOnRelease(new ItemStack(item))) {
+            ConsumableFluid.ConsumptionType type = container.getConsumptionType();
             for (SimpleFluid fluid : SimpleFluid.all()) {
-                if (!(fluid instanceof DrugFluid drug) || !fluid.isSuitableContainer(container)) {
+                if (!(fluid instanceof DrugFluid drug)
+                        || !fluid.isSuitableContainer(container) && !filled.getOrDefault(fluid, Set.of()).contains(item)) {
                     continue;
                 }
+                boolean accepts = type == ConsumableFluid.ConsumptionType.DRINK ? drug.isDrinkable() : drug.isInjectable();
+                String fluidId = fluid.getId().getPath();
                 Set<Set<DrugType>> seen = new HashSet<>();
                 fluid.getDefaultStacks(container, stack -> {
                     List<DrugInfluence> influences = new ArrayList<>();
@@ -967,15 +1098,15 @@ public final class RegistryCoverageTests {
                         }
                     });
                     if (!influences.isEmpty() && seen.add(drugTypes(influences))) {
-                        out.accept(new Consumption(id + " of " + fluid.getId().getPath() + " " + drugNames(influences),
-                                stack, ItemStack.EMPTY, influences, true));
+                        out.accept(new Consumption(id + " of " + fluidId + " " + drugNames(influences),
+                                stack, ItemStack.EMPTY, influences, accepts, fluidId, id));
                     }
                 });
             }
         }
     }
 
-    private static Optional<String> consume(GameTestHelper helper, ServerPlayer player, Consumption consumption, List<String> refused) {
+    private static Outcome consume(GameTestHelper helper, ServerPlayer player, Consumption consumption) {
         ServerLevel level = helper.getLevel();
         DrugProperties.of(player).copyFrom(new DrugProperties(player), true);
         player.setHealth(player.getMaxHealth());
@@ -986,12 +1117,14 @@ public final class RegistryCoverageTests {
 
         InteractionResult result = player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
         if (!result.consumesAction()) {
-            if (consumption.optional()) {
-                // DrinkableItem.use refuses exactly when ConsumableFluid.canConsume does.
-                refused.add(consumption.name());
-                return Optional.empty();
-            }
-            return Optional.of("use() returned " + result + ", the player cannot use it");
+            return consumption.accepts()
+                    ? new Outcome("refused", "use() returned " + result + ", expected the player to start using it")
+                    : Outcome.ok("refused_as_expected");
+        }
+        if (!consumption.accepts()) {
+            player.stopUsingItem();
+            return new Outcome("accepted", "use() returned " + result
+                    + ", expected a refusal: the container's consumption type does not match the fluid settings");
         }
         player.getMainHandItem().finishUsingItem(level, player);
         player.stopUsingItem();
@@ -1006,13 +1139,13 @@ public final class RegistryCoverageTests {
             pending.removeIf(type -> properties.getDrugValue(type) > 0);
         }
         if (!player.isAlive()) {
-            return Optional.of("the player died while the drugs took effect");
+            return new Outcome("died", "the player died while the drugs took effect");
         }
         if (!pending.isEmpty()) {
-            return Optional.of("the drug level stayed 0 for " + pending.stream().map(type -> type.id().getPath()).sorted().toList()
-                    + " for " + ticks + " ticks after use");
+            return new Outcome("no_effect", "the drug level stayed 0 for "
+                    + pending.stream().map(type -> type.id().getPath()).sorted().toList() + " for " + ticks + " ticks after use");
         }
-        return Optional.empty();
+        return Outcome.ok("effect");
     }
 
     private static Set<DrugType> drugTypes(Collection<DrugInfluence> influences) {
@@ -1060,23 +1193,24 @@ public final class RegistryCoverageTests {
      * connection has no client, and NeoForge refuses a payload on a connection that did not
      * negotiate the channel. {@link #close} removes the player and restores the network helper.
      */
-    private record MockServerPlayer(ServerPlayer player, NetworkHelper network) implements AutoCloseable {
+    private record MockServerPlayer(ServerPlayer player, NetworkHelper network, EmbeddedChannel channel) implements AutoCloseable {
         static MockServerPlayer join(GameTestHelper helper) {
             MinecraftServer server = helper.getLevel().getServer();
             CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
             ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
             NetworkHelper network = Services.network();
             Services.overrideForTest(NetworkHelper.class, new RecordingNetworkHelper(network));
+            Connection connection = new Connection(PacketFlow.SERVERBOUND);
+            EmbeddedChannel channel = new EmbeddedChannel(connection);
             try {
-                Connection connection = new Connection(PacketFlow.SERVERBOUND);
-                new EmbeddedChannel(connection);
                 server.getPlayerList().placeNewPlayer(connection, player, cookie);
                 player.setGameMode(GameType.SURVIVAL);
             } catch (RuntimeException e) {
+                channel.close();
                 Services.overrideForTest(NetworkHelper.class, network);
                 throw e;
             }
-            return new MockServerPlayer(player, network);
+            return new MockServerPlayer(player, network, channel);
         }
 
         @Override
@@ -1084,6 +1218,7 @@ public final class RegistryCoverageTests {
             try {
                 player.level().getServer().getPlayerList().remove(player);
             } finally {
+                channel.close();
                 Services.overrideForTest(NetworkHelper.class, network);
             }
         }
@@ -1091,7 +1226,7 @@ public final class RegistryCoverageTests {
 
     /** The items and experience dropped around the origin column, which are then removed. */
     private static List<ItemStack> collectDrops(GameTestHelper helper) {
-        AABB area = new AABB(helper.absolutePos(TARGET)).inflate(3);
+        AABB area = new AABB(helper.absolutePos(TARGET)).inflate(1);
         List<ItemStack> drops = new ArrayList<>();
         for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, area)) {
             drops.add(entity.getItem().copy());
@@ -1263,13 +1398,39 @@ public final class RegistryCoverageTests {
      */
     static final class KnownGapReport {
         private static final Map<String, Map<String, String>> RECORDED = new TreeMap<>();
+        private static boolean started;
 
         private KnownGapReport() {
         }
 
-        static synchronized void record(String test, Map<String, String> known) {
+        /**
+         * Deletes the file of an earlier run, once per JVM. Each registry test calls it first, so
+         * a run that stops before any registry test finishes leaves no stale known gaps.
+         */
+        static synchronized void start() {
+            if (started) {
+                return;
+            }
+            started = true;
+            Optional<Path> file = file();
+            if (file.isPresent()) {
+                try {
+                    Files.deleteIfExists(file.get());
+                } catch (IOException e) {
+                    throw new UncheckedIOException("cannot delete " + file.get(), e);
+                }
+            }
+        }
+
+        private static Optional<Path> file() {
             String dir = System.getProperty("orangesunshine.playtest.dir");
-            if (dir == null || dir.isBlank()) {
+            return dir == null || dir.isBlank() ? Optional.empty() : Optional.of(Path.of(dir, "server", "results.json"));
+        }
+
+        static synchronized void record(String test, Map<String, String> known) {
+            start();
+            Optional<Path> target = file();
+            if (target.isEmpty()) {
                 return;
             }
             RECORDED.put(test, Map.copyOf(known));
@@ -1287,7 +1448,7 @@ public final class RegistryCoverageTests {
             results.addProperty("skipped", skips.size());
             results.add("failures", new JsonArray());
             results.add("skips", skips);
-            Path file = Path.of(dir, "server", "results.json");
+            Path file = target.get();
             try {
                 Files.createDirectories(file.getParent());
                 Files.writeString(file, results + "\n", StandardCharsets.UTF_8);

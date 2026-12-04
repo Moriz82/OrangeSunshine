@@ -50,7 +50,7 @@ public class SmokeableItem extends Item {
 
     /** The drug influences that smoking this item adds (copies are added on each use). */
     public List<DrugInfluence> getDrugInfluences() {
-        return drugEffects;
+        return List.copyOf(drugEffects);
     }
 
     @Override

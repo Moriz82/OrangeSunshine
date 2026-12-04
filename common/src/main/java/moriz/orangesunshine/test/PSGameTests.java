@@ -1244,7 +1244,7 @@ public final class PSGameTests {
     }
 
     @SuppressWarnings("deprecation") // the server has no other way to list the items of an ingredient
-    private static List<Item> items(Ingredient ingredient) {
+    static List<Item> items(Ingredient ingredient) {
         return ingredient.items().map(Holder::value).toList();
     }
 
