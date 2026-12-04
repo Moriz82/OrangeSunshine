@@ -199,4 +199,8 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void unknownDrugInfluenceIsDroppedOnLoad(GameTestHelper helper) {
     }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void entityTrackingRangesMatchOriginal(GameTestHelper helper) {
+    }
 }

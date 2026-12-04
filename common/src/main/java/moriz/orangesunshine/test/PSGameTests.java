@@ -25,6 +25,7 @@ import moriz.orangesunshine.block.entity.FlaskBlockEntity;
 import moriz.orangesunshine.block.entity.MashTubBlockEntity;
 import moriz.orangesunshine.block.entity.MixingTableBlockEntity;
 import moriz.orangesunshine.block.entity.MortarPestleBlockEntity;
+import moriz.orangesunshine.entity.PSEntities;
 import moriz.orangesunshine.entity.PSTradeOffers;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
@@ -258,7 +259,8 @@ public final class PSGameTests {
             new Entry("enchanted_items_in_machines_round_trip", PSGameTests::enchantedItemsInMachinesRoundTrip),
             new Entry("paper_bag_keeps_enchanted_contents", PSGameTests::paperBagKeepsEnchantedContents),
             new Entry("ores_and_potted_morning_glory_drop_items", PSGameTests::oresAndPottedMorningGloryDropItems),
-            new Entry("unknown_drug_influence_is_dropped_on_load", PSGameTests::unknownDrugInfluenceIsDroppedOnLoad));
+            new Entry("unknown_drug_influence_is_dropped_on_load", PSGameTests::unknownDrugInfluenceIsDroppedOnLoad),
+            new Entry("entity_tracking_ranges_match_original", PSGameTests::entityTrackingRangesMatchOriginal));
 
     private PSGameTests() {
     }
@@ -1136,6 +1138,18 @@ public final class PSGameTests {
      * dropped when the player loads, and the player ticks without an error. A valid influence in
      * the same list stays.
      */
+    /**
+     * The 1.20.1 entity types used Fabric's {@code trackRangeBlocks(80)} (rift) and
+     * {@code trackRangeBlocks(64)} (molotov), which round up to 5 and 4 chunks.
+     * {@code EntityType.Builder.clientTrackingRange} takes chunks, and the server tracks an entity
+     * for a player up to that many chunks times 16 blocks (capped by the view distance).
+     */
+    static void entityTrackingRangesMatchOriginal(GameTestHelper helper) {
+        helper.assertValueEqual(5, PSEntities.REALITY_RIFT.clientTrackingRange(), "reality_rift tracking range in chunks (80 blocks)");
+        helper.assertValueEqual(4, PSEntities.MOLOTOV_COCKTAIL.clientTrackingRange(), "molotov_cocktail tracking range in chunks (64 blocks)");
+        helper.succeed();
+    }
+
     static void unknownDrugInfluenceIsDroppedOnLoad(GameTestHelper helper) {
         CompoundTag unknown = new CompoundTag();
         unknown.putString("type", "default");
