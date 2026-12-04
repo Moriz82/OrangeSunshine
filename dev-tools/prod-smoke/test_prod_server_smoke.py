@@ -1,3 +1,5 @@
+import contextlib
+import io
 import re
 import sys
 import tempfile
@@ -124,6 +126,15 @@ class VillagerWindowTest(unittest.TestCase):
         # The work-reset brain task never ran, so the window proved nothing.
         code, _, _ = self.run_fake("--worker-keeps-job")
         self.assertEqual(code, 1)
+
+    def test_worker_spawned_without_profession_fails(self):
+        # A worker without a profession has nothing to lose, so "minecraft:none" would prove
+        # nothing. The window stops at the summon.
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            code, sent, _ = self.run_fake("--worker-plain")
+        self.assertEqual(code, 1)
+        self.assertFalse(any(c.startswith("data get entity") for c in sent))
+        self.assertIn("not a Farmer", output.getvalue())
 
     def test_window_timeout_fails(self):
         code, _, _ = self.run_fake("--no-time")

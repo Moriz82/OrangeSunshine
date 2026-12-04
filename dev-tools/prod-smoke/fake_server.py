@@ -19,6 +19,8 @@ def main():
     parser.add_argument("--ticks-per-query", type=int, default=60)
     parser.add_argument("--exception-after-summon", action="store_true")
     parser.add_argument("--worker-keeps-job", action="store_true")
+    # The server ignores the worker's VillagerData and spawns a plain villager.
+    parser.add_argument("--worker-plain", action="store_true")
     parser.add_argument("--no-time", action="store_true")
     parser.add_argument("--error-on-stop", action="store_true")
     parser.add_argument("--no-done", action="store_true")
@@ -39,7 +41,8 @@ def main():
             say("Marked chunk [0, 0] in minecraft:overworld to be force loaded")
         elif command.startswith("summon minecraft:villager"):
             # The game names a villager with a profession after the profession.
-            say("Summoned new Farmer" if "minecraft:farmer" in command else "Summoned new Villager")
+            farmer = "minecraft:farmer" in command and not args.worker_plain
+            say("Summoned new Farmer" if farmer else "Summoned new Villager")
             summons += 1
             if summons == 2 and args.exception_after_summon:
                 say("[STDERR]: java.lang.IllegalStateException: villager brain")

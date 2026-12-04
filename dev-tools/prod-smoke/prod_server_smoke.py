@@ -80,13 +80,16 @@ FAILURE_PATTERNS = (
 # smoke checks that it lost its job, which proves that its brain ran. The other villager is plain.
 VILLAGER_TICKS = 200
 WORKER_TAG = "os_smoke_worker"
-# "Summoned new Farmer": a villager with a profession is named after it.
-SUMMONED = re.compile(r"Summoned new \w+")
+# The game names a summoned villager after its profession: "Summoned new Farmer" for the worker,
+# "Summoned new Villager" for a villager without one. The worker must arrive as a Farmer, or the
+# check that it lost its job proves nothing.
+SUMMONED = re.compile(r"Summoned new (\w+)")
+# (command, response pattern, name the response must report or None)
 VILLAGER_COMMANDS = (
-    ("forceload add ~ ~", re.compile(r"to be force loaded")),
+    ("forceload add ~ ~", re.compile(r"to be force loaded"), None),
     ('summon minecraft:villager ~ 300 ~ {NoGravity:1b,Xp:0,VillagerData:{profession:"minecraft:farmer",'
-     'level:1,type:"minecraft:plains"},Tags:["' + WORKER_TAG + '"]}', SUMMONED),
-    ('summon minecraft:villager ~ ~ ~ {Tags:["os_smoke_plain"]}', SUMMONED),
+     'level:1,type:"minecraft:plains"},Tags:["' + WORKER_TAG + '"]}', SUMMONED, "Farmer"),
+    ('summon minecraft:villager ~ ~ ~ {Tags:["os_smoke_plain"]}', SUMMONED, "Villager"),
 )
 TIME_QUERY = "time query gametime"
 TIME_RESPONSE = re.compile(r"The time is (\d+)")
@@ -474,9 +477,11 @@ def query_gametime(session, deadline):
 
 def villager_window(session, poll_seconds, deadline):
     """Summons the villagers, lets the server tick VILLAGER_TICKS game ticks and checks the worker."""
-    for command, response in VILLAGER_COMMANDS:
+    for command, response, expected in VILLAGER_COMMANDS:
         session.send(command)
-        session.wait_for(response, deadline, f"response to '{command}'")
+        match = session.wait_for(response, deadline, f"response to '{command}'")
+        if expected is not None and match.group(1) != expected:
+            raise SmokeFailure(f"'{command}' summoned a {match.group(1)}, not a {expected}")
     start = now = query_gametime(session, deadline)
     while now - start < VILLAGER_TICKS:
         session.pump(poll_seconds, deadline)
