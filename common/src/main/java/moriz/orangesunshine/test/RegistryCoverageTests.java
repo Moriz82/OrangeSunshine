@@ -136,7 +136,8 @@ public final class RegistryCoverageTests {
      */
     static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of(
             ITEM_ASSETS, new KnownGaps.Builder()
-                    .add("RC-1: legacy model overrides, ignored since 1.21.4 (filled bong and rig sprites: owner decision pending)",
+                    .add("RC-1: legacy model overrides, ignored since 1.21.4 (filled bong and rig sprites: owner decision 2026-12-03, "
+                            + "they hold water charges like a water bottle, Plan 3)",
                             "bong/overrides", "bottle/overrides", "glass_chalice/overrides", "molotov_cocktail/overrides",
                             "morning_glory_lattice/overrides", "obsidian_dust/overrides", "paper_bag/overrides",
                             "peyote_joint/overrides", "rig/overrides", "shot_glass/overrides", "stone_cup/overrides",
