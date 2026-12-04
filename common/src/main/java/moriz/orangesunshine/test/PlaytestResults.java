@@ -1,4 +1,4 @@
-package moriz.orangesunshine.fabric.clienttest;
+package moriz.orangesunshine.test;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -18,19 +18,25 @@ import com.google.gson.JsonObject;
 import moriz.orangesunshine.OrangeSunshine;
 
 /**
- * The results of one playtest suite. Each check passes or fails on its own, so one failure does
- * not stop the suite. {@link #finish} writes {@code <dir>/<suite>/results.json} in the format of
- * {@code dev-tools/playtest/report.py}, where {@code <dir>} is the system property
- * {@code orangesunshine.playtest.dir} (set by the {@code clientGameTest} run). The screenshots go
- * to the same folder.
+ * The results of one client playtest suite. Each check passes or fails on its own, so one failure
+ * does not stop the suite. {@link #finish} writes {@code <dir>/<suite>/results.json} in the format
+ * of {@code dev-tools/playtest/report.py}, where {@code <dir>} is the system property
+ * {@value #DIR_PROPERTY} (set by the Fabric {@code clientGameTest} run and the NeoForge
+ * {@code clientPlaytest} run). The screenshots go to the same folder.
  *
- * <p>The known-gap list works as in the server GameTests ({@code moriz.orangesunshine.test.KnownGaps}):
- * a check on the list that fails counts as skipped and names its finding in
- * {@code docs/playtest-findings.md}. A check on the list that passes fails ("remove it"), so the
- * list stays exact. Every other failure is unexpected. {@link PlaytestVerdict}, the last
- * client GameTest, fails the run when a suite had an unexpected failure.
+ * <p>The known-gap list works as in the server GameTests ({@link KnownGaps}): a check on the list
+ * that fails counts as skipped and names its finding in {@code docs/playtest-findings.md}. A check
+ * on the list that passes fails ("remove it"), so the list stays exact. Every other failure is
+ * unexpected. On Fabric the last client GameTest ({@code PlaytestVerdict}) fails the run when a
+ * suite had an unexpected failure. On NeoForge the Gradle task {@code runClientPlaytest} reads
+ * {@code results.json} after the client exits.
  */
-final class PlaytestResults {
+public final class PlaytestResults {
+    /** The folder that holds one subfolder per suite. */
+    public static final String DIR_PROPERTY = "orangesunshine.playtest.dir";
+    /** {@code true} when the dev run loads the common mods ({@code -PcommonMods=true}). */
+    public static final String COMMON_MODS_PROPERTY = "orangesunshine.playtest.commonMods";
+
     /** Suites with an unexpected failure, in this JVM. */
     private static final List<String> FAILED_SUITES = new ArrayList<>();
 
@@ -45,8 +51,8 @@ final class PlaytestResults {
      * {@code knownGaps} maps a check name to its finding. With the common-mods profile the suite
      * name ends in {@code -common-mods}, so the two profiles keep separate results.
      */
-    PlaytestResults(String suite, Map<String, String> knownGaps) {
-        this.suite = suite + (PlaytestProfile.commonMods() ? "-common-mods" : "");
+    public PlaytestResults(String suite, Map<String, String> knownGaps) {
+        this.suite = suite + (commonModsProfile() ? "-common-mods" : "");
         this.dir = playtestDir().resolve(this.suite);
         this.knownGaps = Map.copyOf(knownGaps);
         try {
@@ -56,20 +62,26 @@ final class PlaytestResults {
         }
     }
 
+    /** The run loads the common mods ({@value #COMMON_MODS_PROPERTY}). */
+    public static boolean commonModsProfile() {
+        return Boolean.getBoolean(COMMON_MODS_PROPERTY);
+    }
+
     private static Path playtestDir() {
-        String dir = System.getProperty("orangesunshine.playtest.dir");
+        String dir = System.getProperty(DIR_PROPERTY);
         if (dir == null || dir.isBlank()) {
-            throw new IllegalStateException("system property orangesunshine.playtest.dir is not set (run :fabric:runClientGameTest)");
+            throw new IllegalStateException("system property " + DIR_PROPERTY
+                    + " is not set (run :fabric:runClientGameTest or :neoforge:runClientPlaytest)");
         }
         return Path.of(dir);
     }
 
-    String suite() {
+    public String suite() {
         return suite;
     }
 
     /** The folder for this suite's results and screenshots. */
-    Path dir() {
+    public Path dir() {
         return dir;
     }
 
@@ -78,7 +90,7 @@ final class PlaytestResults {
      * assertion ({@link AssertionError}, for example a client GameTest timeout) fails only this
      * check. Any other exception stops the suite.
      */
-    void run(String test, Supplier<List<String>> body) {
+    public void run(String test, Supplier<List<String>> body) {
         List<String> problems;
         try {
             problems = body.get();
@@ -89,7 +101,7 @@ final class PlaytestResults {
     }
 
     /** Records one check that passes when {@code problems} is empty. */
-    void record(String test, List<String> problems) {
+    public void record(String test, List<String> problems) {
         if (passed.contains(test) || failures.containsKey(test) || skips.containsKey(test)) {
             throw new IllegalStateException("check recorded twice: " + test);
         }
@@ -110,9 +122,9 @@ final class PlaytestResults {
 
     /**
      * Writes {@code results.json}. A known gap that never ran fails, since an unchecked gap could
-     * be fixed or worse. Registers the suite with {@link PlaytestVerdict} when it has failures.
+     * be fixed or worse. Registers the suite in {@link #failedSuites} when it has failures.
      */
-    void finish() {
+    public void finish() {
         for (String test : new TreeSet<>(knownGaps.keySet())) {
             if (!passed.contains(test) && !failures.containsKey(test) && !skips.containsKey(test)) {
                 failures.put(test, "listed in KNOWN_GAPS (" + knownGaps.get(test) + ") but did not run");
@@ -152,7 +164,7 @@ final class PlaytestResults {
     }
 
     /** The suites with unexpected failures so far. */
-    static List<String> failedSuites() {
+    public static List<String> failedSuites() {
         synchronized (FAILED_SUITES) {
             return List.copyOf(FAILED_SUITES);
         }

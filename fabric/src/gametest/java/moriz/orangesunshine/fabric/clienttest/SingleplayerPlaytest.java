@@ -1,33 +1,39 @@
 package moriz.orangesunshine.fabric.clienttest;
 
+import static moriz.orangesunshine.fabric.clienttest.ClientPlaytests.HORIZON;
+import static moriz.orangesunshine.fabric.clienttest.ClientPlaytests.RENDER_TICKS;
+import static moriz.orangesunshine.fabric.clienttest.ClientPlaytests.clientState;
+import static moriz.orangesunshine.fabric.clienttest.ClientPlaytests.lookAt;
+import static moriz.orangesunshine.fabric.clienttest.ClientPlaytests.onlyPlayer;
+import static moriz.orangesunshine.fabric.clienttest.ClientPlaytests.sendCommand;
+import static moriz.orangesunshine.fabric.clienttest.ClientPlaytests.setHideGui;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.entity.drug.DrugType;
-import moriz.orangesunshine.fabric.clienttest.PlaytestDrugs.State;
-import moriz.orangesunshine.fabric.clienttest.PlaytestDrugs.Tier;
-import moriz.orangesunshine.fabric.clienttest.Screenshots.Shot;
 import moriz.orangesunshine.fluid.SimpleFluid;
+import moriz.orangesunshine.test.PlaytestDrugs;
+import moriz.orangesunshine.test.PlaytestDrugs.Tier;
+import moriz.orangesunshine.test.PlaytestResults;
+import moriz.orangesunshine.test.ScreenshotChecks.Shot;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -45,7 +51,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -62,84 +67,50 @@ import org.lwjgl.glfw.GLFW;
  * from the registries of the {@code orangesunshine} namespace. Screenshots and
  * {@code results.json} go to {@code build/playtest/fabric-client-sp/}.
  *
- * <p>The player stands at {@link #STAND} and looks south. Each case puts its blocks in front of
- * the player, on or in the grass block {@link #GROUND}, and clears {@link #AREA_FROM} to
- * {@link #AREA_TO} afterwards.
+ * <p>The player stands at {@link ClientPlaytests#STAND} and looks south. Each case puts its
+ * blocks in front of the player, on or in the grass block {@link #GROUND}, and clears
+ * {@link #AREA_FROM} to {@link #AREA_TO} afterwards.
  */
 public class SingleplayerPlaytest implements FabricClientGameTest {
     private static final String SUITE = "fabric-client-sp";
     /** Checks that fail because of a known finding (docs/playtest-findings.md), mapped to that finding. */
     private static final Map<String, String> KNOWN_GAPS = Map.of();
 
-    /** Superflat: bedrock at y -64, dirt -63 and -62, grass -61. */
-    private static final Vec3 STAND = new Vec3(0.5, -60, 0.5);
+    /** The grass block in front of {@link ClientPlaytests#STAND}. */
     private static final BlockPos GROUND = new BlockPos(0, -61, 2);
     private static final BlockPos TARGET = GROUND.above();
     /** The space a placed block may take: a mash tub is 3 by 3, a door 2 high. */
     private static final BlockPos AREA_FROM = new BlockPos(-2, -61, 1);
     private static final BlockPos AREA_TO = new BlockPos(2, -56, 4);
-    /** The drug shots look at the horizon over the empty plain. */
-    private static final Vec3 HORIZON = new Vec3(0.5, -58.5, 40);
     /** Place without neighbour updates, so a plant off its soil stays, and without drops. */
     private static final int PLACE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS
             | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
 
-    /** Ticks for the client to receive a dose (Plan 1b: client state matches within 40 ticks). */
-    private static final int SYNC_TICKS = 40;
-    /** Ticks for a drug to reach its peak (the active value rises for about 47 ticks at heavy). */
-    private static final int PEAK_TICKS = 200;
-    /** Ticks for a cleared drug to reach 0 again. */
-    private static final int CLEAR_TICKS = 200;
     /** Ticks for a screen to open after the right-click. */
     private static final int SCREEN_TICKS = 40;
-    /** Ticks for the client to show a block change and for its chunk section to rebuild. */
-    private static final int RENDER_TICKS = 100;
 
     @Override
     public void runTest(ClientGameTestContext context) {
         PlaytestResults results = new PlaytestResults(SUITE, KNOWN_GAPS);
-        try {
-            results.record("common_mods_profile", PlaytestProfile.problems());
-            try (TestSingleplayerContext singleplayer = context.worldBuilder()
-                    .adjustSettings(settings -> {
-                        settings.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
-                        settings.setAllowCommands(true);
-                    })
-                    .create()) {
-                TestServerContext server = singleplayer.getServer();
-                prepareWorld(context, singleplayer, server);
-                drugs(context, results);
-                machines(context, server, results);
-                blockEntities(context, server, results);
-                blockArt(context, server, results);
+        ClientPlaytests.runSuite(results, () -> {
+            try {
+                results.record("common_mods_profile", PlaytestProfile.problems());
+                try (TestSingleplayerContext singleplayer = ClientPlaytests.createWorld(context)) {
+                    TestServerContext server = singleplayer.getServer();
+                    ClientPlaytests.prepareWorld(context, singleplayer);
+                    clearArea(server);
+                    singleplayer.getClientWorld().waitForChunksRender();
+                    drugs(context, results);
+                    machines(context, server, results);
+                    blockEntities(context, server, results);
+                    blockArt(context, server, results);
+                }
+                results.record("client_log_has_no_missing_art", MissingArt.logProblems());
+            } finally {
+                // The option outlives the world: the next playtest starts with the HUD shown.
+                setHideGui(context, false);
             }
-            results.record("client_log_has_no_missing_art", MissingArt.logProblems());
-        } catch (RuntimeException | AssertionError e) {
-            results.record("run_completes", List.of("the playtest stopped: " + e));
-            throw e;
-        } finally {
-            // The option outlives the world: the next playtest starts with the HUD shown.
-            setHideGui(context, false);
-            results.finish();
-        }
-    }
-
-    private static void prepareWorld(ClientGameTestContext context, TestSingleplayerContext singleplayer, TestServerContext server) {
-        singleplayer.getClientWorld().waitForChunksRender();
-        server.runOnServer(minecraftServer -> {
-            GameRules rules = minecraftServer.overworld().getGameRules();
-            // Crops keep the age the test gives them.
-            rules.set(GameRules.RANDOM_TICK_SPEED, 0, minecraftServer);
-            // No command feedback in the chat, so the screenshots show the world.
-            rules.set(GameRules.SEND_COMMAND_FEEDBACK, false, minecraftServer);
         });
-        server.runCommand("time set noon");
-        server.runCommand("weather clear");
-        server.runCommand("difficulty peaceful");
-        server.runCommand(String.format(Locale.ROOT, "tp @a %s %s %s 0 0", STAND.x, STAND.y, STAND.z));
-        context.waitFor(client -> client.player.position().distanceTo(STAND) < 0.01, RENDER_TICKS);
-        clearArea(server);
-        singleplayer.getClientWorld().waitForChunksRender();
     }
 
     // Drugs
@@ -165,7 +136,7 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
         lookAt(context, HORIZON);
         sendCommand(context, PlaytestDrugs.setCommand("@s", type, tier.value));
         try {
-            int synced = Ticks.until(context, SYNC_TICKS, "the client receives the " + type.id() + " dose", () -> clientState(context, type).dose() > 0);
+            int synced = Ticks.until(context, PlaytestDrugs.SYNC_TICKS, "the client receives the " + type.id() + " dose", () -> clientState(context, type).dose() > 0);
             int peak = waitForPeak(context, type);
             Shot shot = Screenshots.take(context, results.dir(), name);
             problems.addAll(shot.luminanceProblems());
@@ -174,14 +145,14 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
         } finally {
             sendCommand(context, PlaytestDrugs.setCommand("@s", type, 0));
         }
-        Ticks.until(context, CLEAR_TICKS, type.id() + " clears on the client", () -> clientState(context, type).active() == 0);
+        Ticks.until(context, PlaytestDrugs.CLEAR_TICKS, type.id() + " clears on the client", () -> clientState(context, type).active() == 0);
         return problems;
     }
 
     /** Ticks until the client's active value stops rising and returns the ticks waited. */
     private static int waitForPeak(ClientGameTestContext context, DrugType type) {
         double previous = -1;
-        for (int tick = 0; tick <= PEAK_TICKS; tick++) {
+        for (int tick = 0; tick <= PlaytestDrugs.PEAK_TICKS; tick++) {
             double active = clientState(context, type).active();
             if (active > 0 && active <= previous) {
                 return tick;
@@ -189,11 +160,7 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
             previous = active;
             context.waitTick();
         }
-        throw new AssertionError("the active value of " + type.id() + " still rose after " + PEAK_TICKS + " ticks");
-    }
-
-    private static State clientState(ClientGameTestContext context, DrugType type) {
-        return context.computeOnClient(client -> State.of(client.player, type));
+        throw new AssertionError("the active value of " + type.id() + " still rose after " + PlaytestDrugs.PEAK_TICKS + " ticks");
     }
 
     // Machines
@@ -478,27 +445,7 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
         server.runCommand("kill @e[type=minecraft:item]");
     }
 
-    private static ServerPlayer onlyPlayer(MinecraftServer server) {
-        List<ServerPlayer> players = server.getPlayerList().getPlayers();
-        if (players.size() != 1) {
-            throw new AssertionError("expected one player, found " + players.size());
-        }
-        return players.getFirst();
-    }
-
     // Client helpers
-
-    private static void sendCommand(ClientGameTestContext context, String command) {
-        context.runOnClient(client -> client.player.connection.sendCommand(command));
-    }
-
-    private static void setHideGui(ClientGameTestContext context, boolean hide) {
-        context.runOnClient(client -> client.options.hideGui = hide);
-    }
-
-    private static void lookAt(ClientGameTestContext context, Vec3 point) {
-        context.runOnClient(client -> client.player.lookAt(EntityAnchorArgument.Anchor.EYES, point));
-    }
 
     /** Looks at the middle of the block's outline, so a small block (a flask) is hit too. */
     private static void lookAtBlock(ClientGameTestContext context, BlockPos pos) {

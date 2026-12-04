@@ -2,6 +2,7 @@ package moriz.orangesunshine.fabric.clienttest;
 
 import java.util.List;
 
+import moriz.orangesunshine.test.PlaytestResults;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
@@ -21,7 +22,7 @@ final class PlaytestProfile {
     }
 
     static boolean commonMods() {
-        return Boolean.getBoolean("orangesunshine.playtest.commonMods");
+        return PlaytestResults.commonModsProfile();
     }
 
     /** The common mods load with the profile and are absent without it. */

@@ -1,5 +1,8 @@
 package moriz.orangesunshine.fabric.clienttest;
 
+import static moriz.orangesunshine.fabric.clienttest.ClientPlaytests.clientState;
+import static moriz.orangesunshine.fabric.clienttest.ClientPlaytests.onlyPlayer;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -8,8 +11,10 @@ import java.util.function.BooleanSupplier;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.entity.drug.DrugType;
-import moriz.orangesunshine.fabric.clienttest.PlaytestDrugs.State;
-import moriz.orangesunshine.fabric.clienttest.PlaytestDrugs.Tier;
+import moriz.orangesunshine.test.PlaytestDrugs;
+import moriz.orangesunshine.test.PlaytestDrugs.State;
+import moriz.orangesunshine.test.PlaytestDrugs.Tier;
+import moriz.orangesunshine.test.PlaytestResults;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
@@ -17,7 +22,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -42,8 +46,6 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
     /** Checks that fail because of a known finding (docs/playtest-findings.md), mapped to that finding. */
     private static final Map<String, String> KNOWN_GAPS = Map.of();
 
-    /** Plan 1b: the client's drug state matches the server within 40 ticks. */
-    private static final int SYNC_TICKS = 40;
     /** Ticks for a dimension change, the credits or the death screen. */
     private static final int SCREEN_TICKS = 600;
     /** The death screen enables its buttons after 20 ticks. */
@@ -58,24 +60,21 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         PlaytestResults results = new PlaytestResults(SUITE, KNOWN_GAPS);
-        try (TestDedicatedServerContext server = context.worldBuilder().createServer()) {
-            State beforeDisconnect;
-            try (TestServerConnection connection = server.connect()) {
-                connection.getClientWorld().waitForChunksRender();
-                results.run("syncs", () -> syncs(context, server, results));
-                beforeDisconnect = serverState(server, DrugType.LSD);
+        ClientPlaytests.runSuite(results, () -> {
+            try (TestDedicatedServerContext server = context.worldBuilder().createServer()) {
+                State beforeDisconnect;
+                try (TestServerConnection connection = server.connect()) {
+                    connection.getClientWorld().waitForChunksRender();
+                    results.run("syncs", () -> syncs(context, server, results));
+                    beforeDisconnect = serverState(server, DrugType.LSD);
+                }
+                try (TestServerConnection connection = server.connect()) {
+                    connection.getClientWorld().waitForChunksRender();
+                    results.run("reconnectResumes", () -> reconnectResumes(context, server, results, beforeDisconnect));
+                    results.run("deathClearsOrKeepsDrugsPerConfig", () -> deathClearsOrKeepsDrugsPerConfig(context, server, results));
+                }
             }
-            try (TestServerConnection connection = server.connect()) {
-                connection.getClientWorld().waitForChunksRender();
-                results.run("reconnectResumes", () -> reconnectResumes(context, server, results, beforeDisconnect));
-                results.run("deathClearsOrKeepsDrugsPerConfig", () -> deathClearsOrKeepsDrugsPerConfig(context, server, results));
-            }
-        } catch (RuntimeException | AssertionError e) {
-            results.record("run_completes", List.of("the playtest stopped: " + e));
-            throw e;
-        } finally {
-            results.finish();
-        }
+        });
     }
 
     /** The server doses the player with LSD at the common tier, and the client state matches within 40 ticks. */
@@ -84,7 +83,7 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
         int ticks = waitUntilClientMatches(context, server, "the client's LSD dose matches the server",
                 () -> serverState(server, DrugType.LSD).dose() > 0);
         OrangeSunshine.LOGGER.info("[playtest] syncs: client matched the server after {} ticks, server LSD {}", ticks, serverState(server, DrugType.LSD));
-        context.waitTicks(SYNC_TICKS);
+        context.waitTicks(PlaytestDrugs.SYNC_TICKS);
         return Screenshots.take(context, results.dir(), "ds_lsd_common").luminanceProblems();
     }
 
@@ -176,7 +175,7 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
      */
     private static int waitUntilClientMatches(ClientGameTestContext context, TestDedicatedServerContext server, String what, BooleanSupplier ready) {
         try {
-            return Ticks.until(context, SYNC_TICKS, what, () -> ready.getAsBoolean() && mismatches(context, server).isEmpty());
+            return Ticks.until(context, PlaytestDrugs.SYNC_TICKS, what, () -> ready.getAsBoolean() && mismatches(context, server).isEmpty());
         } catch (AssertionError e) {
             throw new AssertionError(e.getMessage() + ": " + String.join("; ", mismatches(context, server)), e);
         }
@@ -190,17 +189,5 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
 
     private static State serverState(TestDedicatedServerContext server, DrugType type) {
         return server.computeOnServer(minecraftServer -> State.of(onlyPlayer(minecraftServer), type));
-    }
-
-    private static State clientState(ClientGameTestContext context, DrugType type) {
-        return context.computeOnClient(client -> State.of(client.player, type));
-    }
-
-    private static ServerPlayer onlyPlayer(MinecraftServer server) {
-        List<ServerPlayer> players = server.getPlayerList().getPlayers();
-        if (players.size() != 1) {
-            throw new AssertionError("expected one player on the server, found " + players.size());
-        }
-        return players.getFirst();
     }
 }

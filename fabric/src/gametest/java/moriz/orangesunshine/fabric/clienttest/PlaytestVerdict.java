@@ -2,6 +2,7 @@ package moriz.orangesunshine.fabric.clienttest;
 
 import java.util.List;
 
+import moriz.orangesunshine.test.PlaytestResults;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 

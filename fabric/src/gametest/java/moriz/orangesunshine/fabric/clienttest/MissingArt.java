@@ -1,17 +1,12 @@
 package moriz.orangesunshine.fabric.clienttest;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.test.MissingArtChecks;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.loader.api.FabricLoader;
@@ -19,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.BlockPos;
@@ -34,11 +28,6 @@ import net.minecraft.world.level.material.FluidState;
  * fluid that uses the missing texture, and the model loader's warnings in the client log.
  */
 final class MissingArt {
-    /** Client log lines about missing models and textures (art batches 2 and 3 pass condition). */
-    private static final List<String> LOG_PATTERNS = List.of(
-            "Missing textures", "Missing texture", "Unable to load model", "Unable to resolve texture",
-            "Unresolved texture references", "Using missing texture", "Missing sprite");
-
     private MissingArt() {
     }
 
@@ -69,7 +58,7 @@ final class MissingArt {
                     }
                 }
             }
-            if (sprites.stream().anyMatch(MissingArt::isMissing)) {
+            if (sprites.stream().anyMatch(MissingArtChecks::isMissing)) {
                 problems.add(state + " uses the missing texture");
             }
         }
@@ -84,7 +73,7 @@ final class MissingArt {
         }
         TextureAtlasSprite[] sprites = handler.getFluidSprites(client.level, pos, state);
         for (TextureAtlasSprite sprite : sprites) {
-            if (sprite == null || isMissing(sprite)) {
+            if (sprite == null || MissingArtChecks.isMissing(sprite)) {
                 return List.of(state + " uses the missing texture");
             }
         }
@@ -93,20 +82,7 @@ final class MissingArt {
 
     /** The client log lines about missing {@code orangesunshine} models and textures. */
     static List<String> logProblems() {
-        Path log = FabricLoader.getInstance().getGameDir().resolve("logs").resolve("latest.log");
-        try {
-            return Files.readAllLines(log, StandardCharsets.UTF_8).stream()
-                    .filter(line -> line.contains(OrangeSunshine.MOD_ID + ":") || line.contains(OrangeSunshine.MOD_ID + "/"))
-                    .filter(line -> LOG_PATTERNS.stream().anyMatch(line::contains))
-                    .map(line -> "client log: " + line.strip())
-                    .toList();
-        } catch (IOException e) {
-            throw new UncheckedIOException("cannot read the client log " + log, e);
-        }
-    }
-
-    private static boolean isMissing(TextureAtlasSprite sprite) {
-        return sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation());
+        return MissingArtChecks.logProblems(FabricLoader.getInstance().getGameDir().resolve("logs").resolve("latest.log"));
     }
 
     /** The six faces and the unculled quads ({@code null}). */
