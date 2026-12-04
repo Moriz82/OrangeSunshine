@@ -145,13 +145,51 @@ folder `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-shots/default/f
 | RC-27 | `SingleplayerPlaytest`, `block_<id>`, `fluid_<id>` | Art batch 3 model changes are confirmed in game, as listed in `art/batches/batch-3.md`. Item 1: the iron drying table shows the wooden `drying_table_side` on its front. Item 2: the mixing table beaker looks opaque grey at the shot distance. Item 6: `red_grapes` and most other mod fluids show the orange 0xfeaa08 tint in the world. The automated checks found no missing model or texture, and a review of a sample of the shots found no mismatch outside the list. | `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-shots/default/fabric-client-sp/block_iron_drying_table.png`, `be_mixing_table.png`, `fluid_red_grapes.png` | Art batch 3 owner | low |
 | RC-28 | `SingleplayerPlaytest`, `drug_<id>_heavy` | At the peak of a heavy dose, 11 drugs leave the screen unchanged. Their mean luminance is 0.586 to 0.589 at both tiers, while every other drug moves it by 0.03 or more at the heavy tier: codeine, kratom, mda, mdma, mescaline, morphine, opium, pma and zero are plain `SimpleDrug`s with no effect, and peyote and tobacco show no change either. Feature spec ruling R24 gives mescaline the strongest visuals at the heavy tier. | `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-shots/default/fabric-client-sp/drug_mescaline_heavy.png`, `drug_peyote_heavy.png`, `drug_mdma_heavy.png` | Effects plan (feature spec 23) | medium |
 | RC-29 | `SingleplayerPlaytest`, `drug_dmt_heavy` | A heavy DMT dose turns the whole screen white at its peak (mean luminance 0.958). Only the hotbar and the crosshair show. The check passes because it looks only for black frames. | `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-shots/default/fabric-client-sp/drug_dmt_heavy.png` | Effects plan (owner decision: intended breakthrough or too strong) | low |
+| RC-30 | Client log, `SingleplayerPlaytest` drug doses | Four drug sound events have no entry in `assets/orangesunshine/sounds.json`, so these drugs play no sound. `PSSounds` registers `drug.salvia`, `drug.kratom`, `drug.ketamine` and `drug.two_cb` (`PSSounds.java` lines 47 to 50). | `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-logs/full-default-7.log` and `full-common-mods-1.log`: `Missing sound for event: orangesunshine:drug.ketamine`, `...drug.salvia`, `...drug.kratom`, `...drug.two_cb` | Plan 3 | low |
+| RC-31 | Client log, `-PcommonMods=true` only | JEI counts duplicates in all three mod creative tabs. The tabs list variants of one item that differ only in their components: rift jars at five fill levels, the harmonium in 16 colours, every drink container with every fluid and the molotov cocktail with every fluid. The mod registers no JEI subtype interpreter, so JEI treats the variants of an item as one ingredient and shows one entry. Without JEI there is no duplicate: the component-aware server GameTest `creative_tabs_build_without_duplicates` passes on Fabric. | `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-logs/full-common-mods-1.log` (each line 3 times): `23 duplicate items were found in 'Orange Sunshine' creative tab's: displayItems`, `579 duplicate items were found in 'Orange Sunshine - Drinks' creative tab's: displayItems`, `96 duplicate items were found in 'Orange Sunshine - Weapons' creative tab's: displayItems` | Plan 3 (JEI compatibility) | low |
+| RC-32 | Client log, both profiles | Fabric API warns `Dev warning - Untranslated Item Tags detected`. A static check finds 15 of the 41 item tags that the mod ships without a `tag.item.<namespace>.<path>` key in `en_us.json`: `c:bananas`, `c:corn`, `c:pineapples`, `c:rice`, `orangesunshine:chemistry` and its six sub-tags (`beakers`, `compounds`, `mixtures`, `reagents`, `tools`, `vials`), and `orangesunshine:drugs` with `drugs/cocaine`, `drugs/shrooms` and `drugs/weed`. Recipe viewers then show the raw tag id. The runtime list (`-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`) was not produced. | `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-logs/full-default-7.log` and `full-common-mods-1.log`: `[Server thread/WARN] (TranslationConventionLogWarnings)` followed by `Dev warning - Untranslated Item Tags detected.` | Plan 3 | low |
 
 Intended exceptions and test choices:
 
 - The fluid `orangesunshine:empty` (`SimpleFluid.EMPTY_KEY`) stands for an empty tank and has no block by design, so the fluid shots leave it out.
-- The client GameTest network synchronizer is off (`fabric.client.gametest.disableNetworkSynchronizer`). With it on, it lost count of a serverbound packet at random right after a machine screen opened, in 3 of 3 full runs. The Netty threads were idle and the server waited 10 seconds and crashed (`task-4-logs/crash-2026-12-04_00.22.42-server.txt`, `jstack-1.txt`). The mod sends no serverbound packets and has no Netty code. The playtests wait for conditions with timeouts, not for packet delivery.
 - Every drug dose starts from the same horizon view, because some drugs turn the camera (alcohol sways it).
 - The art check combines the baked models (missing model, missing-texture sprites), the fluid render handlers, the client log and a pixel count of the magenta and black missing-texture pattern. psych_ore uses the palette magenta and does not trip it.
+
+Other WARN and ERROR lines in the final client logs are already findings or are not about the
+mod: the San Pedro loot warning (`Unreachable entry`, RC-7 and feature spec 15.2), the four
+`mash_table_with_*` recipes (RC-8), the offline dev account (`Failed to retrieve profile key pair`),
+the run dir's `options.txt` (`Illegal option value 0 for Anisotropic Filtering`), and the
+common-mods profile's own mods (Sodium shader link log, Iris refmaps, JEI's optional Amecs
+mixin, AppleSkin's Mod Menu integration without Cloth Config).
+
+### Client GameTest harness issue (not a product finding)
+
+The client playtests run with `fabric.client.gametest.disableNetworkSynchronizer` set
+(`fabric/build.gradle`). With the synchronizer on, the singleplayer suite crashed in 3 of 3 full
+runs, each time right after a machine screen opened: the server thread waited 10 seconds and
+threw `AssertionError: Network synchronizer in invalid state` after `Detected interfacing with
+packets at a lower level` (`.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-logs/full-default.log`, `full-default-2.log`, `full-default-3.log`,
+`crash-2026-12-04_00.22.42-server.txt`, `jstack-1.txt`).
+
+Classification: a race in Fabric API (`fabric-client-gametest-api-v1` 4.3.5), not in the mod.
+`NetworkSynchronizer.waitForPacketHandlers` checks "packets in flight and no handler queued"
+outside its lock, then takes the lock and waits up to 10 seconds on a condition. The Netty thread
+queues the handler, decrements the in-flight count and signals the condition. When that happens
+between the check and the wait, the signal is lost. The server waits the full 10 seconds and then
+marks the state invalid without checking the count again. The crash stack ends at line 138, the
+`checkInvalid()` of that wait branch.
+
+Evidence from fix round 1 (synchronizer on, 3 runs):
+
+1. `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-logs/fix1-repro-1.log`: a repro test ran 25 vanilla barrel cycles and 25 mod acacia barrel cycles (place from the item, right-click, screenshot, Escape, clear the area), then every drug at both tiers, then 25 more cycles of each. No crash. This used the final test flow.
+2. `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-logs/fix1-repro-2.log`: the final singleplayer and dedicated-server playtests passed in full (192 and 3).
+3. `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-logs/fix1-repro-3.log`: the earlier test flow (no look at the spot before placing, one horizon view for all doses) crashed again, after the second machine screen opened (`gui_birch_barrel`). A tracer counted the packets at both pipeline ends and watched the serverbound in-flight count every 250 ms. It logs when the count stays above 0 for 1 second, and it logged nothing during the 10-second stall. The count was back at 0, which fits a lost signal, not a lost packet. A positive control for the watcher was not run.
+4. The mod sends no serverbound packets, has no Netty code and no network mixins.
+
+Limits: the vanilla barrel did not reproduce the crash, and neither did the mod barrel with the
+final flow. The race depends on timing, so the test flow changes how often it hits, and passing
+runs do not prove that it is gone. The playtests wait for conditions with timeouts, so they do not
+need the synchronizer. Turn it back on when Fabric API fixes the race.
 
 ## Village house templates (product finding, Plan 1b Task 2 review)
 

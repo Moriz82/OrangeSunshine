@@ -111,10 +111,14 @@ loom.runs.named('clientGameTest') {
     // The gametest source set extends the main runtime classpath, so the common mods load here
     // too. The playtests check that the loaded mods match the profile and name their suites after it.
     property 'orangesunshine.playtest.commonMods', commonMods.toString()
-    // The client GameTest network synchronizer lost count of a serverbound packet at random right
-    // after a machine screen opened (3 of 3 full runs, Netty idle, the server waited 10 s and
-    // crashed). The mod sends no serverbound packets and has no Netty code. Fabric's advice for
-    // this state is to turn the synchronizer off. The playtests poll with timeouts instead.
+    // The client GameTest network synchronizer is off because of a race in Fabric API, not in
+    // the mod (fabric-client-gametest-api-v1 4.3.5, NetworkSynchronizer.waitForPacketHandlers):
+    // the server thread checks "packets in flight, no handler queued" outside the lock and then
+    // waits on the condition. A packet that arrives in between signals before the wait, so the
+    // server sleeps 10 s and crashes ("Detected interfacing with packets at a lower level"). It
+    // hit right after a machine screen opened, when the client answers at once. The evidence and
+    // its limits are in docs/playtest-findings.md ("Client GameTest harness issue"). The playtests
+    // wait for conditions with timeouts. Turn the synchronizer back on when Fabric API fixes it.
     property 'fabric.client.gametest.disableNetworkSynchronizer', 'true'
 }
 
