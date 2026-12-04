@@ -13,14 +13,27 @@ import java.util.zip.ZipEntry;
 
 /**
  * Checks that a release jar is the shippable artifact: not a dev jar, has the mod's assets,
- * data and mixin config, has the loader metadata, and (Fabric) was remapped to intermediary.
+ * data and mixin config, has the loader metadata, (Fabric) was remapped to intermediary, and
+ * holds no test code.
  */
 public final class JarVerifier {
     public enum Loader { FABRIC, NEOFORGE }
 
+    /**
+     * Test code that only dev runs load (ruling P2): the shared GameTests and the loader GameTest
+     * registration. Entry name prefixes. The loader jar tasks exclude them
+     * (multiloader-loader.gradle), and a release jar with one of them, or with a class that
+     * refers to one of them, fails verification.
+     */
+    public static final List<String> TEST_CODE = List.of(
+            "moriz/orangesunshine/test/",
+            "moriz/orangesunshine/fabric/FabricGameTests",
+            "moriz/orangesunshine/neoforge/NeoForgeGameTests");
+
     /** A Mojang class name. Remapped Fabric jars use intermediary names (net/minecraft/class_1937). */
     static final String MOJANG_LEVEL = "net/minecraft/world/level/Level";
     private static final byte[] MOJANG_LEVEL_BYTES = MOJANG_LEVEL.getBytes(StandardCharsets.UTF_8);
+    private static final String GAMETEST_ENTRYPOINT = "\"fabric-gametest\"";
 
     private JarVerifier() {
     }
@@ -40,13 +53,15 @@ public final class JarVerifier {
             requirePrefix(names, "assets/orangesunshine/", problems);
             requirePrefix(names, "data/orangesunshine/recipe/", problems);
             requireEntry(names, "orangesunshine.mixin.json", problems);
+            rejectTestCode(file, names, problems);
 
             switch (loader) {
                 case FABRIC -> {
                     requireEntry(names, "fabric.mod.json", problems);
+                    rejectGameTestEntrypoint(file, problems);
                     requireIntermediaryNamespace(file.getManifest(), problems);
                     for (String name : names) {
-                        if (name.endsWith(".class") && contains(file, name, MOJANG_LEVEL_BYTES)) {
+                        if (name.endsWith(".class") && contains(read(file, name), MOJANG_LEVEL_BYTES)) {
                             problems.add(name + " contains the Mojang name " + MOJANG_LEVEL + " (jar is not remapped)");
                         }
                     }
@@ -57,6 +72,35 @@ public final class JarVerifier {
             problems.add("cannot read " + jar + ": " + e);
         }
         return problems;
+    }
+
+    /**
+     * Rejects test classes and classes that refer to them. The JVM resolves a reference to a
+     * missing class only when the code runs, so such a jar loads and fails later.
+     */
+    private static void rejectTestCode(JarFile file, List<String> names, List<String> problems) throws IOException {
+        for (String name : names) {
+            if (TEST_CODE.stream().anyMatch(name::startsWith)) {
+                problems.add(name + " is test code (dev runs only)");
+            } else if (name.endsWith(".class")) {
+                byte[] bytes = read(file, name);
+                for (String prefix : TEST_CODE) {
+                    if (contains(bytes, prefix.getBytes(StandardCharsets.UTF_8))) {
+                        problems.add(name + " refers to test code " + prefix);
+                    }
+                }
+            }
+        }
+    }
+
+    // Fabric Loader resolves every entrypoint class it finds in fabric.mod.json.
+    private static void rejectGameTestEntrypoint(JarFile file, List<String> problems) throws IOException {
+        if (file.getEntry("fabric.mod.json") == null) {
+            return;
+        }
+        if (new String(read(file, "fabric.mod.json"), StandardCharsets.UTF_8).contains(GAMETEST_ENTRYPOINT)) {
+            problems.add("fabric.mod.json declares a fabric-gametest entrypoint (test code is not in the release jar)");
+        }
     }
 
     private static void requirePrefix(List<String> names, String prefix, List<String> problems) {
@@ -80,12 +124,14 @@ public final class JarVerifier {
         }
     }
 
-    /** True if the entry's bytes contain {@code needle}. Class files keep names as UTF-8 constants. */
-    private static boolean contains(JarFile file, String name, byte[] needle) throws IOException {
-        byte[] bytes;
+    private static byte[] read(JarFile file, String name) throws IOException {
         try (InputStream in = file.getInputStream(file.getEntry(name))) {
-            bytes = in.readAllBytes();
+            return in.readAllBytes();
         }
+    }
+
+    /** True if {@code bytes} contain {@code needle}. Class files keep names as UTF-8 constants. */
+    private static boolean contains(byte[] bytes, byte[] needle) {
         outer:
         for (int i = 0; i <= bytes.length - needle.length; i++) {
             for (int j = 0; j < needle.length; j++) {

@@ -83,6 +83,31 @@ loom {
     }
 }
 
+// The release fabric.mod.json has no fabric-gametest entrypoint: Fabric Loader would load its
+// class, which the release jar leaves out (moriz.build.JarVerifier.TEST_CODE). Dev runs read
+// build/resources/main and keep the entrypoint.
+def releaseModJson = tasks.register('releaseModJson') {
+    def processed = tasks.named('processResources', ProcessResources)
+    def source = processed.map { new File(it.destinationDir, 'fabric.mod.json') }
+    def target = layout.buildDirectory.file('release-metadata/release.fabric.mod.json')
+    dependsOn processed
+    inputs.file(source)
+    outputs.file(target)
+    doLast {
+        def json = new groovy.json.JsonSlurper().parse(source.get())
+        json.entrypoints.remove('fabric-gametest')
+        target.get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)) + '\n'
+    }
+}
+
+tasks.named('jar', Jar) {
+    // The exclude matches the source path, so the renamed release copy is not excluded.
+    exclude 'fabric.mod.json'
+    from(releaseModJson) {
+        rename { 'fabric.mod.json' }
+    }
+}
+
 // Release-jar checks (moriz.build.JarVerifier), part of check.
 def verifyReleaseJar = tasks.register('verifyReleaseJar', moriz.build.VerifyReleaseJar) {
     group = 'verification'

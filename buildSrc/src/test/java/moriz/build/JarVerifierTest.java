@@ -113,6 +113,57 @@ class JarVerifierTest {
         assertEquals(List.of(), JarVerifier.verify(jar, NEOFORGE));
     }
 
+    @Test
+    void sharedTestPackageIsRejected(@TempDir Path d) {
+        var entries = completeNeoForgeEntries();
+        entries.put("moriz/orangesunshine/test/PSGameTests.class", classBytes("moriz/orangesunshine/test/PSGameTests"));
+        var jar = zip(d, "x.jar", entries);
+        assertEquals(List.of("moriz/orangesunshine/test/PSGameTests.class is test code (dev runs only)"),
+                JarVerifier.verify(jar, NEOFORGE));
+    }
+
+    @Test
+    void fabricGameTestRegistrationIsRejected(@TempDir Path d) {
+        var entries = completeFabricEntries();
+        entries.put("moriz/orangesunshine/fabric/FabricGameTests.class", classBytes("Lnet/minecraft/class_4516;"));
+        var jar = zip(d, "x.jar", entries);
+        assertEquals(List.of("moriz/orangesunshine/fabric/FabricGameTests.class is test code (dev runs only)"),
+                JarVerifier.verify(jar, FABRIC));
+    }
+
+    @Test
+    void neoForgeGameTestRegistrationIsRejected(@TempDir Path d) {
+        var entries = completeNeoForgeEntries();
+        entries.put("moriz/orangesunshine/neoforge/NeoForgeGameTests.class", classBytes("moriz/orangesunshine/neoforge/NeoForgeGameTests"));
+        var jar = zip(d, "x.jar", entries);
+        assertEquals(List.of("moriz/orangesunshine/neoforge/NeoForgeGameTests.class is test code (dev runs only)"),
+                JarVerifier.verify(jar, NEOFORGE));
+    }
+
+    @Test
+    void fabricModJsonWithGameTestEntrypointIsRejected(@TempDir Path d) {
+        var entries = completeFabricEntries();
+        entries.put("fabric.mod.json", """
+                {"schemaVersion": 1, "id": "orangesunshine", "entrypoints": {
+                  "main": ["moriz.orangesunshine.fabric.OrangeSunshineFabric"],
+                  "fabric-gametest": ["moriz.orangesunshine.fabric.FabricGameTests"]}}""");
+        var jar = zip(d, "x.jar", entries);
+        assertEquals(List.of("fabric.mod.json declares a fabric-gametest entrypoint (test code is not in the release jar)"),
+                JarVerifier.verify(jar, FABRIC));
+    }
+
+    @Test
+    void classThatRefersToTestCodeIsRejected(@TempDir Path d) {
+        // The JVM resolves the reference only when it runs, so the jar loads and fails later.
+        var entries = completeNeoForgeEntries();
+        entries.put("moriz/orangesunshine/neoforge/OrangeSunshineNeoForge.class",
+                classBytes("moriz/orangesunshine/neoforge/NeoForgeGameTests"));
+        var jar = zip(d, "x.jar", entries);
+        assertEquals(List.of("moriz/orangesunshine/neoforge/OrangeSunshineNeoForge.class refers to test code "
+                        + "moriz/orangesunshine/neoforge/NeoForgeGameTests"),
+                JarVerifier.verify(jar, NEOFORGE));
+    }
+
     private static Map<String, Object> commonEntries() {
         var entries = new LinkedHashMap<String, Object>();
         entries.put("assets/orangesunshine/lang/en_us.json", "{}");
@@ -124,7 +175,11 @@ class JarVerifierTest {
     private static Map<String, Object> completeFabricEntries() {
         var entries = commonEntries();
         entries.put("META-INF/MANIFEST.MF", INTERMEDIARY_MANIFEST);
-        entries.put("fabric.mod.json", "{}");
+        // Real entrypoints, so a check of the entrypoints cannot pass on an empty object.
+        entries.put("fabric.mod.json", """
+                {"schemaVersion": 1, "id": "orangesunshine", "entrypoints": {
+                  "main": ["moriz.orangesunshine.fabric.OrangeSunshineFabric"],
+                  "client": ["moriz.orangesunshine.fabric.OrangeSunshineFabricClient"]}}""");
         entries.put("moriz/orangesunshine/Mapped.class", classBytes("Lnet/minecraft/class_1937;"));
         return entries;
     }

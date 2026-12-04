@@ -29,7 +29,7 @@ public final class OrangeSunshineNeoForge {
         NeoForgeNetworkHelper.register(modEventBus);
         NeoForgePlatformHelper.register(modEventBus);
         NeoForgeGameplayRegistryHelper.register();
-        NeoForgeGameTests.register(modEventBus);
+        // GameTests register in their own dev-only entrypoint, NeoForgeGameTests.
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event) {

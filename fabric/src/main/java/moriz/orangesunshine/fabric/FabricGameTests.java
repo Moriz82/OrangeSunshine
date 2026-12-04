@@ -14,7 +14,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 /**
  * The {@code fabric-gametest} entrypoint. Fabric API reads it only when the GameTest runner is
  * enabled ({@code -Dfabric-api.gametest}, see the {@code gametest} run) or in a development
- * environment, so it does nothing in production.
+ * environment. This class is test code (ruling P2): the release jar leaves it out
+ * ({@code moriz.build.JarVerifier.TEST_CODE}), and its {@code fabric.mod.json} has no
+ * {@code fabric-gametest} entrypoint ({@code releaseModJson} in {@code fabric/build.gradle}).
  *
  * <p>Fabric finds tests through {@code @GameTest} methods. Each method here is an empty stub
  * whose name is the camel-case name of a {@link PSGameTests#ALL} entry, and

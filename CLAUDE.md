@@ -22,7 +22,7 @@ JDK 21: /Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home
 - Build: `./gradlew build` (jars in `fabric/build/libs`, `neoforge/build/libs`)
 - Unit tests: `./gradlew :common:test` (buildSrc: `./gradlew -p buildSrc test`)
 - GameTests (`common/.../test/PSGameTests.java`, add each test to `ALL`, and a `@GameTest` stub in `fabric/.../FabricGameTests.java`): `./gradlew :fabric:runGametest :neoforge:runGameTestServer`
-- Release jar check: `./gradlew verifyReleaseJar` (part of `check`)
+- Release jar check: `./gradlew verifyReleaseJar` (part of `check`). Test code never ships: release jars leave out every `moriz.build.JarVerifier.TEST_CODE` prefix (`moriz/orangesunshine/test/` and the loader GameTest classes). Put new test-only classes there, or add their prefix to `TEST_CODE`. Shipped classes must not name them.
 - Production server smoke: `./gradlew :fabric:prodServerSmoke :neoforge:prodServerSmoke` (official server, downloads cached in `build/prod-smoke/cache/`, logs in `build/prod-smoke/<loader>/smoke.log`)
 - Dev server: `./gradlew :fabric:runServer --args=nogui` (or `:neoforge:runServer`)
 - Client smoke (needs a display, one client at a time): `./gradlew :fabric:smokeClient :neoforge:smokeClient` (log in `build/smoke/client_smoke_<loader>.log`)

@@ -15,6 +15,7 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -29,12 +30,21 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * <p>The test instances are registered in code through {@link RegisterGameTestsEvent} instead
  * of {@code test_instance} JSON: NeoForge fires that event only when GameTests are enabled,
  * so the release jar ships no test data, and a new {@code ALL} entry needs no extra file.
- * Nothing is registered in production ({@link GameTestHooks#isGametestEnabled()} is false).
+ *
+ * <p>This class is test code (ruling P2): the release jar leaves it out
+ * ({@code moriz.build.JarVerifier.TEST_CODE}). It is a second {@code @Mod} entrypoint of the
+ * mod, so no shipped class names it, and FML finds entrypoints by scanning the mod jar, so a
+ * release jar never loads it. In dev it registers its listeners only when
+ * {@link GameTestHooks#isGametestEnabled()} is true. NeoForge itself fires
+ * {@link RegisterGameTestsEvent} only then. It is true in every dev run, the
+ * {@code gameTestServer} run included ({@code ServerModLoader.load(true)} marks the GameTest
+ * server before the mods are built), and always false in production.
  *
  * <p>{@link #NEOFORGE_ONLY} adds tests of NeoForge types that common code cannot name. They are
  * registered the same way.
  */
-final class NeoForgeGameTests {
+@Mod(OrangeSunshine.MOD_ID)
+public final class NeoForgeGameTests {
     /** Vanilla's empty structure (data/minecraft/structure/empty.nbt). */
     private static final Identifier EMPTY_STRUCTURE = Identifier.withDefaultNamespace("empty");
 
@@ -42,10 +52,7 @@ final class NeoForgeGameTests {
     private static final List<PSGameTests.Entry> NEOFORGE_ONLY = List.of(
             new PSGameTests.Entry("mod_fluids_have_own_fluid_types", NeoForgeGameTests::modFluidsHaveOwnFluidTypes));
 
-    private NeoForgeGameTests() {
-    }
-
-    static void register(IEventBus modEventBus) {
+    public NeoForgeGameTests(IEventBus modEventBus) {
         if (!GameTestHooks.isGametestEnabled()) {
             return;
         }

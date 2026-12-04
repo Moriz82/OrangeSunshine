@@ -31,6 +31,15 @@ processResources {
     from(configurations.commonResources)
 }
 
+// Test code runs in dev runs only (ruling P2). The release jar leaves out every
+// moriz.build.JarVerifier.TEST_CODE prefix (a package, or a class with its nested classes), and
+// verifyReleaseJar checks that none is left. Dev runs use the class folders, so they keep it.
+tasks.named('jar', Jar) {
+    moriz.build.JarVerifier.TEST_CODE.each { prefix ->
+        exclude(prefix.endsWith('/') ? prefix + '**' : prefix + '*')
+    }
+}
+
 tasks.named('sourcesJar', Jar) {
     dependsOn(configurations.commonJava)
     from(configurations.commonJava)
