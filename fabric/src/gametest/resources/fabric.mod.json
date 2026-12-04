@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "orangesunshine-test",
+  "version": "1.0.0",
+  "name": "Orange Sunshine playtests",
+  "description": "Client playtests for Fabric API's client GameTest runner (task :fabric:runClientGameTest). Dev runs only, never shipped.",
+  "license": "GPL-3.0-only",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "moriz.orangesunshine.fabric.clienttest.SingleplayerPlaytest",
+      "moriz.orangesunshine.fabric.clienttest.DedicatedServerPlaytest",
+      "moriz.orangesunshine.fabric.clienttest.PlaytestVerdict"
+    ]
+  },
+  "depends": {
+    "orangesunshine": "*",
+    "fabric-client-gametest-api-v1": "*"
+  }
+}

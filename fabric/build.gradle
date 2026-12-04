@@ -85,6 +85,49 @@ loom {
     }
 }
 
+// Client playtests (Plan 1b Task 4): Fabric API's client GameTest runner, run by the task
+// runClientGameTest in a real client window (run dir build/run/clientGameTest, which Loom clears
+// before each run). The tests are the mod orangesunshine-test in the source set
+// src/gametest. That source set never reaches the release jar (ruling P2). Loom's server GameTest
+// run (enableGameTests) is off: the server GameTests keep the gametest run above, its task name
+// runGametest and its JUnit report (ruling P3).
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'orangesunshine-test'
+        enableGameTests = false
+        // Owner ruling R5: local dev and test run dirs accept the EULA. The dedicated-server
+        // playtest starts a server in the client's run dir.
+        eula = true
+    }
+}
+
+def playtestDir = layout.buildDirectory.dir('playtest')
+
+loom.runs.named('clientGameTest') {
+    // The playtests write build/playtest/<suite>/ (results.json and screenshots) for
+    // dev-tools/playtest/report.py.
+    property 'orangesunshine.playtest.dir', playtestDir.get().asFile.absolutePath
+    // The gametest source set extends the main runtime classpath, so the common mods load here
+    // too. The playtests check that the loaded mods match the profile and name their suites after it.
+    property 'orangesunshine.playtest.commonMods', commonMods.toString()
+    // The client GameTest network synchronizer lost count of a serverbound packet at random right
+    // after a machine screen opened (3 of 3 full runs, Netty idle, the server waited 10 s and
+    // crashed). The mod sends no serverbound packets and has no Netty code. Fabric's advice for
+    // this state is to turn the synchronizer off. The playtests poll with timeouts instead.
+    property 'fabric.client.gametest.disableNetworkSynchronizer', 'true'
+}
+
+tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+    // A suite that does not run must not leave the results of an earlier run behind. Each profile
+    // clears only its own suites (PlaytestResults adds -common-mods), so both can be reported.
+    doFirst {
+        playtestDir.get().asFile.listFiles()?.findAll {
+            it.name.startsWith('fabric-client-') && it.name.endsWith('-common-mods') == commonMods
+        }?.each { project.delete(it) }
+    }
+}
+
 // The release fabric.mod.json has no fabric-gametest entrypoint: Fabric Loader would load its
 // class, which the release jar leaves out (moriz.build.JarVerifier.TEST_CODE). Dev runs read
 // build/resources/main and keep the entrypoint.
@@ -120,6 +163,8 @@ def verifyReleaseJar = tasks.register('verifyReleaseJar', moriz.build.VerifyRele
 
 tasks.named('check') {
     dependsOn verifyReleaseJar
+    // The client playtests need a window, so check only compiles them.
+    dependsOn 'gametestClasses'
 }
 
 tasks.register('prodServerSmoke', Exec) {
