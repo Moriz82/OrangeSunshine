@@ -269,6 +269,38 @@ class AssetsTest(unittest.TestCase):
             self.assertEqual(client.link_assets(index, objects, []), [(bad_hash, len(bad))])
 
 
+
+class SetupErrorTest(unittest.TestCase):
+    """Setup problems end as SetupError (exit 2), not as a traceback."""
+
+    def test_malformed_profile_json(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "neoforge-21.11.48.json"
+            path.write_text('{"id": "neoforge-21.11.48", "libraries": [', encoding="utf-8")
+            with self.assertRaises(client.server_smoke.SetupError):
+                client.read_json(path)
+
+    def test_malformed_downloaded_json(self):
+        # The Fabric profile, the version manifest and the Modrinth answer come through http_json.
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "profile.json"
+            path.write_text("<html>maintenance</html>", encoding="utf-8")
+            with self.assertRaises(client.server_smoke.SetupError):
+                client.server_smoke.http_json(path.as_uri())
+
+    def test_installer_timeout(self):
+        with tempfile.TemporaryDirectory() as d:
+            installer = Path(d) / "slow-installer"
+            installer.write_text("#!/bin/sh\nexec sleep 30\n", encoding="utf-8")
+            installer.chmod(0o755)
+            output_log = Path(d) / "installer-output.log"
+            started = time.monotonic()
+            with self.assertRaises(client.server_smoke.SetupError):
+                client.server_smoke.run_installer([str(installer)], Path(d), output_log, timeout=0.5)
+            self.assertLess(time.monotonic() - started, 10)
+            self.assertTrue(output_log.is_file())
+
+
 FAKE_CLIENT = Path(__file__).resolve().parent / "fake_client.py"
 
 

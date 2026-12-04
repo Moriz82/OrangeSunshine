@@ -148,8 +148,35 @@ def http_get(url):
         raise SetupError(f"GET {url} failed: {error}") from error
 
 
+def parse_json(text, source):
+    try:
+        return json.loads(text)
+    except ValueError as error:
+        raise SetupError(f"{source} is not valid JSON: {error}") from error
+
+
 def http_json(url):
-    return json.loads(http_get(url))
+    return parse_json(http_get(url), url)
+
+
+def run_installer(command, cwd, output_log, timeout=900):
+    """Runs an installer, writes its output to output_log and returns its exit code.
+
+    A timeout or a missing executable is a SetupError.
+    """
+    try:
+        result = subprocess.run(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired as error:
+        partial = error.stdout or ""
+        if isinstance(partial, bytes):
+            partial = partial.decode("utf-8", errors="replace")
+        output_log.write_text(partial, encoding="utf-8")
+        raise SetupError(f"installer did not finish within {timeout} s, see {output_log}") from error
+    except OSError as error:
+        raise SetupError(f"cannot run the installer: {error}") from error
+    output_log.write_text(result.stdout, encoding="utf-8")
+    return result.returncode
 
 
 def file_digest(path, algorithm):
@@ -284,12 +311,10 @@ def prepare_neoforge(args, server_dir, cache, java):
     args_file = Path("libraries/net/neoforged/neoforge") / version / ("win_args.txt" if os.name == "nt" else "unix_args.txt")
     if not (server_dir / args_file).is_file():
         log(f"installing NeoForge {version} server into {server_dir}")
-        result = subprocess.run([java, "-jar", str(installer), "--install-server", str(server_dir)],
-                                cwd=server_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                text=True, encoding="utf-8", errors="replace", timeout=900)
-        (server_dir / "installer-output.log").write_text(result.stdout, encoding="utf-8")
-        if result.returncode != 0 or not (server_dir / args_file).is_file():
-            raise SetupError(f"NeoForge installer failed (exit {result.returncode}), see installer-output.log")
+        code = run_installer([java, "-jar", str(installer), "--install-server", str(server_dir)],
+                             server_dir, server_dir / "installer-output.log")
+        if code != 0 or not (server_dir / args_file).is_file():
+            raise SetupError(f"NeoForge installer failed (exit {code}), see installer-output.log")
     log(f"NeoForge {version}")
     return ["@user_jvm_args.txt", "@" + args_file.as_posix()]
 

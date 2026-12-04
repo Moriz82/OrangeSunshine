@@ -317,6 +317,10 @@ def link_assets(index, objects_dir, sources):
     return missing
 
 
+def read_json(path):
+    return server_smoke.parse_json(path.read_text(encoding="utf-8"), path)
+
+
 def require_https(url):
     if not url.startswith("https://"):
         raise server_smoke.SetupError(f"refusing a download that is not HTTPS: {url}")
@@ -331,7 +335,7 @@ def install_vanilla(mc, launcher):
         raise server_smoke.SetupError(f"Minecraft {mc} is not in the version manifest")
     version_dir = launcher / "versions" / mc
     json_path = server_smoke.download(require_https(entry["url"]), version_dir / f"{mc}.json", "sha1", entry["sha1"])
-    version = json.loads(json_path.read_text(encoding="utf-8"))
+    version = read_json(json_path)
     client = version["downloads"]["client"]
     server_smoke.download(require_https(client["url"]), version_dir / f"{mc}.jar", "sha1", client["sha1"])
     return version
@@ -342,7 +346,7 @@ def install_assets(version, launcher, sources):
     assets = launcher / "assets"
     index_path = server_smoke.download(require_https(index_info["url"]), assets / "indexes" / f"{index_info['id']}.json",
                                        "sha1", index_info["sha1"])
-    index = json.loads(index_path.read_text(encoding="utf-8"))
+    index = read_json(index_path)
     missing = link_assets(index, assets / "objects", sources)
     log(f"assets {index_info['id']}: {len(index['objects'])} entries, {len(missing)} objects to download")
 
@@ -399,15 +403,13 @@ def prepare_neoforge_client(args, launcher, cache):
         if not profiles.is_file():
             profiles.write_text('{"profiles": {}}\n', encoding="utf-8")
         log(f"installing the NeoForge {version} client into {launcher}")
-        result = subprocess.run([args.java, "-jar", str(installer), "--install-client", str(launcher)],
-                                cwd=launcher, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                text=True, encoding="utf-8", errors="replace", timeout=900)
-        (launcher / "neoforge-installer-output.log").write_text(result.stdout, encoding="utf-8")
-        if result.returncode != 0 or not profile_path.is_file():
-            raise server_smoke.SetupError(
-                f"NeoForge installer failed (exit {result.returncode}), see {launcher / 'neoforge-installer-output.log'}")
+        output_log = launcher / "neoforge-installer-output.log"
+        code = server_smoke.run_installer([args.java, "-jar", str(installer), "--install-client", str(launcher)],
+                                          launcher, output_log)
+        if code != 0 or not profile_path.is_file():
+            raise server_smoke.SetupError(f"NeoForge installer failed (exit {code}), see {output_log}")
     log(f"NeoForge {version} client profile {profile_id}")
-    return json.loads(profile_path.read_text(encoding="utf-8"))
+    return read_json(profile_path)
 
 
 def reset_game_dir(game_dir):
