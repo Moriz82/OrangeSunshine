@@ -1,0 +1,404 @@
+package moriz.orangesunshine.test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import moriz.orangesunshine.entity.drug.Drug;
+import moriz.orangesunshine.entity.drug.DrugProperties;
+import moriz.orangesunshine.entity.drug.DrugType;
+import moriz.orangesunshine.entity.drug.hallucination.HallucinationTypeKeys;
+import moriz.orangesunshine.entity.drug.type.SimpleDrug;
+import moriz.orangesunshine.network.MsgDrugProperties;
+import moriz.orangesunshine.network.MsgHallucinate;
+import moriz.orangesunshine.platform.Services;
+import net.minecraft.commands.CommandSource;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
+
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * GameTests for the mod's commands ({@code /drug}, {@code /hallucinate}, {@code /vomit}). Each
+ * command runs through the server's dispatcher ({@code Commands.performPrefixedCommand}) from a
+ * source that records its messages and its result. The target is a mock server player
+ * ({@link RegistryCoverageTests.MockServerPlayer}), named by its player name: a players-only
+ * argument refuses a UUID. Every test that joins a mock player removes it in the same tick, so
+ * the name is unique and no other test's network recorder can interleave.
+ *
+ * <p>The tests run each command twice: from the target player itself (feedback {@code .self})
+ * and from a source without an entity, like the server console (feedback {@code .other}). Every
+ * message key of the mod's commands must be in {@code en_us.json}. The tests use the same exact
+ * known-gap list as the other data-driven tests ({@link KnownGaps}).
+ */
+final class CommandTests {
+    static final String SET_ADD_LOCK = "drug_set_add_lock_unlock";
+    static final String BAD_INPUT = "drug_commands_reject_bad_input";
+    static final String HALLUCINATE_VOMIT = "hallucinate_and_vomit";
+
+    private static final String FINDINGS = "docs/playtest-findings.md, \"Machine, crop and command GameTests\"";
+
+    /**
+     * True on NeoForge. NeoForge checks the arguments of a translatable component when the
+     * component is made and throws for an {@code Identifier}, so the RC-22 commands throw there and
+     * hide RC-23 and part of RC-24. The known gaps differ by loader for that reason only.
+     */
+    private static final boolean NEOFORGE = "NeoForge".equals(Services.platform().loaderName());
+    private static final String RC_22 = "RC-22: /drug passes an Identifier as a translatable argument, which NeoForge rejects, so the command throws";
+    private static final String RC_23 = "RC-23: /drug with an unknown drug sends its failure message as a success and returns normally";
+    private static final String RC_24 = "RC-24: /drug sends a message key that en_us.json does not have";
+
+    /** Problems each test knows about, mapped to their finding. The lists are exact ({@link KnownGaps#finish}). */
+    static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of(
+            SET_ADD_LOCK, NEOFORGE
+                    ? new KnownGaps.Builder()
+                            .add(RC_22, everyDrug("lock/threw", "unlock/threw"))
+                            .add(RC_24, "lang/commands.drug.unlock.all.changed")
+                            .build()
+                    : new KnownGaps.Builder()
+                            .add(RC_24, "lang/commands.drug.lock.changed", "lang/commands.drug.unlock.all.changed")
+                            .build(),
+            BAD_INPUT, NEOFORGE
+                    ? new KnownGaps.Builder()
+                            .add(RC_22, everySender("unknown_drug/set/threw", "unknown_drug/add/threw", "unknown_drug/lock/threw",
+                                    "unknown_drug/get/threw"))
+                            .build()
+                    : new KnownGaps.Builder()
+                            .add(RC_23, everySender("unknown_drug/set/result", "unknown_drug/add/result", "unknown_drug/lock/result",
+                                    "unknown_drug/get/result"))
+                            .add(RC_24, "lang/commands.drug.fail.none.self", "lang/commands.drug.fail.none.other")
+                            .build(),
+            HALLUCINATE_VOMIT, new KnownGaps.Builder()
+                    .build());
+
+    /** Message keys of the mod's commands; each must be in the language file. */
+    private static final List<String> MOD_KEY_PREFIXES = List.of("commands.drug.", "commands.hallucinate.", "commands.vomit.");
+    /** The key the dispatcher sends when a command throws ({@code Commands.performCommand}). */
+    private static final String COMMAND_THREW = "command.failed";
+    private static final String DRUG_SUCCESS = "commands.drug.success.";
+    private static final String OTHER = ".other";
+    private static final double SET_VALUE = 0.5;
+    private static final double ADD_VALUE = 0.25;
+
+    private CommandTests() {
+    }
+
+    /** {@code /drug <target> set|add|lock|get} with valid arguments change the drug state and report success. */
+    static void drugSetAddLockUnlock(GameTestHelper helper) {
+        KnownGaps.start();
+        Map<String, String> problems = new TreeMap<>();
+        try (RegistryCoverageTests.MockServerPlayer mock = RegistryCoverageTests.MockServerPlayer.join(helper)) {
+            ServerPlayer player = mock.player();
+            for (Sender sender : Sender.values()) {
+                String target = player.getGameProfile().name();
+                DrugProperties properties = DrugProperties.of(player);
+                for (DrugType type : DrugType.REGISTRY) {
+                    String drug = DrugType.REGISTRY.getKey(type).toString();
+                    String name = sender.key + "/" + DrugType.REGISTRY.getKey(type).getPath();
+                    properties.getDrug(type).setLocked(false);
+
+                    expectSuccess(helper, sender, player, "drug " + target + " set " + drug + " " + SET_VALUE, name + "/set", problems);
+                    expectValue(properties, type, SET_VALUE, name + "/set", problems);
+                    expectSuccess(helper, sender, player, "drug " + target + " add " + drug + " " + ADD_VALUE, name + "/add", problems);
+                    expectValue(properties, type, SET_VALUE + ADD_VALUE, name + "/add", problems);
+                    expectSuccess(helper, sender, player, "drug " + target + " lock " + drug + " true", name + "/lock", problems);
+                    expectLocked(properties.getDrug(type), true, name + "/lock", problems);
+                    expectSuccess(helper, sender, player, "drug " + target + " add " + drug + " " + ADD_VALUE, name + "/add_locked", problems);
+                    expectValue(properties, type, SET_VALUE + ADD_VALUE, name + "/add_locked", problems);
+                    expectSuccess(helper, sender, player, "drug " + target + " lock " + drug + " false", name + "/unlock", problems);
+                    expectLocked(properties.getDrug(type), false, name + "/unlock", problems);
+                    expectSuccess(helper, sender, player, "drug " + target + " get " + drug, name + "/get", problems);
+                }
+                String all = sender.key + "/all";
+                expectSuccess(helper, sender, player, "drug " + target + " set all " + SET_VALUE, all + "/set", problems);
+                expectSuccess(helper, sender, player, "drug " + target + " add all " + ADD_VALUE, all + "/add", problems);
+                for (DrugType type : DrugType.REGISTRY) {
+                    expectValue(properties, type, SET_VALUE + ADD_VALUE, all + "/" + DrugType.REGISTRY.getKey(type).getPath(), problems);
+                }
+                expectSuccess(helper, sender, player, "drug " + target + " lock all true", all + "/lock", problems);
+                DrugType.REGISTRY.forEach(type -> expectLocked(properties.getDrug(type), true, all + "/lock", problems));
+                expectSuccess(helper, sender, player, "drug " + target + " lock all false", all + "/unlock", problems);
+                DrugType.REGISTRY.forEach(type -> expectLocked(properties.getDrug(type), false, all + "/unlock", problems));
+                expectSuccess(helper, sender, player, "drug " + target + " get", all + "/get", problems);
+                expectSuccess(helper, sender, player, "drug " + target + " set all 0", all + "/reset", problems);
+            }
+        }
+        KnownGaps.finish(helper, SET_ADD_LOCK, KNOWN_GAPS.get(SET_ADD_LOCK), FINDINGS, problems);
+    }
+
+    /**
+     * {@code /drug} with an unknown drug, a negative amount or a target that is not a player
+     * returns a failure result, does not throw, and does not change the drug state.
+     */
+    static void drugCommandsRejectBadInput(GameTestHelper helper) {
+        KnownGaps.start();
+        Map<String, String> problems = new TreeMap<>();
+        Entity pig = helper.spawnWithNoFreeWill(EntityType.PIG, RegistryCoverageTests.TARGET);
+        try (RegistryCoverageTests.MockServerPlayer mock = RegistryCoverageTests.MockServerPlayer.join(helper)) {
+            ServerPlayer player = mock.player();
+            String target = player.getGameProfile().name();
+            String unknown = "orangesunshine:no_such_drug";
+            for (Sender sender : Sender.values()) {
+                String key = sender.key;
+                String nbt = DrugProperties.of(player).toNbt().toString();
+                expectFailure(helper, sender, player, "drug " + target + " set " + unknown + " 0.5", key + "/unknown_drug/set", problems);
+                expectFailure(helper, sender, player, "drug " + target + " add " + unknown + " 0.5", key + "/unknown_drug/add", problems);
+                expectFailure(helper, sender, player, "drug " + target + " lock " + unknown + " true", key + "/unknown_drug/lock", problems);
+                expectFailure(helper, sender, player, "drug " + target + " get " + unknown, key + "/unknown_drug/get", problems);
+                expectFailure(helper, sender, player, "drug " + target + " set orangesunshine:lsd -0.5", key + "/negative/set", problems);
+                expectFailure(helper, sender, player, "drug " + target + " add orangesunshine:lsd -0.5", key + "/negative/add", problems);
+                expectFailure(helper, sender, player, "drug " + pig.getStringUUID() + " set orangesunshine:lsd 0.5", key + "/not_a_player/set", problems);
+                expectFailure(helper, sender, player, "drug @e[type=minecraft:pig] add all 0.5", key + "/not_a_player/selector", problems);
+                if (!nbt.equals(DrugProperties.of(player).toNbt().toString())) {
+                    problems.put(key + "/state", "bad input changed the drug state from " + nbt + " to " + DrugProperties.of(player).toNbt());
+                }
+            }
+        } finally {
+            pig.discard();
+        }
+        KnownGaps.finish(helper, BAD_INPUT, KNOWN_GAPS.get(BAD_INPUT), FINDINGS, problems);
+    }
+
+    /**
+     * {@code /hallucinate <type> <target>} sends the target a {@link MsgHallucinate} with each
+     * hallucination type, and {@code /vomit <target>} makes the target vomit (nausea), which the
+     * next drug state sync ({@code DrugProperties.syncIfDirty}, run at the end of every server
+     * tick) sends as a {@link MsgDrugProperties}.
+     */
+    static void hallucinateAndVomit(GameTestHelper helper) {
+        KnownGaps.start();
+        Map<String, String> problems = new TreeMap<>();
+        try (RegistryCoverageTests.MockServerPlayer mock = RegistryCoverageTests.MockServerPlayer.join(helper)) {
+            ServerPlayer player = mock.player();
+            RecordingNetworkHelper recorder = (RecordingNetworkHelper) Services.network();
+            String target = player.getGameProfile().name();
+            for (Identifier type : new TreeSet<>(HallucinationTypeKeys.REGISTRY)) {
+                String key = "hallucinate/" + type.getPath();
+                int before = recorder.sentTo(player, MsgHallucinate.class).size();
+                expectSuccess(helper, Sender.OTHER, player, "hallucinate " + type + " " + target, key, problems);
+                List<MsgHallucinate> sent = recorder.sentTo(player, MsgHallucinate.class);
+                if (sent.size() != before + 1) {
+                    problems.put(key + "/payload", "sent " + (sent.size() - before) + " MsgHallucinate payloads, expected 1");
+                } else if (!sent.get(before).hallucinationId().equals(type) || sent.get(before).entityId() != player.getId()) {
+                    problems.put(key + "/payload", "sent " + sent.get(before) + ", expected type " + type + " for entity " + player.getId());
+                }
+            }
+            if (HallucinationTypeKeys.REGISTRY.isEmpty()) {
+                problems.put("hallucinate/types", "no hallucination type is registered");
+            }
+
+            DrugProperties.of(player).syncIfDirty();
+            int before = recorder.sentTo(player, MsgDrugProperties.class).size();
+            expectSuccess(helper, Sender.OTHER, player, "vomit " + target, "vomit", problems);
+            if (!player.hasEffect(MobEffects.NAUSEA)) {
+                problems.put("vomit/effect", "the player has no nausea after /vomit");
+            }
+            DrugProperties.of(player).syncIfDirty();
+            List<MsgDrugProperties> sent = recorder.sentTo(player, MsgDrugProperties.class);
+            if (sent.size() != before + 1) {
+                problems.put("vomit/payload", "the drug state sync after /vomit sent " + (sent.size() - before) + " MsgDrugProperties payloads, expected 1");
+            } else if (!sent.get(before).compound().equals(DrugProperties.of(player).toNbt())) {
+                problems.put("vomit/payload", "the payload after /vomit holds " + sent.get(before).compound() + ", the player has "
+                        + DrugProperties.of(player).toNbt());
+            }
+        }
+        KnownGaps.finish(helper, HALLUCINATE_VOMIT, KNOWN_GAPS.get(HALLUCINATE_VOMIT), FINDINGS, problems);
+    }
+
+    // Running commands
+
+    /** Who runs a command: the target player itself, or a source without an entity (the console). */
+    /** {@code <sender>/<check>} for each sender and check. */
+    private static String[] everySender(String... checks) {
+        List<String> keys = new ArrayList<>();
+        for (Sender sender : Sender.values()) {
+            for (String check : checks) {
+                keys.add(sender.key + "/" + check);
+            }
+        }
+        return keys.toArray(String[]::new);
+    }
+
+    /** {@code <sender>/<drug>/<check>} for each sender, registered drug type and check. */
+    private static String[] everyDrug(String... checks) {
+        List<String> keys = new ArrayList<>();
+        for (DrugType type : DrugType.REGISTRY) {
+            for (String check : checks) {
+                keys.add(DrugType.REGISTRY.getKey(type).getPath() + "/" + check);
+            }
+        }
+        return everySender(keys.toArray(String[]::new));
+    }
+
+    private enum Sender {
+        SELF("self"),
+        OTHER("other");
+
+        final String key;
+
+        Sender(String key) {
+            this.key = key;
+        }
+    }
+
+    /** What a command did: its result callbacks and the messages it sent to the source. */
+    private record Outcome(String command, List<Boolean> results, List<Component> messages) {
+        boolean succeeded() {
+            return results.contains(true) && !results.contains(false);
+        }
+
+        boolean failed() {
+            return results.contains(false) || results.isEmpty() && !messages.isEmpty();
+        }
+
+        boolean threw() {
+            return messages.stream().anyMatch(message -> keys(message).contains(COMMAND_THREW));
+        }
+
+        Set<String> modKeys() {
+            Set<String> keys = new TreeSet<>();
+            messages.forEach(message -> keys(message).stream()
+                    .filter(key -> MOD_KEY_PREFIXES.stream().anyMatch(key::startsWith))
+                    .forEach(keys::add));
+            return keys;
+        }
+
+        @Override
+        public String toString() {
+            return "results " + results + ", messages " + messages.stream().map(Component::getString).toList() + " " + modKeys();
+        }
+    }
+
+    /** A command source that records what it receives. */
+    private static final class RecordingSource implements CommandSource {
+        final List<Component> messages = new ArrayList<>();
+
+        @Override
+        public void sendSystemMessage(Component message) {
+            messages.add(message);
+        }
+
+        @Override
+        public boolean acceptsSuccess() {
+            return true;
+        }
+
+        @Override
+        public boolean acceptsFailure() {
+            return true;
+        }
+
+        @Override
+        public boolean shouldInformAdmins() {
+            return false;
+        }
+    }
+
+    private static Outcome run(GameTestHelper helper, Sender sender, ServerPlayer player, String command) {
+        RecordingSource recording = new RecordingSource();
+        List<Boolean> results = new ArrayList<>();
+        @Nullable Entity entity = sender == Sender.SELF ? player : null;
+        CommandSourceStack source = new CommandSourceStack(recording, entity == null ? Vec3.ZERO : entity.position(), Vec2.ZERO,
+                helper.getLevel(), LevelBasedPermissionSet.OWNER, "test", Component.literal("test"), helper.getLevel().getServer(), entity)
+                .withCallback((success, result) -> results.add(success));
+        helper.getLevel().getServer().getCommands().performPrefixedCommand(source, command);
+        return new Outcome(command, results, recording.messages);
+    }
+
+    private static void expectSuccess(GameTestHelper helper, Sender sender, ServerPlayer player, String command, String key,
+            Map<String, String> problems) {
+        Outcome outcome = run(helper, sender, player, command);
+        if (outcome.threw()) {
+            problems.put(key + "/threw", "/" + command + " threw: " + outcome);
+        } else if (!outcome.succeeded()) {
+            problems.put(key + "/result", "/" + command + " did not succeed: " + outcome);
+        }
+        checkLanguage(outcome, problems);
+    }
+
+    private static void expectFailure(GameTestHelper helper, Sender sender, ServerPlayer player, String command, String key,
+            Map<String, String> problems) {
+        Outcome outcome = run(helper, sender, player, command);
+        if (outcome.threw()) {
+            problems.put(key + "/threw", "/" + command + " threw: " + outcome);
+        } else if (!outcome.failed()) {
+            problems.put(key + "/result", "/" + command + " reported success, expected a failure: " + outcome);
+        }
+        checkLanguage(outcome, problems);
+    }
+
+    /**
+     * Every mod message key the command sent is in {@code en_us.json}. A {@code /drug} change
+     * from another source also tells the target ({@code commands.drug.<change>.changed}, sent to
+     * the target's chat), so a {@code commands.drug.success.<change>.other} message needs that key
+     * too ({@code get} changes nothing).
+     */
+    private static void checkLanguage(Outcome outcome, Map<String, String> problems) {
+        Set<String> missing = new TreeSet<>(outcome.modKeys());
+        outcome.modKeys().stream()
+                .filter(sent -> sent.startsWith(DRUG_SUCCESS) && sent.endsWith(OTHER) && !sent.startsWith(DRUG_SUCCESS + "get"))
+                .map(sent -> "commands.drug." + sent.substring(DRUG_SUCCESS.length(), sent.length() - OTHER.length()) + ".changed")
+                .forEach(missing::add);
+        missing.removeAll(languageKeys());
+        // Keyed by the message key: many commands send the same one.
+        missing.forEach(message -> problems.putIfAbsent("lang/" + message, "missing from en_us.json; /" + outcome.command() + " sends it"));
+    }
+
+    private static Set<String> languageKeys;
+
+    private static synchronized Set<String> languageKeys() {
+        if (languageKeys == null) {
+            JsonElement json = RegistryCoverageTests.readModJson("assets/orangesunshine/lang/en_us.json")
+                    .orElseThrow(() -> new IllegalStateException("assets/orangesunshine/lang/en_us.json is missing"));
+            JsonObject object = json.getAsJsonObject();
+            languageKeys = Set.copyOf(object.keySet());
+        }
+        return languageKeys;
+    }
+
+    /** The translation keys of a message and of the messages it contains. */
+    private static Set<String> keys(Component message) {
+        Set<String> keys = new TreeSet<>();
+        if (message.getContents() instanceof TranslatableContents translatable) {
+            keys.add(translatable.getKey());
+            for (Object argument : translatable.getArgs()) {
+                if (argument instanceof Component component) {
+                    keys.addAll(keys(component));
+                }
+            }
+        }
+        message.getSiblings().forEach(sibling -> keys.addAll(keys(sibling)));
+        return keys;
+    }
+
+    private static void expectValue(DrugProperties properties, DrugType type, double expected, String key, Map<String, String> problems) {
+        Drug drug = properties.getDrug(type);
+        double actual = drug instanceof SimpleDrug simple ? simple.getDesiredValue() : Double.NaN;
+        if (Math.abs(actual - expected) > 1e-6) {
+            problems.put(key + "/value", DrugType.REGISTRY.getKey(type) + " has the desired value " + actual + ", expected " + expected);
+        }
+    }
+
+    private static void expectLocked(Drug drug, boolean locked, String key, Map<String, String> problems) {
+        if (drug.isLocked() != locked) {
+            problems.put(key + "/locked", DrugType.REGISTRY.getKey(drug.getType()) + " is " + (drug.isLocked() ? "locked" : "unlocked")
+                    + ", expected " + (locked ? "locked" : "unlocked"));
+        }
+    }
+}

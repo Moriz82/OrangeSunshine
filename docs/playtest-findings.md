@@ -63,6 +63,59 @@ Known problems that these server tests cannot detect:
 - `san_pedro_plant`'s unreachable loot pools (15.2) show only as RC-7: the placement test checks
   that drops are a subset of the table, not that every entry can drop.
 
+## Machine, crop and command GameTests (Plan 1b Task 3)
+
+`moriz.orangesunshine.test.MachineTests`, `CropTests` and `CommandTests` run every machine,
+crop and mod command on both loaders. They use the same exact `KNOWN_GAPS` mechanism as the
+registry coverage tests (`KnownGaps`): a test fails for a problem that its list does not name,
+and for a listed gap that passes. Known gaps that still fail are in
+`<loader>/build/playtest/server/results.json` and under "Known gaps" in `build/playtest/REPORT.md`.
+
+Reproduce any finding with the same commands:
+
+1. Run `./gradlew :fabric:runGametest` or `./gradlew :neoforge:runGameTestServer`.
+2. Remove the finding's entries from `KNOWN_GAPS` in the class that the table names.
+3. Run the same command again. The test fails and prints each problem key with what it found.
+
+Severity uses the scale of the registry section. The machine and crop gaps are the same on both
+loaders. The command gaps differ by loader because of RC-22: Fabric has 81 new known gaps and
+NeoForge has 198 (148 and 265 with the registry gaps, 2026-12-03).
+
+| Id | Class, test | Finding | Problem keys | Owner | Severity |
+|---|---|---|---|---|---|
+| RC-10 | `MachineTests`, `every_machine_processes_one_recipe` | The drying table ignores the recipe's `cookingTime`. Progress rises by 0.05 each tick, so every recipe is done after 20 ticks. `drying_table/brown_magic_mushrooms` declares 100 ticks. | `drying/drying_table/time`, `drying/iron_drying_table/time` | Plan 3 | low |
+| RC-11 | `MachineTests`, `machine_hopper_round_trip_conserves_items` | `DryingTableBlockEntity.getSlotsForFace` gives the output slot (0) for `UP` and the input slots for every other face. So a hopper above puts the inputs into the output slot, where the table never dries them, and the hopper below sees only the empty input slots. After 312 ticks the table held 9 brown mushrooms and no magic mushrooms. | `drying/drying_table/hopper`, `drying/iron_drying_table/hopper` | Plan 3 | medium |
+| RC-12 | `MachineTests`, `machine_hopper_round_trip_conserves_items` | The mortar and pestle and the mixing table are plain containers for a hopper. The hopper below pulls the input before the machine processes it (ergot and ergot powder came out unchanged). | `mortar_pestle_recipe/mortar_pestle/hopper`, `mixing/mixing_table/hopper` | Plan 3 | medium |
+| RC-13 | `MachineTests`, `every_machine_processes_one_recipe` | The mixing table has 1 input slot and matches only the first ingredient. `defat_ergot` declares ergot powder and eth_hcl, and the table makes it from ergot powder alone. | `mixing/mixing_table/inputs` | Plan 3 | medium |
+| RC-14 | `MachineTests`, `machine_hopper_round_trip_conserves_items` | The mash tub's hopper inventory accepts fluid containers only. A hopper above delivers the water bucket but keeps every agave leaf. | `mashing/mash_tub/hopper` | Plan 3 | medium |
+| RC-15 | `MachineTests`, `machine_save_load_mid_process` | The mash tub does not save its stew. After a save and load at tick 15 of the stew, the tub made no agave in 345 ticks. The tub saves the count of the 7 supplied agave leaves, but only a new ingredient calls `checkIngredients`, which starts a stew. The saved solid contents survive (checked separately). | `mashing/mash_tub/resume` | Plan 3 | medium |
+| RC-16 | `MachineTests`, `every_machine_processes_one_recipe` | The DISTILL and MATURE stages that the alcohol fluids declare (`getProcessStages`, the stages a recipe viewer shows) start below fermentation 2. `AlcoholicFluid.getProcessingTime` refuses both processes below `FERMENTATION_STEPS` (2), so the distillery and the barrel refuse every declared stage. Morning glory extract distills correctly. The test cannot tell whether the stages or the check are wrong. | `distill/distillery/<fluid>/stages` (15 fluids), `mature/acacia_barrel/<fluid>/stages` (13 fluids) | Plan 3 | medium |
+| RC-17 | `MachineTests`, `every_machine_processes_one_recipe` | The declared FERMENT acetification stage of 9 alcohol fluids ends at fermentation 0 with vinegar. The mash tub makes vinegar but keeps fermentation 2. | `ferment/mash_tub/<fluid>/output` for apple, corn, honey, juniper, pineapple, red_grapes, rice, sugar_cane, wheat_hop | Plan 3 | low |
+| RC-18 | `MachineTests`, `every_machine_processes_one_recipe` and `machine_save_load_mid_process` | Slurry never hardens into dirt. `SlurryFluid.process` returns `new ItemStack(Items.DIRT, tank.getStack().getCount() / FLUID_PER_DIRT)`. `tank.getStack()` is one filled container item, so the count is 1 / 4000 = 0. The slurry stays and the timer starts again. `BarrelBlockEntity` also does not override `onProcessCompleted`, so a barrel would discard the dirt. | `ferment/mash_tub/slurry/output`, `mature/<barrel>/slurry/output` and `mature/<barrel>/slurry/resume` for the 6 barrels | Plan 3 | medium |
+| RC-2 | `CropTests`, `every_crop_grows_and_drops` | Same as RC-2 above: the crop has no loot table. | `agave_plant/loot`, `ayahuasca_block/loot`, `belladonna/loot`, `cut_poppy/loot`, `jimsonweed/loot`, `tomatoes/loot` | Plan 3 | medium |
+| RC-7 | `CropTests`, `every_crop_grows_and_drops` | Same as RC-7 above: the San Pedro loot table drops the plant at age 1 to 3 only, but a grown San Pedro is age 15. 64 breaks gave only seeds. | `san_pedro_plant/produce` | Plan 3 | high |
+| RC-19 | `CropTests`, `every_crop_grows_and_drops` | The coca loot table drops coca leaves at age 1 to 3 only, but a grown coca is age 12. 64 breaks of each grown state gave 52 seeds and no leaves. | `coca/produce` | Plan 3 | medium |
+| RC-20 | `CropTests`, `every_crop_grows_and_drops` | A grown hop drops cones only. Its loot table is an `alternatives` entry: cones at age 11 to 15, else seeds. A vanilla crop drops seeds at its maximum age as well. | `hop/seed` | Plan 3 | low |
+| RC-21 | `CropTests`, `bonemeal_advances_every_crop` | Bone meal does not grow morning glory. `VineStemBlock` extends `FlowerBlock` and is not a `BonemealableBlock`. | `morning_glory/bonemeal` | Plan 3 | low |
+| RC-22 | `CommandTests`, `drug_set_add_lock_unlock` and `drug_commands_reject_bad_input` (NeoForge only) | `DrugCommand` passes the drug `Identifier` as a translatable component argument for `lock`, `unlock` and every unknown-drug message. NeoForge checks the arguments and throws `IllegalArgumentException` ("TranslatableContents' arguments must be either a Component, Number, Boolean, or a String. Was given orangesunshine:lsd for commands.drug.success.lock.self"). The command fails with "An unexpected error occurred". On Fabric the same message shows `orangesunshine:lsd`. | NeoForge: `<sender>/<drug>/lock/threw` and `/unlock/threw` for every drug type and both senders, `<sender>/unknown_drug/{set,add,lock,get}/threw` | Plan 3 | high (NeoForge) |
+| RC-23 | `CommandTests`, `drug_commands_reject_bad_input` (Fabric; on NeoForge RC-22 hides it) | `/drug` with an unknown drug sends its "not a valid drug type" message through `sendSuccess` and returns normally, so the result is a success (for example for `execute store success`). The `.other` message puts the target's name where the drug name belongs: "test-mock-player is not a valid drug type". | `<sender>/unknown_drug/{set,add,lock,get}/result` | Plan 3 | low |
+| RC-24 | `CommandTests`, `drug_set_add_lock_unlock` and `drug_commands_reject_bad_input` | `/drug` sends message keys that `en_us.json` does not have. `DrugCommand.sendFeedback` derives `commands.drug.<key>.changed`, but the file has `lock.all.changed` and `unlock.changed` only, so `lock.changed` and `unlock.all.changed` are missing. `lockDrugs` uses the key `none` for an unknown drug, so `fail.none.self` and `fail.none.other` are missing. On NeoForge only `unlock.all.changed` shows: RC-22 throws before the other keys. | `lang/commands.drug.lock.changed`, `lang/commands.drug.unlock.all.changed`, `lang/commands.drug.fail.none.self`, `lang/commands.drug.fail.none.other` | Plan 3 | low |
+
+Intended exceptions and test choices:
+
+- `CropTests.NOT_BONEMEALABLE` lists `san_pedro_plant`: it extends `CactusBlock`, and bone meal does not grow a vanilla cactus either.
+- A fluid process takes 30 to 100 minutes of game time, and slurry hardening takes 36000 ticks. The fluid cases set `timeProcessed` to 20 ticks before the end of each step. The tick that completes the step runs unchanged, so the real duration is not tested.
+- Slurry needs `SlurryFluid.FLUID_PER_DIRT` (4000) of fluid before it processes, so every fluid case fills 4 buckets.
+- The distillery case faces east with a flask on its east side, which the distillery needs for output.
+- Each fluid case uses, for each fluid, the first declared stage that the fluid accepts. A fluid that refuses all its declared stages is the `/stages` problem.
+- The mash tub save test saves at tick 15, before the stew finishes. `MashTubBlockEntity.solidContents` and `PlacedDrinksBlock.Data` each have their own save and load check, and both pass.
+- `/hallucinate` and `/vomit` pass on both loaders: each hallucination type sends one `MsgHallucinate`, and vomit sends a `MsgDrugProperties` with nausea.
+
+Known problems that these tests cannot detect:
+
+- A full alcohol path from fermentation 2 through the barrel or the distillery is not tested. The test uses the declared stages only (RC-16).
+- The real process durations of the fluid machines (see the skip-ahead above).
+
 ## Village house templates (product finding, Plan 1b Task 2 review)
 
 All 6 village house templates (`data/orangesunshine/structure/village/*/houses/*.nbt`) name their

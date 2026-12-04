@@ -6,17 +6,13 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -26,7 +22,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -140,14 +135,14 @@ public final class RegistryCoverageTests {
      * every entry that no longer fails (remove it when Plan 3 fixes it), so the list stays exact.
      */
     static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of(
-            ITEM_ASSETS, new Gaps()
+            ITEM_ASSETS, new KnownGaps.Builder()
                     .add("RC-1: legacy model overrides, ignored since 1.21.4 (filled bong and rig sprites: owner decision pending)",
                             "bong/overrides", "bottle/overrides", "glass_chalice/overrides", "molotov_cocktail/overrides",
                             "morning_glory_lattice/overrides", "obsidian_dust/overrides", "paper_bag/overrides",
                             "peyote_joint/overrides", "rig/overrides", "shot_glass/overrides", "stone_cup/overrides",
                             "wine_grape_lattice/overrides", "wooden_mug/overrides")
                     .build(),
-            BLOCK_DROPS, new Gaps()
+            BLOCK_DROPS, new KnownGaps.Builder()
                     .add("RC-2: no loot table (feature spec 15.9, PSGameTests.BLOCKS_WITHOUT_LOOT_TABLE)",
                             "agave_plant/no_drops", "ayahuasca_block/no_drops", "belladonna/no_drops", "coke_cake/no_drops",
                             "cut_poppy/no_drops", "jimsonweed/no_drops", "juniper_wall_hanging_sign/no_drops", "tomatoes/no_drops")
@@ -155,7 +150,7 @@ public final class RegistryCoverageTests {
                     .add("RC-4: needs the correct tool for drops, but no mineable tag names it",
                             "mortar_pestle/no_drops", "psych_ore/no_drops")
                     .build(),
-            OBTAINABLE, new Gaps()
+            OBTAINABLE, new KnownGaps.Builder()
                     .add("RC-5: shears do nothing on agave and nightshade crops (tag c:shears is empty), and the crops have no loot table",
                             "agave_leaf", "belladonna_leaf", "jimsonweed_leaf", "tomato_leaf")
                     .add("RC-6: compound compressor not restored (feature spec section 9)",
@@ -176,12 +171,12 @@ public final class RegistryCoverageTests {
                     .add("RC-7: drying table recipes for dried shrooms are missing (feature spec 15.10)",
                             "dried_brown_shrooms", "dried_red_shrooms")
                     .build(),
-            RECIPES, new Gaps()
+            RECIPES, new KnownGaps.Builder()
                     .add("RC-8: mash table recipe ingredient is an empty c: tag",
                             "fluids/mash_table_with_banana/placement", "fluids/mash_table_with_corn/placement",
                             "fluids/mash_table_with_pineapple/placement", "fluids/mash_table_with_rice/placement")
                     .build(),
-            CONSUMABLES, new Gaps()
+            CONSUMABLES, new KnownGaps.Builder()
                     .add("RC-9: cocaine_syringe and morphine_syringe hold only drinkable fluids, which injection refuses (feature spec 15.14)",
                             "cocaine_syringe/no_consumable_fluid", "morphine_syringe/no_consumable_fluid")
                     .add("RC-9: the only syringe fill recipe for cocaine is shadowed by cocaine_syringe (feature spec 15.1)",
@@ -209,24 +204,6 @@ public final class RegistryCoverageTests {
             "blocks/morning_glory_lattice_farming", "BurdenedLatticeBlock.useItemOn rolls <table>_farming when shears cut a grown, non-persistent lattice",
             "blocks/wine_grape_lattice_farming", "BurdenedLatticeBlock.useItemOn rolls <table>_farming when shears cut a grown, non-persistent lattice");
 
-    /** Builds one test's known gaps: problem key to finding. A key may appear only once. */
-    private static final class Gaps {
-        private final Map<String, String> gaps = new TreeMap<>();
-
-        Gaps add(String finding, String... keys) {
-            for (String key : keys) {
-                if (gaps.put(key, finding) != null) {
-                    throw new IllegalStateException("known gap listed twice: " + key);
-                }
-            }
-            return this;
-        }
-
-        Map<String, String> build() {
-            return Collections.unmodifiableMap(gaps);
-        }
-    }
-
     /** Breaks per block until it drops something: a leaf block drops nothing about 93 times in 100. */
     static final int MAX_BREAKS = 256;
 
@@ -234,7 +211,7 @@ public final class RegistryCoverageTests {
     private static final int TICKS_PER_INFLUENCE_UPDATE = 5;
 
     /** The block a test places, on the origin column. */
-    private static final BlockPos TARGET = new BlockPos(0, 2, 0);
+    static final BlockPos TARGET = new BlockPos(0, 2, 0);
 
     /**
      * Where the block placement test puts a support block and which of its faces the player
@@ -284,7 +261,7 @@ public final class RegistryCoverageTests {
      * not checked.
      */
     static void everyItemHasModelTextureAndName(GameTestHelper helper) {
-        KnownGapReport.start();
+        KnownGaps.start();
         Map<String, String> problems = new TreeMap<>();
         JsonObject lang = readModJson("assets/orangesunshine/lang/en_us.json")
                 .filter(JsonElement::isJsonObject)
@@ -408,7 +385,7 @@ public final class RegistryCoverageTests {
      * {@code /threw}, so a known gap of one check does not hide a new problem of another.
      */
     static void everyBlockPlaceBreakDrops(GameTestHelper helper) {
-        KnownGapReport.start();
+        KnownGaps.start();
         ServerLevel level = helper.getLevel();
         Map<String, String> problems = new TreeMap<>();
         LootWalker loot = new LootWalker(level.getServer());
@@ -559,7 +536,7 @@ public final class RegistryCoverageTests {
      * source is one that the test does not simulate.
      */
     static void everyItemObtainable(GameTestHelper helper) {
-        KnownGapReport.start();
+        KnownGaps.start();
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
         Set<Item> obtainable = new HashSet<>();
@@ -841,7 +818,7 @@ public final class RegistryCoverageTests {
      * declare no ingredients.
      */
     static void everyRecipeCraftable(GameTestHelper helper) {
-        KnownGapReport.start();
+        KnownGaps.start();
         ServerLevel level = helper.getLevel();
         Map<String, String> problems = new TreeMap<>();
         int crafting = 0;
@@ -957,7 +934,7 @@ public final class RegistryCoverageTests {
      * </ul>
      */
     static void everyConsumableAppliesItsSubstance(GameTestHelper helper) {
-        KnownGapReport.start();
+        KnownGaps.start();
         Map<String, String> problems = new TreeMap<>();
         Map<SimpleFluid, Set<Item>> filled = fillRecipeContainers(helper.getLevel());
         List<Consumption> cases = new ArrayList<>();
@@ -1160,30 +1137,9 @@ public final class RegistryCoverageTests {
     // Shared helpers
     // ------------------------------------------------------------------------------------------
 
-    /**
-     * Fails for every problem that {@link #KNOWN_GAPS} does not list for {@code test}, and for
-     * every listed gap that no longer fails. Logs and records the known gaps that still fail
-     * ({@link KnownGapReport}).
-     */
+    /** Fails for every problem that {@link #KNOWN_GAPS} does not list for {@code test} ({@link KnownGaps#finish}). */
     private static void finish(GameTestHelper helper, String test, Map<String, String> problems) {
-        Map<String, String> gaps = KNOWN_GAPS.getOrDefault(test, Map.of());
-        List<String> unexpected = new ArrayList<>();
-        Map<String, String> known = new TreeMap<>();
-        problems.forEach((key, problem) -> {
-            if (gaps.containsKey(key)) {
-                known.put(key, problem);
-            } else {
-                unexpected.add(key + ": " + problem);
-            }
-        });
-        new TreeSet<>(gaps.keySet()).stream()
-                .filter(key -> !problems.containsKey(key))
-                .forEach(key -> unexpected.add(key + ": listed in KNOWN_GAPS but passes now, remove it"));
-        known.forEach((key, problem) -> OrangeSunshine.LOGGER.info("[{}] known gap {}: {} ({})", test, key, problem, gaps.get(key)));
-        KnownGapReport.record(test, known);
-        helper.assertTrue(unexpected.isEmpty(), unexpected.size() + " problems not in KNOWN_GAPS (" + FINDINGS + "): "
-                + String.join("; ", unexpected));
-        helper.succeed();
+        KnownGaps.finish(helper, test, KNOWN_GAPS.getOrDefault(test, Map.of()), FINDINGS, problems);
     }
 
     /**
@@ -1193,7 +1149,7 @@ public final class RegistryCoverageTests {
      * connection has no client, and NeoForge refuses a payload on a connection that did not
      * negotiate the channel. {@link #close} removes the player and restores the network helper.
      */
-    private record MockServerPlayer(ServerPlayer player, NetworkHelper network, EmbeddedChannel channel) implements AutoCloseable {
+    record MockServerPlayer(ServerPlayer player, NetworkHelper network, EmbeddedChannel channel) implements AutoCloseable {
         static MockServerPlayer join(GameTestHelper helper) {
             MinecraftServer server = helper.getLevel().getServer();
             CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
@@ -1225,7 +1181,7 @@ public final class RegistryCoverageTests {
     }
 
     /** The items and experience dropped around the origin column, which are then removed. */
-    private static List<ItemStack> collectDrops(GameTestHelper helper) {
+    static List<ItemStack> collectDrops(GameTestHelper helper) {
         AABB area = new AABB(helper.absolutePos(TARGET)).inflate(1);
         List<ItemStack> drops = new ArrayList<>();
         for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, area)) {
@@ -1237,7 +1193,7 @@ public final class RegistryCoverageTests {
     }
 
     /** Clears the 3x4x3 blocks around {@link #TARGET} from the top down (a plant goes before its support) and its drops. */
-    private static void clearArea(GameTestHelper helper) {
+    static void clearArea(GameTestHelper helper) {
         for (int y = 4; y >= 1; y--) {
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {
@@ -1252,7 +1208,7 @@ public final class RegistryCoverageTests {
     }
 
     /** The mod's items, sorted by id. */
-    private static List<Item> modItems() {
+    static List<Item> modItems() {
         return BuiltInRegistries.ITEM.stream()
                 .filter(item -> isOurs(BuiltInRegistries.ITEM.getKey(item)))
                 .sorted((a, b) -> BuiltInRegistries.ITEM.getKey(a).compareTo(BuiltInRegistries.ITEM.getKey(b)))
@@ -1260,7 +1216,7 @@ public final class RegistryCoverageTests {
     }
 
     /** The mod's blocks, sorted by id. */
-    private static List<Block> modBlocks() {
+    static List<Block> modBlocks() {
         return BuiltInRegistries.BLOCK.stream()
                 .filter(block -> isOurs(BuiltInRegistries.BLOCK.getKey(block)))
                 .sorted((a, b) -> BuiltInRegistries.BLOCK.getKey(a).compareTo(BuiltInRegistries.BLOCK.getKey(b)))
@@ -1277,7 +1233,7 @@ public final class RegistryCoverageTests {
         return parsed == null ? Optional.empty() : BuiltInRegistries.BLOCK.getOptional(parsed).filter(block -> block != Blocks.AIR);
     }
 
-    private static boolean isOurs(Identifier id) {
+    static boolean isOurs(Identifier id) {
         return id.getNamespace().equals(OrangeSunshine.MOD_ID);
     }
 
@@ -1292,7 +1248,7 @@ public final class RegistryCoverageTests {
     }
 
     /** Parses a JSON file of the mod jar. A file that is not valid JSON counts as missing. */
-    private static Optional<JsonElement> readModJson(String path) {
+    static Optional<JsonElement> readModJson(String path) {
         Optional<InputStream> stream = Services.platform().openModResource(path);
         if (stream.isEmpty()) {
             return Optional.empty();
@@ -1316,7 +1272,7 @@ public final class RegistryCoverageTests {
     }
 
     /** The items a loot table can drop and whether it has a {@code minecraft:dynamic} entry. */
-    private record LootItems(Set<Item> items, boolean dynamic) {
+    record LootItems(Set<Item> items, boolean dynamic) {
         static final LootItems NONE = new LootItems(Set.of(), false);
     }
 
@@ -1325,7 +1281,7 @@ public final class RegistryCoverageTests {
      * {@code minecraft:item} entries, the items of {@code minecraft:tag} entries, and the
      * tables that {@code minecraft:loot_table} entries nest, by key or inline.
      */
-    private static final class LootWalker {
+    static final class LootWalker {
         private final ReloadableServerRegistries.Holder tables;
         private final RegistryOps<JsonElement> ops;
         private final Map<ResourceKey<LootTable>, LootItems> cache = new HashMap<>();
@@ -1385,76 +1341,6 @@ public final class RegistryCoverageTests {
                 }
             }
             object.entrySet().forEach(entry -> walk(entry.getValue(), items, dynamic));
-        }
-    }
-
-    /**
-     * Records each failing item of a known gap in {@code <dir>/server/results.json}, suite
-     * {@code server-<loader>-known-gaps}, where {@code <dir>} is the system property
-     * {@code orangesunshine.playtest.dir} ({@code <loader>/build/playtest}, set by the GameTest
-     * runs). {@code dev-tools/playtest/report.py} counts them as skipped and lists them under
-     * "Known gaps". The pass and fail counts of the server suite come from the GameTest JUnit
-     * report (suite {@code server-<loader>}). Without the property it writes nothing.
-     */
-    static final class KnownGapReport {
-        private static final Map<String, Map<String, String>> RECORDED = new TreeMap<>();
-        private static boolean started;
-
-        private KnownGapReport() {
-        }
-
-        /**
-         * Deletes the file of an earlier run, once per JVM. Each registry test calls it first, so
-         * a run that stops before any registry test finishes leaves no stale known gaps.
-         */
-        static synchronized void start() {
-            if (started) {
-                return;
-            }
-            started = true;
-            Optional<Path> file = file();
-            if (file.isPresent()) {
-                try {
-                    Files.deleteIfExists(file.get());
-                } catch (IOException e) {
-                    throw new UncheckedIOException("cannot delete " + file.get(), e);
-                }
-            }
-        }
-
-        private static Optional<Path> file() {
-            String dir = System.getProperty("orangesunshine.playtest.dir");
-            return dir == null || dir.isBlank() ? Optional.empty() : Optional.of(Path.of(dir, "server", "results.json"));
-        }
-
-        static synchronized void record(String test, Map<String, String> known) {
-            start();
-            Optional<Path> target = file();
-            if (target.isEmpty()) {
-                return;
-            }
-            RECORDED.put(test, Map.copyOf(known));
-            JsonArray skips = new JsonArray();
-            RECORDED.forEach((name, gaps) -> new TreeMap<>(gaps).forEach((key, problem) -> {
-                JsonObject skip = new JsonObject();
-                skip.addProperty("test", name + " / " + key);
-                skip.addProperty("message", problem + " [" + KNOWN_GAPS.get(name).get(key) + "]");
-                skips.add(skip);
-            }));
-            JsonObject results = new JsonObject();
-            results.addProperty("suite", "server-" + Services.platform().loaderName().toLowerCase(Locale.ROOT) + "-known-gaps");
-            results.addProperty("passed", 0);
-            results.addProperty("failed", 0);
-            results.addProperty("skipped", skips.size());
-            results.add("failures", new JsonArray());
-            results.add("skips", skips);
-            Path file = target.get();
-            try {
-                Files.createDirectories(file.getParent());
-                Files.writeString(file, results + "\n", StandardCharsets.UTF_8);
-            } catch (IOException e) {
-                throw new UncheckedIOException("cannot write " + file, e);
-            }
         }
     }
 }

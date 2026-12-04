@@ -143,20 +143,28 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Server GameTests shared by both loaders. Each test is a static method that receives the
- * {@link GameTestHelper} and must call {@link GameTestHelper#succeed()} within
- * {@link #MAX_TICKS} ticks. Add every test to {@link #ALL}:
+ * {@link GameTestHelper} and must call {@link GameTestHelper#succeed()} within its
+ * {@link Entry#maxTicks()} ticks ({@link #MAX_TICKS} unless the entry gives more). Add every
+ * test to {@link #ALL}:
  * <ul>
  *   <li>NeoForge registers every entry as a test function and test instance
  *       ({@code moriz.orangesunshine.neoforge.NeoForgeGameTests}).</li>
- *   <li>Fabric needs a {@code @GameTest} stub with the camel-case name of the entry in
- *       {@code moriz.orangesunshine.fabric.FabricGameTests}. The Fabric run fails if a stub is
- *       missing.</li>
+ *   <li>Fabric needs a {@code @GameTest} stub with the camel-case name and the
+ *       {@code maxTicks} of the entry in {@code moriz.orangesunshine.fabric.FabricGameTests}.
+ *       The Fabric run fails if a stub is missing or has another limit.</li>
  * </ul>
  * Run them with {@code ./gradlew :fabric:runGametest :neoforge:runGameTestServer}.
  */
 public final class PSGameTests {
     /** Fabric's {@code @GameTest} default. NeoForge uses the same limit. */
     public static final int MAX_TICKS = 20;
+    /**
+     * The limit of each {@link MachineTests} test. It runs every machine case one after another,
+     * each for up to twice its recipe time, and a GameTest server runs ticks without waiting.
+     */
+    public static final int MACHINE_MAX_TICKS = 12_000;
+    /** The limit of each {@link CropTests} test: the wait for daylight, then one tick per crop. */
+    public static final int CROP_MAX_TICKS = 400;
 
     /** The LSD dose (desired value) the drug state tests apply. */
     private static final double LSD_DOSE = 0.75;
@@ -216,8 +224,15 @@ public final class PSGameTests {
      */
     static final Set<String> FLUIDS_OUTSIDE_WATER_TAG = Set.of("agave", "kava", "bath_salts");
 
-    /** A test: {@code name} is its snake-case id path (the test id is {@code orangesunshine:<name>} on NeoForge). */
-    public record Entry(String name, Consumer<GameTestHelper> test) {
+    /**
+     * A test: {@code name} is its snake-case id path (the test id is {@code orangesunshine:<name>}
+     * on NeoForge), and {@code maxTicks} is its time limit on both loaders.
+     */
+    public record Entry(String name, Consumer<GameTestHelper> test, int maxTicks) {
+        /** A test with the default limit, {@link #MAX_TICKS}. */
+        public Entry(String name, Consumer<GameTestHelper> test) {
+            this(name, test, MAX_TICKS);
+        }
     }
 
     public static final List<Entry> ALL = List.of(
@@ -265,7 +280,15 @@ public final class PSGameTests {
             new Entry(RegistryCoverageTests.BLOCK_DROPS, RegistryCoverageTests::everyBlockPlaceBreakDrops),
             new Entry(RegistryCoverageTests.OBTAINABLE, RegistryCoverageTests::everyItemObtainable),
             new Entry(RegistryCoverageTests.RECIPES, RegistryCoverageTests::everyRecipeCraftable),
-            new Entry(RegistryCoverageTests.CONSUMABLES, RegistryCoverageTests::everyConsumableAppliesItsSubstance));
+            new Entry(RegistryCoverageTests.CONSUMABLES, RegistryCoverageTests::everyConsumableAppliesItsSubstance),
+            new Entry(MachineTests.PROCESS, MachineTests::everyMachineProcessesOneRecipe, MACHINE_MAX_TICKS),
+            new Entry(MachineTests.HOPPER, MachineTests::machineHopperRoundTripConservesItems, MACHINE_MAX_TICKS),
+            new Entry(MachineTests.SAVE_LOAD, MachineTests::machineSaveLoadMidProcess, MACHINE_MAX_TICKS),
+            new Entry(CropTests.GROWS_AND_DROPS, CropTests::everyCropGrowsAndDrops, CROP_MAX_TICKS),
+            new Entry(CropTests.BONEMEAL, CropTests::bonemealAdvancesEveryCrop, CROP_MAX_TICKS),
+            new Entry(CommandTests.SET_ADD_LOCK, CommandTests::drugSetAddLockUnlock),
+            new Entry(CommandTests.BAD_INPUT, CommandTests::drugCommandsRejectBadInput),
+            new Entry(CommandTests.HALLUCINATE_VOMIT, CommandTests::hallucinateAndVomit));
 
     private PSGameTests() {
     }

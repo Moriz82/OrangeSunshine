@@ -72,7 +72,7 @@ public final class NeoForgeGameTests {
             Identifier id = OrangeSunshine.id(entry.name());
             event.registerTest(id, new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, id),
-                    new TestData<>(environment, EMPTY_STRUCTURE, PSGameTests.MAX_TICKS, 0, true)));
+                    new TestData<>(environment, EMPTY_STRUCTURE, entry.maxTicks(), 0, true)));
         });
     }
 
