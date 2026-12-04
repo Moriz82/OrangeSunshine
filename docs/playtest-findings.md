@@ -191,6 +191,59 @@ final flow. The race depends on timing, so the test flow changes how often it hi
 runs do not prove that it is gone. The playtests wait for conditions with timeouts, so they do not
 need the synchronizer. Turn it back on when Fabric API fixes the race.
 
+## Common-mods and NeoForge client playtests (Plan 1b Task 5)
+
+`CommonModsPlaytest` (Fabric client GameTest, suite `fabric-client-compat-common-mods`) runs
+only with `-PcommonMods=true`. The singleplayer drug matrix of `SingleplayerPlaytest` already runs
+with that profile (ruling P10), so this suite adds two checks. `allDrugsHeavyWithCommonMods` sets
+every drug to the heavy tier at once and waits 200 ticks: the client must keep the world, match
+the server, and the shot must not be black. `jeiRecipeScreen` opens JEI's recipe screen for
+`orangesunshine:oak_barrel` as a player does it (hover the item in the inventory, press JEI's
+show-recipe key) and takes a shot as evidence.
+
+`./gradlew :neoforge:runClientPlaytest` starts a NeoForge dev client with the dev-only driver
+`moriz.orangesunshine.neoforge.clienttest.ClientTestDriver` (never in the release jar, off unless
+`-Dorangesunshine.clientTest` is set). The driver joins the flat creative world `os_playtest`
+through quick play and creates it in `neoforge/run/saves` when it is missing. It doses every drug
+at the light and the heavy tier through the integrated server's command dispatcher and takes a
+shot at the client's peak. It places every mod fluid as a source block (ruling P11) and checks
+the shot, the fluid on the client and the NeoForge fluid sprites. It then scans the client log for
+missing art, writes `neoforge/build/playtest/neoforge-client/results.json` (`-common-mods` with
+the profile) and stops the client. The task fails when a check fails.
+
+Results on 2026-12-04, with and without `-PcommonMods=true`: 89 passed in the NeoForge suite (60
+drug shots, 27 fluids, the profile check and the log check), 192 in the Fabric singleplayer suite,
+3 in the Fabric dedicated-server suite and 2 in the compat suite. No shot is all black and no
+fluid shot or NeoForge fluid sprite shows the missing texture.
+
+The NeoForge client confirms these Fabric findings on NeoForge. They are not filed again:
+
+- RC-28: at the heavy tier, codeine, kratom, mda, mdma, mescaline, morphine, opium, peyote, pma,
+  tobacco and zero leave the screen unchanged (mean luminance within 0.02 of the light tier).
+- RC-29: a heavy DMT dose turns the screen white (mean luminance 0.93).
+- RC-27 item 6: `red_grapes`, `corn`, `potato`, `sugar_cane`, `tomato`, `wheat` and `wheat_hop`
+  show the same orange colour in the world, also with Sodium (mean colour of the shot centre).
+- RC-30: `Missing sound for event` for `drug.ketamine`, `drug.salvia`, `drug.kratom` and `drug.two_cb`.
+- RC-31: JEI on NeoForge logs the same duplicate counts (23, 579 and 96) for the three mod tabs.
+- RC-7 and RC-8: the San Pedro loot warning and the four `mash_table_with_*` recipe warnings.
+
+| Id | Test | Finding | Evidence | Owner | Severity |
+|---|---|---|---|---|---|
+| RC-33 | `CommonModsPlaytest`, `allDrugsHeavyWithCommonMods` | With every drug at the heavy tier, the screen shows no world after 200 ticks. Only the hotbar, the crosshair and Jade's tooltip are visible over a flat grey or white field. Two runs gave a mean luminance of 0.54 (grey with faint rings) and 0.78 (white with radial streaks). The client did not crash and kept 107 to 113 fps, with a server tick of 0.33 ms. The check passes because it looks only for crashes and black frames. | `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-5-shots/fabric-common-2/fabric-client-compat-common-mods/all_drugs_heavy.png` and `task-5-shots/fabric-common-1/fabric-client-compat-common-mods/all_drugs_heavy.png`, log `task-5-logs/fabric-common-2.log` | Effects plan (owner decision: intended overdose view or stacking too strong) | low |
+
+Test choices:
+
+- Power loses 5 % of its dose per tick (`PowerDrug`, decrease factor 0.95), and caffeine with
+  cocaine above 0.1 sets sleep deprivation to 0 (`SleepDeprivationDrug.update`). Both doses fall
+  to 0 within the 200 heavy ticks by design. `allDrugsHeavyWithCommonMods` therefore checks every
+  dose right after the command and checks client-server agreement after the 200 ticks.
+- A heavy ketamine dose gives vanilla darkness for 60 ticks, which outlasts the drug. The NeoForge
+  driver and the compat suite remove the player's effects after each dose clears. Before this, the
+  NeoForge `drug_kratom_light` shot showed the darkened sky after ketamine.
+- The NeoForge driver hides the vanilla tutorial toast and sets peaceful through the server API,
+  because `/difficulty` reports an unchanged difficulty as a failure in the chat. Its option
+  changes are not saved to `neoforge/run/options.txt`.
+
 ## Village house templates (product finding, Plan 1b Task 2 review)
 
 All 6 village house templates (`data/orangesunshine/structure/village/*/houses/*.nbt`) name their
