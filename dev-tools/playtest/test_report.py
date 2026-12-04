@@ -49,7 +49,7 @@ class ReportTest(unittest.TestCase):
             self.assertIn("no title screen after 60 s", text)
             self.assertIn("expected 3 but was 2", text)
             self.assertIn("orangesunshine:bad", text)
-            self.assertNotIn("server-neoforge", text)
+            self.assertIn("| server-neoforge | - | - | - |", text)
 
     def test_exit_code_reflects_failures(self):
         with tempfile.TemporaryDirectory() as d:
@@ -116,6 +116,42 @@ class ReportTest(unittest.TestCase):
             self.assertIn("## Known gaps", text)
             self.assertIn("- `server-fabric-known-gaps` / `every_item_obtainable / ammonia`: no source [RC-6]", text)
             self.assertIn("a\\|b", text)
+
+    def test_lists_every_expected_suite(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write(root / "fabric/build/playtest/fabric-client-sp/results.json", json.dumps(
+                {"suite": "fabric-client-sp", "passed": 5, "failed": 0, "skipped": 0, "failures": []}))
+            write(root / "neoforge/build/playtest/neoforge-client-common-mods/results.json", json.dumps(
+                {"suite": "neoforge-client-common-mods", "passed": 2, "failed": 0, "skipped": 0, "failures": []}))
+            self.assertEqual(report.main(["--root", str(root)]), 0)
+            text = (root / "build/playtest/REPORT.md").read_text(encoding="utf-8")
+            for suite, command in report.EXPECTED_SUITES:
+                if suite in ("fabric-client-sp", "neoforge-client-common-mods"):
+                    self.assertNotIn("| %s | - | - | - |" % suite, text)
+                    self.assertNotIn("`%s`: no results" % suite, text)
+                else:
+                    self.assertIn("| %s | - | - | - |" % suite, text)
+                    self.assertIn("- `%s`: no results. Run `%s`." % (suite, command), text)
+            self.assertIn("| fabric-client-sp | 5 | 0 | 0 |", text)
+            self.assertIn("| neoforge-client-common-mods | 2 | 0 | 0 |", text)
+            self.assertIn("## Not run", text)
+
+    def test_no_not_run_section_when_every_suite_ran(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for suite, _ in report.EXPECTED_SUITES:
+                if suite.startswith("server-"):
+                    write(root / suite[len("server-"):] / "build/gametest/junit.xml", JUNIT.replace(
+                        '<failure message="expected 3 but was 2">trace</failure>', ""))
+                else:
+                    loader = suite.split("-")[0]
+                    write(root / loader / "build/playtest" / suite / "results.json", json.dumps(
+                        {"suite": suite, "passed": 1, "failed": 0, "skipped": 0, "failures": []}))
+            self.assertEqual(report.main(["--root", str(root)]), 0)
+            text = (root / "build/playtest/REPORT.md").read_text(encoding="utf-8")
+            self.assertNotIn("Not run", text)
+            self.assertNotIn("| - | - | - |", text)
 
     def test_no_known_gaps_section_without_skips(self):
         with tempfile.TemporaryDirectory() as d:

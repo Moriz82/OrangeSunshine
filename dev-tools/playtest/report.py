@@ -8,6 +8,8 @@ Inputs (relative to --root, default: the repository root):
   <loader>/build/gametest/junit.xml
       JUnit XML written by the GameTest runners, reported as suite server-<loader>
       (Fabric API's report file, vanilla's --report on NeoForge).
+Every suite of EXPECTED_SUITES is listed: one without results shows as not run, with the
+command that writes it. A suite that did not run does not change the exit code.
 Exit code: 1 when any suite has failures, else 0.
 Run with: python3 -I dev-tools/playtest/report.py
 """
@@ -18,6 +20,20 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 LOADERS = ("fabric", "neoforge")
+
+# Every playtest suite, with the command that writes its results. The client suites get the
+# suffix -common-mods with -PcommonMods=true. The compat suite runs only with that profile.
+EXPECTED_SUITES = (
+    ("server-fabric", "./gradlew :fabric:runGametest"),
+    ("server-neoforge", "./gradlew :neoforge:runGameTestServer"),
+    ("fabric-client-sp", "./gradlew :fabric:runClientGameTest"),
+    ("fabric-client-ds", "./gradlew :fabric:runClientGameTest"),
+    ("fabric-client-sp-common-mods", "./gradlew :fabric:runClientGameTest -PcommonMods=true"),
+    ("fabric-client-ds-common-mods", "./gradlew :fabric:runClientGameTest -PcommonMods=true"),
+    ("fabric-client-compat-common-mods", "./gradlew :fabric:runClientGameTest -PcommonMods=true"),
+    ("neoforge-client", "./gradlew :neoforge:runClientPlaytest"),
+    ("neoforge-client-common-mods", "./gradlew :neoforge:runClientPlaytest -PcommonMods=true"),
+)
 
 
 def unreadable(suite, path, err):
@@ -95,12 +111,20 @@ def cell(text):
     return str(text).replace("|", "\\|").replace("\n", " ")
 
 
+def not_run(rows):
+    found = {r["suite"] for r in rows}
+    return [(suite, command) for suite, command in EXPECTED_SUITES if suite not in found]
+
+
 def render(rows):
     lines = ["# Playtest report", "", "| Suite | Passed | Failed | Skipped |", "|---|---|---|---|"]
     for r in rows:
         lines.append("| %s | %d | %d | %d |" % (cell(r["suite"]), r["passed"], r["failed"], r["skipped"]))
     if not rows:
         lines.append("| (no results found) | 0 | 0 | 0 |")
+    missing = not_run(rows)
+    for suite, _ in missing:
+        lines.append("| %s | - | - | - |" % cell(suite))
     lines += ["", "## Failures", ""]
     any_failure = False
     for r in rows:
@@ -114,6 +138,10 @@ def render(rows):
         lines += ["", "## Known gaps", ""]
         for suite, s in skips:
             lines.append("- `%s` / `%s`: %s" % (suite, s.get("test", "?"), cell(s.get("message", ""))))
+    if missing:
+        lines += ["", "## Not run", ""]
+        for suite, command in missing:
+            lines.append("- `%s`: no results. Run `%s`." % (suite, command))
     return "\n".join(lines) + "\n"
 
 
