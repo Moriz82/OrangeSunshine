@@ -9,6 +9,7 @@ Conventions:
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 from io import BytesIO
 from pathlib import Path
@@ -67,10 +68,18 @@ def shift(c, amount: float):
 # ---------------------------------------------------------------- palette
 
 class Palette:
-    def __init__(self, path: Path = PALETTE_JSON):
+    """The OS palette. Colours scoped "block" (the vanilla stone greys for ore
+    bases, see extract_palette.BLOCK_EXTENSIONS) are only included with
+    block=True, so item sprites lock exactly as before they were added.
+    Colours with any other scope (batch 3: "batch3", the copper and red-cedar
+    ramps) are only included when that scope is listed in `scopes`, so the
+    batch-1 and batch-2 locks do not change."""
+
+    def __init__(self, path: Path = PALETTE_JSON, block: bool = False, scopes: tuple = ()):
         data = json.loads(Path(path).read_text())
         self.data = data
-        self.hexes = [c["hex"] for c in data["colors"]]
+        self.hexes = [c["hex"] for c in data["colors"]
+                      if c.get("scope") is None or (block and c["scope"] == "block") or c["scope"] in scopes]
         self.rgb = np.array([hex2rgb(h) for h in self.hexes], dtype=np.uint8)
         self.lab = srgb_to_lab(self.rgb)
         self.ramps = data["ramps"]
@@ -97,6 +106,18 @@ class Palette:
             idx = d.argmin(1)
             out[opaque, :3] = self.rgb[idx][inv.reshape(-1)]
             out[opaque, 3] = 255
+        return Image.fromarray(out, "RGBA")
+
+    def lock_rgb(self, img: Image.Image) -> Image.Image:
+        """Like lock(), but the alpha channel is kept as drawn (translucent
+        textures: fluids, glass). Fully transparent pixels become (0, 0, 0, 0)."""
+        a = np.array(img.convert("RGBA"))
+        alpha = a[..., 3].copy()
+        solid = a.copy()
+        solid[..., 3] = 255
+        out = np.array(self.lock(Image.fromarray(solid, "RGBA")))
+        out[..., 3] = alpha
+        out[alpha == 0] = 0
         return Image.fromarray(out, "RGBA")
 
     def off_palette(self, img: Image.Image) -> int:
@@ -250,6 +271,73 @@ def git_ls(ref: str, path: str) -> list[str]:
     out = subprocess.run(["git", "-C", str(REPO), "ls-tree", "-r", "--name-only", ref, "--", path],
                          check=True, capture_output=True, text=True).stdout
     return [l for l in out.splitlines() if l.endswith(".png")]
+
+
+# ---------------------------------------------------------------- 3D preview
+
+def raster(faces, fwd, k=8, size=(330, 400), ground=12, light=(-0.45, 0.8, -0.4), flat=0.8):
+    """Orthographic z-buffered render of textured quads (no perspective).
+    faces: (pts 4x3 model units, uvs 4x2 texels, normal, texture RGBA array[, shade]).
+    Back faces are culled, alpha is cut out at 128. shade=False faces get no
+    directional light (Minecraft `"shade": false`)."""
+    f = np.array(fwd, dtype=float)
+    f /= np.linalg.norm(f)
+    up = np.array([0.0, 1.0, 0.0])
+    up = up - f * (up @ f)
+    up /= np.linalg.norm(up)
+    right = np.cross(f, up)
+    W, H = size
+    img = np.zeros((H, W, 4), dtype=np.uint8)
+    zbuf = np.full((H, W), np.inf)
+    light = np.array(light, dtype=float)
+    light /= np.linalg.norm(light)
+    cx, cy = W / 2, H - ground - 2
+    for face in faces:
+        pts, uvs, nrm, tex_a = face[:4]
+        lit = face[4] if len(face) > 4 else True
+        th, tw = tex_a.shape[:2]
+        if nrm @ f >= 0:
+            continue                                     # back face
+        sx = cx + (pts @ right) * k
+        sy = cy - (pts @ up) * k
+        dz = pts @ f
+        shade = flat + (1 - flat) * max(0.0, float(nrm @ light)) if lit else 1.0
+        for tri in ((0, 1, 2), (0, 2, 3)):
+            X, Y, Z, T = sx[list(tri)], sy[list(tri)], dz[list(tri)], uvs[list(tri)]
+            den = (Y[1] - Y[2]) * (X[0] - X[2]) + (X[2] - X[1]) * (Y[0] - Y[2])
+            if abs(den) < 1e-9:
+                continue
+            xa, xb = int(max(0, math.floor(X.min()))), int(min(W - 1, math.ceil(X.max())))
+            ya, yb = int(max(0, math.floor(Y.min()))), int(min(H - 1, math.ceil(Y.max())))
+            if xa > xb or ya > yb:
+                continue
+            gx, gy = np.meshgrid(np.arange(xa, xb + 1) + 0.5, np.arange(ya, yb + 1) + 0.5)
+            l0 = ((Y[1] - Y[2]) * (gx - X[2]) + (X[2] - X[1]) * (gy - Y[2])) / den
+            l1 = ((Y[2] - Y[0]) * (gx - X[2]) + (X[0] - X[2]) * (gy - Y[2])) / den
+            l2 = 1 - l0 - l1
+            m = (l0 >= -1e-6) & (l1 >= -1e-6) & (l2 >= -1e-6)
+            if not m.any():
+                continue
+            z = l0 * Z[0] + l1 * Z[1] + l2 * Z[2]
+            u = l0 * T[0, 0] + l1 * T[1, 0] + l2 * T[2, 0]
+            v = l0 * T[0, 1] + l1 * T[1, 1] + l2 * T[2, 1]
+            # sample texel centres: nudge inside the face rectangle
+            umin, umax = T[:, 0].min(), T[:, 0].max()
+            vmin, vmax = T[:, 1].min(), T[:, 1].max()
+            ui = np.clip(np.floor(np.clip(u, umin + 1e-4, umax - 1e-4)).astype(int), 0, tw - 1)
+            vi = np.clip(np.floor(np.clip(v, vmin + 1e-4, vmax - 1e-4)).astype(int), 0, th - 1)
+            texel = tex_a[vi, ui]
+            sub = zbuf[ya:yb + 1, xa:xb + 1]
+            m &= texel[..., 3] >= 128
+            m &= z < sub - 1e-6
+            if not m.any():
+                continue
+            col = texel[..., :3].astype(float) * shade
+            region = img[ya:yb + 1, xa:xb + 1]
+            region[m, :3] = np.clip(col[m], 0, 255).astype(np.uint8)
+            region[m, 3] = 255
+            sub[m] = z[m]
+    return Image.fromarray(img, "RGBA")
 
 
 # ---------------------------------------------------------------- presentation
