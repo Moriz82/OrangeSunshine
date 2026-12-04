@@ -37,9 +37,19 @@ public final class OrangeSunshineNeoForgeClient {
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
     }
 
-    /** Fires during the first resource reload, after every client registration event. */
+    /**
+     * Fires during the first resource reload, after every client registration event. The client
+     * smoke needs CLIENT_SMOKE_OK, so it is logged only when every queued registration reached
+     * the game.
+     */
     private void onClientSetup(FMLClientSetupEvent event) {
-        OrangeSunshine.LOGGER.info("[OrangeSunshine] CLIENT_SMOKE_OK -- NeoForge client bootstrap finished (rendering, screens, shaders registered)");
+        if (NeoForgeClientHelper.allApplied()) {
+            OrangeSunshine.LOGGER.info("[OrangeSunshine] CLIENT_SMOKE_OK -- NeoForge client registrations applied: {}",
+                    NeoForgeClientHelper.status());
+        } else {
+            OrangeSunshine.LOGGER.error("[OrangeSunshine] CLIENT_SMOKE_FAIL -- NeoForge client registrations not applied: {}",
+                    NeoForgeClientHelper.status());
+        }
     }
 
     private void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {

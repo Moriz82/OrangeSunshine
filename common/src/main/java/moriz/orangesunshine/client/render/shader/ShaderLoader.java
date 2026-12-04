@@ -307,7 +307,8 @@ public class ShaderLoader implements ResourceManagerReloadListener {
             }
         }
         renderer.onShadersLoaded(loaded);
-        LOGGER.info("[OrangeSunshine] Post-effect shader pipeline: {} shaders loaded", loaded.size());
+        // The client smokes compare both numbers (dev-tools/prod-smoke/prod_client_smoke.py).
+        LOGGER.info("[OrangeSunshine] Post-effect shader pipeline: {} of {} shaders loaded", loaded.size(), activeShaderIds.size());
     }
 
     public LoadedShader loadShader(Map.Entry<Identifier, UniformBinding.Set> entry) {

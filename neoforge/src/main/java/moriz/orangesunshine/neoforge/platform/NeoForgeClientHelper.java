@@ -1,8 +1,6 @@
 package moriz.orangesunshine.neoforge.platform;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 import com.mojang.serialization.MapCodec;
@@ -41,14 +39,22 @@ import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 /**
  * NeoForge client registrations. NeoForge accepts most client registrations only inside its
  * registration events, so this helper queues each call and replays it in the matching event.
+ * {@link #allApplied()} reports whether every queued registration reached the game.
  * Only the client entrypoint ({@code OrangeSunshineNeoForgeClient}) loads this class.
  */
 public final class NeoForgeClientHelper implements ClientHelper {
-    private static final List<Consumer<RegisterColorHandlersEvent.ItemTintSources>> TINT_SOURCES = new ArrayList<>();
-    private static final List<Consumer<RegisterParticleProvidersEvent>> PARTICLE_PROVIDERS = new ArrayList<>();
-    private static final List<Consumer<RegisterMenuScreensEvent>> MENU_SCREENS = new ArrayList<>();
-    private static final List<Consumer<AddClientReloadListenersEvent>> RELOAD_LISTENERS = new ArrayList<>();
-    private static final List<Consumer<EntityRenderersEvent.RegisterRenderers>> RENDERERS = new ArrayList<>();
+    private static final ReplayQueue<RegisterColorHandlersEvent.ItemTintSources> TINT_SOURCES =
+            new ReplayQueue<>("RegisterColorHandlersEvent.ItemTintSources");
+    private static final ReplayQueue<RegisterParticleProvidersEvent> PARTICLE_PROVIDERS =
+            new ReplayQueue<>("RegisterParticleProvidersEvent");
+    private static final ReplayQueue<RegisterMenuScreensEvent> MENU_SCREENS =
+            new ReplayQueue<>("RegisterMenuScreensEvent");
+    private static final ReplayQueue<AddClientReloadListenersEvent> RELOAD_LISTENERS =
+            new ReplayQueue<>("AddClientReloadListenersEvent");
+    private static final ReplayQueue<EntityRenderersEvent.RegisterRenderers> RENDERERS =
+            new ReplayQueue<>("EntityRenderersEvent.RegisterRenderers");
+    private static final List<ReplayQueue<?>> QUEUES =
+            List.of(TINT_SOURCES, PARTICLE_PROVIDERS, MENU_SCREENS, RELOAD_LISTENERS, RENDERERS);
     private static Runnable pendingBootstrap;
 
     /**
@@ -67,18 +73,31 @@ public final class NeoForgeClientHelper implements ClientHelper {
         listen(modEventBus, EntityRenderersEvent.RegisterRenderers.class, RENDERERS);
     }
 
-    private static <E extends Event> void listen(IEventBus modEventBus, Class<E> type, List<Consumer<E>> queue) {
+    private static <E extends Event> void listen(IEventBus modEventBus, Class<E> type, ReplayQueue<E> queue) {
         modEventBus.addListener(type, event -> replay(queue, event));
     }
 
-    private static synchronized <E> void replay(List<Consumer<E>> queue, E event) {
+    private static synchronized <E> void replay(ReplayQueue<E> queue, E event) {
         if (pendingBootstrap != null) {
             Runnable bootstrap = pendingBootstrap;
             pendingBootstrap = null;
             bootstrap.run();
         }
-        queue.forEach(registration -> registration.accept(event));
-        queue.clear();
+        queue.replay(event);
+    }
+
+    /**
+     * True when the bootstrap ran, every registration event fired and every queued registration
+     * was applied. NeoForge fires all of these events in the {@code Minecraft} constructor, before
+     * {@code FMLClientSetupEvent}.
+     */
+    public static synchronized boolean allApplied() {
+        return pendingBootstrap == null && QUEUES.stream().allMatch(ReplayQueue::isDone);
+    }
+
+    /** One status per registration event, for example "RegisterParticleProvidersEvent: 12 applied". */
+    public static synchronized List<String> status() {
+        return QUEUES.stream().map(ReplayQueue::status).toList();
     }
 
     @Override

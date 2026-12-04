@@ -3,3 +3,20 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
     id 'net.neoforged.moddev' version "${moddev_version}" apply false
 }
+
+// Tasks that start Minecraft share ports, run directories, the display and the mod jars. Each one
+// must run after every task before it in this list, so two of them never run at the same time,
+// also with --parallel. A task that is not in the task graph does not delay the others.
+def minecraftTasks = [
+        ':fabric:runClient', ':fabric:runServer', ':fabric:runGametest',
+        ':neoforge:runClient', ':neoforge:runServer', ':neoforge:runGameTestServer',
+        ':fabric:prodServerSmoke', ':neoforge:prodServerSmoke',
+        ':fabric:smokeClient', ':neoforge:smokeClient',
+        ':fabric:prodClientSmoke', ':neoforge:prodClientSmoke',
+]
+gradle.projectsEvaluated {
+    def existing = minecraftTasks.findAll { tasks.findByPath(it) != null }
+    existing.eachWithIndex { path, index ->
+        tasks.findByPath(path).mustRunAfter(existing.take(index))
+    }
+}

@@ -129,6 +129,7 @@ Run these before pushing anything that touches rendering or shaders:
 # 2) Client bootstrap + post-shader pipeline, per loader (DISPLAY or xvfb-run on Linux)
 ./gradlew :fabric:smokeClient :neoforge:smokeClient
 # same as: bash dev-tools/run_client_smoke.sh fabric (or neoforge)
+# without JAVA_HOME the script uses /usr/libexec/java_home -v 21 on macOS
 
 # 3) Orchestrator: compile + client smoke + optional server RCON scenarios
 python3 dev-tools/visual_test/run_visual_tests.py --tier smoke   # compile + client
@@ -139,7 +140,7 @@ bash dev-tools/smoke-test.sh
 bash dev-tools/smoke-test.sh --skip-build
 ```
 
-`smokeClient` runs the dev client until it logs `CLIENT_SMOKE_OK`, `Post-effect shader pipeline:` and the entity renderer check, then stops it. It checks that **all 9 post shaders** loaded and that every `orangesunshine` entity type has a renderer (`ENTITY_RENDERER_CHECK_OK`; a type without one crashes any client that sees it), and fails on known regressions (e.g. `USAGE_COPY_DST` UBO crashes). It does **not** prove pixels are correct—after changes, still open a world and confirm the screen is not black.
+`smokeClient` runs the dev client until it logs `CLIENT_SMOKE_OK`, `Post-effect shader pipeline:` and the entity renderer check, then stops it. It checks that **every registered post shader** loaded (ShaderLoader logs `N of M shaders loaded`, so the smoke keeps no copy of the count), that the loader client registrations reached the game (on NeoForge, `CLIENT_SMOKE_OK` appears only after every queued registration was replayed) and that every `orangesunshine` entity type has a renderer (`ENTITY_RENDERER_CHECK_OK`; a type without one crashes any client that sees it), and fails on known regressions (e.g. `USAGE_COPY_DST` UBO crashes). It does **not** prove pixels are correct—after changes, still open a world and confirm the screen is not black.
 
 **Rendering note:** 2D post chains must run in `GameRenderer` **before** the GUI depth clear (same phase as vanilla’s `postEffectId`). Running them from the HUD mixin or at `render` tail caused double processing and black screens.
 
