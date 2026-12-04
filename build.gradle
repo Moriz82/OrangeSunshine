@@ -8,8 +8,8 @@ plugins {
 // must run after every task before it in this list, so two of them never run at the same time,
 // also with --parallel. A task that is not in the task graph does not delay the others.
 def minecraftTasks = [
-        ':fabric:runClient', ':fabric:runServer', ':fabric:runGametest',
-        ':neoforge:runClient', ':neoforge:runServer', ':neoforge:runGameTestServer',
+        ':fabric:runClient', ':fabric:runServer', ':fabric:runGametest', ':fabric:runClientGameTest',
+        ':neoforge:runClient', ':neoforge:runServer', ':neoforge:runGameTestServer', ':neoforge:runClientPlaytest',
         ':fabric:prodServerSmoke', ':neoforge:prodServerSmoke',
         ':fabric:smokeClient', ':neoforge:smokeClient',
         ':fabric:prodClientSmoke', ':neoforge:prodClientSmoke',

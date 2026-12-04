@@ -141,6 +141,25 @@ class JarVerifierTest {
     }
 
     @Test
+    void fabricClientPlaytestIsRejected(@TempDir Path d) {
+        var entries = completeFabricEntries();
+        entries.put("moriz/orangesunshine/fabric/clienttest/SingleplayerPlaytest.class", classBytes("Lnet/minecraft/class_310;"));
+        var jar = zip(d, "x.jar", entries);
+        assertEquals(List.of("moriz/orangesunshine/fabric/clienttest/SingleplayerPlaytest.class is test code (dev runs only)"),
+                JarVerifier.verify(jar, FABRIC));
+    }
+
+    @Test
+    void neoForgeClientPlaytestDriverIsRejected(@TempDir Path d) {
+        var entries = completeNeoForgeEntries();
+        entries.put("moriz/orangesunshine/neoforge/clienttest/ClientTestDriver.class",
+                classBytes("moriz/orangesunshine/neoforge/clienttest/ClientTestDriver"));
+        var jar = zip(d, "x.jar", entries);
+        assertEquals(List.of("moriz/orangesunshine/neoforge/clienttest/ClientTestDriver.class is test code (dev runs only)"),
+                JarVerifier.verify(jar, NEOFORGE));
+    }
+
+    @Test
     void fabricModJsonWithGameTestEntrypointIsRejected(@TempDir Path d) {
         var entries = completeFabricEntries();
         entries.put("fabric.mod.json", """

@@ -1,0 +1,517 @@
+package moriz.orangesunshine.neoforge.clienttest;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.StreamSupport;
+
+import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.entity.drug.DrugType;
+import moriz.orangesunshine.fluid.SimpleFluid;
+import moriz.orangesunshine.test.MissingArtChecks;
+import moriz.orangesunshine.test.PlaytestDrugs;
+import moriz.orangesunshine.test.PlaytestDrugs.State;
+import moriz.orangesunshine.test.PlaytestDrugs.Tier;
+import moriz.orangesunshine.test.PlaytestResults;
+import moriz.orangesunshine.test.ScreenshotChecks;
+import moriz.orangesunshine.test.ScreenshotChecks.Shot;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.tutorial.TutorialSteps;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.textures.FluidSpriteCache;
+import net.neoforged.neoforge.common.NeoForge;
+
+/**
+ * Client playtest driver for NeoForge (Plan 1b Task 5). NeoForge has no client GameTest API, so
+ * this drives a real dev client the way Fabric's client GameTest runner does: a test thread waits
+ * for client ticks and runs each step on the client thread or the integrated server thread.
+ *
+ * <p>The scenario {@code drugs} ({@code -D}{@value #SCENARIO_PROPERTY}{@code =drugs}, run
+ * {@code clientPlaytest}, task {@code :neoforge:runClientPlaytest}):
+ * <ol>
+ * <li>Joins the singleplayer world {@value #WORLD} through {@code --quickPlaySingleplayer}. The
+ * first run creates it in {@code run/saves}: a flat creative world with commands. Later runs
+ * reuse it.</li>
+ * <li>Prepares it like the Fabric playtests: no day and weather cycle, noon, clear, peaceful, no
+ * drugs, the player at {@link #STAND} looking south.</li>
+ * <li>{@code common_mods_profile}: the common mods are loaded exactly with {@code -PcommonMods=true}.</li>
+ * <li>Every drug at the light and the heavy tier: {@code /drug @s set} through the integrated
+ * server's command dispatcher, a shot with vanilla {@link Screenshot#grab} at the client's peak,
+ * which must not be black.</li>
+ * <li>Every mod fluid as a source block (ruling P11: NeoForge draws fluids from its own client
+ * fluid type extensions): a shot without missing texture, the fluid on the client, and the
+ * fluid's NeoForge sprites.</li>
+ * <li>{@code client_log_has_no_missing_art}: the client log names no missing model or texture
+ * of the mod.</li>
+ * </ol>
+ * It then writes {@code build/playtest/neoforge-client/results.json} ({@link PlaytestResults},
+ * {@code -common-mods} with the common-mods profile) and calls {@link Minecraft#stop()}. A check
+ * that fails ({@link AssertionError}) fails alone. Any other exception stops the scenario and is
+ * recorded as the failed check {@code run_completes}.
+ *
+ * <p>This class is test code (ruling P2): the release jar leaves its package out
+ * ({@code moriz.build.JarVerifier.TEST_CODE}), and FML finds {@code @Mod} classes by scanning the
+ * mod jar, so production never loads it. In dev it registers nothing unless
+ * {@value #SCENARIO_PROPERTY} is set.
+ */
+@Mod(value = OrangeSunshine.MOD_ID, dist = Dist.CLIENT)
+public final class ClientTestDriver {
+    /** The system property that names the scenario. Without it the driver stays off. */
+    static final String SCENARIO_PROPERTY = "orangesunshine.clientTest";
+    private static final String SUITE = "neoforge-client";
+    /** Checks that fail because of a known finding (docs/playtest-findings.md), mapped to that finding. */
+    private static final Map<String, String> KNOWN_GAPS = Map.of();
+    /** The world folder in {@code run/saves} and its name. */
+    private static final String WORLD = "os_playtest";
+    /**
+     * The mod ids of the NeoForge common-mods set (Plan 1b Global Constraints). They must match
+     * the {@code runtimeOnly} list in {@code neoforge/build.gradle}. The required library
+     * (mezzconfig) is left out.
+     */
+    private static final List<String> COMMON_MODS = List.of("sodium", "iris", "lithium", "jei", "jade", "appleskin");
+
+    /** Superflat: bedrock at y -64, dirt -63 and -62, grass -61. The player stands here and looks south. */
+    private static final Vec3 STAND = new Vec3(0.5, -60, 0.5);
+    /** The drug shots look at the horizon over the empty plain. */
+    private static final Vec3 HORIZON = new Vec3(0.5, -58.5, 40);
+    /** The grass block in front of {@link #STAND} that the fluid shots replace. */
+    private static final BlockPos GROUND = new BlockPos(0, -61, 2);
+    /** Place without neighbour updates and without drops. */
+    private static final int PLACE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS
+            | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
+
+    /** Ticks for the game to load and for the world to be created or joined (5 minutes). */
+    private static final int LOAD_TICKS = 6000;
+    /** Ticks for the client to show a block change or a teleport and for its chunk sections to rebuild. */
+    private static final int RENDER_TICKS = 100;
+    /** The client must tick, and the client and server threads must run a step, within this. */
+    private static final long STALL_SECONDS = 120;
+
+    private final Object tickLock = new Object();
+    /** The scenario, or {@code null} when the driver is off. */
+    private final String scenario;
+    private final boolean worldExisted;
+    private long ticks;
+    private Thread thread;
+    /** The client's options before the scenario changed them, or {@code null} before that. */
+    private Boolean pauseOnLostFocus;
+    private TutorialSteps tutorialStep;
+
+    public ClientTestDriver() {
+        String property = System.getProperty(SCENARIO_PROPERTY);
+        boolean on = property != null && !property.isBlank() && !FMLEnvironment.isProduction();
+        this.scenario = on ? property : null;
+        // Quick play has not run yet: the mods are built before the client.
+        this.worldExisted = on && Files.isRegularFile(FMLPaths.GAMEDIR.get().resolve("saves").resolve(WORLD).resolve("level.dat"));
+        if (on) {
+            NeoForge.EVENT_BUS.addListener(this::onClientTick);
+            OrangeSunshine.LOGGER.info("[playtest] client playtest driver on: scenario {}, world {} {}", scenario, WORLD,
+                    worldExisted ? "exists" : "is created now");
+        }
+    }
+
+    /** Counts client ticks for {@link #waitTicks} and starts the scenario thread on the first tick. */
+    private void onClientTick(ClientTickEvent.Post event) {
+        synchronized (tickLock) {
+            ticks++;
+            tickLock.notifyAll();
+        }
+        if (thread == null) {
+            thread = Thread.ofPlatform().daemon().name("OrangeSunshine client playtest").start(this::run);
+        }
+    }
+
+    private void run() {
+        Minecraft minecraft = Minecraft.getInstance();
+        PlaytestResults results = null;
+        try {
+            results = new PlaytestResults(SUITE, KNOWN_GAPS);
+            if (!scenario.equals("drugs")) {
+                throw new IllegalArgumentException("unknown scenario " + scenario + " in " + SCENARIO_PROPERTY + " (known: drugs)");
+            }
+            drugs(results);
+        } catch (Throwable e) {
+            OrangeSunshine.LOGGER.error("[playtest] the client playtest stopped", e);
+            if (results != null) {
+                results.record("run_completes", List.of("the playtest stopped: " + e));
+            }
+        } finally {
+            try {
+                if (results != null) {
+                    results.finish();
+                }
+                if (pauseOnLostFocus != null) {
+                    onClient(client -> {
+                        client.options.pauseOnLostFocus = pauseOnLostFocus;
+                        client.options.tutorialStep = tutorialStep;
+                        return null;
+                    });
+                }
+            } catch (Throwable e) {
+                // runClientPlaytest fails when results.json is missing.
+                OrangeSunshine.LOGGER.error("[playtest] the client playtest could not finish", e);
+            } finally {
+                minecraft.execute(minecraft::stop);
+            }
+        }
+    }
+
+    // The scenario drugs
+
+    private void drugs(PlaytestResults results) {
+        joinWorld();
+        MinecraftServer server = onClient(Minecraft::getSingleplayerServer);
+        prepareWorld(server);
+        results.record("common_mods_profile", commonModsProblems());
+        for (DrugType type : PlaytestDrugs.all()) {
+            for (Tier tier : List.of(Tier.LIGHT, Tier.HEAVY)) {
+                String name = "drug_" + type.id().getPath() + "_" + tier.label();
+                results.run(name, () -> doseAndShoot(server, results, type, tier, name));
+            }
+        }
+        fluids(server, results);
+        results.record("client_log_has_no_missing_art",
+                MissingArtChecks.logProblems(FMLPaths.GAMEDIR.get().resolve("logs").resolve("latest.log")));
+    }
+
+    /**
+     * Waits until quick play has joined {@value #WORLD}. A missing world makes quick play show an
+     * error screen, and the driver then creates the world.
+     */
+    private void joinWorld() {
+        waitFor("the game has loaded", LOAD_TICKS, client -> {
+            if (client.screen instanceof AccessibilityOnboardingScreen onboarding) {
+                // A run directory without options.txt shows this screen before quick play.
+                onboarding.onClose();
+                return false;
+            }
+            return client.getOverlay() == null && (client.level != null || client.screen != null);
+        });
+        if (!worldExisted) {
+            OrangeSunshine.LOGGER.info("[playtest] creating the world {}", WORLD);
+            onClient(client -> {
+                LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+                        new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
+                client.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(0L, false, false),
+                        WorldPresets::createFlatWorldDimensions, new TitleScreen());
+                return null;
+            });
+        }
+        waitFor("the player is in a singleplayer world", LOAD_TICKS, client -> client.level != null && client.player != null
+                && client.screen == null && client.getSingleplayerServer() != null);
+        String joined = onClient(client -> client.getSingleplayerServer().getWorldData().getLevelName());
+        if (!WORLD.equals(joined)) {
+            throw new IllegalStateException("the client joined the world " + joined + ", not " + WORLD);
+        }
+    }
+
+    /**
+     * Stops the day and weather cycle, random ticks and mobs, sets noon, clear weather and
+     * peaceful, turns off command feedback, clears the drugs and the ground of an earlier run, and
+     * puts the player at {@link #STAND}. The client does not pause when its window loses focus
+     * and shows no tutorial or other toast. These option changes are not saved.
+     */
+    private void prepareWorld(MinecraftServer server) {
+        onServer(server, minecraftServer -> {
+            GameRules rules = minecraftServer.overworld().getGameRules();
+            rules.set(GameRules.ADVANCE_TIME, false, minecraftServer);
+            rules.set(GameRules.ADVANCE_WEATHER, false, minecraftServer);
+            rules.set(GameRules.RANDOM_TICK_SPEED, 0, minecraftServer);
+            rules.set(GameRules.SPAWN_MOBS, false, minecraftServer);
+            rules.set(GameRules.SEND_COMMAND_FEEDBACK, false, minecraftServer);
+            // Not /difficulty: it reports an unchanged difficulty as a failure in the chat.
+            minecraftServer.setDifficulty(Difficulty.PEACEFUL, true);
+            minecraftServer.overworld().setBlock(GROUND, Blocks.GRASS_BLOCK.defaultBlockState(), PLACE_FLAGS);
+            return null;
+        });
+        for (String command : List.of("time set noon", "weather clear", "gamemode creative @s",
+                String.format(Locale.ROOT, "tp @s %s %s %s 0 0", STAND.x, STAND.y, STAND.z), PlaytestDrugs.setAllCommand("@s", 0))) {
+            runCommand(server, command);
+        }
+        onClient(client -> {
+            pauseOnLostFocus = client.options.pauseOnLostFocus;
+            tutorialStep = client.options.tutorialStep;
+            client.options.pauseOnLostFocus = false;
+            // Not Tutorial.setStep, which saves the options. The next tick starts the step none.
+            client.options.tutorialStep = TutorialSteps.NONE;
+            client.getTutorial().stop();
+            client.getToastManager().clear();
+            client.options.hideGui = false;
+            return null;
+        });
+        waitFor("the player stands at " + STAND, RENDER_TICKS, client -> client.player.position().distanceTo(STAND) < 0.01);
+        waitFor("no drug of an earlier run is active on the client", PlaytestDrugs.CLEAR_TICKS, client ->
+                PlaytestDrugs.states(client.player).values().stream().allMatch(state -> state.active() == 0));
+        waitFor("the chunks around the player are drawn", LOAD_TICKS, client -> client.levelRenderer.hasRenderedAllSections());
+    }
+
+    private static List<String> commonModsProblems() {
+        boolean expected = PlaytestResults.commonModsProfile();
+        return COMMON_MODS.stream()
+                .filter(id -> ModList.get().isLoaded(id) != expected)
+                .map(id -> id + (expected ? " is not loaded with -PcommonMods=true" : " is loaded without -PcommonMods=true"))
+                .toList();
+    }
+
+    /**
+     * Doses {@code type} at {@code tier} from the integrated server's command dispatcher, waits
+     * for the dose on the client and for the client's peak (the active value stops rising), takes
+     * the shot {@code name}, then sets the dose to 0 and waits until the client's active value is 0.
+     * The player then loses every effect: heavy ketamine gives darkness, which outlasts the drug
+     * by up to 60 ticks and would darken the next shot.
+     */
+    private List<String> doseAndShoot(MinecraftServer server, PlaytestResults results, DrugType type, Tier tier, String name) {
+        List<String> problems = new ArrayList<>();
+        // Some drugs turn the camera (alcohol sways it), so every dose starts from the horizon view.
+        lookAt(HORIZON);
+        runCommand(server, PlaytestDrugs.setCommand("@s", type, tier.value));
+        try {
+            int synced = waitFor("the client receives the " + type.id() + " dose", PlaytestDrugs.SYNC_TICKS,
+                    client -> State.of(client.player, type).dose() > 0);
+            int peak = waitForPeak(type);
+            problems.addAll(screenshot(results, name).luminanceProblems());
+            OrangeSunshine.LOGGER.info("[playtest] {}: dose arrived after {} ticks, peak after {} more ticks, client {}",
+                    name, synced, peak, onClient(client -> State.of(client.player, type)));
+        } finally {
+            runCommand(server, PlaytestDrugs.setCommand("@s", type, 0));
+        }
+        waitFor(type.id() + " clears on the client", PlaytestDrugs.CLEAR_TICKS, client -> State.of(client.player, type).active() == 0);
+        onServer(server, minecraftServer -> onlyPlayer(minecraftServer).removeAllEffects());
+        return problems;
+    }
+
+    /** Ticks until the client's active value of {@code type} stops rising and returns the ticks waited. */
+    private int waitForPeak(DrugType type) {
+        double previous = -1;
+        for (int tick = 0; tick <= PlaytestDrugs.PEAK_TICKS; tick++) {
+            double active = onClient(client -> State.of(client.player, type).active());
+            if (active > 0 && active <= previous) {
+                return tick;
+            }
+            previous = active;
+            waitTicks(1);
+        }
+        throw new AssertionError("the active value of " + type.id() + " still rose after " + PlaytestDrugs.PEAK_TICKS + " ticks");
+    }
+
+    /** Every mod fluid as a source block in place of {@link #GROUND}, without the HUD. */
+    private void fluids(MinecraftServer server, PlaytestResults results) {
+        onClient(client -> client.options.hideGui = true);
+        try {
+            List<SimpleFluid> fluids = StreamSupport.stream(SimpleFluid.all().spliterator(), false)
+                    .filter(fluid -> !fluid.isEmpty())
+                    .sorted(Comparator.comparing(SimpleFluid::getId))
+                    .toList();
+            for (SimpleFluid fluid : fluids) {
+                String name = "fluid_" + fluid.getId().getPath();
+                results.run(name, () -> shootFluid(server, results, fluid.getPhysical().getStandingFluid(), name));
+            }
+        } finally {
+            onClient(client -> client.options.hideGui = false);
+        }
+    }
+
+    /**
+     * Places the source block of {@code fluid}, looks at it and takes the shot {@code name}. The
+     * shot must show no missing texture, the client must hold the fluid there, and the still and
+     * flowing sprites of its NeoForge client extensions ({@link FluidSpriteCache}) must not be
+     * the missing texture.
+     */
+    private List<String> shootFluid(MinecraftServer server, PlaytestResults results, Fluid fluid, String name) {
+        BlockState block = fluid.defaultFluidState().createLegacyBlock();
+        try {
+            onServer(server, minecraftServer -> minecraftServer.overworld().setBlock(GROUND, block, PLACE_FLAGS));
+            waitFor("the client shows the block of " + name, RENDER_TICKS, client -> client.level.getBlockState(GROUND) == block);
+            waitFor("the chunk sections are drawn", RENDER_TICKS, client -> client.levelRenderer.hasRenderedAllSections());
+            lookAt(Vec3.atCenterOf(GROUND).add(0, 0.5, 0));
+            waitTicks(1);
+            List<String> problems = new ArrayList<>(screenshot(results, name).artProblems());
+            problems.addAll(onClient(client -> {
+                FluidState placed = client.level.getFluidState(GROUND);
+                if (placed.getType() != fluid) {
+                    return List.of("the block of the fluid holds " + BuiltInRegistries.FLUID.getKey(placed.getType()) + " on the client");
+                }
+                TextureAtlasSprite[] sprites = FluidSpriteCache.getFluidSprites(client.level, GROUND, placed);
+                List<String> missing = new ArrayList<>();
+                for (int i = 0; i < sprites.length; i++) {
+                    // Index 2 is the overlay sprite, which an extension may leave out (null).
+                    if (sprites[i] == null ? i < 2 : MissingArtChecks.isMissing(sprites[i])) {
+                        missing.add(List.of("still", "flowing", "overlay").get(i) + " sprite of " + placed + " is missing");
+                    }
+                }
+                return missing;
+            }));
+            return problems;
+        } finally {
+            onServer(server, minecraftServer -> minecraftServer.overworld().setBlock(GROUND, Blocks.GRASS_BLOCK.defaultBlockState(), PLACE_FLAGS));
+        }
+    }
+
+    // Steps on the client and the server
+
+    /**
+     * Takes the shot {@code <suite folder>/<name>.png} of the last drawn frame with vanilla's
+     * {@link Screenshot#grab}, waits until it is saved and measures it. {@code grab} writes to the
+     * subfolder {@code screenshots}, so the shot is moved next to {@code results.json}.
+     */
+    private Shot screenshot(PlaytestResults results, String name) {
+        String fileName = name + ".png";
+        CompletableFuture<Component> saved = new CompletableFuture<>();
+        onClient(client -> {
+            Screenshot.grab(results.dir().toFile(), fileName, client.getMainRenderTarget(), 1, saved::complete);
+            return null;
+        });
+        Component message = get(saved, "the screenshot " + fileName + " is saved");
+        Path grabbed = results.dir().resolve(Screenshot.SCREENSHOT_DIR).resolve(fileName);
+        if (!Files.isRegularFile(grabbed)) {
+            throw new AssertionError("the screenshot " + fileName + " was not saved: " + message.getString());
+        }
+        Path file = results.dir().resolve(fileName);
+        try {
+            Files.move(grabbed, file, StandardCopyOption.REPLACE_EXISTING);
+            Files.deleteIfExists(grabbed.getParent());
+        } catch (IOException e) {
+            throw new UncheckedIOException("cannot move the screenshot " + grabbed, e);
+        }
+        return ScreenshotChecks.measure(file);
+    }
+
+    /** Runs {@code command} as the player through the integrated server's command dispatcher. */
+    private void runCommand(MinecraftServer server, String command) {
+        onServer(server, minecraftServer -> {
+            minecraftServer.getCommands().performPrefixedCommand(onlyPlayer(minecraftServer).createCommandSourceStack(), command);
+            return null;
+        });
+    }
+
+    private static ServerPlayer onlyPlayer(MinecraftServer server) {
+        List<ServerPlayer> players = server.getPlayerList().getPlayers();
+        if (players.size() != 1) {
+            throw new IllegalStateException("expected one player on the server, found " + players.size());
+        }
+        return players.getFirst();
+    }
+
+    private void lookAt(Vec3 point) {
+        onClient(client -> {
+            client.player.lookAt(EntityAnchorArgument.Anchor.EYES, point);
+            return null;
+        });
+    }
+
+    /**
+     * Ticks until {@code condition} holds on the client and returns the ticks waited. Throws an
+     * {@link AssertionError} naming {@code what} and the client's state after {@code timeout} ticks.
+     */
+    private int waitFor(String what, int timeout, Predicate<Minecraft> condition) {
+        for (int tick = 0; ; tick++) {
+            if (onClient(condition::test)) {
+                return tick;
+            }
+            if (tick >= timeout) {
+                throw new AssertionError("timed out after " + timeout + " ticks waiting until " + what + " (" + onClient(ClientTestDriver::describe) + ")");
+            }
+            waitTicks(1);
+        }
+    }
+
+    private static String describe(Minecraft client) {
+        return "screen " + (client.screen == null ? "none" : client.screen.getClass().getName())
+                + ", loading overlay " + (client.getOverlay() != null)
+                + ", world " + (client.level == null ? "none" : client.level.dimension().identifier());
+    }
+
+    /** Waits until the client has ticked {@code count} more times. */
+    private void waitTicks(int count) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(STALL_SECONDS);
+        synchronized (tickLock) {
+            long target = ticks + count;
+            while (ticks < target) {
+                long left = deadline - System.nanoTime();
+                if (left <= 0) {
+                    throw new IllegalStateException("the client did not tick for " + STALL_SECONDS + " s");
+                }
+                try {
+                    tickLock.wait(TimeUnit.NANOSECONDS.toMillis(left) + 1);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("interrupted while waiting for client ticks", e);
+                }
+            }
+        }
+    }
+
+    private <T> T onClient(Function<Minecraft, T> action) {
+        Minecraft minecraft = Minecraft.getInstance();
+        return get(minecraft.submit(() -> action.apply(minecraft)), "the client thread runs a playtest step");
+    }
+
+    private static <T> T onServer(MinecraftServer server, Function<MinecraftServer, T> action) {
+        return get(server.submit(() -> action.apply(server)), "the server thread runs a playtest step");
+    }
+
+    /**
+     * The result of {@code future}. An exception of the step is thrown again as it is, so an
+     * {@link AssertionError} fails only its check. A step that does not finish within
+     * {@link #STALL_SECONDS} stops the scenario.
+     */
+    private static <T> T get(CompletableFuture<T> future, String what) {
+        try {
+            return future.get(STALL_SECONDS, TimeUnit.SECONDS);
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof Error error) {
+                throw error;
+            }
+            if (e.getCause() instanceof RuntimeException runtime) {
+                throw runtime;
+            }
+            throw new IllegalStateException(what + " failed", e.getCause());
+        } catch (TimeoutException e) {
+            throw new IllegalStateException("timed out after " + STALL_SECONDS + " s waiting until " + what, e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("interrupted while waiting until " + what, e);
+        }
+    }
+}

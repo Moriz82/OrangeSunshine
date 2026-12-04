@@ -10,6 +10,7 @@
     "fabric-client-gametest": [
       "moriz.orangesunshine.fabric.clienttest.SingleplayerPlaytest",
       "moriz.orangesunshine.fabric.clienttest.DedicatedServerPlaytest",
+      "moriz.orangesunshine.fabric.clienttest.CommonModsPlaytest",
       "moriz.orangesunshine.fabric.clienttest.PlaytestVerdict"
     ]
   },

@@ -20,16 +20,18 @@ public final class JarVerifier {
     public enum Loader { FABRIC, NEOFORGE }
 
     /**
-     * Test code that only dev runs load (ruling P2): the shared GameTests, the loader GameTest
-     * registration and the Fabric client playtests (source set {@code gametest}). Entry name
-     * prefixes. The loader jar tasks exclude them (multiloader-loader.gradle), and a release jar
-     * with one of them, or with a class that refers to one of them, fails verification.
+     * Test code that only dev runs load (ruling P2): the shared GameTests and client playtest
+     * helpers, the loader GameTest registration, the Fabric client playtests (source set
+     * {@code gametest}) and the NeoForge client playtest driver. Entry name prefixes. The loader
+     * jar tasks exclude them (multiloader-loader.gradle), and a release jar with one of them, or
+     * with a class that refers to one of them, fails verification.
      */
     public static final List<String> TEST_CODE = List.of(
             "moriz/orangesunshine/test/",
             "moriz/orangesunshine/fabric/FabricGameTests",
             "moriz/orangesunshine/fabric/clienttest/",
-            "moriz/orangesunshine/neoforge/NeoForgeGameTests");
+            "moriz/orangesunshine/neoforge/NeoForgeGameTests",
+            "moriz/orangesunshine/neoforge/clienttest/");
 
     /** A Mojang class name. Remapped Fabric jars use intermediary names (net/minecraft/class_1937). */
     static final String MOJANG_LEVEL = "net/minecraft/world/level/Level";

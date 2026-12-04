@@ -45,6 +45,18 @@ neoForge {
             programArguments.addAll('--report', project.layout.buildDirectory.file('gametest/junit.xml').get().asFile.absolutePath)
             systemProperty 'orangesunshine.playtest.dir', project.layout.buildDirectory.dir('playtest').get().asFile.absolutePath
         }
+        // Client playtest (task runClientPlaytest). The dev-only driver
+        // moriz.orangesunshine.neoforge.clienttest.ClientTestDriver runs the scenario named by
+        // orangesunshine.clientTest in the singleplayer world os_playtest (run/saves, created on
+        // the first run), writes build/playtest/neoforge-client/results.json (-common-mods with the
+        // profile) for dev-tools/playtest/report.py and stops the client.
+        clientPlaytest {
+            client()
+            systemProperty 'orangesunshine.clientTest', 'drugs'
+            systemProperty 'orangesunshine.playtest.dir', project.layout.buildDirectory.dir('playtest').get().asFile.absolutePath
+            systemProperty 'orangesunshine.playtest.commonMods', commonMods.toString()
+            programArguments.addAll('--quickPlaySingleplayer', 'os_playtest')
+        }
     }
     // -PmixinCountInjections: Mixin fails on every injector of every mod that applies fewer times
     // than expected. The mod's own mixin config already sets defaultRequire 1.
@@ -110,9 +122,30 @@ def prepareClientConfig = tasks.register('prepareClientConfig') {
 def finishClientConfig = tasks.register('finishClientConfig') {
     doLast { restoreClientConfig() }
 }
-tasks.matching { it.name == 'runClient' }.configureEach {
+tasks.matching { it.name in ['runClient', 'runClientPlaytest'] }.configureEach {
     dependsOn prepareClientConfig
     finalizedBy finishClientConfig
+}
+
+// The client playtest exits normally also when checks fail, so the task reads its results. A
+// suite that does not run must not leave the results of an earlier run behind, and each profile
+// clears only its own suite, so both can be reported.
+def clientPlaytestSuite = layout.buildDirectory.dir(commonMods ? 'playtest/neoforge-client-common-mods' : 'playtest/neoforge-client')
+tasks.matching { it.name == 'runClientPlaytest' }.configureEach {
+    doFirst {
+        project.delete(clientPlaytestSuite)
+    }
+    doLast {
+        def file = clientPlaytestSuite.get().file('results.json').asFile
+        if (!file.isFile()) {
+            throw new GradleException("The client playtest wrote no ${file}: the client stopped before the end (see run/logs/latest.log).")
+        }
+        def results = new groovy.json.JsonSlurper().parse(file)
+        if (results.failed != 0) {
+            throw new GradleException("Client playtest ${results.suite}: ${results.failed} failed: "
+                    + results.failures.collect { "${it.test}: ${it.message}" }.join('; '))
+        }
+    }
 }
 
 // Release-jar checks (moriz.build.JarVerifier), part of check.
