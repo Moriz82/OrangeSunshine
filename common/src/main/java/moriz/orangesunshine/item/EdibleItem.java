@@ -28,6 +28,11 @@ public class EdibleItem extends Item {
         this.useAnimation = useAnimation;
     }
 
+    /** The drug influence that eating this item adds (a copy is added on each use). */
+    public DrugInfluence getDrugInfluence() {
+        return influence;
+    }
+
     @Override
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
         return useAnimation != null ? useAnimation : super.getUseAnimation(stack);

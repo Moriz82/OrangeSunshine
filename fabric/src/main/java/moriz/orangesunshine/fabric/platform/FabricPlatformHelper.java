@@ -1,9 +1,15 @@
 package moriz.orangesunshine.fabric.platform;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
 
+import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.fluid.physical.PhysicalFluid;
 import moriz.orangesunshine.platform.PlatformHelper;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
@@ -48,6 +54,22 @@ public final class FabricPlatformHelper implements PlatformHelper {
     @Override
     public Path configDir() {
         return FabricLoader.getInstance().getConfigDir();
+    }
+
+    /** Searches every root path of the mod container (the jar, or the resource folders in a dev run). */
+    @Override
+    public Optional<InputStream> openModResource(String path) {
+        Optional<Path> file = FabricLoader.getInstance().getModContainer(OrangeSunshine.MOD_ID)
+                .flatMap(container -> container.findPath(path))
+                .filter(Files::isRegularFile);
+        if (file.isEmpty()) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(Files.newInputStream(file.get()));
+        } catch (IOException e) {
+            throw new UncheckedIOException("cannot open mod resource " + path, e);
+        }
     }
 
     @Override

@@ -260,7 +260,12 @@ public final class PSGameTests {
             new Entry("paper_bag_keeps_enchanted_contents", PSGameTests::paperBagKeepsEnchantedContents),
             new Entry("ores_and_potted_morning_glory_drop_items", PSGameTests::oresAndPottedMorningGloryDropItems),
             new Entry("unknown_drug_influence_is_dropped_on_load", PSGameTests::unknownDrugInfluenceIsDroppedOnLoad),
-            new Entry("entity_tracking_ranges_match_original", PSGameTests::entityTrackingRangesMatchOriginal));
+            new Entry("entity_tracking_ranges_match_original", PSGameTests::entityTrackingRangesMatchOriginal),
+            new Entry(RegistryCoverageTests.ITEM_ASSETS, RegistryCoverageTests::everyItemHasModelTextureAndName),
+            new Entry(RegistryCoverageTests.BLOCK_DROPS, RegistryCoverageTests::everyBlockPlaceBreakDrops),
+            new Entry(RegistryCoverageTests.OBTAINABLE, RegistryCoverageTests::everyItemObtainable),
+            new Entry(RegistryCoverageTests.RECIPES, RegistryCoverageTests::everyRecipeCraftable),
+            new Entry(RegistryCoverageTests.CONSUMABLES, RegistryCoverageTests::everyConsumableAppliesItsSubstance));
 
     private PSGameTests() {
     }
@@ -1184,7 +1189,7 @@ public final class PSGameTests {
      * A grid of the recipe's own ingredients (the first item of each, a filled container for a
      * fluid ingredient), or empty if the recipe declares no ingredients.
      */
-    private static Optional<CraftingInput> ownGrid(CraftingRecipe recipe) {
+    static Optional<CraftingInput> ownGrid(CraftingRecipe recipe) {
         if (recipe instanceof ShapedRecipe shaped) {
             return Optional.of(CraftingInput.of(shaped.getWidth(), shaped.getHeight(), shaped.getIngredients().stream()
                     .map(ingredient -> ingredient.map(value -> new ItemStack(firstItem(value))).orElse(ItemStack.EMPTY))
@@ -1224,7 +1229,7 @@ public final class PSGameTests {
                 .asStack();
     }
 
-    private static Item firstItem(Ingredient ingredient) {
+    static Item firstItem(Ingredient ingredient) {
         return items(ingredient).stream()
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("an ingredient lists no items"));

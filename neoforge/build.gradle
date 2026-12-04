@@ -36,10 +36,14 @@ neoForge {
         }
         // Headless GameTest server (task runGameTestServer). It runs every registered test
         // (moriz.orangesunshine.neoforge.NeoForgeGameTests) and exits with the number of
-        // failed required tests.
+        // failed required tests. Vanilla's --report option writes a JUnit-like report, which
+        // dev-tools/playtest/report.py reads as the server-neoforge suite. The registry coverage
+        // GameTests write their known gaps under orangesunshine.playtest.dir.
         gameTestServer {
             type = "gameTestServer"
             gameDirectory = project.file('build/gametest/run')
+            programArguments.addAll('--report', project.layout.buildDirectory.file('gametest/junit.xml').get().asFile.absolutePath)
+            systemProperty 'orangesunshine.playtest.dir', project.layout.buildDirectory.dir('playtest').get().asFile.absolutePath
         }
     }
     // -PmixinCountInjections: Mixin fails on every injector of every mod that applies fewer times

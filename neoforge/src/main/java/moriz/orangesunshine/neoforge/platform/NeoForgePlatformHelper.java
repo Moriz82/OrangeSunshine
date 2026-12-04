@@ -1,11 +1,16 @@
 package moriz.orangesunshine.neoforge.platform;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
 
+import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.fluid.physical.PhysicalFluid;
 import moriz.orangesunshine.platform.PlatformHelper;
 import net.minecraft.core.BlockPos;
@@ -28,6 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.jarcontents.JarContents;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
@@ -71,6 +77,20 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
     @Override
     public Path configDir() {
         return FMLPaths.CONFIGDIR.get();
+    }
+
+    /** Reads the contents of the mod file (the jar, or the resource folders in a dev run). */
+    @Override
+    public Optional<InputStream> openModResource(String path) {
+        JarContents contents = ModList.get().getModFileById(OrangeSunshine.MOD_ID).getFile().getContents();
+        if (!contents.containsFile(path)) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(contents.openFile(path));
+        } catch (IOException e) {
+            throw new UncheckedIOException("cannot open mod resource " + path, e);
+        }
     }
 
     @Override

@@ -1,6 +1,8 @@
 package moriz.orangesunshine.platform;
 
+import java.io.InputStream;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
 
@@ -28,6 +30,14 @@ public interface PlatformHelper {
     boolean isDevelopmentEnvironment();
 
     Path configDir();
+
+    /**
+     * Opens a file of the mod's own jar (or of its resource folders in a dev run) by its path
+     * from the jar root, for example {@code assets/orangesunshine/lang/en_us.json}. Returns an
+     * empty optional if the mod has no such file. A dedicated server has no resource manager for
+     * assets, so GameTests read the client assets through this. The caller closes the stream.
+     */
+    Optional<InputStream> openModResource(String path);
 
     /**
      * Creates a menu type with no required features.

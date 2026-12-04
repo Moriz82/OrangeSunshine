@@ -73,6 +73,8 @@ loom {
             name = 'Game Test'
             property 'fabric-api.gametest'
             property 'fabric-api.gametest.report-file', project.layout.buildDirectory.file('gametest/junit.xml').get().asFile.absolutePath
+            // The registry coverage GameTests write their known gaps here (dev-tools/playtest/report.py).
+            property 'orangesunshine.playtest.dir', project.layout.buildDirectory.dir('playtest').get().asFile.absolutePath
             runDir 'build/gametest/run'
         }
     }

@@ -15,6 +15,15 @@ JUNIT = """<?xml version="1.0" encoding="UTF-8"?>
 </testsuite>
 """
 
+# What vanilla's JUnitLikeTestReporter writes (NeoForge runGameTestServer --report): a testsuite
+# inside a testsuite, the failure text in the message attribute, optional tests as skipped.
+VANILLA_JUNIT = """<?xml version="1.0" encoding="UTF-8" standalone="no"?><testsuite><testsuite time="5.9" \
+timestamp="2026-12-04T04:00:34Z"><testcase classname="minecraft:empty" name="orangesunshine:ok" time="0.0"/>\
+<testcase classname="minecraft:empty" name="orangesunshine:bad" time="0.1"><failure message="(1, 2, 3) 2 problems on tick 0"/>\
+</testcase><testcase classname="minecraft:empty" name="orangesunshine:opt" time="0.0"><skipped message="optional"/></testcase>\
+</testsuite></testsuite>
+"""
+
 
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -84,6 +93,37 @@ class ReportTest(unittest.TestCase):
             self.assertIn("| server-fabric | 0 | 1 | 0 |", text)
             self.assertIn("unreadable results:", text)
             self.assertIn("| server-neoforge | 1 | 1 | 1 |", text)
+
+    def test_reads_vanilla_nested_junit(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write(root / "neoforge/build/gametest/junit.xml", VANILLA_JUNIT)
+            self.assertEqual(report.main(["--root", str(root)]), 1)
+            text = (root / "build/playtest/REPORT.md").read_text(encoding="utf-8")
+            self.assertIn("| server-neoforge | 1 | 1 | 1 |", text)
+            self.assertIn("`server-neoforge` / `orangesunshine:bad`: (1, 2, 3) 2 problems on tick 0", text)
+
+    def test_lists_known_gaps(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write(root / "fabric/build/playtest/server/results.json", json.dumps(
+                {"suite": "server-fabric-known-gaps", "passed": 0, "failed": 0, "skipped": 2, "failures": [],
+                 "skips": [{"test": "every_item_obtainable / ammonia", "message": "no source [RC-6]"},
+                           {"test": "every_recipe_craftable / x", "message": "a|b"}]}))
+            self.assertEqual(report.main(["--root", str(root)]), 0)
+            text = (root / "build/playtest/REPORT.md").read_text(encoding="utf-8")
+            self.assertIn("| server-fabric-known-gaps | 0 | 0 | 2 |", text)
+            self.assertIn("## Known gaps", text)
+            self.assertIn("- `server-fabric-known-gaps` / `every_item_obtainable / ammonia`: no source [RC-6]", text)
+            self.assertIn("a\\|b", text)
+
+    def test_no_known_gaps_section_without_skips(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write(root / "build/playtest/a/results.json", json.dumps(
+                {"suite": "a", "passed": 1, "failed": 0, "skipped": 0, "failures": []}))
+            report.main(["--root", str(root)])
+            self.assertNotIn("Known gaps", (root / "build/playtest/REPORT.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -3,8 +3,11 @@
 Inputs (relative to --root, default: the repository root):
   build/playtest/*/results.json, <loader>/build/playtest/*/results.json
       {"suite", "passed", "failed", "skipped", "failures": [{"test", "message"}]}
+      An optional "skips": [{"test", "message"}] list is shown under "Known gaps"
+      (the registry coverage GameTests write <loader>/build/playtest/server/results.json).
   <loader>/build/gametest/junit.xml
-      JUnit XML written by the GameTest runners, reported as suite server-<loader>.
+      JUnit XML written by the GameTest runners, reported as suite server-<loader>
+      (Fabric API's report file, vanilla's --report on NeoForge).
 Exit code: 1 when any suite has failures, else 0.
 Run with: python3 -I dev-tools/playtest/report.py
 """
@@ -36,12 +39,15 @@ def _read_json(path):
         raise ValueError("top level is not an object")
     failures = [f if isinstance(f, dict) else {"test": "?", "message": str(f)}
                 for f in data.get("failures", [])]
+    skips = [s if isinstance(s, dict) else {"test": "?", "message": str(s)}
+             for s in data.get("skips", [])]
     return {
         "suite": data.get("suite") or path.parent.name,
         "passed": int(data.get("passed", 0)),
         "failed": int(data.get("failed", 0)),
         "skipped": int(data.get("skipped", 0)),
         "failures": failures,
+        "skips": skips,
     }
 
 
@@ -103,6 +109,11 @@ def render(rows):
             lines.append("- `%s` / `%s`: %s" % (r["suite"], f.get("test", "?"), cell(f.get("message", ""))))
     if not any_failure:
         lines.append("None.")
+    skips = [(r["suite"], s) for r in rows for s in r.get("skips", [])]
+    if skips:
+        lines += ["", "## Known gaps", ""]
+        for suite, s in skips:
+            lines.append("- `%s` / `%s`: %s" % (suite, s.get("test", "?"), cell(s.get("message", ""))))
     return "\n".join(lines) + "\n"
 
 

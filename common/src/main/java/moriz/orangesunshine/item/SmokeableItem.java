@@ -48,6 +48,11 @@ public class SmokeableItem extends Item {
         return useStages;
     }
 
+    /** The drug influences that smoking this item adds (copies are added on each use). */
+    public List<DrugInfluence> getDrugInfluences() {
+        return drugEffects;
+    }
+
     @Override
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
         return ItemUseAnimation.TOOT_HORN;
