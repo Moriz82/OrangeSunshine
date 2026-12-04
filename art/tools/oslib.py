@@ -70,12 +70,16 @@ def shift(c, amount: float):
 class Palette:
     """The OS palette. Colours scoped "block" (the vanilla stone greys for ore
     bases, see extract_palette.BLOCK_EXTENSIONS) are only included with
-    block=True, so item sprites lock exactly as before they were added."""
+    block=True, so item sprites lock exactly as before they were added.
+    Colours with any other scope (batch 3: "batch3", the copper and red-cedar
+    ramps) are only included when that scope is listed in `scopes`, so the
+    batch-1 and batch-2 locks do not change."""
 
-    def __init__(self, path: Path = PALETTE_JSON, block: bool = False):
+    def __init__(self, path: Path = PALETTE_JSON, block: bool = False, scopes: tuple = ()):
         data = json.loads(Path(path).read_text())
         self.data = data
-        self.hexes = [c["hex"] for c in data["colors"] if block or c.get("scope") != "block"]
+        self.hexes = [c["hex"] for c in data["colors"]
+                      if c.get("scope") is None or (block and c["scope"] == "block") or c["scope"] in scopes]
         self.rgb = np.array([hex2rgb(h) for h in self.hexes], dtype=np.uint8)
         self.lab = srgb_to_lab(self.rgb)
         self.ramps = data["ramps"]
@@ -102,6 +106,18 @@ class Palette:
             idx = d.argmin(1)
             out[opaque, :3] = self.rgb[idx][inv.reshape(-1)]
             out[opaque, 3] = 255
+        return Image.fromarray(out, "RGBA")
+
+    def lock_rgb(self, img: Image.Image) -> Image.Image:
+        """Like lock(), but the alpha channel is kept as drawn (translucent
+        textures: fluids, glass). Fully transparent pixels become (0, 0, 0, 0)."""
+        a = np.array(img.convert("RGBA"))
+        alpha = a[..., 3].copy()
+        solid = a.copy()
+        solid[..., 3] = 255
+        out = np.array(self.lock(Image.fromarray(solid, "RGBA")))
+        out[..., 3] = alpha
+        out[alpha == 0] = 0
         return Image.fromarray(out, "RGBA")
 
     def off_palette(self, img: Image.Image) -> int:

@@ -15,6 +15,9 @@ A few documented extensions are appended when the originals have no colour
 for an approved real-world product (see EXTENSIONS). They are marked
 "source": "extension" in the json. BLOCK_EXTENSIONS (vanilla stone greys for
 ore bases) also carry "scope": "block" and are only used by block textures.
+BATCH3_EXTENSIONS (copper, red-cedar heartwood, neutral fluid greys and the
+three red fluid ramps) carry "scope": "batch3" and are only used by the
+batch-3 textures.
 
 Usage: python -I art/tools/extract_palette.py [K]
 """
@@ -58,6 +61,61 @@ BLOCK_EXTENSIONS = {
     "#747474": "stone grey, dark (vanilla stone, original psych_ore)",
     "#7f7f7f": "stone grey, base (vanilla stone, original psych_ore)",
     "#8f8f8f": "stone grey, light (vanilla stone, original psych_ore)",
+}
+
+# Batch-3 extensions (art batch 3: juniper wood, machines). Two real materials
+# the OS originals never had, taken from the ported Psychedelicraft textures
+# they replace: copper (distillery, flask) and red-cedar heartwood (juniper
+# planks, doors, boat, sign). Stored with "scope": "batch3": only
+# Palette(scopes=("batch3",)) includes them, so batch 1 and batch 2 lock as before.
+BATCH3_EXTENSIONS = {
+    "copper": {
+        "#8e4818": "copper, shadow (original distillery copper)",
+        "#b25a1e": "copper, base (original distillery copper)",
+        "#d36b24": "copper, lit (original distillery copper)",
+        "#e8925a": "copper, polished highlight",
+    },
+    "red_cedar": {
+        "#b18167": "juniper heartwood, base (original juniper planks)",
+        "#c7926d": "juniper heartwood, lit (original juniper planks)",
+        "#dd9e7b": "juniper heartwood, highlight (original juniper planks)",
+    },    # Fluids are multiplied by the fluid colour at runtime (GUI tanks, flask and
+    # mash tub contents), so most fluid textures are neutral grey ramps.
+    "fluid_grey": {
+        "#484848": "neutral grey for runtime-tinted fluid textures",
+        "#585858": "neutral grey for runtime-tinted fluid textures",
+        "#686868": "neutral grey for runtime-tinted fluid textures",
+        "#787878": "neutral grey for runtime-tinted fluid textures",
+        "#888888": "neutral grey for runtime-tinted fluid textures",
+        "#989898": "neutral grey for runtime-tinted fluid textures",
+        "#a8a8a8": "neutral grey for runtime-tinted fluid textures",
+        "#b8b8b8": "neutral grey for runtime-tinted fluid textures",
+        "#c8c8c8": "neutral grey for runtime-tinted fluid textures",
+        "#d4d4d4": "neutral grey for runtime-tinted fluid textures",
+        "#e0e0e0": "neutral grey for runtime-tinted fluid textures",
+        "#ececec": "neutral grey for runtime-tinted fluid textures",
+        "#f6f6f6": "neutral grey for runtime-tinted fluid textures",
+    },
+    # The three red fluids get an orange tint (0xfeaa08 / 0xffaa08) in code.
+    # These colours correct it: texture x tint gives the real red.
+    "fluid_wine": {
+        "#461216": "red wine, shadow (x tint 0xfeaa08 = deep red)",
+        "#501419": "red wine, base",
+        "#5a161c": "red wine, lit",
+        "#8c5c60": "red wine, glint",
+    },
+    "fluid_ketchup": {
+        "#831c0b": "ketchup, shadow (x tint 0xffaa08 = tomato red)",
+        "#96200c": "ketchup, base",
+        "#a8240e": "ketchup, lit",
+        "#c26656": "ketchup, sheen",
+    },
+    "fluid_tomato_juice": {
+        "#902f16": "tomato juice, shadow (x tint 0xffaa08 = tomato red)",
+        "#a43519": "tomato juice, base",
+        "#b83c1c": "tomato juice, lit",
+        "#cd7660": "tomato juice, pulp highlight",
+    },
 }
 
 
@@ -162,6 +220,10 @@ def main(k=120):
     for h, why in BLOCK_EXTENSIONS.items():
         colors.append({"hex": h, "family": family(hex2rgb(h)), "pixels": 0, "source": "extension",
                        "scope": "block", "why": why})
+    for ramp in BATCH3_EXTENSIONS.values():
+        for h, why in ramp.items():
+            colors.append({"hex": h, "family": family(hex2rgb(h)), "pixels": 0, "source": "extension",
+                           "scope": "batch3", "why": why})
     data = {
         "name": "Orange Sunshine original palette",
         "method": f"weighted k-means (k={k}, sqrt pixel weights) in CIE Lab, centres snapped to real original colours, dE<3.5 merged",
@@ -172,6 +234,7 @@ def main(k=120):
         "colors": colors,
         "ramps": ramps,
         "block_ramps": {"stone": list(BLOCK_EXTENSIONS)},
+        "batch3_ramps": {k: list(v) for k, v in BATCH3_EXTENSIONS.items()},
     }
     out = ART / "palette"
     out.mkdir(parents=True, exist_ok=True)
@@ -184,12 +247,13 @@ def swatch(data, path):
     sw, pad, lab_w = 22, 4, 70
     rows = {f: v for f, v in data["ramps"].items() if v}
     rows.update({f"{f} (block)": v for f, v in data.get("block_ramps", {}).items()})
+    rows.update({f"{f} (b3)": v for f, v in data.get("batch3_ramps", {}).items()})
     fams = list(rows)
     width = lab_w + max(len(rows[f]) for f in fams) * (sw + 2) + pad * 2
     img = Image.new("RGBA", (width, len(fams) * (sw + 14) + 26), (32, 30, 28, 255))
     d = ImageDraw.Draw(img)
     d.text((pad, 4), "Orange Sunshine palette (from 1.16.5 + 1.12.2 originals; * = extension, "
-           "(block) = ore textures only)", fill=(240, 230, 210), font=font(11))
+           "(block) = block textures only, (b3) = batch 3 only)", fill=(240, 230, 210), font=font(11))
     ext = {c["hex"] for c in data["colors"] if c["source"] == "extension"}
     for r, f in enumerate(fams):
         y = 24 + r * (sw + 14)

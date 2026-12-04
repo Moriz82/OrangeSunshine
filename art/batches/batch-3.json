@@ -1,0 +1,2293 @@
+[
+ {
+  "id": "juniper_log",
+  "name": "juniper_log",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_log.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_log.png"
+  ],
+  "note": "Juniper bark: long narrow fibrous strips in reddish-brown with grey weathered ridges, dark furrows between them and a few lifted strip ends (the shaggy, peeling bark of Juniperus). Tiles in both directions (log side and juniper_wood).",
+  "variant": null,
+  "batch": "3",
+  "family": "juniper",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "juniper_log",
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    "juniper_log",
+    [
+     0,
+     1,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "juniper_log",
+  "name": "juniper_log_top",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_log_top.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_log_top.png"
+  ],
+  "note": "Log end: the 4-lobed fluted juniper trunk of the original, dark shaggy bark in the corner notches, a thin cream sapwood band, pink-red heartwood with growth rings and a dark pith.",
+  "variant": "top",
+  "batch": "3",
+  "family": "juniper",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "juniper_log",
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    "juniper_log",
+    [
+     0,
+     1,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "stripped_juniper_log",
+  "name": "stripped_juniper_log",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/stripped_juniper_log.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/stripped_juniper_log.png"
+  ],
+  "note": "Peeled juniper wood: was flat dark brown, now the real colour of stripped juniper (red-cedar heartwood with cream sapwood streaks), fluted along a slightly twisting grain. Also the stripped wood block and the hanging-sign particle.",
+  "variant": null,
+  "batch": "3",
+  "family": "juniper",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "stripped_juniper_log",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "stripped_juniper_log",
+  "name": "stripped_juniper_log_top",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/stripped_juniper_log_top.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/stripped_juniper_log_top.png"
+  ],
+  "note": "End grain without bark: the same lobed section, the corner notches now show the peeled surface, cream sapwood band, heartwood rings, pith.",
+  "variant": "top",
+  "batch": "3",
+  "family": "juniper",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "stripped_juniper_log",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "stripped_juniper_log",
+  "name": "pale_stripped_juniper_log_top",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/pale_stripped_juniper_log_top.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/pale_stripped_juniper_log_top.png"
+  ],
+  "note": "Not referenced by any model. Kept as the paler, seasoned variant of the stripped end grain: faded heartwood, radial drying checks.",
+  "variant": "unused",
+  "batch": "3",
+  "family": "juniper",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": null,
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "juniper_planks",
+  "name": "juniper_planks",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_planks.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_planks.png"
+  ],
+  "note": "Red-cedar planks (juniper heartwood is pink-red): the original salmon colour kept, vanilla four-board layout with dark seams, staggered butt joints, long grain, one cream sapwood streak and a small knot.",
+  "variant": null,
+  "batch": "3",
+  "family": "juniper",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "juniper_planks",
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    "juniper_planks",
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "juniper_leaves",
+  "name": "juniper_leaves",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_leaves.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_leaves.png"
+  ],
+  "note": "Juniper foliage: dense sprays of tiny blue-green scale leaves (was plain dark green), lit top-left, small cutout gaps like vanilla leaves. Full colour: the leaves model has tintindex 0, but no block colour provider is registered, so the tint is white.",
+  "variant": null,
+  "batch": "3",
+  "family": "juniper",
+  "kind": "cutout",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "juniper_leaves",
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    "juniper_leaves",
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fruiting_juniper_leaves",
+  "name": "fruiting_juniper_leaves",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fruiting_juniper_leaves.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fruiting_juniper_leaves.png"
+  ],
+  "note": "The same foliage with juniper 'berries' (fleshy seed cones): dark blue with a pale powdery bloom, 2x2 and single, scattered in the sprays.",
+  "variant": null,
+  "batch": "3",
+  "family": "juniper",
+  "kind": "cutout",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "fruiting_juniper_leaves",
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    "juniper_leaves",
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "juniper_sapling",
+  "name": "juniper_sapling",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_sapling.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_sapling.png"
+  ],
+  "note": "Young juniper: the original windswept silhouette (curved reddish trunk, wide flat crown) kept, the crown redrawn as tufts of blue-green scale-leaf sprays with lit tops.",
+  "variant": null,
+  "batch": "3",
+  "family": "juniper",
+  "kind": "cutout",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "juniper_sapling",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "juniper_door",
+  "name": "juniper_door_top",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_door_top.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_door_top.png"
+  ],
+  "note": "Upper door half in red cedar: the original four glazing openings (cutout) and frame kept, grain along stiles and rails, lit and shadowed edges round each opening.",
+  "variant": "top",
+  "batch": "3",
+  "family": "juniper",
+  "kind": "cutout",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "juniper_door_bottom_left",
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    "juniper_door_top_left",
+    [
+     0,
+     1,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "juniper_door",
+  "name": "juniper_door_bottom",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_door_bottom.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_door_bottom.png"
+  ],
+  "note": "Lower door half: solid red-cedar frame and a raised centre panel (bevelled, lit top-left), the original centre square kept as the panel, a small black iron latch.",
+  "variant": "bottom",
+  "batch": "3",
+  "family": "juniper",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "juniper_door_bottom_left",
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    "juniper_door_top_left",
+    [
+     0,
+     1,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "juniper_trapdoor",
+  "name": "juniper_trapdoor",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_trapdoor.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/juniper_trapdoor.png"
+  ],
+  "note": "Red-cedar trapdoor: the original 2x2 openings (cutout) with rounded corners kept, frame and centre cross with grain, lit and shadowed edges.",
+  "variant": null,
+  "batch": "3",
+  "family": "juniper",
+  "kind": "cutout",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "juniper_trapdoor_bottom",
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    "juniper_trapdoor_open",
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "juniper_boat",
+  "name": "entity/boat/juniper",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/entity/boat/juniper.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/entity/boat/juniper.png"
+  ],
+  "note": "Juniper boat on the vanilla boat layout: hull boards in red cedar along each face (lit leading edge, dark seam, grain, staggered butt joints), plank end grain on the thin faces, pale sapwood paddle handles with cedar blades.",
+  "variant": null,
+  "batch": "3",
+  "family": "juniper_entity",
+  "kind": "cutout",
+  "size": [
+   128,
+   64
+  ],
+  "frames": 1,
+  "mock": "boat",
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "juniper_chest_boat",
+  "name": "entity/chest_boat/juniper",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/entity/chest_boat/juniper.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/entity/chest_boat/juniper.png"
+  ],
+  "note": "Juniper boat on the vanilla boat layout: hull boards in red cedar along each face (lit leading edge, dark seam, grain, staggered butt joints), plank end grain on the thin faces, pale sapwood paddle handles with cedar blades. The chest stays a normal oak chest (as on every vanilla chest boat): oak boards, dark interior, iron latch.",
+  "variant": null,
+  "batch": "3",
+  "family": "juniper_entity",
+  "kind": "cutout",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "mock": "chest_boat",
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "juniper_sign",
+  "name": "entity/signs/juniper",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/entity/signs/juniper.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/entity/signs/juniper.png"
+  ],
+  "note": "Sign board in red-cedar planks (three boards, vanilla sign layout), the post in juniper bark.",
+  "variant": null,
+  "batch": "3",
+  "family": "juniper_entity",
+  "kind": "cutout",
+  "size": [
+   64,
+   32
+  ],
+  "frames": 1,
+  "mock": "sign",
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "juniper_hanging_sign",
+  "name": "entity/signs/hanging/juniper",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/entity/signs/hanging/juniper.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/entity/signs/hanging/juniper.png"
+  ],
+  "note": "Hanging sign in stripped juniper (vanilla hanging signs use the stripped log): board and top beam with fluted reddish grain and cream sapwood streaks, dark chain holes, iron chains (shapes of the original kept).",
+  "variant": null,
+  "batch": "3",
+  "family": "juniper_entity",
+  "kind": "cutout",
+  "size": [
+   64,
+   32
+  ],
+  "frames": 1,
+  "mock": "hanging_sign",
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "drying_table",
+  "name": "drying_table_top",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/drying_table_top.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/drying_table_top.png"
+  ],
+  "note": "Herb drying table top: a dark oak frame round four oak slats with open gaps between them, so air reaches what dries on it (the original oak planks and dark beams kept as the frame).",
+  "variant": "top",
+  "batch": "3",
+  "family": "drying_table",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "drying_table",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "drying_table",
+  "name": "drying_table_side",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/drying_table_side.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/drying_table_side.png"
+  ],
+  "note": "Side and front: slat ends of the top, an oak apron rail, corner legs, a low stretcher, and in the open frame three bundles of herbs tied up to dry (was a plain plank panel).",
+  "variant": "side",
+  "batch": "3",
+  "family": "drying_table",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "drying_table",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "drying_table",
+  "name": "drying_table_bottom",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/drying_table_bottom.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/drying_table_bottom.png"
+  ],
+  "note": "Underside: oak boards with two battens and the end grain of the four legs in the corners.",
+  "variant": "bottom",
+  "batch": "3",
+  "family": "drying_table",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "drying_table",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "drying_table",
+  "name": "drying_table",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/drying_table.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/drying_table.png"
+  ],
+  "note": "Not referenced by any model (the model uses _top, _side, _bottom). Kept as a lower side view with the original transparent top four rows: the side design from row 4 down.",
+  "variant": "unused",
+  "batch": "3",
+  "family": "drying_table",
+  "kind": "cutout",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": null,
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "iron_drying_table",
+  "name": "iron_drying_table",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/iron_drying_table.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/iron_drying_table.png"
+  ],
+  "note": "Galvanised steel version (side): angle-steel legs and rails with rivets, the oak slat ends of the drying surface under the top rail, and a louvred steel panel (the original white sheet and louvres kept). Note: the model's front still uses drying_table_side, see model changes.",
+  "variant": "side",
+  "batch": "3",
+  "family": "iron_drying_table",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "iron_drying_table",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "iron_drying_table",
+  "name": "iron_drying_table_top",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/iron_drying_table_top.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/iron_drying_table_top.png"
+  ],
+  "note": "Top: the same open oak slats, now held in a galvanised steel frame with a rivet at each corner.",
+  "variant": "top",
+  "batch": "3",
+  "family": "iron_drying_table",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "iron_drying_table",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "iron_drying_table",
+  "name": "iron_drying_table_bottom",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/iron_drying_table_bottom.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/iron_drying_table_bottom.png"
+  ],
+  "note": "Underside: galvanised steel sheet with pressed louvre slots and the four angle-steel leg ends.",
+  "variant": "bottom",
+  "batch": "3",
+  "family": "iron_drying_table",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "iron_drying_table",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fridge",
+  "name": "fridge_front",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fridge_front.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fridge_front.png"
+  ],
+  "note": "Lab fridge door: white enamel with a soft sheen, the door gap round the edge, the long dark handle of the original on the right, a small digital thermometer display, and a dark kick plate with vent slots.",
+  "variant": "front",
+  "batch": "3",
+  "family": "fridge",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "fridge",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fridge",
+  "name": "fridge_side",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fridge_side.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fridge_side.png"
+  ],
+  "note": "Fridge side: white enamel panel with a soft sheen, lit top-left edges and the dark plinth that runs round the base.",
+  "variant": "side",
+  "batch": "3",
+  "family": "fridge",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "fridge",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fridge",
+  "name": "fridge_top",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fridge_top.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fridge_top.png"
+  ],
+  "note": "Fridge top: white enamel with the condenser vent grille along the back edge.",
+  "variant": "top",
+  "batch": "3",
+  "family": "fridge",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "fridge",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fridge",
+  "name": "fridge_bottom",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fridge_bottom.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fridge_bottom.png"
+  ],
+  "note": "Fridge underside: dark steel base plate (the original grey kept darker), compressor vent grille and four rubber feet.",
+  "variant": "bottom",
+  "batch": "3",
+  "family": "fridge",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "fridge",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "compound_extractor",
+  "name": "compound_extractor_side",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_extractor_side.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_extractor_side.png"
+  ],
+  "note": "Violet enamel steel cabinet (the original neon frame and dark violet panel kept): screws, louvred vents and a round temperature dial whose ticks echo the original's rays.",
+  "variant": "side",
+  "batch": "3",
+  "family": "compound_extractor",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "compound_extractor",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "compound_extractor",
+  "name": "compound_extractor_top",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_extractor_top.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_extractor_top.png"
+  ],
+  "note": "Top: the original centred star as an exhaust fan grille (chrome rim, spokes, dark blades, violet hub) in the violet cabinet frame.",
+  "variant": "top",
+  "batch": "3",
+  "family": "compound_extractor",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "compound_extractor",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "compound_extractor",
+  "name": "compound_extractor_bottom",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_extractor_bottom.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_extractor_bottom.png"
+  ],
+  "note": "Underside: the same fan grille as the top (air intake), as in the original.",
+  "variant": "bottom",
+  "batch": "3",
+  "family": "compound_extractor",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "compound_extractor",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "compound_extractor",
+  "name": "compound_extractor_front",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_extractor_front.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_extractor_front.png"
+  ],
+  "note": "Front: an inspection window in the violet cabinet. Behind smoked glass the original layout now reads as real glassware: a horizontal glass condenser in clamps (the dark bar) over a round-bottom flask with amber extract sitting in a black heating mantle (the dark dome). Off state.",
+  "variant": "front",
+  "batch": "3",
+  "family": "compound_extractor",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "compound_extractor",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "compound_extractor",
+  "name": "extractor_front_on",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/extractor_front_on.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/extractor_front_on.png"
+  ],
+  "note": "Not referenced by any model or blockstate (no lit state yet). The running extractor: the mantle glows red-orange, the extract boils bright yellow and yellow-green distillate runs through the condenser (the original's rainbow liquid and flame, toned to real colours), red power lamp.",
+  "variant": "front, on (unused)",
+  "batch": "3",
+  "family": "compound_extractor",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": null,
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "compound_compressor",
+  "name": "compound_compressor_side",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_compressor_side.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_compressor_side.png"
+  ],
+  "note": "Same violet cabinet as the extractor, the dial is a pressure gauge with a red zone.",
+  "variant": "side",
+  "batch": "3",
+  "family": "compound_compressor",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "compound_compressor",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "compound_compressor",
+  "name": "compound_compressor_top",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_compressor_top.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_compressor_top.png"
+  ],
+  "note": "Top: fan grille in the violet cabinet frame (shared design with the extractor, as in the original).",
+  "variant": "top",
+  "batch": "3",
+  "family": "compound_compressor",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "compound_compressor",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "compound_compressor",
+  "name": "compound_compressor_bottom",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_compressor_bottom.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_compressor_bottom.png"
+  ],
+  "note": "Underside: fan grille, as the top.",
+  "variant": "bottom",
+  "batch": "3",
+  "family": "compound_compressor",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "compound_compressor",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "compound_compressor",
+  "name": "compound_compressor_front",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_compressor_front.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/compound_compressor_front.png"
+  ],
+  "note": "Front: inspection window showing a pellet press. The original dark bar is the steel crossbeam with bolt heads, a chrome piston rod drives the platen down onto the dark round die block (the original dome) with a white pellet in it.",
+  "variant": "front",
+  "batch": "3",
+  "family": "compound_compressor",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "compound_compressor",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "glitch",
+  "name": "glitch",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/glitch.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/glitch.png"
+  ],
+  "note": "Glitch block (set by a reality rift, emissive): the original pure white kept as the base, torn by horizontal scanline slices with red / cyan colour fringes and a few dead black pixels, so it reads as a rendering error in the world.",
+  "variant": null,
+  "batch": "3",
+  "family": "glitch",
+  "kind": "opaque",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "glitch",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "lattice",
+  "name": "lattice",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/lattice.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/lattice.png"
+  ],
+  "note": "Garden trellis: the original diagonal lattice and its openings kept, now as crossed wooden laths. The laths running up to the right lie on top (lit), the others pass under them (shadowed where they cross).",
+  "variant": null,
+  "batch": "3",
+  "family": "lattice",
+  "kind": "cutout",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "lattice",
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    "lattice",
+    [
+     0,
+     0,
+     0
+    ],
+    90
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "rift_jar",
+  "name": "rift_jar",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/rift_jar.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/rift_jar.png"
+  ],
+  "note": "Not referenced by a model (the block renders the rift_jar entity model, the item uses the vanilla glass bottle). Kept as a jar sprite in the original layout: cork lid, clear glass with a highlight, a band of dark red rift fluid and a gold wax seal.",
+  "variant": "unused",
+  "batch": "3",
+  "family": "rift_jar",
+  "kind": "cutout",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": null,
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "mortar_pestle",
+  "name": "mortar_pestle",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/mortar_pestle.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/mortar_pestle.png"
+  ],
+  "note": "Grey granite mortar and pestle (the model maps everything to the top-left 6x6 pixels): speckled stone, polished lighter rim row, the original grey kept.",
+  "variant": null,
+  "batch": "3",
+  "family": "mortar_pestle",
+  "kind": "cutout",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "mortar_pestle",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "bunsen_burner",
+  "name": "burner_base_top",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/burner_base_top.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/burner_base_top.png"
+  ],
+  "note": "Gas burner plate: black cast iron with the original concentric rings as a brass burner crown (a ring of dark flame ports round a centre cap), lit rim and side edges.",
+  "variant": null,
+  "batch": "3",
+  "family": "burner",
+  "kind": "cutout",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "bunsen_burner",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "bunsen_burner",
+  "name": "burner_leg",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/burner_leg.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/burner_leg.png"
+  ],
+  "note": "Burner legs (the model uses the top-left 4x3 pixels): black cast iron, lit front edge.",
+  "variant": null,
+  "batch": "3",
+  "family": "burner",
+  "kind": "cutout",
+  "size": [
+   16,
+   16
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "bunsen_burner",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "distillery",
+  "name": "distillery",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/distillery.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/distillery.png"
+  ],
+  "note": "Copper pot still. Hammered copper with lit and shadowed seams and rivet rows on the big panels, sight glasses in polished brass bezels: the clear panes of the original are now pale glass (partial alpha, the block renders TRANSLUCENT) with a glare streak and the original white specks as condensation drops, the boiler glasses show a level of amber wash. Soot on the base plate over the fire, the domed lid with its vapour outlet, the condenser arm as a soldered copper pipe.",
+  "variant": null,
+  "batch": "3",
+  "family": "distillery",
+  "kind": "translucent",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "distillery_connected",
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    "distillery_disconnected",
+    [
+     1.4,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "flask",
+  "name": "flask",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/flask.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/flask.png"
+  ],
+  "note": "Copper receiver flask, same build as the distillery. Hammered copper with lit and shadowed seams and rivet rows on the big panels, sight glasses in polished brass bezels: the clear panes of the original are now pale glass (partial alpha, the block renders TRANSLUCENT) with a glare streak and the original white specks as condensation drops, the lower glasses show the collected amber distillate.",
+  "variant": null,
+  "batch": "3",
+  "family": "flask",
+  "kind": "translucent",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "flask",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "mixing_table",
+  "name": "mixing_table",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/mixing_table.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/mixing_table.png"
+  ],
+  "note": "Lab magnetic stirrer hotplate: blue enamel body and sloped control panel (the original blue kept) with a small red temperature display, black knobs with white pointers (were teal), red and green pilot lamps, an aluminium-rimmed white ceramic hot plate, and the octagonal glass beaker: white rim, pale glass edges, a glass base with a white PTFE stir bar. The beaker panes were alpha 0, they are now pale glass at alpha 64: opaque frosted glass in the current SOLID layer, tinted see-through glass if the block moves to TRANSLUCENT (see model changes).",
+  "variant": null,
+  "batch": "3",
+  "family": "mixing_table",
+  "kind": "translucent",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "mixing_table",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "wooden_vat",
+  "name": "wooden_vat",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/wooden_vat.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/wooden_vat.png"
+  ],
+  "note": "Oak mash tub: vertical staves with dark seams and grain, three iron hoops at the original rows (the separate ring elements use the top hoop rows), a darker damp inside with a mash stain line, a board floor, and the stave tops as end grain round the open rim. The unused top-left block copies the floor.",
+  "variant": null,
+  "batch": "3",
+  "family": "wooden_vat",
+  "kind": "cutout",
+  "size": [
+   128,
+   64
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "wooden_vat",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "bottle_rack",
+  "name": "bottle_rack",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/bottle_rack.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/bottle_rack.png"
+  ],
+  "note": "Dark-stained oak wine rack: side walls of vertical boards with grain and lit front edges, shelves as boards running along the rack with a dark groove that cradles the bottles. The unused lavender patch of the original is kept (it becomes opaque in the palette lock).",
+  "variant": null,
+  "batch": "3",
+  "family": "bottle_rack",
+  "kind": "cutout",
+  "size": [
+   64,
+   64
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "bottle_rack",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "tray",
+  "name": "tray",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/tray.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/tray.png"
+  ],
+  "note": "Dark steel drying tray: a perforated sheet (a grid of dark holes) with a soft sheen, lit rolled edges and steel handles (the original dark grey kept).",
+  "variant": null,
+  "batch": "3",
+  "family": "tray",
+  "kind": "cutout",
+  "size": [
+   64,
+   64
+  ],
+  "frames": 1,
+  "mock": [
+   [
+    "tray",
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  "tint": null,
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_beer",
+  "name": "fluid/beer_still",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/beer_still.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/beer_still.png"
+  ],
+  "note": "Lager: soft ripples with carbonation bubbles rising. Neutral grey texture, the runtime tint #feaa08 gives the colour, about #e0a020. Alpha kept from the original. 32 frames loop seamlessly (period 16 px, 32 frames), as vanilla water_still.",
+  "variant": "still",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   16,
+   512
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#feaa08",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_beer",
+  "name": "fluid/beer_flow",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/beer_flow.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/beer_flow.png"
+  ],
+  "note": "Lager: soft ripples with carbonation bubbles rising. Neutral grey texture, the runtime tint #feaa08 gives the colour, about #e0a020. Alpha kept from the original. Flow: the same material in vertical streaks scrolling down 1 px per frame (32 frames loop). Not used at runtime (getFlowTexture returns the still texture).",
+  "variant": "flow",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   32,
+   1024
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#feaa08",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_cider",
+  "name": "fluid/cider_still",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/cider_still.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/cider_still.png"
+  ],
+  "note": "Sparkling cider: lighter, finer bubbles. Neutral grey texture, the runtime tint #edc13b gives the colour, about #e8c060. Alpha kept from the original. 32 frames loop seamlessly (period 16 px, 32 frames), as vanilla water_still.",
+  "variant": "still",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   16,
+   512
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#edc13b",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_cider",
+  "name": "fluid/cider_flow",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/cider_flow.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/cider_flow.png"
+  ],
+  "note": "Sparkling cider: lighter, finer bubbles. Neutral grey texture, the runtime tint #edc13b gives the colour, about #e8c060. Alpha kept from the original. Flow: the same material in vertical streaks scrolling down 1 px per frame (32 frames loop). Not used at runtime (getFlowTexture returns the still texture).",
+  "variant": "flow",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   32,
+   1024
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#edc13b",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_clear",
+  "name": "fluid/clear_still",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/clear_still.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/clear_still.png"
+  ],
+  "note": "Clear spirit: faint ripples only, nearly invisible (alpha kept). Neutral grey texture, the runtime tint #ffffff gives the colour, about #e6eef0. Alpha kept from the original. 32 frames loop seamlessly (period 16 px, 32 frames), as vanilla water_still.",
+  "variant": "still",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   16,
+   512
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#ffffff",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_clear",
+  "name": "fluid/clear_flow",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/clear_flow.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/clear_flow.png"
+  ],
+  "note": "Clear spirit: faint ripples only, nearly invisible (alpha kept). Neutral grey texture, the runtime tint #ffffff gives the colour, about #e6eef0. Alpha kept from the original. Flow: the same material in vertical streaks scrolling down 1 px per frame (32 frames loop). Not used at runtime (getFlowTexture returns the still texture).",
+  "variant": "flow",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   32,
+   1024
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#ffffff",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_coffee",
+  "name": "fluid/coffee_still",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/coffee_still.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/coffee_still.png"
+  ],
+  "note": "Black coffee: dark, slow swirl with a lit sheen. Neutral grey texture, the runtime tint #a77d55 gives the colour, about #4a2c18. Alpha kept from the original. 32 frames loop seamlessly (period 16 px, 32 frames), as vanilla water_still.",
+  "variant": "still",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   16,
+   512
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#a77d55",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_coffee",
+  "name": "fluid/coffee_flow",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/coffee_flow.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/coffee_flow.png"
+  ],
+  "note": "Black coffee: dark, slow swirl with a lit sheen. Neutral grey texture, the runtime tint #a77d55 gives the colour, about #4a2c18. Alpha kept from the original. Flow: the same material in vertical streaks scrolling down 1 px per frame (32 frames loop). Not used at runtime (getFlowTexture returns the still texture).",
+  "variant": "flow",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   32,
+   1024
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#a77d55",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_ketchup",
+  "name": "fluid/ketchup_still",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/ketchup_still.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/ketchup_still.png"
+  ],
+  "note": "Ketchup: opaque, very slow broad folds. Red-corrected texture (the code tints it orange #ffaa08), texture x tint = #a8180e. Alpha kept from the original. 32 frames loop seamlessly (period 16 px, 32 frames), as vanilla water_still.",
+  "variant": "still",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   16,
+   512
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#ffaa08",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_ketchup",
+  "name": "fluid/ketchup_flow",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/ketchup_flow.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/ketchup_flow.png"
+  ],
+  "note": "Ketchup: opaque, very slow broad folds. Red-corrected texture (the code tints it orange #ffaa08), texture x tint = #a8180e. Alpha kept from the original. Flow: the same material in vertical streaks scrolling down 1 px per frame (32 frames loop). Not used at runtime (getFlowTexture returns the still texture).",
+  "variant": "flow",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   32,
+   1024
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#ffaa08",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_mead",
+  "name": "fluid/mead_still",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/mead_still.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/mead_still.png"
+  ],
+  "note": "Mead: honey-gold, slow ripples with glints. Neutral grey texture, the runtime tint #e9ae3b gives the colour, about #d89a2a. Alpha kept from the original. 32 frames loop seamlessly (period 16 px, 32 frames), as vanilla water_still.",
+  "variant": "still",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   16,
+   512
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#e9ae3b",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_mead",
+  "name": "fluid/mead_flow",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/mead_flow.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/mead_flow.png"
+  ],
+  "note": "Mead: honey-gold, slow ripples with glints. Neutral grey texture, the runtime tint #e9ae3b gives the colour, about #d89a2a. Alpha kept from the original. Flow: the same material in vertical streaks scrolling down 1 px per frame (32 frames loop). Not used at runtime (getFlowTexture returns the still texture).",
+  "variant": "flow",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   32,
+   1024
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#e9ae3b",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_rice_wine",
+  "name": "fluid/rice_wine_still",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/rice_wine_still.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/rice_wine_still.png"
+  ],
+  "note": "Sake / rice wine: cloudy, drifting milky swirls. Neutral grey texture, the runtime tint #cac4b2 gives the colour, about #cac4b2. Alpha kept from the original. 32 frames loop seamlessly (period 16 px, 32 frames), as vanilla water_still.",
+  "variant": "still",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   16,
+   512
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#cac4b2",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_rice_wine",
+  "name": "fluid/rice_wine_flow",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/rice_wine_flow.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/rice_wine_flow.png"
+  ],
+  "note": "Sake / rice wine: cloudy, drifting milky swirls. Neutral grey texture, the runtime tint #cac4b2 gives the colour, about #cac4b2. Alpha kept from the original. Flow: the same material in vertical streaks scrolling down 1 px per frame (32 frames loop). Not used at runtime (getFlowTexture returns the still texture).",
+  "variant": "flow",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   32,
+   1024
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#cac4b2",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_rum_mature",
+  "name": "fluid/rum_mature_still",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/rum_mature_still.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/rum_mature_still.png"
+  ],
+  "note": "Dark aged rum: deep amber-brown, ripples with glints. Neutral grey texture, the runtime tint #feaa08 gives the colour, about #8a4a14. Alpha kept from the original. 32 frames loop seamlessly (period 16 px, 32 frames), as vanilla water_still.",
+  "variant": "still",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   16,
+   512
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#feaa08",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_rum_mature",
+  "name": "fluid/rum_mature_flow",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/rum_mature_flow.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/rum_mature_flow.png"
+  ],
+  "note": "Dark aged rum: deep amber-brown, ripples with glints. Neutral grey texture, the runtime tint #feaa08 gives the colour, about #8a4a14. Alpha kept from the original. Flow: the same material in vertical streaks scrolling down 1 px per frame (32 frames loop). Not used at runtime (getFlowTexture returns the still texture).",
+  "variant": "flow",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   32,
+   1024
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#feaa08",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_rum_semi_mature",
+  "name": "fluid/rum_semi_mature_still",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/rum_semi_mature_still.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/rum_semi_mature_still.png"
+  ],
+  "note": "Young rum: lighter amber, ripples. Neutral grey texture, the runtime tint #feaa08 gives the colour, about #c8862e. Alpha kept from the original. 32 frames loop seamlessly (period 16 px, 32 frames), as vanilla water_still.",
+  "variant": "still",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   16,
+   512
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#feaa08",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_rum_semi_mature",
+  "name": "fluid/rum_semi_mature_flow",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/rum_semi_mature_flow.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/rum_semi_mature_flow.png"
+  ],
+  "note": "Young rum: lighter amber, ripples. Neutral grey texture, the runtime tint #feaa08 gives the colour, about #c8862e. Alpha kept from the original. Flow: the same material in vertical streaks scrolling down 1 px per frame (32 frames loop). Not used at runtime (getFlowTexture returns the still texture).",
+  "variant": "flow",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   32,
+   1024
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#feaa08",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_slurry",
+  "name": "fluid/slurry_still",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/slurry_still.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/slurry_still.png"
+  ],
+  "note": "Mash slurry: thick, slow, with drifting grain sediment. Neutral grey texture, the runtime tint #704e21 gives the colour, about #6e4c22. Alpha kept from the original. 32 frames loop seamlessly (period 16 px, 32 frames), as vanilla water_still.",
+  "variant": "still",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   16,
+   512
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#704e21",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_slurry",
+  "name": "fluid/slurry_flow",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/slurry_flow.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/slurry_flow.png"
+  ],
+  "note": "Mash slurry: thick, slow, with drifting grain sediment. Neutral grey texture, the runtime tint #704e21 gives the colour, about #6e4c22. Alpha kept from the original. Flow: the same material in vertical streaks scrolling down 1 px per frame (32 frames loop). Not used at runtime (getFlowTexture returns the still texture).",
+  "variant": "flow",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   32,
+   1024
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#704e21",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_tea",
+  "name": "fluid/tea_still",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/tea_still.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/tea_still.png"
+  ],
+  "note": "Green tea: clear, gentle ripples. Neutral grey texture, the runtime tint #9bab62 gives the colour, about #9ba050. Alpha kept from the original. 32 frames loop seamlessly (period 16 px, 32 frames), as vanilla water_still.",
+  "variant": "still",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   16,
+   512
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#9bab62",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_tea",
+  "name": "fluid/tea_flow",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/tea_flow.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/tea_flow.png"
+  ],
+  "note": "Green tea: clear, gentle ripples. Neutral grey texture, the runtime tint #9bab62 gives the colour, about #9ba050. Alpha kept from the original. Flow: the same material in vertical streaks scrolling down 1 px per frame (32 frames loop). Not used at runtime (getFlowTexture returns the still texture).",
+  "variant": "flow",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   32,
+   1024
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#9bab62",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_tomato_juice",
+  "name": "fluid/tomato_juice_still",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/tomato_juice_still.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/tomato_juice_still.png"
+  ],
+  "note": "Tomato juice: slow ripples with drifting pulp. Red-corrected texture (the code tints it orange #ffaa08), texture x tint = #b8281c. Alpha kept from the original. 32 frames loop seamlessly (period 16 px, 32 frames), as vanilla water_still.",
+  "variant": "still",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   16,
+   512
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#ffaa08",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_tomato_juice",
+  "name": "fluid/tomato_juice_flow",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/tomato_juice_flow.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/tomato_juice_flow.png"
+  ],
+  "note": "Tomato juice: slow ripples with drifting pulp. Red-corrected texture (the code tints it orange #ffaa08), texture x tint = #b8281c. Alpha kept from the original. Flow: the same material in vertical streaks scrolling down 1 px per frame (32 frames loop). Not used at runtime (getFlowTexture returns the still texture).",
+  "variant": "flow",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   32,
+   1024
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#ffaa08",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_wine",
+  "name": "fluid/wine_still",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/wine_still.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/wine_still.png"
+  ],
+  "note": "Red wine: deep red, ripples with glints. Red-corrected texture (the code tints it orange #feaa08), texture x tint = #5a0f1c. Alpha kept from the original. 32 frames loop seamlessly (period 16 px, 32 frames), as vanilla water_still.",
+  "variant": "still",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   16,
+   512
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#feaa08",
+  "status": "draft, awaiting owner review (batch 3)"
+ },
+ {
+  "id": "fluid_wine",
+  "name": "fluid/wine_flow",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/wine_flow.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/block/fluid/wine_flow.png"
+  ],
+  "note": "Red wine: deep red, ripples with glints. Red-corrected texture (the code tints it orange #feaa08), texture x tint = #5a0f1c. Alpha kept from the original. Flow: the same material in vertical streaks scrolling down 1 px per frame (32 frames loop). Not used at runtime (getFlowTexture returns the still texture).",
+  "variant": "flow",
+  "batch": "3",
+  "family": "fluid",
+  "kind": "translucent",
+  "size": [
+   32,
+   1024
+  ],
+  "frames": 32,
+  "mock": "fluid",
+  "tint": "#feaa08",
+  "status": "draft, awaiting owner review (batch 3)"
+ }
+]

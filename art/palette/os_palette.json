@@ -807,6 +807,262 @@
    "source": "extension",
    "scope": "block",
    "why": "stone grey, light (vanilla stone, original psych_ore)"
+  },
+  {
+   "hex": "#8e4818",
+   "family": "orange",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "copper, shadow (original distillery copper)"
+  },
+  {
+   "hex": "#b25a1e",
+   "family": "orange",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "copper, base (original distillery copper)"
+  },
+  {
+   "hex": "#d36b24",
+   "family": "orange",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "copper, lit (original distillery copper)"
+  },
+  {
+   "hex": "#e8925a",
+   "family": "orange",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "copper, polished highlight"
+  },
+  {
+   "hex": "#b18167",
+   "family": "orange",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "juniper heartwood, base (original juniper planks)"
+  },
+  {
+   "hex": "#c7926d",
+   "family": "orange",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "juniper heartwood, lit (original juniper planks)"
+  },
+  {
+   "hex": "#dd9e7b",
+   "family": "orange",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "juniper heartwood, highlight (original juniper planks)"
+  },
+  {
+   "hex": "#484848",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "neutral grey for runtime-tinted fluid textures"
+  },
+  {
+   "hex": "#585858",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "neutral grey for runtime-tinted fluid textures"
+  },
+  {
+   "hex": "#686868",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "neutral grey for runtime-tinted fluid textures"
+  },
+  {
+   "hex": "#787878",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "neutral grey for runtime-tinted fluid textures"
+  },
+  {
+   "hex": "#888888",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "neutral grey for runtime-tinted fluid textures"
+  },
+  {
+   "hex": "#989898",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "neutral grey for runtime-tinted fluid textures"
+  },
+  {
+   "hex": "#a8a8a8",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "neutral grey for runtime-tinted fluid textures"
+  },
+  {
+   "hex": "#b8b8b8",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "neutral grey for runtime-tinted fluid textures"
+  },
+  {
+   "hex": "#c8c8c8",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "neutral grey for runtime-tinted fluid textures"
+  },
+  {
+   "hex": "#d4d4d4",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "neutral grey for runtime-tinted fluid textures"
+  },
+  {
+   "hex": "#e0e0e0",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "neutral grey for runtime-tinted fluid textures"
+  },
+  {
+   "hex": "#ececec",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "neutral grey for runtime-tinted fluid textures"
+  },
+  {
+   "hex": "#f6f6f6",
+   "family": "neutral",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "neutral grey for runtime-tinted fluid textures"
+  },
+  {
+   "hex": "#461216",
+   "family": "brown",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "red wine, shadow (x tint 0xfeaa08 = deep red)"
+  },
+  {
+   "hex": "#501419",
+   "family": "brown",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "red wine, base"
+  },
+  {
+   "hex": "#5a161c",
+   "family": "brown",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "red wine, lit"
+  },
+  {
+   "hex": "#8c5c60",
+   "family": "red",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "red wine, glint"
+  },
+  {
+   "hex": "#831c0b",
+   "family": "red",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "ketchup, shadow (x tint 0xffaa08 = tomato red)"
+  },
+  {
+   "hex": "#96200c",
+   "family": "red",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "ketchup, base"
+  },
+  {
+   "hex": "#a8240e",
+   "family": "red",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "ketchup, lit"
+  },
+  {
+   "hex": "#c26656",
+   "family": "red",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "ketchup, sheen"
+  },
+  {
+   "hex": "#902f16",
+   "family": "red",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "tomato juice, shadow (x tint 0xffaa08 = tomato red)"
+  },
+  {
+   "hex": "#a43519",
+   "family": "red",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "tomato juice, base"
+  },
+  {
+   "hex": "#b83c1c",
+   "family": "red",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "tomato juice, lit"
+  },
+  {
+   "hex": "#cd7660",
+   "family": "red",
+   "pixels": 0,
+   "source": "extension",
+   "scope": "batch3",
+   "why": "tomato juice, pulp highlight"
   }
  ],
  "ramps": {
@@ -961,6 +1217,52 @@
    "#747474",
    "#7f7f7f",
    "#8f8f8f"
+  ]
+ },
+ "batch3_ramps": {
+  "copper": [
+   "#8e4818",
+   "#b25a1e",
+   "#d36b24",
+   "#e8925a"
+  ],
+  "red_cedar": [
+   "#b18167",
+   "#c7926d",
+   "#dd9e7b"
+  ],
+  "fluid_grey": [
+   "#484848",
+   "#585858",
+   "#686868",
+   "#787878",
+   "#888888",
+   "#989898",
+   "#a8a8a8",
+   "#b8b8b8",
+   "#c8c8c8",
+   "#d4d4d4",
+   "#e0e0e0",
+   "#ececec",
+   "#f6f6f6"
+  ],
+  "fluid_wine": [
+   "#461216",
+   "#501419",
+   "#5a161c",
+   "#8c5c60"
+  ],
+  "fluid_ketchup": [
+   "#831c0b",
+   "#96200c",
+   "#a8240e",
+   "#c26656"
+  ],
+  "fluid_tomato_juice": [
+   "#902f16",
+   "#a43519",
+   "#b83c1c",
+   "#cd7660"
   ]
  }
 }

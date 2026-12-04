@@ -54,6 +54,61 @@ VANILLA = {
                    for f in ("down", "up", "north", "south", "east", "west")}}]},
 }
 
+# Vanilla parents used by the batch-3 models (wood set, machines). Door and
+# trapdoor geometry is approximate (face UVs as vanilla, no cullfaces).
+_CUBE = ("down", "up", "north", "south", "east", "west")
+VANILLA.update({
+    "block/thin_block": {"textures": {}},
+    "block/leaves": {"textures": {"particle": "#all"}, "elements": [
+        {"from": [0, 0, 0], "to": [16, 16, 16],
+         "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#all", "tintindex": 0} for f in _CUBE}}]},
+    "block/cube_column": {"textures": {"particle": "#side"}, "elements": [
+        {"from": [0, 0, 0], "to": [16, 16, 16],
+         "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#end" if f in ("up", "down") else "#side"}
+                   for f in _CUBE}}]},
+    "block/cube_column_horizontal": {"textures": {"particle": "#side"}, "elements": [
+        {"from": [0, 0, 0], "to": [16, 16, 16],
+         "faces": {"down": {"uv": [0, 0, 16, 16], "texture": "#side", "rotation": 180},
+                   "up": {"uv": [0, 0, 16, 16], "texture": "#side"},
+                   "north": {"uv": [0, 0, 16, 16], "texture": "#end"},
+                   "south": {"uv": [0, 0, 16, 16], "texture": "#end"},
+                   "west": {"uv": [0, 0, 16, 16], "texture": "#side", "rotation": 270},
+                   "east": {"uv": [0, 0, 16, 16], "texture": "#side", "rotation": 90}}}]},
+    "block/orientable": {"textures": {"particle": "#front"}, "elements": [
+        {"from": [0, 0, 0], "to": [16, 16, 16],
+         "faces": {f: {"uv": [0, 0, 16, 16], "texture": {"down": "#bottom", "up": "#top",
+                                                           "north": "#front"}.get(f, "#side")}
+                   for f in _CUBE}}]},
+    "block/door_bottom_left": {"textures": {"particle": "#bottom"}, "elements": [
+        {"from": [0, 0, 0], "to": [16, 16, 3],
+         "faces": {"down": {"uv": [16, 13, 0, 16], "texture": "#bottom"},
+                   "north": {"uv": [3, 0, 0, 16], "texture": "#bottom"},
+                   "south": {"uv": [0, 0, 16, 16], "texture": "#bottom"},
+                   "west": {"uv": [0, 0, 3, 16], "texture": "#bottom"},
+                   "east": {"uv": [3, 0, 0, 16], "texture": "#bottom"}}}]},
+    "block/door_top_left": {"textures": {"particle": "#top"}, "elements": [
+        {"from": [0, 0, 0], "to": [16, 16, 3],
+         "faces": {"up": {"uv": [16, 13, 0, 16], "texture": "#top"},
+                   "north": {"uv": [16, 0, 0, 16], "texture": "#top"},
+                   "south": {"uv": [0, 0, 16, 16], "texture": "#top"},
+                   "west": {"uv": [0, 0, 3, 16], "texture": "#top"},
+                   "east": {"uv": [3, 0, 0, 16], "texture": "#top"}}}]},
+    "block/template_trapdoor_bottom": {"textures": {"particle": "#texture"}, "elements": [
+        {"from": [0, 0, 0], "to": [16, 3, 16],
+         "faces": {"down": {"uv": [0, 0, 16, 16], "texture": "#texture"},
+                   "up": {"uv": [0, 0, 16, 16], "texture": "#texture"},
+                   **{f: {"uv": [0, 16, 16, 13], "texture": "#texture"}
+                      for f in ("north", "south", "west", "east")}}}]},
+    "block/template_trapdoor_open": {"textures": {"particle": "#texture"}, "elements": [
+        {"from": [0, 0, 13], "to": [16, 16, 16],
+         "faces": {"down": {"uv": [0, 13, 16, 16], "texture": "#texture"},
+                   "up": {"uv": [0, 16, 16, 13], "texture": "#texture"},
+                   "north": {"uv": [0, 0, 16, 16], "texture": "#texture"},
+                   "south": {"uv": [16, 0, 0, 16], "texture": "#texture"},
+                   "west": {"uv": [16, 0, 13, 16], "texture": "#texture", "rotation": 90},
+                   "east": {"uv": [13, 0, 16, 16], "texture": "#texture", "rotation": 270}}}]},
+})
+
 NORMALS = {"north": (0, 0, -1), "south": (0, 0, 1), "east": (1, 0, 0), "west": (-1, 0, 0),
            "up": (0, 1, 0), "down": (0, -1, 0)}
 
