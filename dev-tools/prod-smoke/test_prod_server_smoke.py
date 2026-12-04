@@ -1,3 +1,4 @@
+import re
 import sys
 import tempfile
 import unittest
@@ -77,6 +78,77 @@ class CheckLogTest(unittest.TestCase):
         self.assertEqual(smoke.failure_marker(FIXTURES["NeoForge STDERR exception"]), "STDERR exception")
         self.assertEqual(smoke.failure_marker(FIXTURES["Mixin apply for mod failed"]), "Mixin apply failed")
         self.assertEqual(smoke.failure_marker(FIXTURES["Mixin target not found"]), "Mixin target not found")
+
+
+FAKE_SERVER = Path(__file__).resolve().parent / "fake_server.py"
+
+
+class VillagerWindowTest(unittest.TestCase):
+    """run_server against fake_server.py: "Done (", the villager window, then "stop"."""
+
+    def run_fake(self, *options):
+        with tempfile.TemporaryDirectory() as d:
+            server_dir = Path(d)
+            commands = server_dir / "commands.txt"
+            command = [sys.executable, "-I", str(FAKE_SERVER), "--commands", str(commands), *options]
+            code = smoke.run_server(command, server_dir, timeout=30, poll_seconds=0.01, window_timeout=3, stop_timeout=3)
+            sent = commands.read_text(encoding="utf-8").splitlines() if commands.exists() else []
+            return code, sent, (server_dir / "smoke.log").read_text(encoding="utf-8")
+
+    def test_full_window_passes(self):
+        code, sent, server_log = self.run_fake()
+        self.assertEqual(code, 0)
+        self.assertEqual(sent[0], "forceload add ~ ~")
+        summons = [c for c in sent if c.startswith("summon minecraft:villager")]
+        self.assertEqual(len(summons), 2)
+        # One adult with a profession and 0 xp (the brain resets its job), one plain villager.
+        self.assertIn('profession:"minecraft:farmer"', summons[0])
+        self.assertIn("Xp:0", summons[0])
+        self.assertNotIn("profession", summons[1])
+        self.assertNotIn("Age:", " ".join(summons))
+        self.assertTrue(any(c.startswith("data get entity") for c in sent))
+        self.assertEqual(sent[-1], "stop")
+        self.assertIn("Stopping the server", server_log)
+
+    def test_waits_at_least_200_ticks(self):
+        code, sent, server_log = self.run_fake("--ticks-per-query", "60")
+        self.assertEqual(code, 0)
+        times = [int(t) for t in re.findall(r"The time is (\d+)", server_log)]
+        self.assertGreaterEqual(times[-1] - times[0], 200)
+
+    def test_exception_in_window_fails(self):
+        code, sent, _ = self.run_fake("--exception-after-summon")
+        self.assertEqual(code, 1)
+
+    def test_worker_that_keeps_its_job_fails(self):
+        # The work-reset brain task never ran, so the window proved nothing.
+        code, _, _ = self.run_fake("--worker-keeps-job")
+        self.assertEqual(code, 1)
+
+    def test_window_timeout_fails(self):
+        code, _, _ = self.run_fake("--no-time")
+        self.assertEqual(code, 1)
+
+    def test_error_on_stop_fails(self):
+        code, sent, _ = self.run_fake("--error-on-stop")
+        self.assertEqual(code, 1)
+        self.assertEqual(sent[-1], "stop")
+
+    def test_exit_before_done_fails(self):
+        code, sent, _ = self.run_fake("--no-done")
+        self.assertEqual(code, 1)
+        self.assertEqual(sent, [])
+
+
+class ServerFilesTest(unittest.TestCase):
+    def test_server_never_pauses(self):
+        # An empty server pauses after pause-when-empty-seconds (default 60), and the game time
+        # stops. The villager window runs with no player online.
+        with tempfile.TemporaryDirectory() as d:
+            smoke.write_server_files(Path(d), 25599)
+            properties = (Path(d) / "server.properties").read_text(encoding="utf-8").splitlines()
+            self.assertIn("pause-when-empty-seconds=0", properties)
+            self.assertIn("online-mode=false", properties)
 
 
 if __name__ == "__main__":

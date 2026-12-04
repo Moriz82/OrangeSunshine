@@ -2,11 +2,13 @@
 """Production server smoke test for a release jar.
 
 Installs a real dedicated server for the loader from official sources, puts the release jar
-in its mods folder, starts it with "nogui" and watches the log:
+in its mods folder, starts it with "nogui" and watches the log. After "Done (" it runs the
+villager window on the console (see VILLAGER_COMMANDS), then sends "stop":
 
-- exit 0 when "Done (" appears within the timeout (default 300 s),
-- exit 1 when a failure line (see FAILURE_PATTERNS) appears first, when the server exits
-  early, or on timeout,
+- exit 0 when "Done (" appears within the timeout (default 300 s), the villager window passes
+  and the server stops with exit code 0, all without a failure line,
+- exit 1 when a failure line (see FAILURE_PATTERNS) appears at any time, when the server exits
+  early, when the worker villager keeps its job, or on a timeout,
 - exit 2 when the setup (download, install) fails,
 - exit 128 + signal number on SIGTERM or SIGHUP (the server is stopped first).
 
@@ -68,6 +70,28 @@ FAILURE_PATTERNS = (
     ("Mixin target not found", re.compile(r"@Mixin target \S+ was not found")),
     ("NoClassDefFoundError", re.compile(r"NoClassDefFoundError")),
 )
+# The villager window. After "Done (" the smoke force-loads the spawn chunk (since 1.21.9 no chunk
+# stays loaded without a player), summons two villagers there and lets the server tick
+# VILLAGER_TICKS game ticks. Villager brains load the targets of the villager-task mixins
+# (MixinLoseJobOnSiteLossTask, MixinVillagerTaskListProvider) only now, so a bad remap shows up here
+# and not at startup. The worker has a profession, level 1 and 0 xp but no job site:
+# ResetProfession (the target of MixinLoseJobOnSiteLossTask) takes its job on its first brain tick.
+# It floats at y 300 without gravity, out of reach of the job sites of a village near spawn. The
+# smoke checks that it lost its job, which proves that its brain ran. The other villager is plain.
+VILLAGER_TICKS = 200
+WORKER_TAG = "os_smoke_worker"
+# "Summoned new Farmer": a villager with a profession is named after it.
+SUMMONED = re.compile(r"Summoned new \w+")
+VILLAGER_COMMANDS = (
+    ("forceload add ~ ~", re.compile(r"to be force loaded")),
+    ('summon minecraft:villager ~ 300 ~ {NoGravity:1b,Xp:0,VillagerData:{profession:"minecraft:farmer",'
+     'level:1,type:"minecraft:plains"},Tags:["' + WORKER_TAG + '"]}', SUMMONED),
+    ('summon minecraft:villager ~ ~ ~ {Tags:["os_smoke_plain"]}', SUMMONED),
+)
+TIME_QUERY = "time query gametime"
+TIME_RESPONSE = re.compile(r"The time is (\d+)")
+WORKER_QUERY = f"data get entity @e[type=minecraft:villager,tag={WORKER_TAG},limit=1] VillagerData.profession"
+DATA_RESPONSE = re.compile(r'has the following entity data: "?([\w:.-]+)"?')
 # Paths in a server directory that are reset before every run.
 RESET_PATHS = ("world", "logs", "crash-reports", "config", "mods", "server.properties", "eula.txt", "smoke.log")
 
@@ -178,6 +202,8 @@ def write_server_files(server_dir, port):
             "enable-rcon=false",
             "enable-query=false",
             "motd=prod-server-smoke",
+            # Keep ticking with no player online (villager window).
+            "pause-when-empty-seconds=0",
             "",
         ]),
         encoding="utf-8",
@@ -272,9 +298,18 @@ def stop_process(process):
     started can still hold the port.
     """
     # A second SIGTERM or SIGHUP must not interrupt the cleanup. Every wait below is bounded.
-    for name in ("SIGTERM", "SIGHUP"):
-        if hasattr(signal, name):
-            signal.signal(getattr(signal, name), signal.SIG_IGN)
+    # The previous handlers come back afterwards: a process started later inherits ignored
+    # signals, and a JVM that inherits an ignored SIGTERM does not shut down on it.
+    names = [name for name in ("SIGTERM", "SIGHUP") if hasattr(signal, name)]
+    previous = {name: signal.signal(getattr(signal, name), signal.SIG_IGN) for name in names}
+    try:
+        stop_process_group(process)
+    finally:
+        for name, handler in previous.items():
+            signal.signal(getattr(signal, name), handler)
+
+
+def stop_process_group(process):
     if os.name == "nt":
         if process.poll() is None:
             process.terminate()
@@ -288,6 +323,9 @@ def stop_process(process):
 
     # start_new_session=True made the server the leader of process group process.pid.
     group = process.pid
+    # Reap a leader that already exited: macOS answers killpg() for a group that holds only a
+    # zombie with EPERM, not ESRCH.
+    process.poll()
     signal_group(group, signal.SIGTERM)
     deadline = time.monotonic() + 30
     # poll() reaps the exited leader, so a zombie leader does not keep the group alive.
@@ -303,64 +341,150 @@ def stop_process(process):
         time.sleep(0.2)
 
 
-def run_server(command, server_dir, timeout):
+class SmokeFailure(Exception):
+    pass
+
+
+class ServerSession:
+    """Reads the server output line by line, writes it to smoke.log and stdout and checks each line."""
+
+    TIMEOUT = object()
+
+    def __init__(self, process, server_log):
+        self.process = process
+        self.server_log = server_log
+        self.lines = queue.Queue()
+        threading.Thread(target=self._read_output, daemon=True).start()
+
+    def _read_output(self):
+        for line in self.process.stdout:
+            self.lines.put(line)
+        self.lines.put(None)
+
+    def echo(self, text):
+        self.server_log.write(text)
+        sys.stdout.write(text)
+        sys.stdout.flush()
+
+    def take(self, deadline):
+        """Returns the next checked line, None when the server exited, or TIMEOUT at the deadline.
+
+        Raises SmokeFailure on a failure line, after a few seconds more output for the log.
+        """
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return self.TIMEOUT
+            try:
+                line = self.lines.get(timeout=min(remaining, 1.0))
+            except queue.Empty:
+                continue
+            if line is None:
+                return None
+            self.echo(line)
+            marker = failure_marker(line)
+            if marker is not None:
+                self._echo_context(5)
+                raise SmokeFailure(f"{marker}: {line.strip()}")
+            return line
+
+    def _echo_context(self, seconds):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            try:
+                extra = self.lines.get(timeout=0.5)
+            except queue.Empty:
+                continue
+            if extra is None:
+                return
+            self.echo(extra)
+
+    def wait_for(self, pattern, deadline, what):
+        """Reads lines until one matches pattern and returns the match."""
+        while True:
+            line = self.take(deadline)
+            if line is self.TIMEOUT:
+                raise SmokeFailure(f"no {what} in time")
+            if line is None:
+                raise SmokeFailure(f"server exited with code {self.process.wait()} before {what}")
+            match = pattern.search(line)
+            if match:
+                return match
+
+    def pump(self, seconds, deadline):
+        """Reads and checks lines for the given time."""
+        until = min(time.monotonic() + seconds, deadline)
+        while True:
+            line = self.take(until)
+            if line is self.TIMEOUT:
+                return
+            if line is None:
+                raise SmokeFailure(f"server exited with code {self.process.wait()} during the villager window")
+
+    def send(self, command):
+        self.echo(f"[prod-smoke] > {command}\n")
+        try:
+            self.process.stdin.write(command + "\n")
+            self.process.stdin.flush()
+        except OSError as error:
+            raise SmokeFailure(f"cannot send '{command}': {error}") from error
+
+    def stop(self, deadline):
+        """Sends "stop" and reads the output until the server exits."""
+        self.send("stop")
+        while True:
+            line = self.take(deadline)
+            if line is self.TIMEOUT:
+                raise SmokeFailure("server did not stop in time")
+            if line is None:
+                code = self.process.wait()
+                if code != 0:
+                    raise SmokeFailure(f"server exited with code {code} after stop")
+                return
+
+
+def query_gametime(session, deadline):
+    session.send(TIME_QUERY)
+    return int(session.wait_for(TIME_RESPONSE, deadline, "game time").group(1))
+
+
+def villager_window(session, poll_seconds, deadline):
+    """Summons the villagers, lets the server tick VILLAGER_TICKS game ticks and checks the worker."""
+    for command, response in VILLAGER_COMMANDS:
+        session.send(command)
+        session.wait_for(response, deadline, f"response to '{command}'")
+    start = now = query_gametime(session, deadline)
+    while now - start < VILLAGER_TICKS:
+        session.pump(poll_seconds, deadline)
+        now = query_gametime(session, deadline)
+    session.send(WORKER_QUERY)
+    profession = session.wait_for(DATA_RESPONSE, deadline, "worker profession").group(1)
+    if profession != "minecraft:none":
+        raise SmokeFailure(f"the worker villager still has the profession {profession} after {now - start} ticks,"
+                           " so its brain did not run")
+    log(f"villager window: {now - start} ticks (game time {start} to {now}), the worker villager lost its job")
+
+
+def run_server(command, server_dir, timeout, poll_seconds=1.0, window_timeout=180, stop_timeout=60):
     log("starting: " + " ".join(command))
     log_path = server_dir / "smoke.log"
     process = subprocess.Popen(
         command, cwd=server_dir, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         text=True, encoding="utf-8", errors="replace", bufsize=1, start_new_session=(os.name != "nt"))
     try:
-        lines = queue.Queue()
-
-        def read_output():
-            for output_line in process.stdout:
-                lines.put(output_line)
-            lines.put(None)
-
-        threading.Thread(target=read_output, daemon=True).start()
         with open(log_path, "w", encoding="utf-8") as server_log:
-            def echo(text):
-                server_log.write(text)
-                sys.stdout.write(text)
-                sys.stdout.flush()
-
-            deadline = time.monotonic() + timeout
-            while True:
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    log(f"FAIL: no '{DONE_MARKER}' within {timeout} s (log: {log_path})")
-                    return 1
-                try:
-                    line = lines.get(timeout=min(remaining, 1.0))
-                except queue.Empty:
-                    continue
-                if line is None:
-                    log(f"FAIL: server exited with code {process.wait()} before '{DONE_MARKER}' (log: {log_path})")
-                    return 1
-                echo(line)
-                marker = failure_marker(line)
-                if marker is not None:
-                    # Keep a few seconds of output so the stack trace is in the log.
-                    context_deadline = time.monotonic() + 5
-                    while time.monotonic() < context_deadline:
-                        try:
-                            extra = lines.get(timeout=0.5)
-                        except queue.Empty:
-                            continue
-                        if extra is None:
-                            break
-                        echo(extra)
-                    log(f"FAIL: {marker}: {line.strip()} (log: {log_path})")
-                    return 1
-                if DONE_MARKER in line:
-                    log(f"PASS: server reached '{DONE_MARKER}' (log: {log_path})")
-                    try:
-                        process.stdin.write("stop\n")
-                        process.stdin.flush()
-                        process.wait(timeout=60)
-                    except (OSError, subprocess.TimeoutExpired):
-                        pass
-                    return 0
+            session = ServerSession(process, server_log)
+            try:
+                session.wait_for(re.compile(re.escape(DONE_MARKER)), time.monotonic() + timeout,
+                                 f"'{DONE_MARKER}' within {timeout} s")
+                log(f"server reached '{DONE_MARKER}', starting the villager window")
+                villager_window(session, poll_seconds, time.monotonic() + window_timeout)
+                session.stop(time.monotonic() + stop_timeout)
+            except SmokeFailure as failure:
+                log(f"FAIL: {failure} (log: {log_path})")
+                return 1
+        log(f"PASS: '{DONE_MARKER}', villager window and stop without a failure line (log: {log_path})")
+        return 0
     finally:
         stop_process(process)
 
