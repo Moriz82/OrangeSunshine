@@ -1,0 +1,1795 @@
+[
+ {
+  "id": "orangesunshine_bottle",
+  "name": "orangesunshine_bottle",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/orangesunshine_bottle.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/orangesunshine_bottle.png"
+  ],
+  "note": "Same corked flask and orange liquid. Clean glass outline, tan cork, one top-left glint, smooth liquid ramp instead of noise. 1.21.11 id ald52 now points at this texture.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "lsd_bottle",
+  "name": "lsd_bottle",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/lsd_bottle.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/lsd_bottle.png"
+  ],
+  "note": "Same flask. Liquid toned from neon magenta to a faint violet tint (real LSD solution is near clear). 1.21.11 id lsd25 now points at this texture.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "weed_leaf",
+  "name": "weed_leaf",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/cannabis_leaf.png",
+   "common/src/main/resources/assets/orangesunshine/textures/item/weed_leaf.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/weed_leaf.png"
+  ],
+  "note": "Same seven-leaflet cannabis leaf. Each leaflet now has a lit half, a shaded half, a midrib and serrated edges. One dark-green outline.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "dried_weed_leaf",
+  "name": "dried_weed_leaf",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/dried_cannabis_leaf.png",
+   "common/src/main/resources/assets/orangesunshine/textures/item/dried_weed_leaf.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/dried_weed_leaf.png"
+  ],
+  "note": "Same leaf shape as weed_leaf, drooping, in cured olive-khaki instead of the muddy original.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "weed_bud",
+  "name": "weed_bud",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/cannabis_buds.png",
+   "common/src/main/resources/assets/orangesunshine/textures/item/weed_bud.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/weed_bud.png"
+  ],
+  "note": "Was a flat olive blob. Now a lumpy cola of calyx clusters lit from the top-left, orange pistils, white trichome frost and sugar-leaf tips.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "dried_weed_bud",
+  "name": "dried_weed_bud",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/dried_cannabis_buds.png",
+   "common/src/main/resources/assets/orangesunshine/textures/item/dried_weed_bud.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/dried_weed_bud.png"
+  ],
+  "note": "Was a grey-brown rock. Now the same cola as weed_bud, cured: olive-khaki, rust pistils, heavier frost.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "weed_seeds",
+  "name": "weed_seeds",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/cannabis_seeds.png",
+   "common/src/main/resources/assets/orangesunshine/textures/item/weed_seeds.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/weed_seeds.png"
+  ],
+  "note": "Scattered dots replaced by five real cannabis seeds: grey-brown ovals with darker tiger mottling and a top-left shine.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "weed_extract",
+  "name": "weed_extract",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/weed_extract.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/weed_extract.png"
+  ],
+  "note": "Was a yellow puddle in a grey dish. Now true-to-life shatter: a glassy amber slab with highlights on a square of parchment.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "hash_muffin",
+  "name": "hash_muffin",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/hash_muffin.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/hash_muffin.png"
+  ],
+  "note": "Same muffin. Domed golden-brown top with green-brown hash flecks, pleated paper cup.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "cake_bar",
+  "name": "cake_bar",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/cake_bar.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/cake_bar.png"
+  ],
+  "note": "448x448 photo-like original redrawn at 16x16: white disposable vape pen with a dark mouthpiece, amber oil window and the black wordmark hinted by two pixels.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "bong",
+  "name": "empty_bong",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/empty_bong.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/empty_bong.png"
+  ],
+  "note": "Same beaker bong. Glass now has a body tint, lit left edge and glints. Steel bowl on the downstem.",
+  "variant": "empty",
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "bong",
+  "name": "filled_bong",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/filled_bong.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/filled_bong.png"
+  ],
+  "note": "Filled variant of the refined bong: water in the beaker base.",
+  "variant": "filled",
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "smoking_pipe",
+  "name": "smoking_pipe",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/smoking_pipe.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/smoking_pipe.png"
+  ],
+  "note": "Same briar pipe. Bowl with charred rim, wood grain, lit top-left, black vulcanite stem.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "opium_bottle_0",
+  "name": "opium_bottle_0",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/opium_bottle0.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/opium_bottle0.png"
+  ],
+  "note": "Same corked flask, empty opium. Liquid changed from purple-grey to the real dark red-brown of raw opium / laudanum; clean fill steps 0-3.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "opium_bottle_1",
+  "name": "opium_bottle_1",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/opium_bottle1.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/opium_bottle1.png"
+  ],
+  "note": "Same corked flask, a small amount of opium. Liquid changed from purple-grey to the real dark red-brown of raw opium / laudanum; clean fill steps 0-3.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "opium_bottle_2",
+  "name": "opium_bottle_2",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/opium_bottle2.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/opium_bottle2.png"
+  ],
+  "note": "Same corked flask, half full of opium. Liquid changed from purple-grey to the real dark red-brown of raw opium / laudanum; clean fill steps 0-3.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "opium_bottle_3",
+  "name": "opium_bottle_3",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/opium_bottle3.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/opium_bottle3.png"
+  ],
+  "note": "Same corked flask, full of opium. Liquid changed from purple-grey to the real dark red-brown of raw opium / laudanum; clean fill steps 0-3.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "codeine",
+  "name": "codeine",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/codeine.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/codeine.png"
+  ],
+  "note": "320x320 cartoon original redrawn at 16x16: white double-stacked foam cup with purple codeine syrup at the rim. No brand text.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "morphine_bottle",
+  "name": "morphine_bottle",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/morphine_bottle.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/morphine_bottle.png"
+  ],
+  "note": "Same flask, now with clear pale solution and a white pharmacy label (grey print lines).",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "coca_leaf",
+  "name": "coca_leaf",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/coca_leaves.png",
+   "common/src/main/resources/assets/orangesunshine/textures/item/coca_leaf.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/coca_leaf.png"
+  ],
+  "note": "Same diagonal leaf, true Erythroxylum coca look: smooth oval blade, midrib and the two curved lines either side of it that mark a real coca leaf.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "coca_seeds",
+  "name": "coca_seeds",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/coca_seeds.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/coca_seeds.png"
+  ],
+  "note": "Brown specks replaced by what coca is sown from: small glossy red coca drupes.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "cocaine_powder",
+  "name": "cocaine_powder",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/cocaine_powder.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/cocaine_powder.png"
+  ],
+  "note": "Same white heap. Smooth dome lit from the top-left, crystalline glints, neutral grey outline.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "cocaine_dust",
+  "name": "cocaine_dust",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/cocaine_dust.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/cocaine_dust.png"
+  ],
+  "note": "Same small pinch of powder, now a clean little dome with one glint plus loose grains.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "cocaine_rock",
+  "name": "cocaine_rock",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/cocaine_rock.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/cocaine_rock.png"
+  ],
+  "note": "Same rocks, now off-white angular chunks (crack cocaine is waxy and off-white) with hard faceted shading.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "tobacco",
+  "name": "tobacco",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/tobacco.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/tobacco.png"
+  ],
+  "note": "Same diagonal leaf, now the broad Nicotiana blade with a pale midrib and paired lateral veins.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "dried_tobacco",
+  "name": "dried_tobacco",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/dried_tobacco.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/dried_tobacco.png"
+  ],
+  "note": "Was a dark mottled leaf. Now a cured (flue-cured) tobacco leaf: golden-brown blade, same shape as tobacco.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "cigarette",
+  "name": "cigarette",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/cigarette.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/cigarette.png"
+  ],
+  "note": "Same diagonal cigarette, now with a speckled cork-tipped filter, white paper with a shaded underside and tobacco showing at the open end.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "cigarette",
+  "name": "cigarette_using",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/cigarette_using.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/item/cigarette_using.png"
+  ],
+  "note": "Lit variant: ember and ash.",
+  "variant": "using",
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "nic",
+  "name": "nic",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/nic.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/nic.png"
+  ],
+  "note": "Was a yellow blob. Now a real nicotine e-liquid dropper bottle: translucent plastic, amber liquid, black child-proof cap, white label.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "brown_shrooms",
+  "name": "brown_shrooms",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/brown_magic_mushrooms.png",
+   "common/src/main/resources/assets/orangesunshine/textures/item/brown_shrooms.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/brown_shrooms.png"
+  ],
+  "note": "Was a single orange cap. Now two Psilocybe cubensis: caramel caps with a darker centre, dark gills, tall white stems with a blue bruise at the base.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "red_shrooms",
+  "name": "red_shrooms",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/red_magic_mushrooms.png",
+   "common/src/main/resources/assets/orangesunshine/textures/item/red_shrooms.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/red_shrooms.png"
+  ],
+  "note": "Same red cap, now a true Amanita muscaria: domed scarlet cap with white warts, white stem with a ring and a bulb base.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "dried_brown_shrooms",
+  "name": "dried_brown_shrooms",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/dried_brown_shrooms.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/dried_brown_shrooms.png"
+  ],
+  "note": "Was a 3 px speck. Now a small heap of dried cubensis: shrivelled tan caps, twisted grey stems with blue-grey staining.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "dried_red_shrooms",
+  "name": "dried_red_shrooms",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/dried_red_shrooms.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/dried_red_shrooms.png"
+  ],
+  "note": "Was a 3 px speck. Now dried Amanita cap pieces: curled dark orange-red chips with a few faded warts.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "peyote",
+  "name": "peyote",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/peyote.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/peyote.png"
+  ],
+  "note": "Same round button, now Lophophora williamsii: low blue-green dome with ribs, white wool tufts instead of spines and a pink flower on top.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "san_pedro",
+  "name": "san_pedro",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/san_pedro.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/san_pedro.png"
+  ],
+  "note": "Same column, now Echinopsis pachanoi: blue-green ribbed stem with areoles and short spines, a domed growing tip.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "mdma",
+  "name": "mdma",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/mdma.png"
+  ],
+  "source": "refined original",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/mdma.png"
+  ],
+  "note": "Same purple pressed pill, now a thick round tablet in three-quarter view with an embossed logo and a lit rim.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "psych_dust",
+  "name": "psych_dust",
+  "out": [
+   "art/drafts/item/psych_dust.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Shared material from psych ore: violet heap in the OS psych-ore purple with pink-white glitter.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "sunshine_spirit",
+  "name": "sunshine_spirit",
+  "out": [
+   "art/drafts/item/sunshine_spirit.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Shared material from the distillery: tall corked spirit bottle, pale gold distillate, plain paper label with an orange sun mark (OS identity).",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "rift_salt",
+  "name": "rift_salt",
+  "out": [
+   "art/drafts/item/rift_salt.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Rare reality-rift drop: cluster of cubic salt crystals with a violet-teal rift sheen on the facets.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "crystal_meth",
+  "name": "crystal_meth",
+  "out": [
+   "art/drafts/item/crystal_meth.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Street product (meth): colourless glass-like shards with a faint blue cast, hard facet light and glints, as the real product looks.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "angel_dust",
+  "name": "angel_dust",
+  "out": [
+   "art/drafts/item/angel_dust.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Street product (PCP powder): off-white crystalline powder in an opened folded paper bindle.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "flakka_gravel",
+  "name": "flakka_gravel",
+  "out": [
+   "art/drafts/item/flakka_gravel.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Street product (flakka): small white-pink crystal chunks like aquarium gravel, the real 'gravel' look.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "black_tar",
+  "name": "black_tar",
+  "out": [
+   "art/drafts/item/black_tar.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Street product (heroin): sticky glossy black-brown tar lump on a square of foil.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "two_cb_pills",
+  "name": "two_cb_pills",
+  "out": [
+   "art/drafts/item/two_cb_pills.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Street product (2C-B): pink pressed tablets, as approved ('2C-B Pills (pink)'). Three tablets, centre score line.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "oxycodone",
+  "name": "oxycodone",
+  "out": [
+   "art/drafts/item/oxycodone.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Prescription: amber pharmacy vial with a white child-proof cap and a white label, the real look of dispensed oxycodone.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "perc_30",
+  "name": "perc_30",
+  "out": [
+   "art/drafts/item/perc_30.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Prescription / counterfeit press: light-blue round 30 mg tablets, the real 'M 30' look hinted by a dark imprint.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "valium",
+  "name": "valium",
+  "out": [
+   "art/drafts/item/valium.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Prescription (diazepam): round yellow 5 mg tablets with the real V-shaped cut-out.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "xanax",
+  "name": "xanax",
+  "out": [
+   "art/drafts/item/xanax.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Prescription (alprazolam 2 mg): the white four-segment scored 'bar'.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "steroids",
+  "name": "steroids",
+  "out": [
+   "art/drafts/item/steroids.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Prescription: injectable steroid vial (no PsychonautWiki page): glass vial, aluminium crimp cap, grey stopper, amber oil, white label.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "shade_oil",
+  "name": "shade_oil",
+  "out": [
+   "art/drafts/item/shade_oil.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Heroin-chain intermediate: the OS corked flask holding a near-black brown oil.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "angel_wash",
+  "name": "angel_wash",
+  "out": [
+   "art/drafts/item/angel_wash.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "PCP-chain intermediate: screw-cap glass vial with a yellowish solvent wash (real liquid PCP is yellow-tinted).",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "bitter_ink",
+  "name": "bitter_ink",
+  "out": [
+   "art/drafts/item/bitter_ink.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "25B-chain intermediate: squat square ink bottle with a black cap and blue-black ink.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "glassmelt_base",
+  "name": "glassmelt_base",
+  "out": [
+   "art/drafts/item/glassmelt_base.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Meth-chain intermediate: Erlenmeyer flask of cloudy milky-blue base.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "fizz_grit",
+  "name": "fizz_grit",
+  "out": [
+   "art/drafts/item/fizz_grit.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Flakka-chain intermediate: coarse sugary grit heap with pink-violet fizz specks.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "rose_dust",
+  "name": "rose_dust",
+  "out": [
+   "art/drafts/item/rose_dust.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "2C-B-chain intermediate: rose-pink powder heap with one rose petal on top.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "pill_binder",
+  "name": "pill_binder",
+  "out": [
+   "art/drafts/item/pill_binder.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Street-press material: pale lilac-grey pressed binder brick with powder on its faces.",
+  "variant": null,
+  "batch": "1",
+  "status": "owner reviewed (batch 1), no change requested"
+ },
+ {
+  "id": "joint",
+  "name": "joint",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/joint.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/joint.png"
+  ],
+  "note": "Owner redo: real cone joint. Off-white paper cone widening from the narrow mouth end, cardboard crutch (roll end visible) at the mouth, twisted paper tip at the wide end, crumple creases. Contrasts with the straight cigarette.",
+  "variant": null,
+  "batch": "1b",
+  "status": "owner reviewed (batch 1b), no change requested"
+ },
+ {
+  "id": "joint",
+  "name": "joint_using",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/joint_using.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/item/joint_using.png"
+  ],
+  "note": "Lit variant of the cone joint: twist burnt off, glowing ember ring and grey ash at the wide end, faint 1 px smoke wisp.",
+  "variant": "using",
+  "batch": "1b",
+  "status": "owner reviewed (batch 1b), no change requested"
+ },
+ {
+  "id": "peyote_joint",
+  "name": "peyote_joint",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/peyote_joint.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/item/peyote_joint.png"
+  ],
+  "note": "Joint-family redo: same cone as joint, rolled in unbleached tan paper with blue-green peyote flecks showing through, so it is not mistaken for the cannabis joint.",
+  "variant": null,
+  "batch": "1b",
+  "status": "owner reviewed (batch 1b), no change requested"
+ },
+ {
+  "id": "peyote_joint",
+  "name": "peyote_joint_using",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/peyote_joint_using.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/item/peyote_joint_using.png"
+  ],
+  "note": "Lit variant of the peyote joint: ember, ash and smoke wisp.",
+  "variant": "using",
+  "batch": "1b",
+  "status": "owner reviewed (batch 1b), no change requested"
+ },
+ {
+  "id": "wet_joint",
+  "name": "wet_joint",
+  "out": [
+   "art/drafts/item/wet_joint.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Owner redo: the cone joint dipped in Angel Wash. The middle and wide part of the paper carry a translucent brown wet stain with a gloss highlight.",
+  "variant": null,
+  "batch": "1b",
+  "status": "owner reviewed (batch 1b), no change requested"
+ },
+ {
+  "id": "blotter_sheet",
+  "name": "blotter_sheet",
+  "out": [
+   "art/drafts/item/blotter_sheet.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "New sheet item: blank perforated blotter paper. 4x4 tabs of 4 px, faint dotted perforation over the art.",
+  "variant": null,
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "New sheet item: LSD sheet, Bicycle Day homage after the owner reference: yellow border, blue sky with a crescent moon, red sky with a black-rayed sun, snow-capped peak, green mountains, a white rider on a black bicycle. 4x4 tabs of 4 px, faint dotted perforation over the art. Same image as `_tabs_16`.",
+  "variant": null,
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_16",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_16.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "16 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_16",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_15",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_15.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "15 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_15",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_14",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_14.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "14 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_14",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_13",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_13.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "13 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_13",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_12",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_12.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "12 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_12",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_11",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_11.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "11 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_11",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_10",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_10.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "10 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_10",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_9",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_9.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "9 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_9",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_8",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_8.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "8 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_8",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_7",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_7.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "7 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_7",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_6",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_6.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "6 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_6",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_5",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_5.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "5 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_5",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_4",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_4.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "4 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_4",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_3",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_3.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "3 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_3",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_2",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_2.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "2 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_2",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter_sheet",
+  "name": "lsd_blotter_sheet_tabs_1",
+  "out": [
+   "art/drafts/item/lsd_blotter_sheet_tabs_1.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "1 tab left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_1",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "New sheet item: Orange Sunshine sheet after the owner reference: yellow-orange paper, red-brown sun face (eyes, smile) with flame rays filling the sheet. 4x4 tabs of 4 px, faint dotted perforation over the art. Same image as `_tabs_16`.",
+  "variant": null,
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_16",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_16.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "16 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_16",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_15",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_15.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "15 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_15",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_14",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_14.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "14 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_14",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_13",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_13.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "13 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_13",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_12",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_12.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "12 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_12",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_11",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_11.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "11 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_11",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_10",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_10.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "10 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_10",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_9",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_9.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "9 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_9",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_8",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_8.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "8 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_8",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_7",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_7.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "7 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_7",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_6",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_6.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "6 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_6",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_5",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_5.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "5 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_5",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_4",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_4.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "4 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_4",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_3",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_3.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "3 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_3",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_2",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_2.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "2 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_2",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter_sheet",
+  "name": "orangesunshine_blotter_sheet_tabs_1",
+  "out": [
+   "art/drafts/item/orangesunshine_blotter_sheet_tabs_1.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "1 tab left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_1",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "New sheet item: 25B-NBOMe sheet: green and black spiral. 4x4 tabs of 4 px, faint dotted perforation over the art. Same image as `_tabs_16`.",
+  "variant": null,
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_16",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_16.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "16 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_16",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_15",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_15.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "15 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_15",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_14",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_14.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "14 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_14",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_13",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_13.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "13 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_13",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_12",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_12.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "12 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_12",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_11",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_11.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "11 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_11",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_10",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_10.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "10 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_10",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_9",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_9.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "9 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_9",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_8",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_8.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "8 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_8",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_7",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_7.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "7 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_7",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_6",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_6.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "6 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_6",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_5",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_5.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "5 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_5",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_4",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_4.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "4 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_4",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_3",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_3.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "3 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_3",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_2",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_2.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "2 tabs left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_2",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter_sheet",
+  "name": "nbome_blotter_sheet_tabs_1",
+  "out": [
+   "art/drafts/item/nbome_blotter_sheet_tabs_1.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "1 tab left (one tab per use, torn bottom-right first, rows right to left, bottom row up).",
+  "variant": "tabs_1",
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "blotter",
+  "name": "blotter",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/blotter.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/blotter.png"
+  ],
+  "note": "Owner round 2: one clean square tab cut from blotter_sheet, magnified, perforated stamp-like edges, showing plain white paper.",
+  "variant": null,
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsd_blotter",
+  "name": "lsd_blotter",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/lsd_blotter.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/lsd_blotter.png"
+  ],
+  "note": "Owner round 2: one clean square tab cut from lsd_blotter_sheet, magnified, perforated stamp-like edges, showing the top-left corner: yellow border, blue sky, crescent moon and a star.",
+  "variant": null,
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "orangesunshine_blotter",
+  "name": "orangesunshine_blotter",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/orangesunshine_blotter.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/orangesunshine_blotter.png"
+  ],
+  "note": "Owner round 2: one clean square tab cut from orangesunshine_blotter_sheet, magnified, perforated stamp-like edges, showing the sun face: both eyes, the smile and the edge of the rim.",
+  "variant": null,
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "nbome_blotter",
+  "name": "nbome_blotter",
+  "out": [
+   "art/drafts/item/nbome_blotter.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Owner round 2: one clean square tab cut from nbome_blotter_sheet, magnified, perforated stamp-like edges, showing the lime centre and the spiral arms.",
+  "variant": null,
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "lsa_blotter",
+  "name": "lsa_blotter",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/lsa_blotter.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "BASE",
+   "common/src/main/resources/assets/orangesunshine/textures/item/lsa_blotter.png"
+  ],
+  "note": "Owner round 2: one clean square tab cut from a morning-glory print (LSA, no sheet item), magnified, perforated stamp-like edges, showing a blue trumpet flower with a white throat.",
+  "variant": null,
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "rolling_paper",
+  "name": "rolling_paper",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/rolling_paper.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/rolling_paper.png"
+  ],
+  "note": "Owner round 2: classic flat rolling-paper booklet. Thin wide pack with an orange cover, a lighter fold flap with a thumb notch and a small white mark (no brand). One white leaf with a thin grey paper edge slides out of the top at a slant, gum strip on its top edge.",
+  "variant": null,
+  "batch": "1c",
+  "status": "awaiting owner review (batch 1c)"
+ },
+ {
+  "id": "rig",
+  "name": "empty_rig",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/empty_rig.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/empty_rig.png"
+  ],
+  "note": "Owner redo: a real mini dab rig. Small flat-based glass bubbler, straight neck with the mouthpiece bent away at the top, side joint with a quartz banger (open bucket) on the left.",
+  "variant": "empty",
+  "batch": "1b",
+  "status": "owner reviewed (batch 1b), no change requested"
+ },
+ {
+  "id": "rig",
+  "name": "filled_rig",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/filled_rig.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/filled_rig.png"
+  ],
+  "note": "Filled variant of the redone rig: water in the bubbler.",
+  "variant": "filled",
+  "batch": "1b",
+  "status": "owner reviewed (batch 1b), no change requested"
+ },
+ {
+  "id": "shard_slurry",
+  "name": "shard_slurry",
+  "out": [
+   "art/drafts/item/shard_slurry.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Owner redo: lab beaker with a pouring spout and graduation marks, cloudy liquid and clear shards settled at the bottom.",
+  "variant": null,
+  "batch": "1b",
+  "status": "owner reviewed (batch 1b), no change requested"
+ },
+ {
+  "id": "void_paste",
+  "name": "void_paste",
+  "out": [
+   "art/drafts/item/void_paste.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Owner redo: small open steel tin seen from above with a glossy violet-black paste surface, a rift-purple swirl and a smear on the rim.",
+  "variant": null,
+  "batch": "1b",
+  "status": "owner reviewed (batch 1b), no change requested"
+ },
+ {
+  "id": "fentanyl_powder",
+  "name": "fentanyl_powder",
+  "out": [
+   "art/drafts/item/fentanyl_powder.png"
+  ],
+  "source": "new",
+  "before": null,
+  "note": "Owner redo: small zip baggie turned slightly: red zip track and white seal strip, clear plastic with a sheen line, a shaded mound of off-white powder with crystal glints and a creased corner.",
+  "variant": null,
+  "batch": "1b",
+  "status": "owner reviewed (batch 1b), no change requested"
+ },
+ {
+  "id": "coca_mulch",
+  "name": "coca_mulch",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/coca_mulch.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/coca_mulch.png"
+  ],
+  "note": "Owner redo: heap of chopped coca leaf pieces, each chip with its own lit side and midrib, fresh and olive greens mixed, ragged outline.",
+  "variant": null,
+  "batch": "1b",
+  "status": "owner reviewed (batch 1b), no change requested"
+ },
+ {
+  "id": "tobacco_seeds",
+  "name": "tobacco_seeds",
+  "out": [
+   "common/src/main/resources/assets/orangesunshine/textures/item/tobacco_seeds.png"
+  ],
+  "source": "redrawn",
+  "before": [
+   "origin/1.16.5",
+   "src/main/resources/assets/orangesunshine/textures/item/tobacco_seeds.png"
+  ],
+  "note": "Owner redo: a dried tobacco seed capsule, split at the tip, with olive sepals, and a small heap of dust-fine brown seeds in front of it (real tobacco seed is that small).",
+  "variant": null,
+  "batch": "1b",
+  "status": "owner reviewed (batch 1b), no change requested"
+ }
+]

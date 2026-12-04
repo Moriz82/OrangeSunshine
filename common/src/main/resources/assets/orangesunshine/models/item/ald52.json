@@ -1,3 +1,6 @@
 {
-  "parent": "orangesunshine:item/compound_vial_model"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "orangesunshine:item/orangesunshine_bottle"
+  }
 }
