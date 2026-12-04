@@ -39,7 +39,8 @@ public interface PSRenderers {
 
     static List<EntityRendererEntry<?>> entityRenderers() {
         return List.of(
-                entity(PSEntities.MOLOTOV_COCKTAIL, ThrownItemRenderer::new)
+                entity(PSEntities.MOLOTOV_COCKTAIL, ThrownItemRenderer::new),
+                entity(PSEntities.REALITY_RIFT, RealityRiftEntityRenderer::new)
         );
     }
 

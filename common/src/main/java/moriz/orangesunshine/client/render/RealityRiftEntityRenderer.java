@@ -11,6 +11,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 
 import org.joml.*;
 
@@ -60,20 +61,25 @@ public class RealityRiftEntityRenderer extends EntityRenderer<RealityRiftEntity,
             });
         });
 
-        collector.order(0).submitCustomGeometry(matrices, RenderTypes.entityTranslucentEmissive(CENTER_TEXTURE), (pose, vertices) -> {
-            matrices.pushPose();
-            matrices.scale(5F, 5F, 5F);
-            matrices.mulPose(cameraState.orientation);
-            float size = 1;
-            matrices.translate(-size * 0.5F, -size * 0.5F, 0);
-            Matrix4f positionMatrix = matrices.last().pose();
-            int light = 0xF000F0;
-            Vector4f vector = new Vector4f();
-            emitQuad(vertices, positionMatrix, vector, light, 0, 0, size, size);
-            matrices.popPose();
-        });
+        Quaternionf cameraOrientation = new Quaternionf(cameraState.orientation);
+        collector.order(0).submitCustomGeometry(matrices, RenderTypes.entityTranslucentEmissive(CENTER_TEXTURE),
+                (pose, vertices) -> renderCenter(pose, vertices, cameraOrientation));
 
         matrices.popPose();
+    }
+
+    /**
+     * Draws the centre sprite: a 5 x 5 quad on the pose origin that faces the camera. It uses only
+     * {@code pose}: the collector calls the geometry renderer after {@link #submit} returned, when
+     * the caller's pose stack no longer holds the rift's transform.
+     */
+    public static void renderCenter(PoseStack.Pose pose, VertexConsumer vertices, Quaternionfc cameraOrientation) {
+        float size = 1;
+        Matrix4f positionMatrix = new Matrix4f(pose.pose())
+                .scale(5F)
+                .rotate(cameraOrientation)
+                .translate(-size * 0.5F, -size * 0.5F, 0);
+        emitQuad(vertices, positionMatrix, new Vector4f(), 0xF000F0, 0, 0, size, size);
     }
 
     public static void renderLightsScreen(PoseStack.Pose pose, VertexConsumer vertices, float u, float v, float ticks, float alpha, int color, int number) {
@@ -141,10 +147,16 @@ public class RealityRiftEntityRenderer extends EntityRenderer<RealityRiftEntity,
     private static void putVertex(VertexConsumer vertices, Matrix4f matrix, Vector4f scratch, float lx, float ly, float lz, int r, int g, int b, int a, float u, float v, int light) {
         scratch.set(lx, ly, lz, 1);
         matrix.transform(scratch);
-        vertices.addVertex(scratch.x, scratch.y, scratch.z).setColor(r, g, b, a).setUv(u, v).setLight(light);
+        putVertex(vertices, scratch, r, g, b, a, u, v, light);
     }
 
+    /** Writes every element of the entity vertex format: both render types use {@code NEW_ENTITY}. */
     private static void putVertex(VertexConsumer vertices, Vector4f pos, int r, int g, int b, int a, float u, float v, int light) {
-        vertices.addVertex(pos.x, pos.y, pos.z).setColor(r, g, b, a).setUv(u, v).setLight(light);
+        vertices.addVertex(pos.x, pos.y, pos.z)
+                .setColor(r, g, b, a)
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light)
+                .setNormal(0, 1, 0);
     }
 }
