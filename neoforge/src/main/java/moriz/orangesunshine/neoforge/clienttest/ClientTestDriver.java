@@ -29,6 +29,7 @@ import moriz.orangesunshine.test.PlaytestResults;
 import moriz.orangesunshine.test.ScreenshotChecks;
 import moriz.orangesunshine.test.ScreenshotChecks.Shot;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -134,8 +135,9 @@ public final class ClientTestDriver {
     private final boolean worldExisted;
     private long ticks;
     private Thread thread;
-    /** The client's options before the scenario changed them, or {@code null} before that. */
-    private Boolean pauseOnLostFocus;
+    /** The client's option before the driver turned it off on the first client tick. */
+    private boolean pauseOnLostFocus;
+    /** The client's tutorial step before {@link #prepareWorld} turned it off, or {@code null} before that. */
     private TutorialSteps tutorialStep;
 
     public ClientTestDriver() {
@@ -151,13 +153,21 @@ public final class ClientTestDriver {
         }
     }
 
-    /** Counts client ticks for {@link #waitTicks} and starts the scenario thread on the first tick. */
+    /**
+     * Counts client ticks for {@link #waitTicks}. On the first tick, before quick play joins the
+     * world, it turns off {@code pauseOnLostFocus} and starts the scenario thread.
+     */
     private void onClientTick(ClientTickEvent.Post event) {
         synchronized (tickLock) {
             ticks++;
             tickLock.notifyAll();
         }
         if (thread == null) {
+            // GameRenderer opens the pause screen 500 ms after the window loses focus, which also
+            // pauses the integrated server. People switch windows while the game loads.
+            Options options = Minecraft.getInstance().options;
+            pauseOnLostFocus = options.pauseOnLostFocus;
+            options.pauseOnLostFocus = false;
             thread = Thread.ofPlatform().daemon().name("OrangeSunshine client playtest").start(this::run);
         }
     }
@@ -181,13 +191,16 @@ public final class ClientTestDriver {
                 if (results != null) {
                     results.finish();
                 }
-                if (pauseOnLostFocus != null) {
-                    onClient(client -> {
-                        client.options.pauseOnLostFocus = pauseOnLostFocus;
+                onClient(client -> {
+                    client.options.pauseOnLostFocus = pauseOnLostFocus;
+                    if (tutorialStep != null) {
                         client.options.tutorialStep = tutorialStep;
-                        return null;
-                    });
-                }
+                    }
+                    // The game saved the options with pauseOnLostFocus off when it finished
+                    // loading. Save the restored options, so the run folder keeps the player's.
+                    client.options.save();
+                    return null;
+                });
             } catch (Throwable e) {
                 // runClientPlaytest fails when results.json is missing.
                 OrangeSunshine.LOGGER.error("[playtest] the client playtest could not finish", e);
@@ -249,8 +262,8 @@ public final class ClientTestDriver {
     /**
      * Stops the day and weather cycle, random ticks and mobs, sets noon, clear weather and
      * peaceful, turns off command feedback, clears the drugs and the ground of an earlier run, and
-     * puts the player at {@link #STAND}. The client does not pause when its window loses focus
-     * and shows no tutorial or other toast. These option changes are not saved.
+     * puts the player at {@link #STAND}. The client shows no tutorial or other toast. The
+     * tutorial step is restored at the end.
      */
     private void prepareWorld(MinecraftServer server) {
         onServer(server, minecraftServer -> {
@@ -270,9 +283,7 @@ public final class ClientTestDriver {
             runCommand(server, command);
         }
         onClient(client -> {
-            pauseOnLostFocus = client.options.pauseOnLostFocus;
             tutorialStep = client.options.tutorialStep;
-            client.options.pauseOnLostFocus = false;
             // Not Tutorial.setStep, which saves the options. The next tick starts the step none.
             client.options.tutorialStep = TutorialSteps.NONE;
             client.getTutorial().stop();
