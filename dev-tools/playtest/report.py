@@ -17,18 +17,42 @@ from pathlib import Path
 LOADERS = ("fabric", "neoforge")
 
 
+def unreadable(suite, path, err):
+    msg = "unreadable results: %s: %s" % (path, err)
+    return {"suite": suite, "passed": 0, "failed": 1, "skipped": 0,
+            "failures": [{"test": "(results file)", "message": msg}]}
+
+
 def read_json(path):
+    try:
+        return _read_json(path)
+    except (OSError, ValueError, TypeError, AttributeError) as err:
+        return unreadable(path.parent.name, path, err)
+
+
+def _read_json(path):
     data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("top level is not an object")
+    failures = [f if isinstance(f, dict) else {"test": "?", "message": str(f)}
+                for f in data.get("failures", [])]
     return {
         "suite": data.get("suite") or path.parent.name,
         "passed": int(data.get("passed", 0)),
         "failed": int(data.get("failed", 0)),
         "skipped": int(data.get("skipped", 0)),
-        "failures": list(data.get("failures", [])),
+        "failures": failures,
     }
 
 
 def read_junit(path, suite):
+    try:
+        return _read_junit(path, suite)
+    except (OSError, ET.ParseError) as err:
+        return unreadable(suite, path, err)
+
+
+def _read_junit(path, suite):
     root = ET.parse(path).getroot()
     cases = [root] if root.tag == "testcase" else list(root.iter("testcase"))
     row = {"suite": suite, "passed": 0, "failed": 0, "skipped": 0, "failures": []}

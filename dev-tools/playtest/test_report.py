@@ -53,6 +53,38 @@ class ReportTest(unittest.TestCase):
                  "failures": [{"test": "t", "message": "m"}]}))
             self.assertEqual(report.main(["--root", str(root)]), 1)
 
+    def test_empty_root(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.assertEqual(report.main(["--root", str(root)]), 0)
+            self.assertIn("no results found", (root / "build/playtest/REPORT.md").read_text(encoding="utf-8"))
+
+    def test_malformed_json_keeps_other_suites(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write(root / "build/playtest/good/results.json", json.dumps(
+                {"suite": "good", "passed": 3, "failed": 0, "skipped": 0, "failures": []}))
+            write(root / "build/playtest/bad/results.json", "{not json")
+            write(root / "build/playtest/odd/results.json", json.dumps(
+                {"suite": "odd", "passed": 0, "failed": 1, "skipped": 0, "failures": ["plain string", 7]}))
+            self.assertEqual(report.main(["--root", str(root)]), 1)
+            text = (root / "build/playtest/REPORT.md").read_text(encoding="utf-8")
+            self.assertIn("| good | 3 | 0 | 0 |", text)
+            self.assertIn("unreadable results:", text)
+            self.assertIn("bad", text)
+            self.assertIn("plain string", text)
+
+    def test_malformed_junit(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write(root / "fabric/build/gametest/junit.xml", "<testsuite><testcase")
+            write(root / "neoforge/build/gametest/junit.xml", JUNIT)
+            self.assertEqual(report.main(["--root", str(root)]), 1)
+            text = (root / "build/playtest/REPORT.md").read_text(encoding="utf-8")
+            self.assertIn("| server-fabric | 0 | 1 | 0 |", text)
+            self.assertIn("unreadable results:", text)
+            self.assertIn("| server-neoforge | 1 | 1 | 1 |", text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -59,22 +59,46 @@ if (commonMods) {
         runtimeOnly "maven.modrinth:jade:${cm_jade_neoforge}"
         runtimeOnly "maven.modrinth:appleskin:${cm_appleskin_neoforge}"
     }
+}
 
-    // Iris casts the GPU device to GlDevice. NeoForge wraps it in a validation device in dev runs
-    // (client config enableB3DValidationLayer, default true), which crashes the client. Turn the
-    // validation layer off for common-mods runs.
-    def disableB3dValidation = tasks.register('commonModsDisableB3dValidation') {
-        def cfg = file('run/config/neoforge-client.toml')
-        doLast {
-            cfg.parentFile.mkdirs()
-            if (cfg.exists()) {
-                cfg.text = cfg.text.replaceAll(/enableB3DValidationLayer\s*=\s*true/, 'enableB3DValidationLayer = false')
-            } else {
-                cfg.text = 'enableB3DValidationLayer = false\n'
-            }
+// Iris casts the GPU device to GlDevice. NeoForge wraps it in a validation device in dev runs
+// (client config enableB3DValidationLayer, default true), which crashes the client. NeoForge has
+// no system property for this value, so a -PcommonMods=true run switches it off in
+// run/config/neoforge-client.toml and restores the original file after the run (also after a
+// failed run). A later run without the flag restores a leftover backup first, so the plain dev
+// run keeps the default.
+def clientConfig = file('run/config/neoforge-client.toml')
+def clientConfigBackup = layout.buildDirectory.file('common-mods/neoforge-client.toml.orig').get().asFile
+def restoreClientConfig = {
+    if (clientConfigBackup.exists()) {
+        if (clientConfigBackup.text == 'ABSENT') {
+            clientConfig.delete()
+        } else {
+            clientConfig.parentFile.mkdirs()
+            clientConfig.text = clientConfigBackup.text
+        }
+        clientConfigBackup.delete()
+    }
+}
+def prepareClientConfig = tasks.register('prepareClientConfig') {
+    doLast {
+        restoreClientConfig()
+        if (commonMods) {
+            clientConfigBackup.parentFile.mkdirs()
+            clientConfigBackup.text = clientConfig.exists() ? clientConfig.text : 'ABSENT'
+            clientConfig.parentFile.mkdirs()
+            clientConfig.text = clientConfig.exists()
+                ? clientConfig.text.replaceAll(/enableB3DValidationLayer\s*=\s*true/, 'enableB3DValidationLayer = false')
+                : 'enableB3DValidationLayer = false\n'
         }
     }
-    tasks.matching { it.name == 'runClient' }.configureEach { dependsOn disableB3dValidation }
+}
+def finishClientConfig = tasks.register('finishClientConfig') {
+    doLast { restoreClientConfig() }
+}
+tasks.matching { it.name == 'runClient' }.configureEach {
+    dependsOn prepareClientConfig
+    finalizedBy finishClientConfig
 }
 
 // Release-jar checks (moriz.build.JarVerifier), part of check.

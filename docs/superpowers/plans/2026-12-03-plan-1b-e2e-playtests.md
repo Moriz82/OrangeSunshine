@@ -47,7 +47,7 @@
 - Test: `dev-tools/playtest/test_report.py` (unittest) with fixtures for two suites, one of them failing.
 
 - [ ] **Step 1:** Write `test_report.py`. Assert that REPORT.md contains each suite row and each failure message.
-- [ ] **Step 2:** Run `python3 -I -m unittest dev-tools/playtest/test_report.py`. Expected: FAIL.
+- [ ] **Step 2:** Run `python3 -I -m unittest discover -s dev-tools/playtest -p test_report.py`. Expected: FAIL.
 - [ ] **Step 3:** Implement `report.py` and the Gradle profile.
 - [ ] **Step 4:** Verify:
   1. The report test passes.
