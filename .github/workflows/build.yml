@@ -33,6 +33,17 @@ jobs:
         timeout-minutes: 10
         run: ./gradlew -p buildSrc test --no-daemon
 
+      - name: Dev-tool tests
+        timeout-minutes: 5
+        # Every dev-tools directory with a test_*.py file (stdlib unittest, isolated interpreter).
+        run: |
+          dirs=$(git ls-files dev-tools | grep -E '(^|/)test_[^/]*\.py$' | xargs -n1 dirname | sort -u)
+          test -n "$dirs"
+          for dir in $dirs; do
+            echo "== $dir"
+            python3 -I -m unittest discover -s "$dir" -p 'test_*.py'
+          done
+
       - name: GameTests
         timeout-minutes: 15
         run: ./gradlew :fabric:runGametest :neoforge:runGameTestServer --no-daemon
