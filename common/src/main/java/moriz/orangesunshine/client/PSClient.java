@@ -6,6 +6,7 @@ import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.client.item.PSItemTintSources;
 import moriz.orangesunshine.client.item.PSModelPredicates;
 import moriz.orangesunshine.client.particle.PSParticleFactories;
+import moriz.orangesunshine.client.render.EntityRendererCheck;
 import moriz.orangesunshine.client.render.PSRenderers;
 import moriz.orangesunshine.client.render.shader.PSShaders;
 import moriz.orangesunshine.client.render.shader.ShaderLoader;
@@ -37,5 +38,6 @@ public final class PSClient {
         PSShaders.bootstrap();
         ShaderLoader.register();
         OrangeSunshine.LOGGER.info("[OrangeSunshine] SHADERS_OK");
+        EntityRendererCheck.register();
     }
 }

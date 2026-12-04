@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Runs the dev client of one loader (:<loader>:runClient), waits until the mod client has
-# bootstrapped and loaded its post shaders, stops the client and checks the log.
+# bootstrapped, loaded its post shaders and checked its entity renderers, stops the client and
+# checks the log.
 # Usage: from repo root — ./dev-tools/run_client_smoke.sh [fabric|neoforge]   (default: fabric)
 # Env: ORANGE_SMOKE_TIMEOUT (seconds, default 900) limits Gradle start-up plus client start-up.
 #      ORANGE_SMOKE_SHADER_WAIT (seconds, default 300) limits the wait for the shader pipeline line
-#      after CLIENT_SMOKE_OK.
+#      and the entity renderer check line after CLIENT_SMOKE_OK.
 #      ORANGE_SMOKE_SETTLE (seconds, default 10) keeps the client running after the markers.
 # Requires: Java 21+, a display (on headless Linux it uses xvfb-run when present).
 
@@ -28,6 +29,9 @@ LOG="$LOG_DIR/client_smoke_$LOADER.log"
 TIMEOUT_SEC="${ORANGE_SMOKE_TIMEOUT:-900}"
 SHADER_WAIT_SEC="${ORANGE_SMOKE_SHADER_WAIT:-300}"
 SETTLE_SEC="${ORANGE_SMOKE_SETTLE:-10}"
+# EntityRendererCheck logs one of these after the client resources load.
+RENDERER_OK="ENTITY_RENDERER_CHECK_OK"
+RENDERER_FAIL="ENTITY_RENDERER_CHECK_FAIL"
 CRASH_RE='Minecraft has crashed|Fatal error in Fabric Loader|Reported exception thrown|Uncaught exception in thread "main"|Game crashed!'
 
 RUN=("$ROOT/gradlew" ":$LOADER:runClient" --no-daemon --console=plain)
@@ -73,13 +77,13 @@ START=$SECONDS
 BOOTSTRAPPED=""
 while :; do
   if grep -q "CLIENT_SMOKE_OK" "$LOG"; then
-    if grep -Fq "Post-effect shader pipeline:" "$LOG"; then
+    if grep -Fq "Post-effect shader pipeline:" "$LOG" && grep -Eq "$RENDERER_OK|$RENDERER_FAIL" "$LOG"; then
       sleep "$SETTLE_SEC"
       break
     fi
     BOOTSTRAPPED="${BOOTSTRAPPED:-$SECONDS}"
     if (( SECONDS - BOOTSTRAPPED >= SHADER_WAIT_SEC )); then
-      echo "smoke: no shader pipeline line ${SHADER_WAIT_SEC}s after CLIENT_SMOKE_OK, stopping the client."
+      echo "smoke: no shader pipeline or entity renderer check line ${SHADER_WAIT_SEC}s after CLIENT_SMOKE_OK, stopping the client."
       break
     fi
   fi
@@ -132,6 +136,18 @@ if [[ "$LOADED" != "$EXPECTED_SHADERS" ]]; then
   exit 1
 fi
 echo "smoke: Post-effect shader pipeline: $LOADED shaders loaded (expected $EXPECTED_SHADERS)."
+
+# Every orangesunshine entity type needs a renderer: a tracked entity without one crashes the client.
+if grep -Fq "$RENDERER_FAIL" "$LOG"; then
+  echo "smoke: FAILED — entity types without a renderer:"
+  grep -F "$RENDERER_FAIL" "$LOG"
+  exit 1
+fi
+if ! grep -Fq "$RENDERER_OK" "$LOG"; then
+  echo "smoke: FAILED — log missing $RENDERER_OK (EntityRendererCheck did not run)."
+  exit 1
+fi
+grep -F "$RENDERER_OK" "$LOG" | tail -1 | sed 's/^.*\(ENTITY_RENDERER_CHECK_OK\)/smoke: \1/'
 
 # The client exited on its own before the markers were checked.
 if [[ -n "$EXIT" && "$EXIT" -ne 0 ]]; then
