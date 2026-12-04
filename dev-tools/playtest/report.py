@@ -1,0 +1,104 @@
+"""Merge playtest results into build/playtest/REPORT.md.
+
+Inputs (relative to --root, default: the repository root):
+  build/playtest/*/results.json, <loader>/build/playtest/*/results.json
+      {"suite", "passed", "failed", "skipped", "failures": [{"test", "message"}]}
+  <loader>/build/gametest/junit.xml
+      JUnit XML written by the GameTest runners, reported as suite server-<loader>.
+Exit code: 1 when any suite has failures, else 0.
+Run with: python3 -I dev-tools/playtest/report.py
+"""
+import argparse
+import json
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+LOADERS = ("fabric", "neoforge")
+
+
+def read_json(path):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        "suite": data.get("suite") or path.parent.name,
+        "passed": int(data.get("passed", 0)),
+        "failed": int(data.get("failed", 0)),
+        "skipped": int(data.get("skipped", 0)),
+        "failures": list(data.get("failures", [])),
+    }
+
+
+def read_junit(path, suite):
+    root = ET.parse(path).getroot()
+    cases = [root] if root.tag == "testcase" else list(root.iter("testcase"))
+    row = {"suite": suite, "passed": 0, "failed": 0, "skipped": 0, "failures": []}
+    for case in cases:
+        name = case.get("name", "?")
+        bad = case.find("failure")
+        if bad is None:
+            bad = case.find("error")
+        if bad is not None:
+            row["failed"] += 1
+            row["failures"].append({"test": name, "message": bad.get("message") or (bad.text or "").strip()})
+        elif case.find("skipped") is not None:
+            row["skipped"] += 1
+        else:
+            row["passed"] += 1
+    return row
+
+
+def collect(root):
+    rows = []
+    for base in [root] + [root / loader for loader in LOADERS]:
+        pattern_dir = base / "build" / "playtest"
+        if pattern_dir.is_dir():
+            for path in sorted(pattern_dir.glob("*/results.json")):
+                rows.append(read_json(path))
+    for loader in LOADERS:
+        junit = root / loader / "build" / "gametest" / "junit.xml"
+        if junit.is_file():
+            rows.append(read_junit(junit, "server-" + loader))
+    return rows
+
+
+def cell(text):
+    return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def render(rows):
+    lines = ["# Playtest report", "", "| Suite | Passed | Failed | Skipped |", "|---|---|---|---|"]
+    for r in rows:
+        lines.append("| %s | %d | %d | %d |" % (cell(r["suite"]), r["passed"], r["failed"], r["skipped"]))
+    if not rows:
+        lines.append("| (no results found) | 0 | 0 | 0 |")
+    lines += ["", "## Failures", ""]
+    any_failure = False
+    for r in rows:
+        for f in r["failures"]:
+            any_failure = True
+            lines.append("- `%s` / `%s`: %s" % (r["suite"], f.get("test", "?"), cell(f.get("message", ""))))
+    if not any_failure:
+        lines.append("None.")
+    return "\n".join(lines) + "\n"
+
+
+def build_report(root):
+    root = Path(root)
+    out = root / "build" / "playtest" / "REPORT.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render(collect(root)), encoding="utf-8")
+    return out
+
+
+def main(argv=None):
+    default_root = Path(__file__).resolve().parents[2]
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--root", default=str(default_root))
+    args = ap.parse_args(argv)
+    out = build_report(args.root)
+    print(out)
+    return 1 if any(r["failed"] for r in collect(Path(args.root))) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

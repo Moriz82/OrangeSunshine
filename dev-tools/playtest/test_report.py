@@ -1,0 +1,58 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import report  # noqa: E402
+
+JUNIT = """<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="gametest" tests="3" failures="1" errors="0" skipped="1">
+  <testcase name="orangesunshine:ok" classname="gt"/>
+  <testcase name="orangesunshine:bad" classname="gt"><failure message="expected 3 but was 2">trace</failure></testcase>
+  <testcase name="orangesunshine:opt" classname="gt"><skipped/></testcase>
+</testsuite>
+"""
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+class ReportTest(unittest.TestCase):
+    def test_merges_suites_and_junit(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write(root / "fabric/build/playtest/client/results.json", json.dumps(
+                {"suite": "client-fabric", "passed": 4, "failed": 0, "skipped": 1, "failures": []}))
+            write(root / "neoforge/build/playtest/client/results.json", json.dumps(
+                {"suite": "client-neoforge", "passed": 2, "failed": 1, "skipped": 0,
+                 "failures": [{"test": "title-screen", "message": "no title screen after 60 s"}]}))
+            write(root / "fabric/build/gametest/junit.xml", JUNIT)
+            out = report.build_report(root)
+            text = out.read_text(encoding="utf-8")
+            self.assertEqual(out, root / "build/playtest/REPORT.md")
+            self.assertIn("| client-fabric | 4 | 0 | 1 |", text)
+            self.assertIn("| client-neoforge | 2 | 1 | 0 |", text)
+            self.assertIn("| server-fabric | 1 | 1 | 1 |", text)
+            self.assertIn("no title screen after 60 s", text)
+            self.assertIn("expected 3 but was 2", text)
+            self.assertIn("orangesunshine:bad", text)
+            self.assertNotIn("server-neoforge", text)
+
+    def test_exit_code_reflects_failures(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write(root / "build/playtest/a/results.json", json.dumps(
+                {"suite": "a", "passed": 1, "failed": 0, "skipped": 0, "failures": []}))
+            self.assertEqual(report.main(["--root", str(root)]), 0)
+            write(root / "build/playtest/b/results.json", json.dumps(
+                {"suite": "b", "passed": 0, "failed": 1, "skipped": 0,
+                 "failures": [{"test": "t", "message": "m"}]}))
+            self.assertEqual(report.main(["--root", str(root)]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

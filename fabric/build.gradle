@@ -3,6 +3,17 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap'
 }
 
+// Common-mods dev profile: -PcommonMods=true loads popular mods beside ours in dev runs. Versions
+// are pinned in gradle.properties (cm_*). Nothing here reaches the release jar or POM.
+def commonMods = providers.gradleProperty('commonMods').getOrElse('false') == 'true'
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
 sourceSets {
     main {
         java {
@@ -23,6 +34,20 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation("net.fabricmc.fabric-api:fabric-api:${fabric_api_version}") {
         exclude group: 'net.fabricmc.fabric-api', module: 'fabric-debug-api-v1'
+    }
+}
+
+if (commonMods) {
+    dependencies {
+        modLocalRuntime "maven.modrinth:sodium:${cm_sodium_fabric}"
+        modLocalRuntime "maven.modrinth:iris:${cm_iris_fabric}"
+        modLocalRuntime "maven.modrinth:lithium:${cm_lithium_fabric}"
+        modLocalRuntime "maven.modrinth:modmenu:${cm_modmenu_fabric}"
+        modLocalRuntime "maven.modrinth:placeholder-api:${cm_placeholder_api_fabric}"  // Mod Menu requirement
+        modLocalRuntime "maven.modrinth:jei:${cm_jei_fabric}"
+        modLocalRuntime "maven.modrinth:mezzconfig:${cm_mezzconfig_fabric}"            // JEI requirement
+        modLocalRuntime "maven.modrinth:jade:${cm_jade_fabric}"
+        modLocalRuntime "maven.modrinth:appleskin:${cm_appleskin_fabric}"
     }
 }
 
