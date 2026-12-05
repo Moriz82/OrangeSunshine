@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:compound_extractor",
+  "ingredients": [
+    "orangesunshine:opium_bottle_3",
+    "orangesunshine:syringe"
+  ],
+  "result": {
+    "id": "orangesunshine:naloxone"
+  }
+}

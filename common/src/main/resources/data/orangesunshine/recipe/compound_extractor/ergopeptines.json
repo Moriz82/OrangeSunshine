@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:compound_extractor",
+  "ingredients": [
+    "orangesunshine:neutral_ergot_alkaloids"
+  ],
+  "result": {
+    "id": "orangesunshine:ergopeptines"
+  }
+}

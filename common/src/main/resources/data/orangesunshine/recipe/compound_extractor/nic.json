@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:compound_extractor",
+  "ingredients": [
+    "orangesunshine:tobacco"
+  ],
+  "result": {
+    "id": "orangesunshine:nic"
+  }
+}

@@ -259,6 +259,42 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void fridgeProcessesBarkSolution(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void extractorProcessesWeedExtract(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void compressorProcessesLsdBottle(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void machineRejectsExtraItems(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void idleMachineDoesNoWork(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void brokenMachineDropsContents(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void parkedMachineRecipesRestored(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void processingMachineMenusBindToBlock(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.PROCESSING_MACHINE_MAX_TICKS)
+    public void machineWithoutBlockEntityRecovers(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void barrelPlacedLookingDownFacesSideways(GameTestHelper helper) {
     }
 

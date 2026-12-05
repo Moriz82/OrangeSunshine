@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:compound_extractor",
+  "ingredients": [
+    "orangesunshine:peyote"
+  ],
+  "result": {
+    "id": "orangesunshine:mescaline"
+  }
+}

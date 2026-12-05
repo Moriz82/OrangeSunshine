@@ -26,6 +26,20 @@ public interface PSRecipes {
     RecipeType<MixingTableRecipe> MIXING_TABLE_TYPE = registerType("mixing");
     RecipeSerializer<MixingTableRecipe> MIXING_TABLE = RecipeSerializer.register("orangesunshine:mixing", new MixingTableRecipe.Serializer());
 
+    /** The ticks of a fridge, compound extractor or compound compressor recipe that declares no {@code processingTime} (feature spec 8). */
+    int MACHINE_TICKS = 1000;
+
+    RecipeType<MachineRecipe> FRIDGE_TYPE = registerType("fridge");
+    RecipeSerializer<MachineRecipe> FRIDGE = RecipeSerializer.register("orangesunshine:fridge", new MachineRecipe.Serializer(FRIDGE_TYPE, MACHINE_TICKS));
+
+    RecipeType<MachineRecipe> COMPOUND_EXTRACTOR_TYPE = registerType("compound_extractor");
+    RecipeSerializer<MachineRecipe> COMPOUND_EXTRACTOR = RecipeSerializer.register("orangesunshine:compound_extractor",
+            new MachineRecipe.Serializer(COMPOUND_EXTRACTOR_TYPE, MACHINE_TICKS));
+
+    RecipeType<MachineRecipe> COMPOUND_COMPRESSOR_TYPE = registerType("compound_compressor");
+    RecipeSerializer<MachineRecipe> COMPOUND_COMPRESSOR = RecipeSerializer.register("orangesunshine:compound_compressor",
+            new MachineRecipe.Serializer(COMPOUND_COMPRESSOR_TYPE, MACHINE_TICKS));
+
     @SuppressWarnings("unchecked")
     static <T extends net.minecraft.world.item.crafting.Recipe<?>> RecipeType<T> registerType(String name) {
         return Registry.register(BuiltInRegistries.RECIPE_TYPE,

@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:compound_extractor",
+  "ingredients": [
+    "orangesunshine:san_pedro"
+  ],
+  "result": {
+    "id": "orangesunshine:mescaline"
+  }
+}

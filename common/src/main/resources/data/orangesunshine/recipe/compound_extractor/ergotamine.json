@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:compound_extractor",
+  "ingredients": [
+    "orangesunshine:ergorot_infected_wheat"
+  ],
+  "result": {
+    "id": "orangesunshine:ergotamine"
+  }
+}

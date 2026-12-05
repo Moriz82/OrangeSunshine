@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:compound_compressor",
+  "ingredients": [
+    "orangesunshine:dissolved_ergopeptines"
+  ],
+  "result": {
+    "id": "orangesunshine:ergopeptine_crystals"
+  }
+}

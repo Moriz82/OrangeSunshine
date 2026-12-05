@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:fridge",
+  "ingredients": [
+    "orangesunshine:bark_solution_3"
+  ],
+  "result": {
+    "id": "orangesunshine:bark_solution_4"
+  }
+}

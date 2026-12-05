@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:fridge",
+  "ingredients": [
+    "orangesunshine:opium_bottle_0"
+  ],
+  "result": {
+    "id": "orangesunshine:opium_bottle_1"
+  }
+}

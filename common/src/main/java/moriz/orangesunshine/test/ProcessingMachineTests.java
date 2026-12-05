@@ -1,0 +1,273 @@
+package moriz.orangesunshine.test;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+
+import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.block.PSBlocks;
+import moriz.orangesunshine.block.entity.ProcessingMachineBlockEntity;
+import moriz.orangesunshine.item.PSItems;
+import moriz.orangesunshine.recipe.MachineRecipe;
+import moriz.orangesunshine.recipe.PSRecipes;
+import moriz.orangesunshine.screen.PSScreenHandlers;
+import moriz.orangesunshine.screen.ProcessingMachineMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * GameTests of the fridge, the compound extractor and the compound compressor (feature spec 8).
+ * Most tests call the machine's ticker directly, so they do not wait for 1000 server ticks.
+ */
+final class ProcessingMachineTests {
+    static final String FRIDGE = "fridge_processes_bark_solution";
+    static final String EXTRACTOR = "extractor_processes_weed_extract";
+    static final String COMPRESSOR = "compressor_processes_lsd_bottle";
+    static final String EXTRA_ITEMS = "machine_rejects_extra_items";
+    static final String IDLE = "idle_machine_does_no_work";
+    static final String BROKEN = "broken_machine_drops_contents";
+    static final String PARKED = "parked_machine_recipes_restored";
+    static final String MENUS = "processing_machine_menus_bind_to_block";
+    static final String OLD_SAVE = "machine_without_block_entity_recovers";
+
+    private static final BlockPos MACHINE = new BlockPos(0, 1, 0);
+    /** The recipes of the three machines take 1000 ticks (the original machines' constant). */
+    private static final int TICKS = PSRecipes.MACHINE_TICKS;
+    /** Ticks of the idle test: a machine that looked up a recipe every tick would mark the chunk in them. */
+    private static final int IDLE_TICKS = 200;
+
+    /**
+     * The feature spec 9.2 recipes of the three machines that Task 8 restores, by id path, with
+     * their type. Every one must load.
+     */
+    private static final Map<String, RecipeType<MachineRecipe>> RESTORED = restored();
+
+    /**
+     * The feature spec 9.2 recipes of the three machines that need items a later task adds, with
+     * that task. The list is exact: the test fails if one of them loads, so the later task removes
+     * it here.
+     */
+    static final Map<String, String> WAITING = Map.of(
+            "compound_extractor/psilocybin", "needs mushroom_cubensis and psilocybin (Plan 3 Task 10)",
+            "compound_extractor/shade_oil", "needs psych_dust, sunshine_spirit and shade_oil (Plan 3 Task 11)",
+            "compound_extractor/void_paste", "needs rift_salt, psych_dust and void_paste (Plan 3 Task 11)",
+            "compound_compressor/fentanyl_powder", "needs void_paste and fentanyl_powder (Plan 3 Task 11)",
+            "compound_compressor/perc_30", "needs pill_binder, oxycodone and perc_30 (Plan 3 Task 11)",
+            "compound_compressor/perc_30_laced", "needs pill_binder, fentanyl_powder and perc_30 (Plan 3 Task 11)",
+            "compound_compressor/pill_binder", "needs psych_dust and pill_binder (Plan 3 Task 11)",
+            "compound_compressor/two_cb_from_rose_dust", "needs rose_dust (Plan 3 Task 11)");
+
+    private ProcessingMachineTests() {
+    }
+
+    private static Map<String, RecipeType<MachineRecipe>> restored() {
+        Map<String, RecipeType<MachineRecipe>> restored = new LinkedHashMap<>();
+        for (String path : List.of("bark_solution_4", "dmt", "opium_bottle_1", "opium_bottle_2", "opium_bottle_3")) {
+            restored.put("fridge/" + path, PSRecipes.FRIDGE_TYPE);
+        }
+        for (String path : List.of("ergopeptines", "ergot_alkaloids", "ergotamine", "furosemide", "mescaline",
+                "mescaline_from_san_pedro", "naloxone", "nic", "salvia_extract", "weed_extract")) {
+            restored.put("compound_extractor/" + path, PSRecipes.COMPOUND_EXTRACTOR_TYPE);
+        }
+        for (String path : List.of("ammonia", "codeine", "diethylamine", "ergopeptine_crystals", "ketamine_powder",
+                "lsd_bottle", "mda", "mdma", "orangesunshine_bottle", "pma", "two_cb")) {
+            restored.put("compound_compressor/" + path, PSRecipes.COMPOUND_COMPRESSOR_TYPE);
+        }
+        return restored;
+    }
+
+    /** The fridge cools bark_solution_3 into bark_solution_4 in exactly 1000 ticks. */
+    static void fridgeProcessesBarkSolution(GameTestHelper helper) {
+        ProcessingMachineBlockEntity fridge = place(helper, PSBlocks.FRIDGE);
+        fridge.setItem(0, new ItemStack(PSItems.BARK_SOLUTION_3));
+        assertProcesses(helper, fridge, PSItems.BARK_SOLUTION_4);
+        helper.succeed();
+    }
+
+    /** The compound extractor turns a dried weed bud into weed extract. */
+    static void extractorProcessesWeedExtract(GameTestHelper helper) {
+        ProcessingMachineBlockEntity extractor = place(helper, PSBlocks.COMPOUND_EXTRACTOR);
+        extractor.setItem(0, new ItemStack(PSItems.DRIED_WEED_BUD));
+        assertProcesses(helper, extractor, PSItems.WEED_EXTRACT);
+        helper.succeed();
+    }
+
+    /** The compound compressor takes its two ingredients from any slots (4 and 0) and leaves the rest. */
+    static void compressorProcessesLsdBottle(GameTestHelper helper) {
+        ProcessingMachineBlockEntity compressor = place(helper, PSBlocks.COMPOUND_COMPRESSOR);
+        compressor.setItem(4, new ItemStack(PSItems.DIETHYLAMINE, 2));
+        compressor.setItem(0, new ItemStack(PSItems.LYSERGIC_ACID));
+        assertProcesses(helper, compressor, PSItems.LSD_BOTTLE);
+        helper.assertValueEqual(1, compressor.getItem(4).getCount(), "diethylamine left in slot 4");
+        helper.succeed();
+    }
+
+    /** An item that matches no ingredient blocks the recipe: no progress and no output in 1000 ticks. */
+    static void machineRejectsExtraItems(GameTestHelper helper) {
+        ProcessingMachineBlockEntity extractor = place(helper, PSBlocks.COMPOUND_EXTRACTOR);
+        extractor.setItem(0, new ItemStack(PSItems.DRIED_WEED_BUD));
+        extractor.setItem(1, new ItemStack(Items.DIRT));
+        tick(helper, extractor, TICKS);
+        helper.assertValueEqual(0, extractor.getProgress(), "progress with dirt in the extractor");
+        helper.assertTrue(extractor.getItem(extractor.getOutputSlot()).isEmpty(), "the extractor made " + extractor.getItem(extractor.getOutputSlot()));
+        helper.assertTrue(extractor.getItem(0).is(PSItems.DRIED_WEED_BUD) && extractor.getItem(1).is(Items.DIRT), "the extractor kept its inputs");
+        helper.succeed();
+    }
+
+    /**
+     * A machine without work (empty, or with items that match no recipe) neither changes its
+     * progress nor marks its chunk for saving, so it costs no save and no recipe lookups.
+     */
+    static void idleMachineDoesNoWork(GameTestHelper helper) {
+        ProcessingMachineBlockEntity fridge = place(helper, PSBlocks.FRIDGE);
+        LevelChunk chunk = helper.getLevel().getChunkAt(helper.absolutePos(MACHINE));
+        assertIdle(helper, fridge, chunk, "the empty fridge");
+        fridge.setItem(0, new ItemStack(Items.DIRT));
+        tick(helper, fridge, 1);
+        assertIdle(helper, fridge, chunk, "the fridge with dirt");
+        helper.succeed();
+    }
+
+    private static void assertIdle(GameTestHelper helper, ProcessingMachineBlockEntity machine, LevelChunk chunk, String name) {
+        chunk.tryMarkSaved();
+        tick(helper, machine, IDLE_TICKS);
+        helper.assertFalse(chunk.isUnsaved(), name + " marked its chunk for saving");
+        helper.assertValueEqual(0, machine.getProgress(), "progress of " + name);
+    }
+
+    /** Breaking a machine mid-recipe drops its three input stacks and the machine, nothing else. */
+    static void brokenMachineDropsContents(GameTestHelper helper) {
+        ProcessingMachineBlockEntity compressor = place(helper, PSBlocks.COMPOUND_COMPRESSOR);
+        compressor.setItem(0, new ItemStack(PSItems.DIETHYLAMINE, 2));
+        compressor.setItem(4, new ItemStack(PSItems.LYSERGIC_ACID, 3));
+        compressor.setItem(7, new ItemStack(PSItems.DIETHYLAMINE));
+        tick(helper, compressor, TICKS / 2);
+        helper.assertValueEqual(TICKS / 2, compressor.getProgress(), "progress before the compressor breaks");
+
+        // GameTestHelper.destroyBlock drops nothing of the block itself; a player's break drops it.
+        helper.getLevel().destroyBlock(helper.absolutePos(MACHINE), true);
+        Map<String, Integer> drops = new TreeMap<>();
+        AABB area = new AABB(helper.absolutePos(MACHINE)).inflate(2);
+        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, area)) {
+            drops.merge(name(entity.getItem().getItem()), entity.getItem().getCount(), Integer::sum);
+            entity.discard();
+        }
+        Map<String, Integer> expected = new TreeMap<>(Map.of(
+                name(PSItems.DIETHYLAMINE), 3,
+                name(PSItems.LYSERGIC_ACID), 3,
+                name(PSBlocks.COMPOUND_COMPRESSOR.asItem()), 1));
+        helper.assertValueEqual(expected, drops, "drops of the broken compressor");
+        helper.succeed();
+    }
+
+    /**
+     * Every restored recipe of the three machines loads with its machine's type, and no recipe in
+     * {@link #WAITING} loads yet.
+     */
+    static void parkedMachineRecipesRestored(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        RESTORED.forEach((path, type) -> {
+            Optional<RecipeHolder<?>> holder = recipe(helper, path);
+            if (holder.isEmpty()) {
+                problems.add(path + " is not loaded");
+            } else if (holder.get().value().getType() != type) {
+                problems.add(path + " has type " + holder.get().value().getType() + ", expected " + type);
+            }
+        });
+        WAITING.keySet().stream().filter(path -> recipe(helper, path).isPresent()).sorted().forEach(path ->
+                problems.add(path + " loads now: remove it from ProcessingMachineTests.WAITING"));
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /** The client menu of each machine binds to the clicked block and shows its 9 inputs and its output. */
+    static void processingMachineMenusBindToBlock(GameTestHelper helper) {
+        Map<Block, MenuType<ProcessingMachineMenu>> menus = Map.of(
+                PSBlocks.FRIDGE, PSScreenHandlers.FRIDGE,
+                PSBlocks.COMPOUND_EXTRACTOR, PSScreenHandlers.COMPOUND_EXTRACTOR,
+                PSBlocks.COMPOUND_COMPRESSOR, PSScreenHandlers.COMPOUND_COMPRESSOR);
+        menus.forEach((block, type) -> {
+            ProcessingMachineBlockEntity machine = place(helper, block);
+            ProcessingMachineMenu menu = PSGameTests.clientMenu(helper, type, PSScreenHandlers.BlockPosData.STREAM_CODEC,
+                    new PSScreenHandlers.BlockPosData(helper.absolutePos(MACHINE)));
+            String name = name(block.asItem());
+            helper.assertTrue(menu.blockEntity == machine, "the " + name + " menu has the block entity");
+            helper.assertValueEqual(machine.getContainerSize() + 36, menu.slots.size(), "slots of the " + name + " menu");
+            helper.assertTrue(menu.getSlot(machine.getOutputSlot()).container == machine
+                    && menu.getSlot(machine.getOutputSlot()).getContainerSlot() == machine.getOutputSlot(),
+                    "the " + name + " menu shows the output slot after the inputs");
+        });
+        helper.succeed();
+    }
+
+    /**
+     * A machine from a world saved before Task 8 has no block entity: the blocks had none. The
+     * first access creates it, and its ticker then runs on real server ticks.
+     */
+    static void machineWithoutBlockEntityRecovers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(MACHINE);
+        helper.setBlock(MACHINE, PSBlocks.COMPOUND_EXTRACTOR);
+        level.removeBlockEntity(pos);
+        helper.assertTrue(level.getChunkAt(pos).getBlockEntities().get(pos) == null, "the extractor has no block entity before the access");
+        if (!(level.getBlockEntity(pos) instanceof ProcessingMachineBlockEntity extractor)) {
+            helper.fail("the extractor got no block entity on access, got " + level.getBlockEntity(pos));
+            return;
+        }
+        extractor.setItem(0, new ItemStack(PSItems.DRIED_WEED_BUD));
+        helper.succeedWhen(() -> helper.assertTrue(extractor.getItem(extractor.getOutputSlot()).is(PSItems.WEED_EXTRACT),
+                "the recovered extractor made no weed extract yet, progress " + extractor.getProgress()));
+    }
+
+    /** Runs the machine's ticker {@code TICKS - 1} times (no output), then once more (one output, inputs used). */
+    private static void assertProcesses(GameTestHelper helper, ProcessingMachineBlockEntity machine, Item result) {
+        String name = name(machine.getBlockState().getBlock().asItem());
+        int output = machine.getOutputSlot();
+        tick(helper, machine, TICKS - 1);
+        helper.assertTrue(machine.getItem(output).isEmpty(), "the " + name + " finished before " + TICKS + " ticks");
+        tick(helper, machine, 1);
+        helper.assertTrue(machine.getItem(output).is(result) && machine.getItem(output).getCount() == 1,
+                "the " + name + " output after " + TICKS + " ticks is " + machine.getItem(output) + ", expected 1 " + name(result));
+        for (int slot = 0; slot < machine.getInputSlots(); slot++) {
+            ItemStack stack = machine.getItem(slot);
+            helper.assertTrue(stack.isEmpty() || stack.is(PSItems.DIETHYLAMINE), "the " + name + " kept " + stack + " in slot " + slot);
+        }
+        helper.assertValueEqual(0, machine.getProgress(), "progress of the " + name + " after the recipe");
+    }
+
+    private static ProcessingMachineBlockEntity place(GameTestHelper helper, Block block) {
+        helper.setBlock(MACHINE, block);
+        return helper.getBlockEntity(MACHINE, ProcessingMachineBlockEntity.class);
+    }
+
+    private static void tick(GameTestHelper helper, ProcessingMachineBlockEntity machine, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            ProcessingMachineBlockEntity.serverTick(helper.getLevel(), machine.getBlockPos(), machine.getBlockState(), machine);
+        }
+    }
+
+    private static Optional<RecipeHolder<?>> recipe(GameTestHelper helper, String path) {
+        return helper.getLevel().getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, OrangeSunshine.id(path)));
+    }
+
+    private static String name(Item item) {
+        return BuiltInRegistries.ITEM.getKey(item).getPath();
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:compound_extractor",
+  "ingredients": [
+    "orangesunshine:dried_salvia"
+  ],
+  "result": {
+    "id": "orangesunshine:salvia_extract"
+  }
+}

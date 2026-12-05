@@ -28,6 +28,9 @@ public final class PSBlockEntities {
     public static BlockEntityType<PlacedDrinksBlock.Data> PLACED_DRINK;
     public static BlockEntityType<MortarPestleBlockEntity> MORTAR_PESTLE_BLOCK_ENTITY;
     public static BlockEntityType<MixingTableBlockEntity> MIXING_TABLE_BLOCK_ENTITY;
+    public static BlockEntityType<FridgeBlockEntity> FRIDGE;
+    public static BlockEntityType<CompoundExtractorBlockEntity> COMPOUND_EXTRACTOR;
+    public static BlockEntityType<CompoundCompressorBlockEntity> COMPOUND_COMPRESSOR;
 
     private static <T extends BlockEntity> BlockEntityType<T> create(String id,
             BiFunction<BlockPos, BlockState, T> factory, Block... validBlocks) {
@@ -51,5 +54,8 @@ public final class PSBlockEntities {
         PLACED_DRINK = create("placed_drink", PlacedDrinksBlock.Data::new, PSBlocks.PLACED_DRINK);
         MORTAR_PESTLE_BLOCK_ENTITY = create("mortar_pestle", MortarPestleBlockEntity::new, PSBlocks.MORTAR_PESTLE);
         MIXING_TABLE_BLOCK_ENTITY = create("mixing_table", MixingTableBlockEntity::new, PSBlocks.MIXING_TABLE);
+        FRIDGE = create("fridge", FridgeBlockEntity::new, PSBlocks.FRIDGE);
+        COMPOUND_EXTRACTOR = create("compound_extractor", CompoundExtractorBlockEntity::new, PSBlocks.COMPOUND_EXTRACTOR);
+        COMPOUND_COMPRESSOR = create("compound_compressor", CompoundCompressorBlockEntity::new, PSBlocks.COMPOUND_COMPRESSOR);
     }
 }

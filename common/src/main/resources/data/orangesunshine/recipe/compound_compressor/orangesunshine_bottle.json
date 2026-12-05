@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:compound_compressor",
+  "ingredients": [
+    "orangesunshine:lsd_bottle",
+    "orangesunshine:diethylamine"
+  ],
+  "result": {
+    "id": "orangesunshine:orangesunshine_bottle"
+  }
+}

@@ -161,14 +161,6 @@ public final class RegistryCoverageTests {
             OBTAINABLE, new KnownGaps.Builder()
                     .add("RC-5: shears do nothing on agave and nightshade crops (tag c:shears is empty), and the crops have no loot table",
                             "agave_leaf", "belladonna_leaf", "jimsonweed_leaf", "tomato_leaf")
-                    .add("RC-6: compound compressor not restored (feature spec section 9)",
-                            "ammonia", "codeine", "diethylamine", "ergopeptine_crystals", "ketamine_powder", "lsd_bottle", "mda",
-                            "mdma", "pma", "two_cb")
-                    .add("RC-6: compound extractor not restored (feature spec section 9)",
-                            "ergopeptines", "ergot_alkaloids", "ergotamine", "furosemide", "mescaline", "naloxone", "nic",
-                            "salvia_extract", "weed_extract")
-                    .add("RC-6: fridge not restored (feature spec section 9)",
-                            "bark_solution_4", "dmt", "opium_bottle_1", "opium_bottle_2", "opium_bottle_3")
                     .add("RC-7: cut poppy mechanics not restored (shears on a poppy, glass bottle on a mature cut poppy)",
                             "cut_poppy", "opium_bottle_0")
                     .add("RC-7: shears on a mature San Pedro not implemented, and its loot table never drops it (feature spec 15.2)",

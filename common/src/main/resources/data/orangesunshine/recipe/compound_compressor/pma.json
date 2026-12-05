@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:compound_compressor",
+  "ingredients": [
+    "orangesunshine:cocaine_rock"
+  ],
+  "result": {
+    "id": "orangesunshine:pma"
+  }
+}

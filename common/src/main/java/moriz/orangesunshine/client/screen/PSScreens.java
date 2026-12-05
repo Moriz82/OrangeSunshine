@@ -37,7 +37,10 @@ public interface PSScreens {
                 entry(PSScreenHandlers.FLASK, FlaskScreen<FlaskBlockEntity>::new),
                 entry(PSScreenHandlers.MASH_TUB, MushTubScreen::new),
                 entry(PSScreenHandlers.MORTAR_PESTLE, MortarPestleScreen::new),
-                entry(PSScreenHandlers.MIXING_TABLE, MixingTableScreen::new)
+                entry(PSScreenHandlers.MIXING_TABLE, MixingTableScreen::new),
+                entry(PSScreenHandlers.FRIDGE, ProcessingMachineScreen::new),
+                entry(PSScreenHandlers.COMPOUND_EXTRACTOR, ProcessingMachineScreen::new),
+                entry(PSScreenHandlers.COMPOUND_COMPRESSOR, ProcessingMachineScreen::new)
         );
     }
 

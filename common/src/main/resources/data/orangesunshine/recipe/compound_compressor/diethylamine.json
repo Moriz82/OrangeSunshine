@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:compound_compressor",
+  "ingredients": [
+    "orangesunshine:ammonia",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "orangesunshine:diethylamine"
+  }
+}

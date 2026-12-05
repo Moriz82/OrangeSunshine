@@ -156,9 +156,12 @@ public interface PSBlocks {
     Block CUT_POPPY_BLOCK = registerBlock("cut_poppy", new DrugCropBlock(Properties.of().setId(blockKey("cut_poppy")).mapColor(MapColor.PLANT).sound(SoundType.GRASS).noOcclusion().instabreak()));
     // Block id ayahuasca with the item id ayahuasca_block (PSItems.AYAHUASCA_BLOCK), feature spec judgment call 8.
     Block AYAHUASCA = register("ayahuasca", new DrugCropBlock(Properties.of().setId(blockKey("ayahuasca")).mapColor(MapColor.PLANT).sound(SoundType.GRASS).noOcclusion().instabreak()));
-    Block FRIDGE = registerBlock("fridge", new Block(Properties.of().setId(blockKey("fridge")).strength(3.5F).sound(SoundType.METAL)));
-    Block COMPOUND_EXTRACTOR = registerBlock("compound_extractor", new Block(Properties.of().setId(blockKey("compound_extractor")).strength(3.5F).sound(SoundType.METAL)));
-    Block COMPOUND_COMPRESSOR = registerBlock("compound_compressor", new Block(Properties.of().setId(blockKey("compound_compressor")).strength(3.5F).sound(SoundType.METAL)));
+    Block FRIDGE = registerBlock("fridge", new ProcessingMachineBlock(ProcessingMachineBlock.Machine.FRIDGE,
+            Properties.of().setId(blockKey("fridge")).strength(3.5F).sound(SoundType.METAL)));
+    Block COMPOUND_EXTRACTOR = registerBlock("compound_extractor", new ProcessingMachineBlock(ProcessingMachineBlock.Machine.COMPOUND_EXTRACTOR,
+            Properties.of().setId(blockKey("compound_extractor")).strength(3.5F).sound(SoundType.METAL)));
+    Block COMPOUND_COMPRESSOR = registerBlock("compound_compressor", new ProcessingMachineBlock(ProcessingMachineBlock.Machine.COMPOUND_COMPRESSOR,
+            Properties.of().setId(blockKey("compound_compressor")).strength(3.5F).sound(SoundType.METAL)));
     Block PSYCH_ORE = registerBlock("psych_ore", new Block(Properties.ofFullCopy(Blocks.IRON_ORE).setId(blockKey("psych_ore"))));
 
     static ResourceKey<Block> blockKey(String name) {

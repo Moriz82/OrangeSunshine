@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:compound_compressor",
+  "ingredients": [
+    "orangesunshine:ammonia",
+    "orangesunshine:de_ionized_water"
+  ],
+  "result": {
+    "id": "orangesunshine:ketamine_powder"
+  }
+}

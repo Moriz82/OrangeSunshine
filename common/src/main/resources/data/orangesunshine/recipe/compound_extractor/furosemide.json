@@ -1,0 +1,11 @@
+{
+  "type": "orangesunshine:compound_extractor",
+  "ingredients": [
+    "orangesunshine:sodium_hydroxide",
+    "orangesunshine:de_ionized_water",
+    "orangesunshine:syringe"
+  ],
+  "result": {
+    "id": "orangesunshine:furosemide"
+  }
+}

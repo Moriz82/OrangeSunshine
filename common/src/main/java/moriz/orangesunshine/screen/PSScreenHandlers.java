@@ -6,6 +6,7 @@ import moriz.orangesunshine.block.entity.DistilleryBlockEntity;
 import moriz.orangesunshine.block.entity.FlaskBlockEntity;
 import moriz.orangesunshine.block.entity.MashTubBlockEntity;
 import moriz.orangesunshine.block.entity.PSBlockEntities;
+import moriz.orangesunshine.block.entity.ProcessingMachineBlockEntity;
 import moriz.orangesunshine.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,6 +20,8 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+
+import java.util.function.Supplier;
 
 /**
  * The mod's menu types. Each client menu needs the block it belongs to, so every type gets the
@@ -58,6 +61,34 @@ public interface PSScreenHandlers {
             (syncId, inventory, data) -> new MixingTableScreenHandler(syncId, inventory,
                     blockEntity(inventory, data.pos(), PSBlockEntities.MIXING_TABLE_BLOCK_ENTITY), new SimpleContainerData(2)),
             BlockPosData.STREAM_CODEC));
+
+    MenuType<ProcessingMachineMenu> FRIDGE = register("fridge", processingMachineType(() -> PSBlockEntities.FRIDGE));
+    MenuType<ProcessingMachineMenu> COMPOUND_EXTRACTOR = register("compound_extractor",
+            processingMachineType(() -> PSBlockEntities.COMPOUND_EXTRACTOR));
+    MenuType<ProcessingMachineMenu> COMPOUND_COMPRESSOR = register("compound_compressor",
+            processingMachineType(() -> PSBlockEntities.COMPOUND_COMPRESSOR));
+
+    /** The menu type of a {@link ProcessingMachineBlockEntity} type. */
+    static MenuType<ProcessingMachineMenu> processingMachine(BlockEntityType<?> type) {
+        if (type == PSBlockEntities.FRIDGE) {
+            return FRIDGE;
+        }
+        if (type == PSBlockEntities.COMPOUND_EXTRACTOR) {
+            return COMPOUND_EXTRACTOR;
+        }
+        if (type == PSBlockEntities.COMPOUND_COMPRESSOR) {
+            return COMPOUND_COMPRESSOR;
+        }
+        throw new IllegalArgumentException("no processing machine menu for " + BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type));
+    }
+
+    private static MenuType<ProcessingMachineMenu> processingMachineType(
+            Supplier<? extends BlockEntityType<? extends ProcessingMachineBlockEntity>> type) {
+        return Services.platform().createMenuType(
+                (syncId, inventory, data) -> new ProcessingMachineMenu(syncId, inventory,
+                        blockEntity(inventory, data.pos(), type.get()), new SimpleContainerData(2)),
+                BlockPosData.STREAM_CODEC);
+    }
 
     static <T extends AbstractContainerMenu> MenuType<T> register(String name, MenuType<T> type) {
         return Registry.register(BuiltInRegistries.MENU, OrangeSunshine.id(name), type);

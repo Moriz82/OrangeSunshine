@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:compound_compressor",
+  "ingredients": [
+    "orangesunshine:mescaline",
+    "orangesunshine:phosphorus"
+  ],
+  "result": {
+    "id": "orangesunshine:two_cb"
+  }
+}

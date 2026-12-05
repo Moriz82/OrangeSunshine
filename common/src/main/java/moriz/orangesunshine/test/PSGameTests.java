@@ -173,7 +173,12 @@ public final class PSGameTests {
      * The limit of each {@link MachineTests} test. It runs every machine case one after another,
      * each for up to twice its recipe time, and a GameTest server runs ticks without waiting.
      */
-    public static final int MACHINE_MAX_TICKS = 12_000;
+    public static final int MACHINE_MAX_TICKS = 20_000;
+    /**
+     * The limit of the {@link ProcessingMachineTests} test that runs on real server ticks: one
+     * recipe of 1000 ticks with a margin.
+     */
+    public static final int PROCESSING_MACHINE_MAX_TICKS = 1_200;
     /** The limit of each {@link CropTests} test: the wait for daylight, then one tick per crop. */
     public static final int CROP_MAX_TICKS = 400;
     /** The limit of the {@link ConsequenceTests} test that runs on real server ticks: one dangerous damage interval with a margin. */
@@ -189,10 +194,11 @@ public final class PSGameTests {
     private static final int ADDICT_CHECK_DELAY_TICKS = 10;
 
     /**
-     * Recipe files in {@code data/orangesunshine/recipe} after the 1.21.11 data migration
-     * ({@code dev-tools/migrate_data_1_21_11.py} prints it). Every one of them must load.
+     * Recipe files in {@code data/orangesunshine/recipe}: 147 after the 1.21.11 data migration
+     * ({@code dev-tools/migrate_data_1_21_11.py} prints it), and 26 fridge, compound extractor and
+     * compound compressor recipes of Plan 3 Task 8. Every one of them must load.
      */
-    static final int EXPECTED_RECIPE_COUNT = 147;
+    static final int EXPECTED_RECIPE_COUNT = 173;
 
     /**
      * Mod blocks with a loot table key but no loot table file, mapped to the reason. Every other
@@ -301,6 +307,16 @@ public final class PSGameTests {
             new Entry(MachineTests.PROCESS, MachineTests::everyMachineProcessesOneRecipe, MACHINE_MAX_TICKS),
             new Entry(MachineTests.HOPPER, MachineTests::machineHopperRoundTripConservesItems, MACHINE_MAX_TICKS),
             new Entry(MachineTests.SAVE_LOAD, MachineTests::machineSaveLoadMidProcess, MACHINE_MAX_TICKS),
+            new Entry(ProcessingMachineTests.FRIDGE, ProcessingMachineTests::fridgeProcessesBarkSolution),
+            new Entry(ProcessingMachineTests.EXTRACTOR, ProcessingMachineTests::extractorProcessesWeedExtract),
+            new Entry(ProcessingMachineTests.COMPRESSOR, ProcessingMachineTests::compressorProcessesLsdBottle),
+            new Entry(ProcessingMachineTests.EXTRA_ITEMS, ProcessingMachineTests::machineRejectsExtraItems),
+            new Entry(ProcessingMachineTests.IDLE, ProcessingMachineTests::idleMachineDoesNoWork),
+            new Entry(ProcessingMachineTests.BROKEN, ProcessingMachineTests::brokenMachineDropsContents),
+            new Entry(ProcessingMachineTests.PARKED, ProcessingMachineTests::parkedMachineRecipesRestored),
+            new Entry(ProcessingMachineTests.MENUS, ProcessingMachineTests::processingMachineMenusBindToBlock),
+            new Entry(ProcessingMachineTests.OLD_SAVE, ProcessingMachineTests::machineWithoutBlockEntityRecovers,
+                    PROCESSING_MACHINE_MAX_TICKS),
             new Entry(MachineBlockTests.BARREL_LOOKING_DOWN, MachineBlockTests::barrelPlacedLookingDownFacesSideways),
             new Entry(MachineBlockTests.VERTICAL_BARREL, MachineBlockTests::verticalBarrelTurnsSidewaysOnUse),
             new Entry(RecipeTests.FLUID_ONLY, RecipeTests::fluidOnlyRecipeLoadsAndMatches),
@@ -1118,7 +1134,7 @@ public final class PSGameTests {
      */
     // NeoForge deprecates this constructor in favour of its own overload, which common code cannot call.
     @SuppressWarnings("deprecation")
-    private static <T extends AbstractContainerMenu, D> T clientMenu(GameTestHelper helper, MenuType<T> type,
+    static <T extends AbstractContainerMenu, D> T clientMenu(GameTestHelper helper, MenuType<T> type,
             StreamCodec<? super RegistryFriendlyByteBuf, D> codec, D data) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());

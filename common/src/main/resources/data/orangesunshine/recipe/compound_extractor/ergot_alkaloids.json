@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:compound_extractor",
+  "ingredients": [
+    "orangesunshine:defat_ergot"
+  ],
+  "result": {
+    "id": "orangesunshine:ergot_alkaloids"
+  }
+}

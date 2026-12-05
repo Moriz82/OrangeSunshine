@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:compound_extractor",
+  "ingredients": [
+    "orangesunshine:dried_weed_bud"
+  ],
+  "result": {
+    "id": "orangesunshine:weed_extract"
+  }
+}

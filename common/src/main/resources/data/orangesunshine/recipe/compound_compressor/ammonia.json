@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:compound_compressor",
+  "ingredients": [
+    "orangesunshine:de_ionized_water",
+    "orangesunshine:vinegar"
+  ],
+  "result": {
+    "id": "orangesunshine:ammonia"
+  }
+}

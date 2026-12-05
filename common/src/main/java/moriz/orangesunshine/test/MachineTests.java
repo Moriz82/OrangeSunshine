@@ -36,12 +36,14 @@ import moriz.orangesunshine.fluid.container.MutableFluidContainer;
 import moriz.orangesunshine.fluid.container.Resovoir;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.recipe.DryingRecipe;
+import moriz.orangesunshine.recipe.MachineRecipe;
 import moriz.orangesunshine.recipe.MashingRecipe;
 import moriz.orangesunshine.recipe.MixingTableRecipe;
 import moriz.orangesunshine.recipe.MortarPestleRecipe;
 import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.screen.MixingTableScreenHandler;
 import moriz.orangesunshine.screen.MortarPestleScreenHandler;
+import moriz.orangesunshine.screen.ProcessingMachineMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
@@ -121,6 +123,8 @@ final class MachineTests {
     private static final int HOPPER_TICKS_PER_ITEM = 8;
     /** The mortar and pestle and the mixing table work for 72 ticks ({@code maxProgress}); their recipes declare no time. */
     private static final int SLOT_MACHINE_TICKS = 72;
+    /** The progress arrow of the fridge, compound extractor and compound compressor screens, in pixels. */
+    private static final int PROCESSING_ARROW_WIDTH = 22;
     /**
      * The mash tub stew steps every 30 ticks of game time and starts 2 to 5 steps below 0
      * ({@code MashTubBlockEntity.Stew}). A mashing recipe declares its stew time in steps.
@@ -133,7 +137,10 @@ final class MachineTests {
             PSRecipes.DRYING_TYPE, PSBlockEntities.DRYING_TABLE,
             PSRecipes.MORTAR_PESTLE_TYPE, PSBlockEntities.MORTAR_PESTLE_BLOCK_ENTITY,
             PSRecipes.MIXING_TABLE_TYPE, PSBlockEntities.MIXING_TABLE_BLOCK_ENTITY,
-            PSRecipes.MASHING_TYPE, PSBlockEntities.MASH_TUB);
+            PSRecipes.MASHING_TYPE, PSBlockEntities.MASH_TUB,
+            PSRecipes.FRIDGE_TYPE, PSBlockEntities.FRIDGE,
+            PSRecipes.COMPOUND_EXTRACTOR_TYPE, PSBlockEntities.COMPOUND_EXTRACTOR,
+            PSRecipes.COMPOUND_COMPRESSOR_TYPE, PSBlockEntities.COMPOUND_COMPRESSOR);
 
     /** The block entity type of the machines that run each fluid process. */
     private static final Map<Processable.ProcessType, BlockEntityType<?>> PROCESS_MACHINES = Map.of(
@@ -370,9 +377,11 @@ final class MachineTests {
         String recipe = holder.id().identifier().toString();
         return switch (holder.value()) {
             case DryingRecipe drying -> new DryingCase(key, block, recipe, drying);
-            case MortarPestleRecipe mortar -> new SlotCase(key, block, recipe, mortar.getIngredients(), mortar.getResult(), 1);
+            case MortarPestleRecipe mortar -> new SlotCase(key, block, recipe, mortar.getIngredients(), mortar.getResult(), 1, 0);
             case MixingTableRecipe mixing -> new SlotCase(key, block, recipe, mixing.getIngredients(), mixing.getResult(),
-                    MixingTableBlockEntity.OUTPUT_SLOT);
+                    MixingTableBlockEntity.OUTPUT_SLOT, 0);
+            case MachineRecipe machine -> new SlotCase(key, block, recipe, machine.getIngredients(), machine.getResult(),
+                    MachineRecipe.MAX_INGREDIENTS, machine.getProcessingTime());
             case MashingRecipe mashing -> new MashingCase(key, block, recipe, mashing);
             default -> throw new IllegalStateException("no case for recipe " + recipe + " (" + holder.value().getClass().getName() + ")");
         };
@@ -568,29 +577,38 @@ final class MachineTests {
     }
 
     /**
-     * A mortar and pestle (1 input slot) or a mixing table (3 input slots): one item of each
-     * ingredient in the input slots from slot 0 on, the result in the slot after them.
+     * A mortar and pestle (1 input slot), a mixing table (3 input slots), or a fridge, compound
+     * extractor or compound compressor (9 input slots): one item of each ingredient in the input
+     * slots from slot 0 on, the result in the slot after them.
      */
     private static final class SlotCase extends Case {
         private final List<Ingredient> ingredients;
         private final ItemStack result;
         private final int outputSlot;
+        private final int declaredTicks;
 
-        SlotCase(String key, Block block, String recipe, List<Ingredient> ingredients, ItemStack result, int outputSlot) {
+        /** {@code declaredTicks} is the recipe's time, or 0 when the machine has a constant time ({@link #SLOT_MACHINE_TICKS}). */
+        SlotCase(String key, Block block, String recipe, List<Ingredient> ingredients, ItemStack result, int outputSlot, int declaredTicks) {
             super(key, block, recipe);
             this.ingredients = ingredients;
             this.result = result;
             this.outputSlot = outputSlot;
+            this.declaredTicks = declaredTicks;
         }
 
         @Override
         int recipeTicks() {
-            return SLOT_MACHINE_TICKS;
+            return declaredTicks > 0 ? declaredTicks : SLOT_MACHINE_TICKS;
+        }
+
+        @Override
+        int declaredTicks() {
+            return declaredTicks;
         }
 
         @Override
         int saveTick() {
-            return SLOT_MACHINE_TICKS / 2;
+            return recipeTicks() / 2;
         }
 
         @Override
@@ -630,6 +648,8 @@ final class MachineTests {
             return switch (menu) {
                 case MortarPestleScreenHandler mortar -> "arrow " + mortar.getScaledProgress() + "/26, crafting " + mortar.isCrafting();
                 case MixingTableScreenHandler mixing -> "arrow " + mixing.getScaledProgress() + "/26, crafting " + mixing.isCrafting();
+                case ProcessingMachineMenu machineMenu -> "arrow " + machineMenu.getScaledProgress(PROCESSING_ARROW_WIDTH)
+                        + "/" + PROCESSING_ARROW_WIDTH + ", processing " + machineMenu.isProcessing();
                 default -> throw new IllegalStateException("unexpected menu " + menu);
             };
         }

@@ -19,16 +19,16 @@ art batches). Plan 4 is render (drug visuals, shaders, overlays, screen effects)
 that needs new textures or models. Plan 6 is compat (Sodium, Iris, JEI, Jade, Create, other mods).
 "Owner decision, then Plan N" means the fix depends on a design choice that the owner has not made yet.
 
-Count of the 24 findings (RC-1 to RC-34 without RC-9 to RC-18 and RC-25, and the village house templates). A finding with an open
+Count of the 23 findings (RC-1 to RC-34 without RC-6, RC-9 to RC-18 and RC-25, and the village house templates). A finding with an open
 owner decision counts under the plan that acts on it.
 
 | Owner plan | high | medium | low | Total | Findings |
 |---|---|---|---|---|---|
-| Plan 3 | 5 | 7 | 8 | 20 | RC-1 to RC-8, RC-19 to RC-24, RC-26, RC-27, RC-30, RC-32, RC-34, village house templates |
+| Plan 3 | 4 | 7 | 8 | 19 | RC-1 to RC-5, RC-7, RC-8, RC-19 to RC-24, RC-26, RC-27, RC-30, RC-32, RC-34, village house templates |
 | Plan 4 | 0 | 1 | 2 | 3 | RC-28, RC-29, RC-33 |
 | Plan 5 | 0 | 0 | 0 | 0 | none yet |
 | Plan 6 | 0 | 0 | 1 | 1 | RC-31 |
-| Total | 5 | 8 | 11 | 24 | |
+| Total | 4 | 8 | 11 | 23 | |
 
 Owner decisions (2026-12-04): RC-25, a barrel always places facing sideways (Plan 3). Plan 3 Task 7
 (2026-12-05) built it, so RC-25 left the list. RC-29 and
@@ -39,6 +39,7 @@ fill when water is added, like a water bottle, and the water runs out after x us
 (`fluids/pour_drink`) and injects the syringe. Plan 3 Task 7 fix round 1 (2026-12-05) lets a syringe hold an
 injectable fluid, so `cocaine/no_consumer` passes and RC-9 left the list (the syringes were fixed in Plan 3 Task 5).
 Plan 3 Task 8 (2026-12-05) fixed the machine findings RC-10 to RC-12 and RC-14 to RC-18, so they left the list.
+It also restored the fridge, the compound extractor and the compound compressor with their 26 recipes, so RC-6 left the list.
 For RC-16 and RC-17 the declared fluid stages now follow the machines and feature spec 5.1: a drink ferments
 in the mash tub first, then distills and matures. A fully fermented drink turns into vinegar after
 `ticksUntilAcetification` and keeps its fermentation.
@@ -85,7 +86,6 @@ example `coffea/no_drops`, so a known gap does not hide a new problem of another
 | RC-3 | `every_block_place_break_drops` | A coffea planted from coffea cherries (age 0) drops nothing when broken. Its loot table drops cherries only at age 1 to 7, so the player loses the planted cherry. 256 breaks gave nothing. | coffea | Plan 3 | low | reproduces: known-gap lines tagged `[RC-3]` in `task-6-logs/REPORT.md`, Fabric 1, NeoForge 1. |
 | RC-4 | `every_block_place_break_drops` | The block needs the correct tool for drops, but no vanilla `mineable/*` tag names it. It drops nothing in survival with any tool. | mortar_pestle, psych_ore | Plan 3 | high | reproduces: known-gap lines tagged `[RC-4]` in `task-6-logs/REPORT.md`, Fabric 2, NeoForge 2. |
 | RC-5 | `every_item_obtainable` | `AgavePlantBlock` and `NightshadeBlock` harvest only with an item in tag `c:shears`. Neither loader nor the mod defines that tag (the convention tag is `c:tools/shear`), so shears do nothing: the simulated shears use on every age popped no leaf on both loaders. The crops also have no loot table (RC-2). | agave_leaf, belladonna_leaf, jimsonweed_leaf, tomato_leaf | Plan 3 | high | reproduces: known-gap lines tagged `[RC-5]` in `task-6-logs/REPORT.md`, Fabric 4, NeoForge 4. |
-| RC-6 | `every_item_obtainable` | The compound compressor, compound extractor and fridge are not restored yet, so the items that feature spec section 6 obtains from them have no source. | compressor: ammonia, codeine, diethylamine, ergopeptine_crystals, ketamine_powder, lsd_bottle, mda, mdma, pma, two_cb. Extractor: ergopeptines, ergot_alkaloids, ergotamine, furosemide, mescaline, naloxone, nic, salvia_extract, weed_extract. Fridge: bark_solution_4, dmt, opium_bottle_1, opium_bottle_2, opium_bottle_3 | Plan 3 | high | reproduces: known-gap lines tagged `[RC-6]` in `task-6-logs/REPORT.md`, Fabric 24, NeoForge 24. Plan 3 Task 1 (2026-12-04) renamed the item `lsd25` to `lsd_bottle`. |
 | RC-7 | `every_item_obtainable` | Other sources that feature spec section 6 names do not exist yet: shears on a vanilla poppy and a glass bottle on a mature cut poppy (no code), shears on a mature San Pedro (feature spec 15.2: the loot table also never drops the plant), the ayahuasca vine drop (parked loot table), psych ore world generation (section 11, 15.15), the juniper hanging sign recipe, and the drying table recipes for dried shrooms (15.10). | cut_poppy, opium_bottle_0, san_pedro_plant, ayahuasca_block, psych_ore, juniper_hanging_sign, dried_brown_shrooms, dried_red_shrooms | Plan 3 | high | reproduces: known-gap lines tagged `[RC-7]` in `task-6-logs/REPORT.md`, Fabric 9, NeoForge 9. |
 | RC-8 | `every_recipe_craftable` | The mash table recipe's ingredient is a `#c:` tag with no items, so the recipe can never be placed or made. | fluids/mash_table_with_banana, fluids/mash_table_with_corn, fluids/mash_table_with_pineapple, fluids/mash_table_with_rice | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-8]` in `task-6-logs/REPORT.md`, Fabric 4, NeoForge 4. |
 | RC-35 | `every_item_obtainable` | Plan 3 Task 6 registers `perc_30` early, because its counterfeit-pill rules (feature spec 4.7) need the item. Its survival sources come later: the compound compressor presses (`compound_compressor/perc_30`, `compound_compressor/perc_30_laced`) in Plan 3 Task 11, the Dr. Fleur and dealer trades in Plan 3 Task 14, and pharmacy loot in Plan 3 Task 13. | perc_30 | Plan 3 Tasks 11, 13, 14 | low | listed 2026-12-05 by Plan 3 Task 6. |
