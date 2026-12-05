@@ -9,7 +9,8 @@ Both folders come from one run of the nine playtest suites. Every suite passed (
 `fabric-client-sp-common-mods` 192, `fabric-client-ds-common-mods` 3,
 `fabric-client-compat-common-mods` 2, `neoforge-client` 89 and `neoforge-client-common-mods` 89.
 The two server suites also skip 137 (Fabric) and 254 (NeoForge) known-gap lines by design.
-Every finding below still reproduces.
+Every open finding below still reproduces. A section or finding marked fixed records what a later
+task closed.
 
 Severity scale (every section): high means a survival player cannot get or keep something,
 medium means a feature works in part or looks wrong, low means a minor loss.
@@ -51,7 +52,11 @@ blocks of RC-2 have loot tables (feature spec 15.9), a planted coffea gives its 
 `mortar_pestle` and `psych_ore` are in `minecraft:mineable/pickaxe` (RC-4), the agave and nightshade
 crops harvest with the convention tag `c:tools/shear` (RC-5), a grown coca drops leaves (RC-19), a
 grown hop drops seeds (RC-20) and bone meal ages morning glory (RC-21). The San Pedro loot table
-follows feature spec 15.2, so its `Unreachable entry` warning is gone. The same task closed RC-7:
+has no duplicate pools (feature spec 15.2), so its `Unreachable entry` warning is gone. Its drops
+follow ruling P3-R41, which replaces the 15.2 rule "san_pedro on every break": shears drop only the
+cutting, the planted segment (on sand) gives back its one `san_pedro_seeds`, every other segment
+drops `san_pedro`, and a grown segment also drops seeds. So a planted seed never comes back as
+`san_pedro`, which crafts into 4 seeds. The same task closed RC-7:
 the `cut_poppy` block drops its item, and world generation places the ayahuasca vine (its loot
 table drops `ayahuasca_block`), `psych_ore` and `mushroom_cubensis` (feature spec section 11).
 It also closed RC-39: the new `orangesunshine:chests/pharmacy` table drops `oxycodone`, `perc_30`,
@@ -116,7 +121,9 @@ Known problems that these server tests cannot detect:
   so the server item test does not see them. The client playtests (Plan 1b Task 4 or 5) own this.
 - Unreachable loot entries: the placement test checks that drops are a subset of the table, not
   that every entry can drop. Plan 3 Task 13 rewrote the San Pedro table (15.2) and added the
-  GameTest `san_pedro_loot_has_no_duplicate_pools`.
+  GameTest `san_pedro_loot_has_no_duplicate_pools`. Its fix round 1 removed the same warning from
+  the `ayahuasca` and `peyote_plant` tables, and `all_loot_tables_load` now fails on any vanilla
+  loot validation problem in a mod table.
 - First sources that the obtainability test cannot see, because it does not chain sources:
   `rye` comes only from `rye_crop` and `rye_seed` only from `rye`, and the `ayahuasca` brew needs
   `ayahuasca_block`, which comes only from the vine. Plan 3 Task 13 added the first sources:

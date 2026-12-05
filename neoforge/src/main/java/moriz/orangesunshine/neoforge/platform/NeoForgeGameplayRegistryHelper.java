@@ -34,6 +34,7 @@ public final class NeoForgeGameplayRegistryHelper implements GameplayRegistryHel
     private static final Map<Block, Block> STRIPPABLES = new ConcurrentHashMap<>();
     private static final List<Trades> TRADES = new CopyOnWriteArrayList<>();
     private static final List<Injection> INJECTIONS = new CopyOnWriteArrayList<>();
+    private static final InjectedPairs INJECTED = new InjectedPairs();
 
     private record Trades(ResourceKey<VillagerProfession> profession, int level, List<VillagerTrades.ItemListing> listings) {
     }
@@ -49,8 +50,11 @@ public final class NeoForgeGameplayRegistryHelper implements GameplayRegistryHel
     }
 
     /**
-     * NeoForge fires the event for each loot table that is not a data pack's replacement. Each pool
-     * needs a name that is unique in its table, so the name holds the nested table's id.
+     * NeoForge fires the event for every loot table it loads, from vanilla, mods and data packs,
+     * also for a table that a data pack replaces. It cannot tell a data pack table from a vanilla
+     * one, so the pool goes into either. Each pool needs a name that is unique in its table, so the
+     * name holds the nested table's id, and {@link #injectLoot} rejects a second injection of the
+     * same nested table into the same target.
      */
     private static void onLootTableLoad(LootTableLoadEvent event) {
         for (Injection injection : INJECTIONS) {
@@ -114,6 +118,7 @@ public final class NeoForgeGameplayRegistryHelper implements GameplayRegistryHel
 
     @Override
     public void injectLoot(ResourceKey<LootTable> target, ResourceKey<LootTable> nested, float weight) {
+        INJECTED.claim(target, nested);
         INJECTIONS.add(new Injection(target, nested, weight));
     }
 }

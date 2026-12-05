@@ -15,11 +15,13 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.PSGameplay;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.config.BiomeSelector;
 import moriz.orangesunshine.config.PSConfig;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.mixin.LootTableAccessor;
+import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.platform.WorldgenHelper;
 import moriz.orangesunshine.platform.WorldgenHelper.BiomeFilter;
 import moriz.orangesunshine.world.gen.PSWorldGen;
@@ -75,6 +77,7 @@ final class WorldgenLootTests {
     static final String TEMPLE_CHEST = "temple_chest_contains_mod_pool";
     static final String CHESTS_INJECTED = "mod_chest_tables_are_injected";
     static final String GRASS_RYE = "grass_drops_rye_seed";
+    static final String INJECT_DUPLICATE = "inject_loot_rejects_duplicate";
     static final String TEMPLATE_PALETTES = "village_templates_name_registered_blocks";
     static final String VILLAGE_HOUSES = "vanilla_village_pools_have_mod_houses";
 
@@ -241,7 +244,8 @@ final class WorldgenLootTests {
 
     /**
      * Ruling P3-R32: short and tall grass can drop {@code rye_seed}, like wheat seeds. Their
-     * vanilla tables nest the mod's grass table, which drops only rye seeds, never with shears.
+     * vanilla tables nest the mod's grass table, which drops only rye seeds, never with shears, and
+     * has the same Fortune bonus as the vanilla wheat seed of short grass.
      */
     static void grassDropsRyeSeed(GameTestHelper helper) {
         for (Block grass : List.of(Blocks.SHORT_GRASS, Blocks.TALL_GRASS)) {
@@ -259,11 +263,58 @@ final class WorldgenLootTests {
                     .anyMatch(stack -> stack.is(PSItems.RYE_SEED));
         }
         helper.assertTrue(dropped, "short grass dropped rye_seed in 256 breaks");
+        Set<JsonElement> wheatBonus = bonusFunctions(level, Blocks.SHORT_GRASS.getLootTable().orElseThrow());
+        Set<JsonElement> ryeBonus = bonusFunctions(level, ResourceKey.create(Registries.LOOT_TABLE, GRASS_RYE_TABLE));
+        helper.assertTrue(!wheatBonus.isEmpty() && ryeBonus.equals(wheatBonus),
+                GRASS_RYE_TABLE + " has the wheat seed Fortune bonus " + wheatBonus + ", got " + ryeBonus);
         for (int i = 0; i < 64; i++) {
             List<ItemStack> sheared = Block.getDrops(Blocks.SHORT_GRASS.defaultBlockState(), level, pos, null, null, new ItemStack(Items.SHEARS));
             helper.assertFalse(sheared.stream().anyMatch(stack -> stack.is(PSItems.RYE_SEED)), "short grass cut with shears drops no rye_seed");
         }
         helper.succeed();
+    }
+
+    /**
+     * {@code injectLoot} rejects a second injection of the same nested table into the same target
+     * on both loaders. Without the check, NeoForge would throw on the duplicate pool name at the
+     * next data load and Fabric would add the pool twice. The mod already injects the grass rye
+     * seed table into short grass, so injecting it again must throw before it registers anything.
+     */
+    static void injectLootRejectsDuplicate(GameTestHelper helper) {
+        ResourceKey<LootTable> grass = Blocks.SHORT_GRASS.getLootTable().orElseThrow();
+        String message = null;
+        try {
+            Services.gameplay().injectLoot(grass, PSGameplay.GRASS_RYE_SEED, 0.125F);
+        } catch (IllegalStateException e) {
+            message = e.getMessage();
+        }
+        helper.assertTrue(message != null, "injectLoot accepted a second injection of " + PSGameplay.GRASS_RYE_SEED.identifier()
+                + " into " + grass.identifier());
+        helper.assertTrue(message.contains(PSGameplay.GRASS_RYE_SEED.identifier().toString()) && message.contains(grass.identifier().toString()),
+                "the duplicate injection error names both tables, got: " + message);
+        helper.succeed();
+    }
+
+    /** Every {@code minecraft:apply_bonus} function of the loaded loot table {@code key}, as JSON. */
+    private static Set<JsonElement> bonusFunctions(ServerLevel level, ResourceKey<LootTable> key) {
+        LootTable table = level.getServer().reloadableRegistries().getLootTable(key);
+        RegistryOps<JsonElement> ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        Set<JsonElement> found = new HashSet<>();
+        collectBonusFunctions(LootTable.DIRECT_CODEC.encodeStart(ops, table).getOrThrow(), found);
+        return found;
+    }
+
+    private static void collectBonusFunctions(JsonElement json, Set<JsonElement> found) {
+        if (json.isJsonArray()) {
+            json.getAsJsonArray().forEach(child -> collectBonusFunctions(child, found));
+        } else if (json.isJsonObject()) {
+            JsonObject object = json.getAsJsonObject();
+            JsonElement function = object.get("function");
+            if (function != null && function.isJsonPrimitive() && function.getAsString().equals("minecraft:apply_bonus")) {
+                found.add(object);
+            }
+            object.entrySet().forEach(entry -> collectBonusFunctions(entry.getValue(), found));
+        }
     }
 
     /**
@@ -434,9 +485,12 @@ final class WorldgenLootTests {
     }
 
     /**
-     * FS 15.2: no two pools of the San Pedro loot table have the same conditions, every break drops
-     * {@code san_pedro}, a grown plant (age 15) also drops {@code san_pedro_seeds}, and a break with
-     * shears drops the cutting ({@code san_pedro_plant}).
+     * FS 15.2 and ruling P3-R41: no two pools of the San Pedro loot table have the same conditions.
+     * Without shears, the planted segment (on its soil, sand) gives back the one
+     * {@code san_pedro_seeds} that planted it, and every other segment (on a San Pedro, or over air
+     * when the block below broke) drops {@code san_pedro}. A grown segment (age 15) also drops
+     * seeds. Shears drop only the cutting ({@code san_pedro_plant}). So a planted and broken
+     * seed never comes back as {@code san_pedro}, which crafts into 4 seeds.
      */
     static void sanPedroLootHasNoDuplicatePools(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -454,17 +508,37 @@ final class WorldgenLootTests {
                 "the San Pedro loot pools have distinct conditions, got " + conditions);
 
         Item cutting = BuiltInRegistries.ITEM.getValue(OrangeSunshine.id("san_pedro_plant"));
-        BlockPos pos = helper.absolutePos(RegistryCoverageTests.TARGET);
         BlockState young = plant.defaultBlockState().setValue(CactusBlock.AGE, 0);
         BlockState grown = plant.defaultBlockState().setValue(CactusBlock.AGE, CactusBlock.MAX_AGE);
-        Set<Item> youngDrops = items(Block.getDrops(young, level, pos, null, null, ItemStack.EMPTY));
-        Set<Item> grownDrops = items(Block.getDrops(grown, level, pos, null, null, ItemStack.EMPTY));
-        Set<Item> shearDrops = items(Block.getDrops(young, level, pos, null, null, new ItemStack(Items.SHEARS)));
-        helper.assertTrue(youngDrops.equals(Set.of(PSItems.SAN_PEDRO)), "a young San Pedro drops only san_pedro, got " + youngDrops);
-        helper.assertTrue(grownDrops.equals(Set.of(PSItems.SAN_PEDRO, PSItems.SAN_PEDRO_SEEDS)),
-                "a grown San Pedro drops san_pedro and san_pedro_seeds, got " + grownDrops);
-        helper.assertTrue(shearDrops.contains(cutting), "a San Pedro broken with shears drops the cutting san_pedro_plant, got " + shearDrops);
+        ItemStack shears = new ItemStack(Items.SHEARS);
+        try {
+            List<ItemStack> planted = sanPedroDrops(helper, Blocks.SAND.defaultBlockState(), young, ItemStack.EMPTY);
+            helper.assertTrue(planted.size() == 1 && planted.get(0).is(PSItems.SAN_PEDRO_SEEDS) && planted.get(0).getCount() == 1,
+                    "a young San Pedro on sand drops exactly one san_pedro_seeds and no san_pedro, got " + planted);
+            Set<Item> onPlant = items(sanPedroDrops(helper, young, young, ItemStack.EMPTY));
+            helper.assertTrue(onPlant.equals(Set.of(PSItems.SAN_PEDRO)), "a San Pedro segment on a San Pedro drops san_pedro, got " + onPlant);
+            Set<Item> popped = items(sanPedroDrops(helper, Blocks.AIR.defaultBlockState(), young, ItemStack.EMPTY));
+            helper.assertTrue(popped.equals(Set.of(PSItems.SAN_PEDRO)), "a San Pedro segment over air drops san_pedro, got " + popped);
+            Set<Item> grownDrops = items(sanPedroDrops(helper, young, grown, ItemStack.EMPTY));
+            helper.assertTrue(grownDrops.equals(Set.of(PSItems.SAN_PEDRO, PSItems.SAN_PEDRO_SEEDS)),
+                    "a grown San Pedro segment drops san_pedro and san_pedro_seeds, got " + grownDrops);
+            for (BlockState below : List.of(Blocks.SAND.defaultBlockState(), young)) {
+                for (BlockState state : List.of(young, grown)) {
+                    Set<Item> shearDrops = items(sanPedroDrops(helper, below, state, shears));
+                    helper.assertTrue(shearDrops.equals(Set.of(cutting)),
+                            "a San Pedro (" + state + " on " + below + ") broken with shears drops only the cutting, got " + shearDrops);
+                }
+            }
+        } finally {
+            helper.setBlock(RegistryCoverageTests.TARGET.below(), Blocks.AIR);
+        }
         helper.succeed();
+    }
+
+    /** The drops of {@code state} at {@link RegistryCoverageTests#TARGET} with {@code below} under it, broken with {@code tool}. */
+    private static List<ItemStack> sanPedroDrops(GameTestHelper helper, BlockState below, BlockState state, ItemStack tool) {
+        helper.setBlock(RegistryCoverageTests.TARGET.below(), below);
+        return Block.getDrops(state, helper.getLevel(), helper.absolutePos(RegistryCoverageTests.TARGET), null, null, tool);
     }
 
     private static Set<Item> items(List<ItemStack> stacks) {

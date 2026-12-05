@@ -149,7 +149,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.loot.LootDataType;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.ValidationContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -409,6 +412,7 @@ public final class PSGameTests {
             new Entry(WorldgenLootTests.TEMPLE_CHEST, WorldgenLootTests::templeChestContainsModPool),
             new Entry(WorldgenLootTests.CHESTS_INJECTED, WorldgenLootTests::modChestTablesAreInjected),
             new Entry(WorldgenLootTests.GRASS_RYE, WorldgenLootTests::grassDropsRyeSeed),
+            new Entry(WorldgenLootTests.INJECT_DUPLICATE, WorldgenLootTests::injectLootRejectsDuplicate),
             new Entry(WorldgenLootTests.TEMPLATE_PALETTES, WorldgenLootTests::villageTemplatesNameRegisteredBlocks),
             new Entry(WorldgenLootTests.VILLAGE_HOUSES, WorldgenLootTests::vanillaVillagePoolsHaveModHouses));
 
@@ -582,8 +586,9 @@ public final class PSGameTests {
     }
 
     /**
-     * Every loot table file of the mod loads, and every block of the mod that has a loot table key
-     * has a loaded (not empty) loot table, except {@link #BLOCKS_WITHOUT_LOOT_TABLE}.
+     * Every loot table file of the mod loads and passes the vanilla loot validation (which logs
+     * problems such as {@code Unreachable entry} only as warnings), and every block of the mod that
+     * has a loot table key has a loaded (not empty) loot table, except {@link #BLOCKS_WITHOUT_LOOT_TABLE}.
      */
     static void allLootTablesLoad(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
@@ -594,9 +599,15 @@ public final class PSGameTests {
             problems.add("no loot table files in data/orangesunshine/loot_table");
         }
         for (Identifier id : files) {
-            if (registries.getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id)) == LootTable.EMPTY) {
+            ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, id);
+            LootTable table = registries.getLootTable(key);
+            if (table == LootTable.EMPTY) {
                 problems.add("loot table " + id + " did not load");
+                continue;
             }
+            ProblemReporter.Collector collector = new ProblemReporter.Collector();
+            LootDataType.TABLE.runValidation(new ValidationContext(collector, LootContextParamSets.ALL_PARAMS, registries.lookup()), key, table);
+            collector.forEach((path, problem) -> problems.add("loot table " + id + " " + path + ": " + problem.description()));
         }
         for (Block block : BuiltInRegistries.BLOCK) {
             Identifier blockId = BuiltInRegistries.BLOCK.getKey(block);

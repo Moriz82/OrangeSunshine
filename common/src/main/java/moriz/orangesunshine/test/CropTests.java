@@ -19,6 +19,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CactusBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -200,7 +201,13 @@ final class CropTests {
                 && !(dropped(drops, produce, seed) && (!seedListed || drops.containsKey(name(seed))))) {
             rounds++;
             for (BlockState state : grown) {
-                if (place(helper, state).isEmpty()) {
+                if (crop.block() instanceof CactusBlock) {
+                    // Ruling P3-R41: the planted segment of a cactus gives back only its seed, and the
+                    // segments that grow above it are the harvest. Break a grown segment on a planted one.
+                    RegistryCoverageTests.clearArea(helper);
+                    helper.setBlock(RegistryCoverageTests.TARGET.below(), crop.block().defaultBlockState());
+                    helper.setBlock(RegistryCoverageTests.TARGET, state);
+                } else if (place(helper, state).isEmpty()) {
                     // The top part of a two-block plant survives only on its lower part. Its drops depend on its state alone.
                     RegistryCoverageTests.clearArea(helper);
                     helper.setBlock(RegistryCoverageTests.TARGET.below(), Blocks.FARMLAND);

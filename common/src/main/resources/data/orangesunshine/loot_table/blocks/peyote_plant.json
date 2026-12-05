@@ -112,29 +112,8 @@
       "rolls": 1,
       "entries": [
         {
-          "type": "minecraft:alternatives",
-          "children": [
-            {
-              "type": "minecraft:item",
-              "name": "orangesunshine:peyote_seeds"
-            },
-            {
-              "type": "minecraft:item",
-              "name": "orangesunshine:peyote_seeds",
-              "conditions": [
-                {
-                  "condition": "minecraft:table_bonus",
-                  "enchantment": "minecraft:fortune",
-                  "chances": [
-                    0.25,
-                    0.33,
-                    0.5,
-                    1
-                  ]
-                }
-              ]
-            }
-          ]
+          "type": "minecraft:item",
+          "name": "orangesunshine:peyote_seeds"
         }
       ]
     }

@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 public final class FabricGameplayRegistryHelper implements GameplayRegistryHelper {
+    private static final InjectedPairs INJECTED = new InjectedPairs();
+
     @Override
     public void registerFuel(ItemLike item, int burnTicks) {
         FuelRegistryEvents.BUILD.register((builder, context) -> builder.add(item, burnTicks));
@@ -47,9 +49,11 @@ public final class FabricGameplayRegistryHelper implements GameplayRegistryHelpe
      * Ignores the table's source, like NeoForge's {@code LootTableLoadEvent}. A vanilla feature pack
      * (for example {@code trade_rebalance}, which replaces {@code chests/abandoned_mineshaft}) counts
      * as a data pack in Fabric's {@code LootTableSource}, and the GameTest server enables every pack.
+     * A second injection of the same pair throws (see {@link InjectedPairs}).
      */
     @Override
     public void injectLoot(ResourceKey<LootTable> target, ResourceKey<LootTable> nested, float weight) {
+        INJECTED.claim(target, nested);
         LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
             if (key.equals(target)) {
                 tableBuilder.withPool(GameplayRegistryHelper.injectedPool(nested, weight));
