@@ -230,7 +230,9 @@ public final class ClientTestDriver {
         }
         results.run(PlaytestSubstances.CASE, () -> substance(server, results));
         fluids(server, results);
-        results.run(PlaytestVillagers.CASE, () -> villagers(server, results));
+        for (PlaytestVillagers.Scene scene : PlaytestVillagers.SCENES) {
+            results.run(scene.name(), () -> villagers(server, results, scene));
+        }
         results.record("client_log_has_no_missing_art",
                 MissingArtChecks.logProblems(FMLPaths.GAMEDIR.get().resolve("logs").resolve("latest.log")));
     }
@@ -438,21 +440,22 @@ public final class ClientTestDriver {
     }
 
     /**
-     * {@link PlaytestVillagers#CASE}: Dr. Fleur faces the player beside a vanilla farmer, without
-     * the HUD. The shot must show no missing texture, and the client must show Dr. Fleur.
+     * One case of {@link PlaytestVillagers#SCENES}, without the HUD: Dr. Fleur beside a vanilla
+     * farmer, or a zombie ShmokeStackz and a zombie Dr. Fleur. The shot must show no missing
+     * texture, and the client must show the expected villagers.
      */
-    private List<String> villagers(MinecraftServer server, PlaytestResults results) {
+    private List<String> villagers(MinecraftServer server, PlaytestResults results, PlaytestVillagers.Scene scene) {
         onClient(client -> client.options.hideGui = true);
         try {
             onServer(server, minecraftServer -> {
-                PlaytestVillagers.spawn(minecraftServer.overworld());
+                scene.spawn().accept(minecraftServer.overworld());
                 return null;
             });
-            waitFor("the client shows Dr. Fleur", RENDER_TICKS, client -> PlaytestVillagers.clientHasDrFleur(client.level));
+            waitFor("the client shows " + scene.name(), RENDER_TICKS, client -> scene.shown().test(client.level));
             lookAt(PlaytestVillagers.LOOK_AT);
             waitTicks(5);
-            List<String> problems = new ArrayList<>(screenshot(results, PlaytestVillagers.CASE).artProblems());
-            problems.addAll(onClient(client -> PlaytestVillagers.clientProblems(client.level)));
+            List<String> problems = new ArrayList<>(screenshot(results, scene.name()).artProblems());
+            problems.addAll(onClient(client -> scene.problems().apply(client.level)));
             return problems;
         } finally {
             onServer(server, minecraftServer -> {

@@ -1305,7 +1305,7 @@ public final class RegistryCoverageTests {
         return id.startsWith("minecraft:") ? id.substring("minecraft:".length()) : id;
     }
 
-    private static boolean modResourceExists(String path) {
+    static boolean modResourceExists(String path) {
         Optional<InputStream> stream = Services.platform().openModResource(path);
         stream.ifPresent(RegistryCoverageTests::closeQuietly);
         return stream.isPresent();

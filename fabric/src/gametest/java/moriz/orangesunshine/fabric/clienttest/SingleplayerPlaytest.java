@@ -420,24 +420,28 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
     // Villagers
 
     /**
-     * {@link PlaytestVillagers#CASE}: Dr. Fleur faces the player beside a vanilla farmer. The shot
-     * must show no missing texture, and the client must show the villager as Dr. Fleur.
+     * The villager cases of {@link PlaytestVillagers#SCENES}, without the HUD: Dr. Fleur beside a
+     * vanilla farmer ({@link PlaytestVillagers#CASE}), then a zombie ShmokeStackz and a zombie
+     * Dr. Fleur ({@link PlaytestVillagers#ZOMBIE_CASE}). Each shot must show no missing texture,
+     * and the client must show the expected villagers.
      */
     private static void villagers(ClientGameTestContext context, TestServerContext server, PlaytestResults results) {
         setHideGui(context, true);
-        results.run(PlaytestVillagers.CASE, () -> {
-            try {
-                server.runOnServer(minecraftServer -> PlaytestVillagers.spawn(minecraftServer.overworld()));
-                context.waitFor(client -> PlaytestVillagers.clientHasDrFleur(client.level), RENDER_TICKS);
-                lookAt(context, PlaytestVillagers.LOOK_AT);
-                context.waitTicks(5);
-                List<String> problems = new ArrayList<>(Screenshots.take(context, results.dir(), PlaytestVillagers.CASE).artProblems());
-                problems.addAll(context.computeOnClient(client -> PlaytestVillagers.clientProblems(client.level)));
-                return problems;
-            } finally {
-                server.runOnServer(minecraftServer -> PlaytestVillagers.remove(minecraftServer.overworld()));
-            }
-        });
+        for (PlaytestVillagers.Scene scene : PlaytestVillagers.SCENES) {
+            results.run(scene.name(), () -> {
+                try {
+                    server.runOnServer(minecraftServer -> scene.spawn().accept(minecraftServer.overworld()));
+                    context.waitFor(client -> scene.shown().test(client.level), RENDER_TICKS);
+                    lookAt(context, PlaytestVillagers.LOOK_AT);
+                    context.waitTicks(5);
+                    List<String> problems = new ArrayList<>(Screenshots.take(context, results.dir(), scene.name()).artProblems());
+                    problems.addAll(context.computeOnClient(client -> scene.problems().apply(client.level)));
+                    return problems;
+                } finally {
+                    server.runOnServer(minecraftServer -> PlaytestVillagers.remove(minecraftServer.overworld()));
+                }
+            });
+        }
     }
 
     // World helpers

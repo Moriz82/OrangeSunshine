@@ -5,15 +5,9 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import moriz.orangesunshine.OrangeSunshine;
-import moriz.orangesunshine.block.entity.DryingTableBlockEntity;
-import moriz.orangesunshine.recipe.DryingRecipe;
-import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.recipe.RecipeUtils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -34,7 +28,6 @@ import net.minecraft.world.entity.ai.behavior.StrollToPoi;
 import net.minecraft.world.entity.ai.behavior.StrollToPoiList;
 import net.minecraft.world.entity.ai.behavior.UpdateActivityFromSchedule;
 import net.minecraft.world.entity.ai.behavior.UseBonemeal;
-import net.minecraft.world.entity.ai.behavior.WorkAtPoi;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
@@ -42,10 +35,6 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,11 +42,14 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gamerules.GameRules;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * The work package of the drug dealer: strolls at its mixing table, planting and harvesting drug
+ * crops ({@link DealerVillagerTask}) and bone meal. The drying table work moved to ShmokeStackz
+ * ({@link DryingTableWorkTask}, ruling P3-R51).
+ */
 public class DealerTaskListProvider {
     private static final ResourceKey<VillagerProfession> DRUG_DEALER_PROFESSION =
             ResourceKey.create(Registries.VILLAGER_PROFESSION, OrangeSunshine.id("drug_dealer"));
-    private static final TagKey<Block> DRYING_TABLES =
-            TagKey.create(Registries.BLOCK, OrangeSunshine.id("drying_tables"));
     private static final TagKey<Item> DRUG_CROP_SEEDS =
             TagKey.create(Registries.ITEM, OrangeSunshine.id("drug_crop_seeds"));
 
@@ -66,7 +58,6 @@ public class DealerTaskListProvider {
         return ImmutableList.<Pair<Integer, ? extends BehaviorControl<? super Villager>>>of(
                 busyFollowTasks,
                 Pair.of(5, new RunOne<Villager>(ImmutableList.<Pair<? extends BehaviorControl<? super Villager>, Integer>>of(
-                        Pair.of(new DealerWorkTask(), 7),
                         Pair.of(StrollAroundPoi.create(MemoryModuleType.JOB_SITE, 0.4F, 4), 2),
                         Pair.of(StrollToPoi.create(MemoryModuleType.JOB_SITE, 0.4F, 1, 10), 5),
                         Pair.of(StrollToPoiList.create(MemoryModuleType.SECONDARY_JOB_SITE, speed, 1, 6, MemoryModuleType.JOB_SITE), 5),
@@ -78,78 +69,6 @@ public class DealerTaskListProvider {
                 Pair.of(2, SetWalkTargetFromBlockMemory.create(MemoryModuleType.JOB_SITE, speed, 9, 100, 1200)),
                 Pair.of(99, UpdateActivityFromSchedule.create())
         );
-    }
-
-    static class DealerWorkTask extends WorkAtPoi {
-        private static final int OUTPUT_SLOT = 0;
-
-        @Override
-        protected void useWorkstation(ServerLevel world, Villager entity) {
-            Optional<GlobalPos> jobSite = entity.getBrain().getMemory(MemoryModuleType.JOB_SITE);
-            if (jobSite.isEmpty()) {
-                return;
-            }
-
-            BlockPos jobSitePos = jobSite.get().pos();
-            BlockState blockState = world.getBlockState(jobSitePos);
-            if (!blockState.is(DRYING_TABLES) || !(world.getBlockEntity(jobSitePos) instanceof DryingTableBlockEntity blockEntity)) {
-                return;
-            }
-
-            int[] inputSlots = blockEntity.getAvailableSlots(Direction.DOWN);
-            ItemStack output = blockEntity.getStack(OUTPUT_SLOT);
-            if (!output.isEmpty()) {
-                blockEntity.clear();
-                ItemStack remainder = entity.getInventory().addItem(output);
-                if (!remainder.isEmpty()) {
-                    entity.spawnAtLocation(world, remainder);
-                }
-            }
-
-            findDryingRecipe(world, entity, inputSlots.length).ifPresent(recipe ->
-                    moveRecipeIngredients(entity, blockEntity, inputSlots, recipe.value().getInput()));
-        }
-
-        private static Optional<RecipeHolder<DryingRecipe>> findDryingRecipe(ServerLevel world, Villager entity, int requiredSlots) {
-            return world.recipeAccess().getRecipes().stream()
-                    .filter(recipe -> recipe.value().getType() == PSRecipes.DRYING_TYPE)
-                    .map(DealerWorkTask::castDryingRecipe)
-                    .filter(recipe -> countMatchingIngredientSlots(entity.getInventory(), recipe.value().getInput()) >= requiredSlots)
-                    .findFirst();
-        }
-
-        private static int countMatchingIngredientSlots(net.minecraft.world.SimpleContainer inventory, Ingredient ingredient) {
-            int matchingSlots = 0;
-            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-                ItemStack stack = inventory.getItem(slot);
-                if (!stack.isEmpty() && ingredient.test(stack)) {
-                    matchingSlots++;
-                }
-            }
-            return matchingSlots;
-        }
-
-        private static void moveRecipeIngredients(Villager entity, DryingTableBlockEntity blockEntity, int[] inputSlots, Ingredient ingredient) {
-            List<ItemStack> consumedMaterials = new ArrayList<>(inputSlots.length);
-            for (int slot = 0; slot < entity.getInventory().getContainerSize() && consumedMaterials.size() < inputSlots.length; slot++) {
-                ItemStack stack = entity.getInventory().getItem(slot);
-                if (stack.isEmpty() || !ingredient.test(stack)) {
-                    continue;
-                }
-
-                consumedMaterials.add(stack);
-                entity.getInventory().setItem(slot, ItemStack.EMPTY);
-            }
-
-            for (int i = 0; i < inputSlots.length && i < consumedMaterials.size(); i++) {
-                blockEntity.setStack(inputSlots[i], consumedMaterials.get(i));
-            }
-        }
-
-        @SuppressWarnings("unchecked")
-        private static RecipeHolder<DryingRecipe> castDryingRecipe(RecipeHolder<?> recipe) {
-            return (RecipeHolder<DryingRecipe>)recipe;
-        }
     }
 
     static class DealerVillagerTask extends Behavior<Villager> {

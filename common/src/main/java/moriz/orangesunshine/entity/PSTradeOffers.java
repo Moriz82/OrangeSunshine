@@ -59,13 +59,17 @@ public interface PSTradeOffers {
             SoundEvents.WANDERING_TRADER_DRINK_POTION
     );
 
-    /** FS 10: the L16 weed trader. Its job site is the drying table (judgment call 4). */
+    /**
+     * FS 10: the L16 weed trader. Its job site is the drying table (judgment call 4), where it
+     * works ({@link DryingTableWorkTask}, ruling P3-R51). It picks up the drying table inputs that
+     * the dealer collected for that work before.
+     */
     ResourceKey<PoiType> SHMOKESTACKZ_POI = poi("shmokestackz");
     ResourceKey<VillagerProfession> SHMOKESTACKZ_PROFESSION = profession("shmokestackz");
     VillagerProfession SHMOKESTACKZ = register(SHMOKESTACKZ_PROFESSION,
             type -> type.is(SHMOKESTACKZ_POI),
             type -> type.is(SHMOKESTACKZ_POI),
-            ImmutableSet.of(),
+            ImmutableSet.of(PSItems.WEED_BUD, PSItems.WEED_LEAF, PSItems.TOBACCO_LEAVES, PSItems.COCA_LEAF, PSItems.PEYOTE),
             ImmutableSet.of(),
             SoundEvents.VILLAGER_WORK_CLERIC
     );

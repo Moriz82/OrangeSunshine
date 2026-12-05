@@ -7,16 +7,25 @@ import java.util.TreeSet;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.block.PSBlocks;
+import moriz.orangesunshine.block.entity.DryingTableBlockEntity;
+import moriz.orangesunshine.entity.DryingTableWorkTask;
 import moriz.orangesunshine.entity.PSTradeOffers;
 import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.item.PSDataComponents;
 import moriz.orangesunshine.item.PSItems;
+import moriz.orangesunshine.mixin.GateBehaviorAccessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.behavior.BehaviorControl;
+import net.minecraft.world.entity.ai.behavior.GateBehavior;
+import net.minecraft.world.entity.ai.behavior.UseBonemeal;
+import net.minecraft.world.entity.ai.behavior.VillagerGoalPackages;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -44,10 +53,22 @@ final class VillagerTests {
     static final String PRESCRIPTIONS = "dr_fleur_sells_prescriptions";
     static final String COUNTERFEIT = "dealer_sells_counterfeit_perc30";
     static final String KAVA = "dealer_sells_kava_bowl";
+    static final String PROFESSION_TEXTURES = "every_mod_profession_has_villager_and_zombie_textures";
+    static final String DRYING_WORK = "shmokestackz_works_the_drying_table";
+    static final String WORK_PACKAGES = "drying_table_work_belongs_to_shmokestackz";
 
     /** {@code maxUses} and villager XP of every L16 trade (FS 10.1). */
     private static final int L16_MAX_USES = 10;
     private static final int L16_XP = 20;
+    /** Price multiplier of every L16 trade ({@code origin/1.16.5} {@code ModVillagers.java}). */
+    private static final float L16_PRICE_MULTIPLIER = 0.05F;
+
+    /** Where the drying table of {@link #shmokestackzWorksTheDryingTable} stands, and its villager. */
+    private static final BlockPos TABLE = new BlockPos(0, 1, 0);
+    private static final BlockPos WORKER = new BlockPos(1, 1, 0);
+    /** The output slot and the 9 input slots of the drying table. */
+    private static final int OUTPUT_SLOT = 0;
+    private static final int INPUT_SLOTS = 9;
 
     private VillagerTests() {
     }
@@ -143,6 +164,7 @@ final class VillagerTests {
         MerchantOffer offer = find(helper, villager(helper), PSTradeOffers.DRUG_DEALER_PROFESSION, sell(4, PSItems.PERC_30, 2));
         helper.assertValueEqual(PSDataComponents.PillContents.UNKNOWN, offer.getResult().get(PSDataComponents.PILL_CONTENTS),
                 "pill contents of the dealer's PERC-30");
+        assertOfferValues(helper, offer, 4, 15, 0.2F, "the dealer's PERC-30");
         helper.succeed();
     }
 
@@ -150,7 +172,109 @@ final class VillagerTests {
     static void dealerSellsKavaBowl(GameTestHelper helper) {
         MerchantOffer offer = find(helper, villager(helper), PSTradeOffers.DRUG_DEALER_PROFESSION, sell(2, PSItems.FILLED_BOWL, 2));
         helper.assertValueEqual(PSFluids.KAVA, PSItems.FILLED_BOWL.getFluid(offer.getResult()), "fluid of the dealer's bowl");
+        assertOfferValues(helper, offer, 4, 3, 0.5F, "the dealer's kava bowl");
         helper.succeed();
+    }
+
+    /** {@code maxUses}, villager XP and price multiplier of one offer. */
+    private static void assertOfferValues(GameTestHelper helper, MerchantOffer offer, int maxUses, int xp, float multiplier, String name) {
+        helper.assertValueEqual(maxUses, offer.getMaxUses(), "maxUses of " + name);
+        helper.assertValueEqual(xp, offer.getXp(), "villager XP of " + name);
+        helper.assertValueEqual(multiplier, offer.getPriceMultiplier(), "price multiplier of " + name);
+    }
+
+    /**
+     * Every profession of this mod has a villager and a zombie villager profession texture
+     * (Task 14 review, ruling P3-R52). The vanilla profession layer binds both by the profession
+     * id, also for Dr. Fleur, whose living model hides that layer.
+     */
+    static void everyModProfessionHasVillagerAndZombieTextures(GameTestHelper helper) {
+        List<String> missing = new ArrayList<>();
+        List<String> checked = new ArrayList<>();
+        for (var id : BuiltInRegistries.VILLAGER_PROFESSION.keySet()) {
+            if (!RegistryCoverageTests.isOurs(id)) {
+                continue;
+            }
+            checked.add(id.getPath());
+            for (String entity : List.of("villager", "zombie_villager")) {
+                String path = "assets/" + id.getNamespace() + "/textures/entity/" + entity + "/profession/" + id.getPath() + ".png";
+                if (!RegistryCoverageTests.modResourceExists(path)) {
+                    missing.add(path);
+                }
+            }
+        }
+        helper.assertTrue(checked.size() >= 4, "the mod registers its 4 professions, got " + checked);
+        helper.assertTrue(missing.isEmpty(), "profession textures missing: " + missing);
+        helper.succeed();
+    }
+
+    /**
+     * A ShmokeStackz villager at its drying table (ruling P3-R51): it fills the 9 empty input
+     * slots with one item each from its inventory, and later takes the dried output without
+     * touching the next load. The test calls the work task's workstation step directly.
+     */
+    static void shmokestackzWorksTheDryingTable(GameTestHelper helper) {
+        helper.setBlock(TABLE, PSBlocks.DRYING_TABLE);
+        DryingTableBlockEntity table = helper.getBlockEntity(TABLE, DryingTableBlockEntity.class);
+        Villager villager = helper.spawn(EntityType.VILLAGER, WORKER);
+        villager.setVillagerData(villager.getVillagerData().withProfession(helper.getLevel().registryAccess(), PSTradeOffers.SHMOKESTACKZ_PROFESSION));
+        villager.getBrain().setMemory(MemoryModuleType.JOB_SITE, GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(TABLE)));
+        villager.getInventory().addItem(new ItemStack(PSItems.WEED_BUD, INPUT_SLOTS + 3));
+        DryingTableWorkTask task = new DryingTableWorkTask();
+
+        task.useWorkstation(helper.getLevel(), villager);
+        helper.assertTrue(table.getStack(OUTPUT_SLOT).isEmpty(), "the output slot stays empty, got " + table.getStack(OUTPUT_SLOT));
+        for (int slot = 1; slot <= INPUT_SLOTS; slot++) {
+            ItemStack input = table.getStack(slot);
+            helper.assertTrue(input.is(PSItems.WEED_BUD) && input.getCount() == 1, "input slot " + slot + " holds 1 weed bud, got " + input);
+        }
+        helper.assertValueEqual(3, villager.getInventory().countItem(PSItems.WEED_BUD), "weed buds left with ShmokeStackz");
+
+        table.setStack(OUTPUT_SLOT, new ItemStack(PSItems.DRIED_WEED_BUD, 3));
+        task.useWorkstation(helper.getLevel(), villager);
+        helper.assertTrue(table.getStack(OUTPUT_SLOT).isEmpty(), "ShmokeStackz takes the output, got " + table.getStack(OUTPUT_SLOT));
+        helper.assertValueEqual(3, villager.getInventory().countItem(PSItems.DRIED_WEED_BUD), "dried weed buds with ShmokeStackz");
+        for (int slot = 1; slot <= INPUT_SLOTS; slot++) {
+            helper.assertTrue(table.getStack(slot).is(PSItems.WEED_BUD), "the full table keeps input slot " + slot + ", got " + table.getStack(slot));
+        }
+        helper.assertValueEqual(3, villager.getInventory().countItem(PSItems.WEED_BUD), "weed buds left with ShmokeStackz after the full table");
+        helper.succeed();
+    }
+
+    /**
+     * The work package of ShmokeStackz holds the drying table work. The dealer's work package does
+     * not, and keeps its own work (ruling P3-R51).
+     */
+    static void dryingTableWorkBelongsToShmokestackz(GameTestHelper helper) {
+        List<BehaviorControl<?>> shmokestackz = workBehaviors(PSTradeOffers.SHMOKESTACKZ_PROFESSION);
+        helper.assertTrue(shmokestackz.stream().anyMatch(DryingTableWorkTask.class::isInstance),
+                "the ShmokeStackz work package holds DryingTableWorkTask, got " + names(shmokestackz));
+        List<BehaviorControl<?>> dealer = workBehaviors(PSTradeOffers.DRUG_DEALER_PROFESSION);
+        helper.assertFalse(dealer.stream().anyMatch(DryingTableWorkTask.class::isInstance),
+                "the dealer work package holds no DryingTableWorkTask, got " + names(dealer));
+        helper.assertTrue(dealer.stream().anyMatch(UseBonemeal.class::isInstance),
+                "the dealer work package keeps UseBonemeal, got " + names(dealer));
+        helper.succeed();
+    }
+
+    /** Every behaviour of the work package of {@code profession}, also those inside a gate such as {@code RunOne}. */
+    private static List<BehaviorControl<?>> workBehaviors(ResourceKey<VillagerProfession> profession) {
+        List<BehaviorControl<?>> behaviors = new ArrayList<>();
+        Holder<VillagerProfession> holder = BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(profession);
+        VillagerGoalPackages.getWorkPackage(holder, 0.5F).forEach(pair -> collect(pair.getSecond(), behaviors));
+        return behaviors;
+    }
+
+    private static void collect(BehaviorControl<?> behavior, List<BehaviorControl<?>> behaviors) {
+        behaviors.add(behavior);
+        if (behavior instanceof GateBehavior<?> gate) {
+            ((GateBehaviorAccessor) gate).orangesunshine$getBehaviors().stream()
+                    .forEach(inner -> collect((BehaviorControl<?>) inner, behaviors));
+        }
+    }
+
+    private static List<String> names(List<BehaviorControl<?>> behaviors) {
+        return behaviors.stream().map(behavior -> behavior.getClass().getSimpleName()).toList();
     }
 
     private static Villager villager(GameTestHelper helper) {
@@ -191,6 +315,7 @@ final class VillagerTests {
                 actual.add(describe(offer, current));
                 helper.assertValueEqual(L16_MAX_USES, offer.getMaxUses(), "maxUses of " + describe(offer, current));
                 helper.assertValueEqual(L16_XP, offer.getXp(), "villager XP of " + describe(offer, current));
+                helper.assertValueEqual(L16_PRICE_MULTIPLIER, offer.getPriceMultiplier(), "price multiplier of " + describe(offer, current));
             }
             helper.assertValueEqual(expected, actual, profession.identifier().getPath() + " level " + level + " trades");
         }

@@ -1,9 +1,9 @@
 package moriz.orangesunshine.neoforge.platform;
 
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import com.mojang.serialization.MapCodec;
 
@@ -50,7 +50,8 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 /**
  * NeoForge client registrations. NeoForge accepts most client registrations only inside its
  * registration events, so this helper queues each call and replays it in the matching event.
- * {@link #allApplied()} reports whether every queued registration reached the game.
+ * {@link #allApplied()} reports whether every queued registration and every villager layer reached
+ * the game.
  * Only the client entrypoint ({@code OrangeSunshineNeoForgeClient}) loads this class.
  */
 public final class NeoForgeClientHelper implements ClientHelper {
@@ -72,8 +73,8 @@ public final class NeoForgeClientHelper implements ClientHelper {
      * The villager layers. {@link EntityRenderersEvent.AddLayers} fires at every resource reload,
      * with new renderers, so these are applied each time instead of once like the queues.
      */
-    private static final List<Function<RenderLayerParent<VillagerRenderState, VillagerModel>, RenderLayer<VillagerRenderState, VillagerModel>>> VILLAGER_LAYERS =
-            new CopyOnWriteArrayList<>();
+    private static final RendererLayers<VillagerRenderer> VILLAGER_LAYERS =
+            new RendererLayers<>("EntityRenderersEvent.AddLayers (villager)", VillagerRenderer.class);
     private static Runnable pendingBootstrap;
 
     /**
@@ -94,12 +95,11 @@ public final class NeoForgeClientHelper implements ClientHelper {
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, NeoForgeClientHelper::addVillagerLayers);
     }
 
+    /** Checks the class of the villager renderer: another mod may have replaced it ({@link RendererLayers}). */
     private static void addVillagerLayers(EntityRenderersEvent.AddLayers event) {
         runPendingBootstrap();
-        VillagerRenderer renderer = event.getRenderer(EntityType.VILLAGER);
-        if (renderer != null) {
-            VILLAGER_LAYERS.forEach(factory -> renderer.addLayer(factory.apply(renderer)));
-        }
+        Object renderer = event.getRenderer(EntityType.VILLAGER);
+        VILLAGER_LAYERS.apply(renderer);
     }
 
     private static <E extends Event> void listen(IEventBus modEventBus, Class<E> type, ReplayQueue<E> queue) {
@@ -120,17 +120,19 @@ public final class NeoForgeClientHelper implements ClientHelper {
     }
 
     /**
-     * True when the bootstrap ran, every registration event fired and every queued registration
-     * was applied. NeoForge fires all of these events in the {@code Minecraft} constructor, before
+     * True when the bootstrap ran, every registration event fired, every queued registration was
+     * applied and the last {@link EntityRenderersEvent.AddLayers} added every villager layer.
+     * NeoForge fires the registration events in the {@code Minecraft} constructor, and
+     * {@code AddLayers} when the entity renderers are built in each resource reload, after
      * {@code FMLClientSetupEvent}.
      */
     public static synchronized boolean allApplied() {
-        return pendingBootstrap == null && QUEUES.stream().allMatch(ReplayQueue::isDone);
+        return pendingBootstrap == null && QUEUES.stream().allMatch(ReplayQueue::isDone) && VILLAGER_LAYERS.isDone();
     }
 
     /** One status per registration event, for example "RegisterParticleProvidersEvent: 12 applied". */
     public static synchronized List<String> status() {
-        return QUEUES.stream().map(ReplayQueue::status).toList();
+        return Stream.concat(QUEUES.stream().map(ReplayQueue::status), Stream.of(VILLAGER_LAYERS.status())).toList();
     }
 
     @Override
@@ -183,7 +185,7 @@ public final class NeoForgeClientHelper implements ClientHelper {
 
     @Override
     public void addVillagerLayer(Function<RenderLayerParent<VillagerRenderState, VillagerModel>, RenderLayer<VillagerRenderState, VillagerModel>> factory) {
-        VILLAGER_LAYERS.add(factory);
+        VILLAGER_LAYERS.add(renderer -> renderer.addLayer(factory.apply(renderer)));
     }
 
     /** {@link ItemTooltipEvent} fires on the game bus, so this listens at once. */

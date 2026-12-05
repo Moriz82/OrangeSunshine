@@ -9,6 +9,7 @@
     "mixins": [
       "BlockSetTypeInvoker",
       "FireBlockInvoker",
+      "GateBehaviorAccessor",
       "LootTableAccessor",
       "MixinAbstractFurnaceBlockEntity",
       "MixinBlockBehaviour",
@@ -30,6 +31,7 @@
       "client.AccessorPostPass",
       "client.MixinCamera",
       "client.MixinChatScreen",
+      "client.MixinCrossedArmsItemLayer",
       "client.MixinClientLevel",
       "client.MixinEntityRenderDispatcher",
       "client.MixinGameRenderer",

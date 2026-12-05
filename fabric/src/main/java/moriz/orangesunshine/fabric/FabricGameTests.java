@@ -725,4 +725,16 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void dealerSellsKavaBowl(GameTestHelper helper) {
     }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void everyModProfessionHasVillagerAndZombieTextures(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void shmokestackzWorksTheDryingTable(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void dryingTableWorkBelongsToShmokestackz(GameTestHelper helper) {
+    }
 }

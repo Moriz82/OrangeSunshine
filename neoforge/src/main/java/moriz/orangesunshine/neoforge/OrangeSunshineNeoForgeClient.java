@@ -10,10 +10,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -27,10 +28,11 @@ import org.lwjgl.glfw.GLFW;
 @Mod(value = OrangeSunshine.MOD_ID, dist = Dist.CLIENT)
 public final class OrangeSunshineNeoForgeClient {
     private static KeyMapping debugMenuKey;
+    private boolean smokeReported;
 
     public OrangeSunshineNeoForgeClient(IEventBus modEventBus) {
         NeoForgeClientHelper.register(modEventBus, PSClient::bootstrap);
-        modEventBus.addListener(this::onClientSetup);
+        modEventBus.addListener(EventPriority.LOWEST, EntityRenderersEvent.AddLayers.class, this::onAddLayers);
         modEventBus.addListener(this::onRegisterKeyMappings);
         modEventBus.addListener(this::onRegisterClientExtensions);
 
@@ -38,11 +40,17 @@ public final class OrangeSunshineNeoForgeClient {
     }
 
     /**
-     * Fires during the first resource reload, after every client registration event. The client
-     * smoke needs CLIENT_SMOKE_OK, so it is logged only when every queued registration reached
-     * the game.
+     * The first {@link EntityRenderersEvent.AddLayers} fires when the first resource reload builds
+     * the entity renderers: after every client registration event and {@code FMLClientSetupEvent}.
+     * This listener runs after the one that adds the villager layers. The client smoke needs
+     * CLIENT_SMOKE_OK, so it is logged once, and only when every queued registration and every
+     * villager layer reached the game.
      */
-    private void onClientSetup(FMLClientSetupEvent event) {
+    private void onAddLayers(EntityRenderersEvent.AddLayers event) {
+        if (smokeReported) {
+            return;
+        }
+        smokeReported = true;
         if (NeoForgeClientHelper.allApplied()) {
             OrangeSunshine.LOGGER.info("[OrangeSunshine] CLIENT_SMOKE_OK -- NeoForge client registrations applied: {}",
                     NeoForgeClientHelper.status());

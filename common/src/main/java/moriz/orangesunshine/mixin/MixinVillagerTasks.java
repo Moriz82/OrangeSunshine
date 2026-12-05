@@ -3,6 +3,7 @@ package moriz.orangesunshine.mixin;
 import moriz.orangesunshine.entity.AddictTaskListProvider;
 import moriz.orangesunshine.entity.DealerTaskListProvider;
 import moriz.orangesunshine.entity.PSTradeOffers;
+import moriz.orangesunshine.entity.ShmokeStackzTaskListProvider;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -54,6 +55,9 @@ abstract class MixinVillagerTaskListProvider {
         }
         if (profession.is(PSTradeOffers.DRUG_ADDICT_PROFESSION)) {
             info.setReturnValue(AddictTaskListProvider.createWorkTasks(getFullLookBehavior(), speed));
+        }
+        if (profession.is(PSTradeOffers.SHMOKESTACKZ_PROFESSION)) {
+            info.setReturnValue(ShmokeStackzTaskListProvider.createWorkTasks(getFullLookBehavior(), speed));
         }
     }
 }

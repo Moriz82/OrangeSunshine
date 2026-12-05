@@ -429,7 +429,10 @@ public final class PSGameTests {
             new Entry(VillagerTests.TRADE_TABLES, VillagerTests::shmokestackzAndDrFleurTradesMatchFeatureSpec),
             new Entry(VillagerTests.PRESCRIPTIONS, VillagerTests::drFleurSellsPrescriptions),
             new Entry(VillagerTests.COUNTERFEIT, VillagerTests::dealerSellsCounterfeitPerc30),
-            new Entry(VillagerTests.KAVA, VillagerTests::dealerSellsKavaBowl));
+            new Entry(VillagerTests.KAVA, VillagerTests::dealerSellsKavaBowl),
+            new Entry(VillagerTests.PROFESSION_TEXTURES, VillagerTests::everyModProfessionHasVillagerAndZombieTextures),
+            new Entry(VillagerTests.DRYING_WORK, VillagerTests::shmokestackzWorksTheDryingTable),
+            new Entry(VillagerTests.WORK_PACKAGES, VillagerTests::dryingTableWorkBelongsToShmokestackz));
 
     private PSGameTests() {
     }
