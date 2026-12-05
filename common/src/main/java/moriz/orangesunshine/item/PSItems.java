@@ -559,7 +559,7 @@ public interface PSItems {
     ////////////////////////// PILLS /////////////////////////////
     /** FS 5.2: presses counterfeit and genuine PERC-30 in the compound compressor. */
     Item PILL_BINDER = register("pill_binder");
-    /** FS 5.2 prescription drugs: not crafted. Dr. Fleur trades (Plan 3 Task 14) and pharmacy loot (Plan 3 Task 13). */
+    /** FS 5.2 prescription drugs: not crafted. Pharmacy chest loot ({@code chests/pharmacy}); Dr. Fleur trades come in Plan 3 Task 14. */
     Item OXYCODONE = register("oxycodone", new EdibleItem(
             new Item.Properties().setId(itemKey("oxycodone")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));

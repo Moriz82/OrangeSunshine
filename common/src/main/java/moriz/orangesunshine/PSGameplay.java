@@ -1,19 +1,25 @@
 package moriz.orangesunshine;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import moriz.orangesunshine.block.PSBlocks;
+import moriz.orangesunshine.config.PSConfig;
 import moriz.orangesunshine.entity.PSTradeOffers;
 import moriz.orangesunshine.platform.GameplayRegistryHelper;
 import moriz.orangesunshine.platform.Services;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * The mod's furnace fuel, compost chances, flammable blocks, strippable logs and villager trades
- * ({@link PSTradeOffers#registerTrades}). {@link #bootstrap()} registers them on both loaders
+ * The mod's furnace fuel, compost chances, flammable blocks, strippable logs, villager trades
+ * ({@link PSTradeOffers#registerTrades}) and loot injections ({@link #lootInjections}). {@link #bootstrap()} registers them on both loaders
  * through {@link Services#gameplay()}.
  *
  * <p>NeoForge reads fuel and compost chances only from data maps:
@@ -80,6 +86,54 @@ public final class PSGameplay {
                 new Strippable(PSBlocks.JUNIPER_WOOD, PSBlocks.STRIPPED_JUNIPER_WOOD));
     }
 
+    /** The loot table {@code nested} rolls once, with the chance {@code weight}, in the built-in table {@code target}. */
+    public record LootInjection(ResourceKey<LootTable> target, ResourceKey<LootTable> nested, float weight) {
+    }
+
+    /** Vanilla chest tables that the mod table of the same path ({@code orangesunshine:chests/...}) adds to. */
+    public static final List<String> VILLAGE_CHESTS = List.of(
+            "chests/village/village_shepherd", "chests/village/village_tannery", "chests/village/village_temple",
+            "chests/village/village_toolsmith", "chests/village/village_weaponsmith");
+    public static final List<String> DUNGEON_CHESTS = List.of("chests/simple_dungeon", "chests/abandoned_mineshaft");
+
+    /** The pharmacy table (prescription drugs) and the chance that each target chest rolls it. */
+    public static final ResourceKey<LootTable> PHARMACY = lootTable(OrangeSunshine.id("chests/pharmacy"));
+    /** The rye seed that short and tall grass drop (ruling P3-R32), like the vanilla wheat seed. */
+    public static final ResourceKey<LootTable> GRASS_RYE_SEED = lootTable(OrangeSunshine.id("gameplay/grass_rye_seed"));
+
+    /**
+     * The loot injections for the current config. The {@code villageChests} and {@code dungeonChests}
+     * toggles remove the mod chest tables and the pharmacy rolls in those chests.
+     */
+    public static List<LootInjection> lootInjections(PSConfig.Balancing.Generation genConf) {
+        List<LootInjection> injections = new ArrayList<>();
+        if (genConf.villageChests) {
+            VILLAGE_CHESTS.forEach(path -> injections.add(sameTable(path)));
+            injections.add(new LootInjection(vanilla("chests/village/village_temple"), PHARMACY, 0.5F));
+        }
+        if (genConf.dungeonChests) {
+            DUNGEON_CHESTS.forEach(path -> injections.add(sameTable(path)));
+            injections.add(new LootInjection(vanilla("chests/simple_dungeon"), PHARMACY, 0.1F));
+            injections.add(new LootInjection(vanilla("chests/abandoned_mineshaft"), PHARMACY, 0.1F));
+        }
+        for (Block grass : List.of(Blocks.SHORT_GRASS, Blocks.TALL_GRASS)) {
+            grass.getLootTable().ifPresent(table -> injections.add(new LootInjection(table, GRASS_RYE_SEED, 0.125F)));
+        }
+        return injections;
+    }
+
+    private static LootInjection sameTable(String path) {
+        return new LootInjection(vanilla(path), lootTable(OrangeSunshine.id(path)), 1.0F);
+    }
+
+    private static ResourceKey<LootTable> vanilla(String path) {
+        return lootTable(Identifier.withDefaultNamespace(path));
+    }
+
+    private static ResourceKey<LootTable> lootTable(Identifier id) {
+        return ResourceKey.create(Registries.LOOT_TABLE, id);
+    }
+
     /** Registers everything above. Call it once, after the blocks and items are registered. */
     public static void bootstrap() {
         GameplayRegistryHelper gameplay = Services.gameplay();
@@ -88,6 +142,8 @@ public final class PSGameplay {
         flammables().forEach(flammable -> gameplay.registerFlammable(flammable.block(), flammable.igniteOdds(), flammable.burnOdds()));
         strippables().forEach(strippable -> gameplay.registerStrippable(strippable.log(), strippable.stripped()));
         PSTradeOffers.registerTrades(gameplay);
+        lootInjections(OrangeSunshine.getConfig().balancing.worldGeneration)
+                .forEach(injection -> gameplay.injectLoot(injection.target(), injection.nested(), injection.weight()));
     }
 
     /** The registered item {@code orangesunshine:<path>}. */

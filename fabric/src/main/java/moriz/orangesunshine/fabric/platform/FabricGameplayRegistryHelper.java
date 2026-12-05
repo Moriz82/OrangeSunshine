@@ -4,6 +4,7 @@ import java.util.List;
 
 import moriz.orangesunshine.platform.GameplayRegistryHelper;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.fabricmc.fabric.api.registry.FuelRegistryEvents;
@@ -13,6 +14,7 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 public final class FabricGameplayRegistryHelper implements GameplayRegistryHelper {
     @Override
@@ -39,5 +41,19 @@ public final class FabricGameplayRegistryHelper implements GameplayRegistryHelpe
     public void addVillagerTrades(ResourceKey<VillagerProfession> profession, int level, List<VillagerTrades.ItemListing> listings) {
         List<VillagerTrades.ItemListing> copy = List.copyOf(listings);
         TradeOfferHelper.registerVillagerOffers(profession, level, factories -> factories.addAll(copy));
+    }
+
+    /**
+     * Ignores the table's source, like NeoForge's {@code LootTableLoadEvent}. A vanilla feature pack
+     * (for example {@code trade_rebalance}, which replaces {@code chests/abandoned_mineshaft}) counts
+     * as a data pack in Fabric's {@code LootTableSource}, and the GameTest server enables every pack.
+     */
+    @Override
+    public void injectLoot(ResourceKey<LootTable> target, ResourceKey<LootTable> nested, float weight) {
+        LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
+            if (key.equals(target)) {
+                tableBuilder.withPool(GameplayRegistryHelper.injectedPool(nested, weight));
+            }
+        });
     }
 }

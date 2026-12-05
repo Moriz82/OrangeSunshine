@@ -151,10 +151,6 @@ public final class RegistryCoverageTests {
                             "obsidian_dust/overrides", "paper_bag/overrides", "peyote_joint/overrides",
                             "shot_glass/overrides", "stone_cup/overrides", "wine_grape_lattice/overrides", "wooden_mug/overrides")
                     .build(),
-            OBTAINABLE, new KnownGaps.Builder()
-                    .add("RC-39: the prescription drugs come only from Dr. Fleur trades (Plan 3 Task 14) and pharmacy loot (Plan 3 Task 13)",
-                            "oxycodone", "steroids", "valium", "xanax")
-                    .build(),
             RECIPES, new KnownGaps.Builder()
                     .add("RC-8: mash table recipe ingredient is an empty c: tag",
                             "fluids/mash_table_with_banana/placement", "fluids/mash_table_with_corn/placement",

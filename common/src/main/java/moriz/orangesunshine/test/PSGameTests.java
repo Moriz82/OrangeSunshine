@@ -405,7 +405,10 @@ public final class PSGameTests {
             new Entry(WorldgenLootTests.TILLED_PATCH, WorldgenLootTests::tilledPatchPlacesCrops),
             new Entry(WorldgenLootTests.UNTILLED_PATCH, WorldgenLootTests::untilledPatchesPlacePlants),
             new Entry(WorldgenLootTests.KAVA, WorldgenLootTests::jungleHasKavaPatch),
-            new Entry(WorldgenLootTests.PSYCH_ORE, WorldgenLootTests::overworldHasPsychOre));
+            new Entry(WorldgenLootTests.PSYCH_ORE, WorldgenLootTests::overworldHasPsychOre),
+            new Entry(WorldgenLootTests.TEMPLE_CHEST, WorldgenLootTests::templeChestContainsModPool),
+            new Entry(WorldgenLootTests.CHESTS_INJECTED, WorldgenLootTests::modChestTablesAreInjected),
+            new Entry(WorldgenLootTests.GRASS_RYE, WorldgenLootTests::grassDropsRyeSeed));
 
     private PSGameTests() {
     }

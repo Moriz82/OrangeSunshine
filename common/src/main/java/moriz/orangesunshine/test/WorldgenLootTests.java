@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 
 import moriz.orangesunshine.OrangeSunshine;
@@ -25,6 +26,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
@@ -57,6 +59,15 @@ final class WorldgenLootTests {
     static final String UNTILLED_PATCH = "untilled_patches_place_plants";
     static final String KAVA = "jungle_has_kava_patch";
     static final String PSYCH_ORE = "overworld_has_psych_ore";
+    static final String TEMPLE_CHEST = "temple_chest_contains_mod_pool";
+    static final String CHESTS_INJECTED = "mod_chest_tables_are_injected";
+    static final String GRASS_RYE = "grass_drops_rye_seed";
+
+    private static final Identifier PHARMACY = OrangeSunshine.id("chests/pharmacy");
+    /** Vanilla chests that also roll the pharmacy table (feature spec section 11). */
+    private static final List<Identifier> PHARMACY_TARGETS = List.of(Identifier.withDefaultNamespace("chests/village/village_temple"),
+            Identifier.withDefaultNamespace("chests/simple_dungeon"), Identifier.withDefaultNamespace("chests/abandoned_mineshaft"));
+    private static final Identifier GRASS_RYE_TABLE = OrangeSunshine.id("gameplay/grass_rye_seed");
 
     /** The crops of the tilled patch features (feature spec section 11). */
     private static final List<String> TILLED_PATCH_CROPS = List.of("cannabis", "hop", "tobacco", "coffea", "coca", "salvia", "kratom");
@@ -171,6 +182,98 @@ final class WorldgenLootTests {
         helper.assertFalse(added(config).stream().anyMatch(entry -> entry.feature().equals(PSYCH_ORE_PLACED)),
                 "worldGeneration.psychOre false adds no psych ore");
         helper.succeed();
+    }
+
+    /**
+     * FS 15.8: the vanilla village temple chest has a pool that nests the mod's
+     * {@code chests/village/village_temple} table, and one that nests {@code chests/pharmacy}.
+     */
+    static void templeChestContainsModPool(GameTestHelper helper) {
+        Set<Identifier> nested = nestedTables(helper, Identifier.withDefaultNamespace("chests/village/village_temple"));
+        helper.assertTrue(nested.contains(OrangeSunshine.id("chests/village/village_temple")),
+                "minecraft:chests/village/village_temple nests orangesunshine:chests/village/village_temple, got " + nested);
+        helper.assertTrue(nested.contains(PHARMACY), "minecraft:chests/village/village_temple nests orangesunshine:chests/pharmacy, got " + nested);
+        helper.succeed();
+    }
+
+    /**
+     * FS 15.8 and section 11: the vanilla table of the same path nests each {@code chests/*}
+     * table of the mod, the pharmacy table rolls in temple, dungeon and mineshaft chests, and it
+     * holds the five prescription drugs.
+     */
+    static void modChestTablesAreInjected(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        helper.getLevel().getServer().reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds()
+                .map(ResourceKey::identifier)
+                .filter(id -> RegistryCoverageTests.isOurs(id) && id.getPath().startsWith("chests/") && !id.equals(PHARMACY))
+                .forEach(id -> {
+                    Identifier target = Identifier.withDefaultNamespace(id.getPath());
+                    if (!nestedTables(helper, target).contains(id)) {
+                        problems.add(target + " does not nest " + id);
+                    }
+                });
+        PHARMACY_TARGETS.stream().filter(target -> !nestedTables(helper, target).contains(PHARMACY))
+                .forEach(target -> problems.add(target + " does not nest " + PHARMACY));
+        Set<Item> pharmacy = new RegistryCoverageTests.LootWalker(helper.getLevel().getServer())
+                .items(ResourceKey.create(Registries.LOOT_TABLE, PHARMACY)).items();
+        Set<Item> drugs = Set.of(PSItems.OXYCODONE, PSItems.PERC_30, PSItems.VALIUM, PSItems.XANAX, PSItems.STEROIDS);
+        if (!pharmacy.equals(drugs)) {
+            problems.add(PHARMACY + " drops " + pharmacy + ", expected " + drugs);
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /**
+     * Ruling P3-R32: short and tall grass can drop {@code rye_seed}, like wheat seeds. Their
+     * vanilla tables nest the mod's grass table, which drops only rye seeds, never with shears.
+     */
+    static void grassDropsRyeSeed(GameTestHelper helper) {
+        for (Block grass : List.of(Blocks.SHORT_GRASS, Blocks.TALL_GRASS)) {
+            Identifier table = grass.getLootTable().orElseThrow().identifier();
+            helper.assertTrue(nestedTables(helper, table).contains(GRASS_RYE_TABLE), table + " nests " + GRASS_RYE_TABLE);
+        }
+        Set<Item> rye = new RegistryCoverageTests.LootWalker(helper.getLevel().getServer())
+                .items(ResourceKey.create(Registries.LOOT_TABLE, GRASS_RYE_TABLE)).items();
+        helper.assertTrue(rye.equals(Set.of(PSItems.RYE_SEED)), GRASS_RYE_TABLE + " drops only rye_seed, got " + rye);
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(RegistryCoverageTests.TARGET);
+        boolean dropped = false;
+        for (int i = 0; i < 256 && !dropped; i++) {
+            dropped = Block.getDrops(Blocks.SHORT_GRASS.defaultBlockState(), level, pos, null, null, ItemStack.EMPTY).stream()
+                    .anyMatch(stack -> stack.is(PSItems.RYE_SEED));
+        }
+        helper.assertTrue(dropped, "short grass dropped rye_seed in 256 breaks");
+        for (int i = 0; i < 64; i++) {
+            List<ItemStack> sheared = Block.getDrops(Blocks.SHORT_GRASS.defaultBlockState(), level, pos, null, null, new ItemStack(Items.SHEARS));
+            helper.assertFalse(sheared.stream().anyMatch(stack -> stack.is(PSItems.RYE_SEED)), "short grass cut with shears drops no rye_seed");
+        }
+        helper.succeed();
+    }
+
+    /** The loot tables that the pools of {@code table} nest by key, at any depth of their entries. */
+    private static Set<Identifier> nestedTables(GameTestHelper helper, Identifier table) {
+        ServerLevel level = helper.getLevel();
+        LootTable loot = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, table));
+        RegistryOps<JsonElement> ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        Set<Identifier> nested = new HashSet<>();
+        for (LootPool pool : ((LootTableAccessor) loot).orangesunshine$getPools()) {
+            collectNested(LootPool.CODEC.encodeStart(ops, pool).getOrThrow(), nested);
+        }
+        return nested;
+    }
+
+    private static void collectNested(JsonElement node, Set<Identifier> out) {
+        if (node.isJsonObject()) {
+            JsonObject object = node.getAsJsonObject();
+            if (object.has("type") && object.get("type").getAsString().equals("minecraft:loot_table")
+                    && object.has("value") && object.get("value").isJsonPrimitive()) {
+                out.add(Identifier.parse(object.get("value").getAsString()));
+            }
+            object.entrySet().forEach(entry -> collectNested(entry.getValue(), out));
+        } else if (node.isJsonArray()) {
+            node.getAsJsonArray().forEach(element -> collectNested(element, out));
+        }
     }
 
     /** One {@link WorldgenHelper#addFeature} call. */

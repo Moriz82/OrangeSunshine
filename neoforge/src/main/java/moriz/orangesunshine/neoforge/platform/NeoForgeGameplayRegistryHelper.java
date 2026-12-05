@@ -14,8 +14,10 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FireBlock;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 
@@ -25,19 +27,39 @@ import net.neoforged.neoforge.event.village.VillagerTradesEvent;
  * {@link #registerFuel} and {@link #registerCompostable} do nothing here. The unit test
  * {@code NeoForgeDataMapsTest} keeps the files equal to {@code PSGameplay.FUELS} and
  * {@code PSGameplay.COMPOSTABLES}. Stripping and trades are applied when NeoForge fires
- * {@link BlockEvent.BlockToolModificationEvent} and {@link VillagerTradesEvent}.
+ * {@link BlockEvent.BlockToolModificationEvent} and {@link VillagerTradesEvent}. Loot injections
+ * are added when NeoForge fires {@link LootTableLoadEvent}.
  */
 public final class NeoForgeGameplayRegistryHelper implements GameplayRegistryHelper {
     private static final Map<Block, Block> STRIPPABLES = new ConcurrentHashMap<>();
     private static final List<Trades> TRADES = new CopyOnWriteArrayList<>();
+    private static final List<Injection> INJECTIONS = new CopyOnWriteArrayList<>();
 
     private record Trades(ResourceKey<VillagerProfession> profession, int level, List<VillagerTrades.ItemListing> listings) {
+    }
+
+    private record Injection(ResourceKey<LootTable> target, ResourceKey<LootTable> nested, float weight) {
     }
 
     /** Listens for the game bus events that this helper needs. Call it from the mod constructor. */
     public static void register() {
         NeoForge.EVENT_BUS.addListener(NeoForgeGameplayRegistryHelper::onToolModification);
         NeoForge.EVENT_BUS.addListener(NeoForgeGameplayRegistryHelper::onVillagerTrades);
+        NeoForge.EVENT_BUS.addListener(NeoForgeGameplayRegistryHelper::onLootTableLoad);
+    }
+
+    /**
+     * NeoForge fires the event for each loot table that is not a data pack's replacement. Each pool
+     * needs a name that is unique in its table, so the name holds the nested table's id.
+     */
+    private static void onLootTableLoad(LootTableLoadEvent event) {
+        for (Injection injection : INJECTIONS) {
+            if (injection.target().equals(event.getKey())) {
+                event.getTable().addPool(GameplayRegistryHelper.injectedPool(injection.nested(), injection.weight())
+                        .name("orangesunshine:inject/" + injection.nested().identifier())
+                        .build());
+            }
+        }
     }
 
     private static void onToolModification(BlockEvent.BlockToolModificationEvent event) {
@@ -88,5 +110,10 @@ public final class NeoForgeGameplayRegistryHelper implements GameplayRegistryHel
     @Override
     public void addVillagerTrades(ResourceKey<VillagerProfession> profession, int level, List<VillagerTrades.ItemListing> listings) {
         TRADES.add(new Trades(profession, level, List.copyOf(listings)));
+    }
+
+    @Override
+    public void injectLoot(ResourceKey<LootTable> target, ResourceKey<LootTable> nested, float weight) {
+        INJECTIONS.add(new Injection(target, nested, weight));
     }
 }
