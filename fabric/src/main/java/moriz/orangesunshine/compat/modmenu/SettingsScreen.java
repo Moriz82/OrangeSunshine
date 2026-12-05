@@ -159,11 +159,6 @@ class SettingsScreen extends GameGui {
                 ItemGroups.displayContext = null;
                 return z;
             });
-            createToggle(RIGHT, row += 25, "gui.orangesunshine.option.gameplay.molotovs", !gameplay.disableMolotovs, z -> {
-                gameplay.disableMolotovs = !z;
-                ItemGroups.displayContext = null;
-                return z;
-            });
 
             content.addButton(new Label(RIGHT, row += 25)).getStyle().setText("gui.orangesunshine.options.balancing");
             createFormattedSlider(RIGHT, row += 25, 0, 1800, "gui.orangesunshine.option.gameplay.rift_spawnrate", gameplay.randomTicksUntilRiftSpawn / PSConfig.MINUTE, z -> {

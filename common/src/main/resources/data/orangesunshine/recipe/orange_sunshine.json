@@ -1,8 +1,8 @@
 {
   "type": "minecraft:smelting",
-  "ingredient": "orangesunshine:lsd25",
+  "ingredient": "orangesunshine:lsd_bottle",
   "result": {
-    "id": "orangesunshine:ald52"
+    "id": "orangesunshine:orangesunshine_bottle"
   },
   "experience": 10,
   "cookingtime": 200

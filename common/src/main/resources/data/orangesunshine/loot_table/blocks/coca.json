@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:coca_leaves",
+          "name": "orangesunshine:coca_leaf",
           "functions": [
             {
               "function": "minecraft:apply_bonus",
@@ -35,7 +35,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:coca_leaves"
+          "name": "orangesunshine:coca_leaf"
         }
       ],
       "conditions": [
@@ -53,11 +53,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:coca_leaves"
+          "name": "orangesunshine:coca_leaf"
         },
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:coca_leaves"
+          "name": "orangesunshine:coca_leaf"
         }
       ],
       "conditions": [
@@ -75,15 +75,15 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:coca_leaves"
+          "name": "orangesunshine:coca_leaf"
         },
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:coca_leaves"
+          "name": "orangesunshine:coca_leaf"
         },
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:coca_leaves"
+          "name": "orangesunshine:coca_leaf"
         }
       ],
       "conditions": [

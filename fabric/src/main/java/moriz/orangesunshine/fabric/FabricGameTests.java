@@ -207,6 +207,22 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void aliasesResolve(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void legacyItemStackLoadsAsCanonical(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void legacyBlockStateLoadsAsCanonical(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void removedItemsAliasToHarmlessItems(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void everyItemHasModelTextureAndName(GameTestHelper helper) {
     }
 

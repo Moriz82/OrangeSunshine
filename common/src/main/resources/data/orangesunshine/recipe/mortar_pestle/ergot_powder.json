@@ -1,7 +1,7 @@
 {
   "type": "orangesunshine:mortar_pestle_recipe",
   "ingredients": [
-    "orangesunshine:ergot"
+    "orangesunshine:ergorot_infected_wheat"
   ],
   "output": {
     "id": "orangesunshine:ergot_powder"

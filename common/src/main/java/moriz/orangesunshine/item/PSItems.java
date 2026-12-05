@@ -46,23 +46,23 @@ public interface PSItems {
     Item COFFEE_BEANS = register("coffee_beans");
 
     ////////////////////////// PEYOTE /////////////////////////////
-    Item PEYOTE = register("peyote", PSBlocks.PEYOTE);
+    Item PEYOTE = register("peyote", PSBlocks.PEYOTE_PLANT);
     Item DRIED_PEYOTE = register("dried_peyote", new EdibleItem(
             new Item.Properties().setId(itemKey("dried_peyote")).food(EdibleItem.NON_FILLING_EDIBLE),
             new DrugInfluence(DrugType.PEYOTE, DrugInfluence.DelayType.INGESTED, 0.005, 0.003, 0.5f)
     ));
 
     ////////////////////////// WEED /////////////////////////////
-    Item CANNABIS_SEEDS = register("cannabis_seeds", new BlockItem(PSBlocks.CANNABIS, new Item.Properties().setId(itemKey("cannabis_seeds"))));
-    Item CANNABIS_LEAF = register("cannabis_leaf");
-    Item CANNABIS_BUDS = register("cannabis_buds");
-    Item DRIED_CANNABIS_LEAF = register("dried_cannabis_leaf");
-    Item DRIED_CANNABIS_BUDS = register("dried_cannabis_buds");
+    Item WEED_SEEDS = register("weed_seeds", new BlockItem(PSBlocks.WEED, new Item.Properties().setId(itemKey("weed_seeds"))));
+    Item WEED_LEAF = register("weed_leaf");
+    Item WEED_BUD = register("weed_bud");
+    Item DRIED_WEED_LEAF = register("dried_weed_leaf");
+    Item DRIED_WEED_BUD = register("dried_weed_bud");
     Item WEED_EXTRACT = register("weed_extract");
 
     ////////////////////////// LSD / LSA /////////////////////////////
     Item MORNING_GLORY = register("morning_glory");
-    Item ERGOT = register("ergot");
+    Item ERGOROT_INFECTED_WHEAT = register("ergorot_infected_wheat");
     Item ERGOT_POWDER = register("ergot_powder");
     Item MORNING_GLORY_SEEDS = register("morning_glory_seeds", new BlockItem(PSBlocks.MORNING_GLORY, new Item.Properties().setId(itemKey("morning_glory_seeds"))));
 
@@ -72,7 +72,7 @@ public interface PSItems {
 
     ////////////////////////// COKE /////////////////////////////
     Item COCA_SEEDS = register("coca_seeds", new BlockItem(PSBlocks.COCA, new Item.Properties().setId(itemKey("coca_seeds"))));
-    Item COCA_LEAVES = register("coca_leaves");
+    Item COCA_LEAF = register("coca_leaf");
     Item DRIED_COCA_LEAVES = register("dried_coca_leaves");
 
     ////////////////////////// JIMSONWEED /////////////////////////////
@@ -99,6 +99,7 @@ public interface PSItems {
     Item DMT = register("dmt");
     Item DMT_5_MEO = register("dmt_5_meo");
     Item AYAHUASCA = register("ayahuasca");
+    Item AYAHUASCA_BLOCK = register("ayahuasca_block", PSBlocks.AYAHUASCA);
     Item SAN_PEDRO = register("san_pedro", new EdibleItem(
             new Item.Properties().setId(itemKey("san_pedro")).food(EdibleItem.NON_FILLING_EDIBLE),
             new DrugInfluence(DrugType.PEYOTE, DrugInfluence.DelayType.INGESTED, 0.004, 0.002, 0.5f)
@@ -135,19 +136,19 @@ public interface PSItems {
 
     ////////////////////////// MUSHROOMS /////////////////////////////
 
-    Item BROWN_MAGIC_MUSHROOMS = register("brown_magic_mushrooms", new EdibleItem(
-            new Item.Properties().setId(itemKey("brown_magic_mushrooms")).food(EdibleItem.NON_FILLING_EDIBLE),
+    Item BROWN_SHROOMS = register("brown_shrooms", new EdibleItem(
+            new Item.Properties().setId(itemKey("brown_shrooms")).food(EdibleItem.NON_FILLING_EDIBLE),
             new DrugInfluence(DrugType.BROWN_SHROOMS, DrugInfluence.DelayType.INGESTED, 0.005, 0.003, 0.5f)
     ));
-    Item RED_MAGIC_MUSHROOMS = register("red_magic_mushrooms", new EdibleItem(
-            new Item.Properties().setId(itemKey("red_magic_mushrooms")).food(EdibleItem.NON_FILLING_EDIBLE),
+    Item RED_SHROOMS = register("red_shrooms", new EdibleItem(
+            new Item.Properties().setId(itemKey("red_shrooms")).food(EdibleItem.NON_FILLING_EDIBLE),
             new DrugInfluence(DrugType.RED_SHROOMS, DrugInfluence.DelayType.INGESTED, 0.005, 0.003, 0.5f)
     ));
 
     ////////////////////////// TOBACCO /////////////////////////////
 
     Item TOBACCO_LEAVES = register("tobacco");
-    Item TOBACCO_SEEDS = register("tobacco_seeds", new BlockItem(PSBlocks.TOBACCO, new Item.Properties().setId(itemKey("tobacco_seeds"))));
+    Item TOBACCO_SEEDS = register("tobacco_seeds", new BlockItem(PSBlocks.TOBACCO_PLANT, new Item.Properties().setId(itemKey("tobacco_seeds"))));
     Item DRIED_TOBACCO = register("dried_tobacco");
 
     ////////////////////////// COKE /////////////////////////////
@@ -258,7 +259,7 @@ public interface PSItems {
 
     //<editor-fold desc="CHEMISTRY COMPOUNDS / SOLUTIONS">
 
-    EdibleCompoundItem LSD25 = register("lsd25", new EdibleCompoundItem("lsd25", MatterState.VIAL,
+    EdibleCompoundItem LSD_BOTTLE = register("lsd_bottle", new EdibleCompoundItem("lsd_bottle", MatterState.VIAL,
             Map.of(
                     "C",20,
                     "H", 25,
@@ -267,7 +268,7 @@ public interface PSItems {
             ),
             "FFA021BF",
             new DrugInfluence(DrugType.LSD, DrugInfluence.DelayType.INGESTED, 0.008, 0.003, 0.75F)));
-    EdibleCompoundItem ALD52 = register("ald52", new EdibleCompoundItem("ald52", MatterState.VIAL,
+    EdibleCompoundItem ORANGESUNSHINE_BOTTLE = register("orangesunshine_bottle", new EdibleCompoundItem("orangesunshine_bottle", MatterState.VIAL,
             Map.of(
                     "C",22,
                     "H", 27,
@@ -390,7 +391,6 @@ public interface PSItems {
 
     ////////////////////////// DRYING /////////////////////////////
     Item DRYING_TABLE = register("drying_table", PSBlocks.DRYING_TABLE);
-    Item IRON_DRYING_TABLE = register("iron_drying_table", PSBlocks.IRON_DRYING_TABLE);
 
     ////////////////////////// MISC /////////////////////////////
     Item TRAY = register("tray", PSBlocks.TRAY);
@@ -409,7 +409,7 @@ public interface PSItems {
     ////////////////////////// UNIVERSAL /////////////////////////////
 
     BongItem SMOKING_PIPE = register("smoking_pipe", new BongItem(new Item.Properties().setId(itemKey("smoking_pipe")).durability(50)))
-            .consumes(new BongItem.Consumable(DRIED_CANNABIS_BUDS.getDefaultInstance(), new DrugInfluence(DrugType.CANNABIS, DrugInfluence.DelayType.INHALED, 0.002, 0.001, 0.25F)))
+            .consumes(new BongItem.Consumable(DRIED_WEED_BUD.getDefaultInstance(), new DrugInfluence(DrugType.CANNABIS, DrugInfluence.DelayType.INHALED, 0.002, 0.001, 0.25F)))
             .consumes(new BongItem.Consumable(DRIED_TOBACCO.getDefaultInstance(), new DrugInfluence(DrugType.TOBACCO, DrugInfluence.DelayType.INHALED, 0.1, 0.02, 0.8F)))
             .consumes(new BongItem.Consumable(DRIED_BELLADONNA_LEAF.getDefaultInstance(), new DrugInfluence(DrugType.ATROPINE, DrugInfluence.DelayType.INHALED, 0.4, 0.1, 0.9F)))
             .consumes(new BongItem.Consumable(DRIED_JIMSONWEED_LEAF.getDefaultInstance(), new DrugInfluence(DrugType.ATROPINE, DrugInfluence.DelayType.INHALED, 0.5, 0.1, 0.2F)))
@@ -420,7 +420,7 @@ public interface PSItems {
             .consumes(new BongItem.Consumable(HARMONIUM.getDefaultInstance(), stack -> new HarmoniumDrugInfluence(DrugInfluence.DelayType.INHALED, 0.04, 0.01, 0.65F, MathUtils.unpackRgb(HARMONIUM.getColor(stack)))));
     // TODO: Play around with the bongs benefits
     BongItem BONG = register("bong", new BongItem(new Item.Properties().setId(itemKey("bong")).durability(128)))
-            .consumes(new BongItem.Consumable(DRIED_CANNABIS_BUDS.getDefaultInstance(), new DrugInfluence(DrugType.CANNABIS, DrugInfluence.DelayType.IMMEDIATE, 0.002, 0.001, 0.2F)))
+            .consumes(new BongItem.Consumable(DRIED_WEED_BUD.getDefaultInstance(), new DrugInfluence(DrugType.CANNABIS, DrugInfluence.DelayType.IMMEDIATE, 0.002, 0.001, 0.2F)))
             .consumes(new BongItem.Consumable(DRIED_TOBACCO.getDefaultInstance(), new DrugInfluence(DrugType.TOBACCO, DrugInfluence.DelayType.IMMEDIATE, 0.1, 0.02, 0.6F)))
             .consumes(new BongItem.Consumable(DRIED_BELLADONNA_LEAF.getDefaultInstance(), new DrugInfluence(DrugType.ATROPINE, DrugInfluence.DelayType.IMMEDIATE, 0.4, 0.1, 0.4F)))
             .consumes(new BongItem.Consumable(DRIED_JIMSONWEED_LEAF.getDefaultInstance(), new DrugInfluence(DrugType.ATROPINE, DrugInfluence.DelayType.IMMEDIATE, 0.5, 0.1, 0.1F)))
@@ -445,8 +445,8 @@ public interface PSItems {
     ));
 
     ////////////////////////// WEED /////////////////////////////
-    SmokeableItem JOINT = register("joint", new SmokeableItem(
-            new Item.Properties().setId(itemKey("joint")).durability(2), 2, new Vector3f(0.9F, 0.9F, 0.9F),
+    SmokeableItem WEED_JOINT = register("weed_joint", new SmokeableItem(
+            new Item.Properties().setId(itemKey("weed_joint")).durability(2), 2, new Vector3f(0.9F, 0.9F, 0.9F),
             new DrugInfluence(DrugType.CANNABIS, DrugInfluence.DelayType.INHALED, 0.002, 0.001, 0.20f)
     ));
     SmokeableItem CAKE_BAR = register("cake_bar", new SmokeableItem(
@@ -488,7 +488,6 @@ public interface PSItems {
     FilledBucketItem FILLED_BUCKET = register("filled_bucket", new FilledBucketItem(new Item.Properties().setId(itemKey("filled_bucket")).stacksTo(1)));
     DrinkableItem FILLED_BOWL = register("filled_bowl", new ProxyDrinkableItem(Items.BOWL, new Item.Properties().setId(itemKey("filled_bowl")), FluidVolumes.BOWL, ConsumableFluid.ConsumptionType.DRINK));
 
-    MolotovCocktailItem MOLOTOV_COCKTAIL = register("molotov_cocktail", new MolotovCocktailItem(new Item.Properties().setId(itemKey("molotov_cocktail")).stacksTo(16), FluidVolumes.BOTTLE));
     Item VOMIT = register("vomit", new Item(new Item.Properties().setId(itemKey("vomit"))));
     Item PAPER_BAG = register("paper_bag", new PaperBagItem(new Item.Properties().setId(itemKey("paper_bag"))));
     Item BAG_O_VOMIT = register("bag_o_vomit", new SuspiciousItem(new Item.Properties().setId(itemKey("bag_o_vomit"))
@@ -537,17 +536,6 @@ public interface PSItems {
     //<editor-fold desc="PSYCH MATERIALS">
     ////////////////////////////////////////////// PSYCH MATERIALS //////////////////////////////////////////////
     Item PSYCH_INGOT = register("psych_ingot");
-    // TODO: Register psych tools (psych_sword, psych_pic, psych_axe, psych_shovel, psych_hoe) once ToolMaterial system is set up for 1.21.11
-    Item PSYCH_SWORD = register("psych_sword");
-    Item PSYCH_PIC = register("psych_pic");
-    Item PSYCH_AXE = register("psych_axe");
-    Item PSYCH_SHOVEL = register("psych_shovel");
-    Item PSYCH_HOE = register("psych_hoe");
-    // TODO: Register psych armor (psych_helmet, psych_chest, psych_leggings, psych_boots) once ArmorMaterial system is set up for 1.21.11
-    Item PSYCH_HELMET = register("psych_helmet");
-    Item PSYCH_CHEST = register("psych_chest");
-    Item PSYCH_LEGGINGS = register("psych_leggings");
-    Item PSYCH_BOOTS = register("psych_boots");
     //</editor-fold>
 
     static ResourceKey<Item> itemKey(String name) {

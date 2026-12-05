@@ -138,14 +138,13 @@ public final class RegistryCoverageTests {
             ITEM_ASSETS, new KnownGaps.Builder()
                     .add("RC-1: legacy model overrides, ignored since 1.21.4 (filled bong and rig sprites: owner decision 2026-12-03, "
                             + "they hold water charges like a water bottle, Plan 3)",
-                            "bong/overrides", "bottle/overrides", "glass_chalice/overrides", "molotov_cocktail/overrides",
-                            "morning_glory_lattice/overrides", "obsidian_dust/overrides", "paper_bag/overrides",
-                            "peyote_joint/overrides", "rig/overrides", "shot_glass/overrides", "stone_cup/overrides",
-                            "wine_grape_lattice/overrides", "wooden_mug/overrides")
+                            "bong/overrides", "bottle/overrides", "glass_chalice/overrides", "morning_glory_lattice/overrides",
+                            "obsidian_dust/overrides", "paper_bag/overrides", "peyote_joint/overrides", "rig/overrides",
+                            "shot_glass/overrides", "stone_cup/overrides", "wine_grape_lattice/overrides", "wooden_mug/overrides")
                     .build(),
             BLOCK_DROPS, new KnownGaps.Builder()
                     .add("RC-2: no loot table (feature spec 15.9, PSGameTests.BLOCKS_WITHOUT_LOOT_TABLE)",
-                            "agave_plant/no_drops", "ayahuasca_block/no_drops", "belladonna/no_drops", "coke_cake/no_drops",
+                            "agave_plant/no_drops", "ayahuasca/no_drops", "belladonna/no_drops", "coke_cake/no_drops",
                             "cut_poppy/no_drops", "jimsonweed/no_drops", "juniper_wall_hanging_sign/no_drops", "tomatoes/no_drops")
                     .add("RC-3: coffea loot table drops nothing at age 0", "coffea/no_drops")
                     .add("RC-4: needs the correct tool for drops, but no mineable tag names it",
@@ -155,7 +154,7 @@ public final class RegistryCoverageTests {
                     .add("RC-5: shears do nothing on agave and nightshade crops (tag c:shears is empty), and the crops have no loot table",
                             "agave_leaf", "belladonna_leaf", "jimsonweed_leaf", "tomato_leaf")
                     .add("RC-6: compound compressor not restored (feature spec section 9)",
-                            "ammonia", "codeine", "diethylamine", "ergopeptine_crystals", "ketamine_powder", "lsd25", "mda",
+                            "ammonia", "codeine", "diethylamine", "ergopeptine_crystals", "ketamine_powder", "lsd_bottle", "mda",
                             "mdma", "pma", "two_cb")
                     .add("RC-6: compound extractor not restored (feature spec section 9)",
                             "ergopeptines", "ergot_alkaloids", "ergotamine", "furosemide", "mescaline", "naloxone", "nic",
@@ -920,8 +919,7 @@ public final class RegistryCoverageTests {
      * ({@code SimpleFluid.isSuitableContainer}) or when a crafting fill recipe that the recipe
      * manager returns for its own grid puts the fluid into it (its receptical ingredient). The expected answer of {@code use} comes from the fluid
      * settings and the container's consumption type: a drinking container accepts a drinkable
-     * fluid, an injecting container accepts an injectable fluid, and it refuses the others. An
-     * item whose use ends on release (the molotov cocktail is thrown) is not a consumable.
+     * fluid, an injecting container accepts an injectable fluid, and it refuses the others.
      *
      * <p>A mock server player (joined through {@code PlayerList.placeNewPlayer}, survival,
      * hungry) uses the item through {@code ItemStack.use}, then {@code ItemStack.finishUsingItem}
@@ -1055,10 +1053,7 @@ public final class RegistryCoverageTests {
                 out.accept(Consumption.item(id + " with " + BuiltInRegistries.ITEM.getKey(consumed.getItem()).getPath(),
                         new ItemStack(item), consumed, consumable.drugInfluences().apply(consumed)));
             }
-        } else if (item instanceof DrinkableItem container
-                // An item whose use ends on release (the molotov cocktail) throws its fluid
-                // instead of drinking it.
-                && !item.useOnRelease(new ItemStack(item))) {
+        } else if (item instanceof DrinkableItem container) {
             ConsumableFluid.ConsumptionType type = container.getConsumptionType();
             for (SimpleFluid fluid : SimpleFluid.all()) {
                 if (!(fluid instanceof DrugFluid drug)

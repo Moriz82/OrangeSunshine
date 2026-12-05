@@ -125,7 +125,7 @@ public class Main implements EmiPlugin {
 
         setComparison(registry, COMPARE_FLUID,
                 PSItems.WOODEN_MUG, PSItems.STONE_CUP, PSItems.GLASS_CHALICE,
-                PSItems.SHOT_GLASS, PSItems.BOTTLE, PSItems.MOLOTOV_COCKTAIL, PSItems.SYRINGE,
+                PSItems.SHOT_GLASS, PSItems.BOTTLE, PSItems.SYRINGE,
                 PSItems.FILLED_GLASS_BOTTLE, PSItems.FILLED_BUCKET, PSItems.FILLED_BOWL
         );
     }

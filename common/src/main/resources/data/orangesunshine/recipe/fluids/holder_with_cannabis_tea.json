@@ -3,8 +3,8 @@
   "receptical": "#orangesunshine:drink_recepticals",
   "ingredients": [
     "minecraft:water_bucket",
-    "orangesunshine:cannabis_leaf",
-    "orangesunshine:cannabis_leaf"
+    "orangesunshine:weed_leaf",
+    "orangesunshine:weed_leaf"
   ],
   "result": {
     "fluid": "orangesunshine:cannabis_tea",

@@ -42,8 +42,8 @@ public class ModModelProvider extends FabricModelProvider {
         itemModelGenerator.register(PSItems.PHOSPHORUS, Models.GENERATED);
 
         registerCompoundItem(PSItems.LYSERGIC_ACID, itemModelGenerator);
-        registerCompoundItem(PSItems.LSD25, itemModelGenerator);
-        registerCompoundItem(PSItems.ALD52, itemModelGenerator);
+        registerCompoundItem(PSItems.LSD_BOTTLE, itemModelGenerator);
+        registerCompoundItem(PSItems.ORANGESUNSHINE_BOTTLE, itemModelGenerator);
 
         registerCompoundItem(PSItems.ETH_HCL, itemModelGenerator);
         registerCompoundItem(PSItems.DEFAT_ERGOT, itemModelGenerator);

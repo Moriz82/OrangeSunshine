@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "orangesunshine:lsd25",
+    "orangesunshine:lsd_bottle",
     "orangesunshine:blotter"
   ],
   "result": {

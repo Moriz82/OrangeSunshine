@@ -42,7 +42,7 @@ public final class PSGameplay {
     public static final List<Fuel> FUELS = List.of(
             new Fuel("lattice", 700),
             new Fuel("smoking_pipe", 200),
-            new Fuel("joint", 20),
+            new Fuel("weed_joint", 20),
             new Fuel("peyote_joint", 20),
             new Fuel("cigar", 80),
             new Fuel("cigarette", 50),
@@ -50,7 +50,7 @@ public final class PSGameplay {
 
     /** Seeds compost like vanilla seeds (chance 0.3). */
     public static final List<Compostable> COMPOSTABLES = List.of(
-            new Compostable("cannabis_seeds", 0.3F));
+            new Compostable("weed_seeds", 0.3F));
 
     private PSGameplay() {
     }

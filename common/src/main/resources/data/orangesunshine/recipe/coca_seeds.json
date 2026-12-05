@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "orangesunshine:coca_leaves"
+    "orangesunshine:coca_leaf"
   ],
   "result": {
     "id": "orangesunshine:coca_seeds",

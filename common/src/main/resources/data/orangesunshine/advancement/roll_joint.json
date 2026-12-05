@@ -2,7 +2,7 @@
   "parent": "orangesunshine:dry_cannabis_buds",
   "display": {
     "icon": {
-      "id": "orangesunshine:joint"
+      "id": "orangesunshine:weed_joint"
     },
     "title": {
       "translate": "advancements.orangesunshine.roll_joint.title"
@@ -21,7 +21,7 @@
       "conditions": {
         "items": [
           {
-            "items": "orangesunshine:joint"
+            "items": "orangesunshine:weed_joint"
           }
         ]
       }

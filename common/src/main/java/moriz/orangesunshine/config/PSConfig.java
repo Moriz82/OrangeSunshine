@@ -12,12 +12,10 @@ public class PSConfig {
     public static class Balancing {
         public int randomTicksUntilRiftSpawn = MINUTE * 180;
         public int dryingTableTickDuration = MINUTE * 16;
-        public int ironDryingTableTickDuration = MINUTE * 12;
         public int slurryHardeningTime = MINUTE * 30;
 
         public boolean enableHarmonium = true;
         public boolean enableRiftJars = true;
-        public boolean disableMolotovs = false;
         public Generation worldGeneration = new Generation();
         public FluidProperties fluidAttributes = new FluidProperties();
         public MessageDistortion messageDistortion = new MessageDistortion();

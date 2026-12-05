@@ -2,7 +2,7 @@
   "parent": "orangesunshine:cannabis_buds",
   "display": {
     "icon": {
-      "id": "orangesunshine:dried_cannabis_buds"
+      "id": "orangesunshine:dried_weed_bud"
     },
     "title": {
       "translate": "advancements.orangesunshine.dry_cannabis_buds.title"
@@ -20,7 +20,7 @@
       "trigger": "minecraft:consume_item",
       "conditions": {
         "item": {
-          "items": "orangesunshine:dried_cannabis_buds"
+          "items": "orangesunshine:dried_weed_bud"
         }
       }
     }

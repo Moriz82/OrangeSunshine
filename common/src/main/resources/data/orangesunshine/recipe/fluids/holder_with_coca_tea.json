@@ -3,8 +3,8 @@
   "receptical": "#orangesunshine:drink_recepticals",
   "ingredients": [
     "minecraft:water_bucket",
-    "orangesunshine:coca_leaves",
-    "orangesunshine:coca_leaves"
+    "orangesunshine:coca_leaf",
+    "orangesunshine:coca_leaf"
   ],
   "result": {
     "fluid": "orangesunshine:coca_tea",

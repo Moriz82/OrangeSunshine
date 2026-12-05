@@ -7,7 +7,7 @@
       "must_match": "There are .* of a max of .* players online"
     },
 
-    {"id": "drug-joint", "command": "give @a orangesunshine:joint 1",
+    {"id": "drug-joint", "command": "give @a orangesunshine:weed_joint 1",
       "acceptable": ["No player was found", "no players online", "given|gave"],
       "must_not_match": "Unknown or invalid|No such item|unrecognized"},
 
@@ -27,11 +27,11 @@
       "acceptable": ["No player was found", "no players online", "given|gave"],
       "must_not_match": "Unknown or invalid|No such item|unrecognized"},
 
-    {"id": "drug-brown-shrooms", "command": "give @a orangesunshine:brown_magic_mushrooms 1",
+    {"id": "drug-brown-shrooms", "command": "give @a orangesunshine:brown_shrooms 1",
       "acceptable": ["No player was found", "no players online", "given|gave"],
       "must_not_match": "Unknown or invalid|No such item|unrecognized"},
 
-    {"id": "drug-red-shrooms", "command": "give @a orangesunshine:red_magic_mushrooms 1",
+    {"id": "drug-red-shrooms", "command": "give @a orangesunshine:red_shrooms 1",
       "acceptable": ["No player was found", "no players online", "given|gave"],
       "must_not_match": "Unknown or invalid|No such item|unrecognized"},
 
@@ -127,7 +127,7 @@
       "acceptable": ["No player was found", "no players online", "given|gave"],
       "must_not_match": "Unknown or invalid|No such item|unrecognized"},
 
-    {"id": "plant-cannabis-seeds", "command": "give @a orangesunshine:cannabis_seeds 1",
+    {"id": "plant-cannabis-seeds", "command": "give @a orangesunshine:weed_seeds 1",
       "acceptable": ["No player was found", "no players online", "given|gave"],
       "must_not_match": "Unknown or invalid|No such item|unrecognized"},
 
@@ -175,7 +175,7 @@
       "acceptable": ["No player was found", "no players online", "given|gave"],
       "must_not_match": "Unknown or invalid|No such item|unrecognized"},
 
-    {"id": "chemistry-lsd25", "command": "give @a orangesunshine:lsd25 1",
+    {"id": "chemistry-lsd25", "command": "give @a orangesunshine:lsd_bottle 1",
       "acceptable": ["No player was found", "no players online", "given|gave"],
       "must_not_match": "Unknown or invalid|No such item|unrecognized"},
 

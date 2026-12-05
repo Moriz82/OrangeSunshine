@@ -68,7 +68,6 @@ public interface PSBlocks {
     Block BOTTLE_RACK = register("bottle_rack", new BottleRackBlock(Properties.of().setId(blockKey("bottle_rack")).mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(0.5F).ignitedByLava()));
 
     Block DRYING_TABLE = register("drying_table", new DryingTableBlock(Properties.of().setId(blockKey("drying_table")).mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(2).ignitedByLava()));
-    Block IRON_DRYING_TABLE = register("iron_drying_table", new DryingTableBlock(Properties.of().setId(blockKey("iron_drying_table")).mapColor(MapColor.METAL).sound(SoundType.METAL).strength(5)));
 
     JuniperLeavesBlock JUNIPER_LEAVES = register("juniper_leaves", new JuniperLeavesBlock(BlockConstructionUtils.leaves(SoundType.GRASS).setId(blockKey("juniper_leaves"))));
     JuniperLeavesBlock FRUITING_JUNIPER_LEAVES = register("fruiting_juniper_leaves", new JuniperLeavesBlock(BlockConstructionUtils.leaves(SoundType.GRASS).setId(blockKey("fruiting_juniper_leaves"))));
@@ -92,12 +91,12 @@ public interface PSBlocks {
     Block JUNIPER_BUTTON = register("juniper_button", BlockConstructionUtils.woodenButton(PSWoodTypes.JUNIPER.setType(), blockKey("juniper_button")));
     Block JUNIPER_SLAB = register("juniper_slab", new SlabBlock(Properties.ofFullCopy(JUNIPER_PLANKS).setId(blockKey("juniper_slab"))));
 
-    CannabisPlantBlock CANNABIS = register("cannabis", new CannabisPlantBlock(BlockConstructionUtils.plant(SoundType.GRASS).setId(blockKey("cannabis"))));
+    CannabisPlantBlock WEED = register("weed", new CannabisPlantBlock(BlockConstructionUtils.plant(SoundType.GRASS).setId(blockKey("weed"))));
     HopPlantBlock HOP = register("hop", new HopPlantBlock(BlockConstructionUtils.plant(SoundType.GRASS).setId(blockKey("hop"))));
-    TobaccoPlantBlock TOBACCO = register("tobacco", new TobaccoPlantBlock(BlockConstructionUtils.plant(SoundType.GRASS).setId(blockKey("tobacco"))));
+    TobaccoPlantBlock TOBACCO_PLANT = register("tobacco_plant", new TobaccoPlantBlock(BlockConstructionUtils.plant(SoundType.GRASS).setId(blockKey("tobacco_plant"))));
     CocaPlantBlock COCA = register("coca", new CocaPlantBlock(BlockConstructionUtils.plant(SoundType.GRASS).setId(blockKey("coca"))));
     CoffeaPlantBlock COFFEA = register("coffea", new CoffeaPlantBlock(BlockConstructionUtils.plant(SoundType.GRASS).setId(blockKey("coffea"))));
-    PeyoteBlock PEYOTE = register("peyote", new PeyoteBlock(BlockConstructionUtils.plant(SoundType.GRASS).setId(blockKey("peyote"))));
+    PeyoteBlock PEYOTE_PLANT = register("peyote_plant", new PeyoteBlock(BlockConstructionUtils.plant(SoundType.GRASS).setId(blockKey("peyote_plant"))));
     AgavePlantBlock AGAVE_PLANT = register("agave_plant", new AgavePlantBlock(BlockConstructionUtils.plant(SoundType.GRASS).setId(blockKey("agave_plant"))));
     NightshadeBlock JIMSONWEEED = register("jimsonweed", new NightshadeBlock(
             () -> PSItems.JIMSONWEED_SEED_POD,
@@ -137,9 +136,9 @@ public interface PSBlocks {
 
     Block POTTED_MORNING_GLORY = register("potted_morning_glory", BlockConstructionUtils.pottedPlant(MORNING_GLORY, blockKey("potted_morning_glory")));
     Block POTTED_JUNIPER_SAPLING = register("potted_juniper_sapling", BlockConstructionUtils.pottedPlant(JUNIPER_SAPLING, blockKey("potted_juniper_sapling")));
-    Block POTTED_CANNABIS = register("potted_cannabis", BlockConstructionUtils.pottedPlant(CANNABIS, blockKey("potted_cannabis")));
+    Block POTTED_CANNABIS = register("potted_cannabis", BlockConstructionUtils.pottedPlant(WEED, blockKey("potted_cannabis")));
     Block POTTED_HOP = register("potted_hop", BlockConstructionUtils.pottedPlant(HOP, blockKey("potted_hop")));
-    Block POTTED_TOBACCO = register("potted_tobacco", BlockConstructionUtils.pottedPlant(TOBACCO, blockKey("potted_tobacco")));
+    Block POTTED_TOBACCO = register("potted_tobacco", BlockConstructionUtils.pottedPlant(TOBACCO_PLANT, blockKey("potted_tobacco")));
     Block POTTED_COCA = register("potted_coca", BlockConstructionUtils.pottedPlant(COCA, blockKey("potted_coca")));
     Block POTTED_COFFEA = register("potted_coffea", BlockConstructionUtils.pottedPlant(COFFEA, blockKey("potted_coffea")));
 
@@ -155,7 +154,8 @@ public interface PSBlocks {
     Block SAN_PEDRO_BLOCK = registerBlock("san_pedro_plant", new SanPedroPlantBlock(Properties.of().setId(blockKey("san_pedro_plant")).mapColor(MapColor.PLANT).sound(SoundType.WOOL)));
     Block COKE_CAKE_BLOCK = registerBlock("coke_cake", new CokeCakeBlock(Properties.of().setId(blockKey("coke_cake")).mapColor(MapColor.SNOW).sound(SoundType.WOOL)));
     Block CUT_POPPY_BLOCK = registerBlock("cut_poppy", new DrugCropBlock(Properties.of().setId(blockKey("cut_poppy")).mapColor(MapColor.PLANT).sound(SoundType.GRASS).noOcclusion().instabreak()));
-    Block AYAHUASCA_BLOCK = registerBlock("ayahuasca_block", new DrugCropBlock(Properties.of().setId(blockKey("ayahuasca_block")).mapColor(MapColor.PLANT).sound(SoundType.GRASS).noOcclusion().instabreak()));
+    // Block id ayahuasca with the item id ayahuasca_block (PSItems.AYAHUASCA_BLOCK), feature spec judgment call 8.
+    Block AYAHUASCA = register("ayahuasca", new DrugCropBlock(Properties.of().setId(blockKey("ayahuasca")).mapColor(MapColor.PLANT).sound(SoundType.GRASS).noOcclusion().instabreak()));
     Block FRIDGE = registerBlock("fridge", new Block(Properties.of().setId(blockKey("fridge")).strength(3.5F).sound(SoundType.METAL)));
     Block COMPOUND_EXTRACTOR = registerBlock("compound_extractor", new Block(Properties.of().setId(blockKey("compound_extractor")).strength(3.5F).sound(SoundType.METAL)));
     Block COMPOUND_COMPRESSOR = registerBlock("compound_compressor", new Block(Properties.of().setId(blockKey("compound_compressor")).strength(3.5F).sound(SoundType.METAL)));

@@ -56,7 +56,7 @@ New ores:
 | Block | Purpose |
 |---|---|
 | Mortar & Pestle | Grinding raw materials |
-| Drying Table / Iron Drying Table | Drying plants |
+| Drying Table | Drying plants |
 | Mixing Table | Combining substances |
 | Distillery | Distilling alcohol |
 | Barrel (6 wood types) | Fermenting / aging |
@@ -72,7 +72,7 @@ Raw materials, dried plants, chemical compounds, smoked/consumed items, containe
 - **Drinkable:** flask, obsidian bottle, filled glass bottle, filled bowl, wooden mug
 - **Injectable:** syringe items
 - **Chemical compounds:** LSD-25, ALD-52, mescaline, and many others (as vials/powders)
-- **Miscellaneous:** rift jar, molotov cocktail, paper bag, harmonium crystal
+- **Miscellaneous:** rift jar, paper bag, harmonium crystal
 
 ### Commands
 
@@ -155,7 +155,7 @@ bash dev-tools/smoke-test.sh --skip-build
 In-game settings screen (accessible via ModMenu on Fabric or the mod config button):
 - **Visuals** — shaders, overlays, depth of field, motion blur, sun flare
 - **Sounds** — drug theme music
-- **Gameplay** — message distortion, harmonium, rift jars, molotovs
+- **Gameplay** — message distortion, harmonium, rift jars
 - **Balancing** — world generation rates for each plant/ore
 
 ---

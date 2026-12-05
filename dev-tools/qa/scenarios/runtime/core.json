@@ -8,7 +8,7 @@
     },
     {
       "id": "registry-joint",
-      "command": "give @a orangesunshine:joint 1",
+      "command": "give @a orangesunshine:weed_joint 1",
       "acceptable": ["No player was found", "no players online", "was found", "given|gave"]
     },
     {

@@ -18,10 +18,9 @@ import net.minecraft.world.item.ItemStack;
 
 public interface PSItemGroups {
     ResourceKey<CreativeModeTab> GENERAL = register("general", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
-            .icon(PSItems.CANNABIS_LEAF::getDefaultInstance)
+            .icon(PSItems.WEED_LEAF::getDefaultInstance)
             .displayItems((context, entries) -> {
                 entries.accept(PSItems.DRYING_TABLE);
-                entries.accept(PSItems.IRON_DRYING_TABLE);
                 entries.accept(PSItems.FLASK);
                 entries.accept(PSItems.DISTILLERY);
                 entries.accept(PSItems.BOTTLE_RACK);
@@ -55,7 +54,7 @@ public interface PSItemGroups {
                 entries.accept(PSItems.RIG);
                 entries.accept(PSItems.CIGARETTE);
                 entries.accept(PSItems.CIGAR);
-                entries.accept(PSItems.JOINT);
+                entries.accept(PSItems.WEED_JOINT);
                 entries.accept(PSItems.CAKE_BAR);
                 entries.accept(PSItems.BLOTTER);
                 entries.accept(PSItems.ROLLING_PAPER);
@@ -109,7 +108,7 @@ public interface PSItemGroups {
 
                 entries.accept(PSItems.MORNING_GLORY);
                 entries.accept(PSItems.MORNING_GLORY_SEEDS);
-                entries.accept(PSItems.ERGOT);
+                entries.accept(PSItems.ERGOROT_INFECTED_WHEAT);
                 entries.accept(PSItems.ERGOT_POWDER);
 
                 entries.accept(PSItems.SULFUR);
@@ -137,8 +136,8 @@ public interface PSItemGroups {
 
                 entries.accept(PSItems.LYSERGIC_ACID);
 
-                entries.accept(PSItems.LSD25);
-                entries.accept(PSItems.ALD52);
+                entries.accept(PSItems.LSD_BOTTLE);
+                entries.accept(PSItems.ORANGESUNSHINE_BOTTLE);
 
                 entries.accept(PSItems.JIMSONWEED_SEEDS);
                 entries.accept(PSItems.JIMSONWEED_SEED_POD);
@@ -155,7 +154,7 @@ public interface PSItemGroups {
                 entries.accept(PSItems.DRIED_TOBACCO);
 
                 entries.accept(PSItems.COCA_SEEDS);
-                entries.accept(PSItems.COCA_LEAVES);
+                entries.accept(PSItems.COCA_LEAF);
                 entries.accept(PSItems.DRIED_COCA_LEAVES);
                 entries.accept(PSItems.COCAINE_POWDER);
                 entries.accept(PSItems.COCAINE_DUST);
@@ -184,17 +183,17 @@ public interface PSItemGroups {
                 entries.accept(PSItems.HOP_SEEDS);
                 entries.accept(PSItems.HOP_CONES);
 
-                entries.accept(PSItems.CANNABIS_SEEDS);
-                entries.accept(PSItems.CANNABIS_LEAF);
-                entries.accept(PSItems.DRIED_CANNABIS_LEAF);
-                entries.accept(PSItems.CANNABIS_BUDS);
-                entries.accept(PSItems.DRIED_CANNABIS_BUDS);
+                entries.accept(PSItems.WEED_SEEDS);
+                entries.accept(PSItems.WEED_LEAF);
+                entries.accept(PSItems.DRIED_WEED_LEAF);
+                entries.accept(PSItems.WEED_BUD);
+                entries.accept(PSItems.DRIED_WEED_BUD);
                 entries.accept(PSItems.WEED_EXTRACT);
 
                 entries.accept(PSItems.HASH_MUFFIN);
 
-                entries.accept(PSItems.BROWN_MAGIC_MUSHROOMS);
-                entries.accept(PSItems.RED_MAGIC_MUSHROOMS);
+                entries.accept(PSItems.BROWN_SHROOMS);
+                entries.accept(PSItems.RED_SHROOMS);
                 entries.accept(PSItems.DRIED_BROWN_SHROOMS);
                 entries.accept(PSItems.DRIED_RED_SHROOMS);
 
@@ -246,13 +245,6 @@ public interface PSItemGroups {
                 appendAllFluids(PSItems.FILLED_BUCKET, entries);
                 appendAllFluids(PSItems.FILLED_BOWL, entries);
                 appendAllFluids(PSItems.FILLED_GLASS_BOTTLE, entries);
-            }));
-    ResourceKey<CreativeModeTab> WEAPONS = register("weapons", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 2)
-            .icon(PSItems.MOLOTOV_COCKTAIL::getDefaultInstance)
-            .displayItems((context, entries) -> {
-                if (!OrangeSunshine.getConfig().balancing.disableMolotovs) {
-                    appendAllFluids(PSItems.MOLOTOV_COCKTAIL, entries);
-                }
             }));
 
     private static void appendAllFluids(FluidContainer item, CreativeModeTab.Output entries) {

@@ -1,5 +1,5 @@
 {
-    "parent": "orangesunshine:item/joint",
+    "parent": "orangesunshine:item/weed_joint",
     "textures": {
         "layer0": "orangesunshine:item/cigar_1"
     }

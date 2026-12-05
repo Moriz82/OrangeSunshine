@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "orangesunshine:ald52",
+    "orangesunshine:orangesunshine_bottle",
     "orangesunshine:blotter"
   ],
   "result": {

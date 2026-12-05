@@ -36,7 +36,7 @@ class ItemModelDefinitionTest {
      * Vanilla {@code minecraft:using_item} tests the same.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"joint", "peyote_joint", "cigarette"})
+    @ValueSource(strings = {"weed_joint", "peyote_joint", "cigarette"})
     void usingStateShowsTheLitModel(String id) {
         JsonObject model = read(ASSETS.resolve("items/" + id + ".json")).getAsJsonObject("model");
         assertEquals("minecraft:condition", model.get("type").getAsString(), id + " type");
@@ -68,7 +68,7 @@ class ItemModelDefinitionTest {
     /**
      * {@code orangesunshine:chemical} multiplies layer 0 by the compound colour. That is right for
      * the grey {@code compound_*} templates, but it recolours a drawn sprite, such as the approved
-     * {@code ald52} and {@code lsd25} bottles of art batch 1.
+     * {@code orangesunshine_bottle} and {@code lsd_bottle} bottles of art batch 1.
      */
     @Test
     void chemicalTintOnlyOnCompoundTemplates() throws IOException {

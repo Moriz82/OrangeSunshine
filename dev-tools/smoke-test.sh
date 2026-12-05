@@ -294,12 +294,12 @@ if [[ "$MODE" == "server" ]]; then
     fi
 
     # 5b. Check mod items exist via /recipe (recipes load at startup)
-    OUT=$(run_rcon "recipes" "recipe give @a orangesunshine:joint")
+    OUT=$(run_rcon "recipes" "recipe give @a orangesunshine:weed_joint")
     echo "  recipe test: $OUT"
 
     # 5c. Verify mod-registered items by trying /data get entity @e[type=item,limit=1]
     #     Instead use item give to confirm registry (will just fail with "no targets" if no player)
-    for ITEM in cannabis_leaf dried_cannabis_leaf flask wine_grapes; do
+    for ITEM in weed_leaf dried_weed_leaf flask wine_grapes; do
         OUT=$(run_rcon "item:$ITEM" "give @a orangesunshine:$ITEM 1")
         if echo "$OUT" | grep -qiE "no entity|no targets|no player|was found"; then
             ok "Item registered: orangesunshine:$ITEM (no player online, item exists)"

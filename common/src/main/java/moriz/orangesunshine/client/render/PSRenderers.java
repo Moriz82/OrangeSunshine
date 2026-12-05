@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
@@ -39,7 +38,6 @@ public interface PSRenderers {
 
     static List<EntityRendererEntry<?>> entityRenderers() {
         return List.of(
-                entity(PSEntities.MOLOTOV_COCKTAIL, ThrownItemRenderer::new),
                 entity(PSEntities.REALITY_RIFT, RealityRiftEntityRenderer::new)
         );
     }
@@ -69,9 +67,9 @@ public interface PSRenderers {
                 PSBlocks.LATTICE,
                 PSBlocks.WINE_GRAPE_LATTICE,
                 PSBlocks.MORNING_GLORY_LATTICE,
-                PSBlocks.CANNABIS,
+                PSBlocks.WEED,
                 PSBlocks.HOP,
-                PSBlocks.TOBACCO,
+                PSBlocks.TOBACCO_PLANT,
                 PSBlocks.COCA,
                 PSBlocks.COFFEA,
                 PSBlocks.MORNING_GLORY,

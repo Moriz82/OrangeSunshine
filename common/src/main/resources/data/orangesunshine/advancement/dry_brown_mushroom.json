@@ -2,7 +2,7 @@
   "parent": "orangesunshine:make_drying_table",
   "display": {
     "icon": {
-      "id": "orangesunshine:brown_magic_mushrooms"
+      "id": "orangesunshine:brown_shrooms"
     },
     "title": {
       "translate": "advancements.orangesunshine.dry_brown_mushrooms.title"
@@ -21,7 +21,7 @@
       "conditions": {
         "items": [
           {
-            "items": "orangesunshine:brown_magic_mushrooms"
+            "items": "orangesunshine:brown_shrooms"
           }
         ]
       }

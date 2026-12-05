@@ -110,7 +110,7 @@ final class MachineTests {
     static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of(
             PROCESS, new KnownGaps.Builder()
                     .add("RC-10: the drying table ignores the recipe's cookingTime (done in 20 ticks)",
-                            "drying/drying_table/time", "drying/iron_drying_table/time")
+                            "drying/drying_table/time")
                     .add("RC-13: the mixing table has 1 input slot and ignores a recipe's other ingredients",
                             "mixing/mixing_table/inputs")
                     .add("RC-16: the distillery refuses every DISTILL stage that the alcohol fluids declare (fermentation below 2)",
@@ -126,7 +126,7 @@ final class MachineTests {
                     .build(),
             HOPPER, new KnownGaps.Builder()
                     .add("RC-11: a hopper above the drying table fills its output slot, so the inputs never dry",
-                            "drying/drying_table/hopper/delivery", "drying/iron_drying_table/hopper/delivery")
+                            "drying/drying_table/hopper/delivery")
                     .add("RC-12: a hopper below the machine pulls the unprocessed input",
                             "mortar_pestle_recipe/mortar_pestle/hopper/delivery", "mixing/mixing_table/hopper/delivery")
                     .add("RC-14: the mash tub refuses solid ingredients from a hopper", "mashing/mash_tub/hopper/delivery")

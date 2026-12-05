@@ -10,7 +10,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
 /**
- * The damage types are data: {@code data/orangesunshine/damage_type/}.
+ * The damage types are data: {@code data/orangesunshine/damage_type/}. {@link #MOLOTOV} and
+ * {@link #SELF_MOLOTOV} have no source since the molotov cocktail was removed. They stay
+ * registered so old death messages still resolve.
  */
 public interface PSDamageTypes {
     ResourceKey<DamageType> ALCOHOL_POSIONING = register("alcohol_poisoning");
@@ -24,10 +26,6 @@ public interface PSDamageTypes {
     ResourceKey<DamageType> MOLOTOV = register("molotov");
     ResourceKey<DamageType> SELF_MOLOTOV = register("self_molotov");
     ResourceKey<DamageType> OVERDOSE = register("overdose");
-
-    static ResourceKey<DamageType> molotov(Entity target, @Nullable Entity attacker) {
-        return target == attacker ? SELF_MOLOTOV : MOLOTOV;
-    }
 
     static DamageSource create(Level world, ResourceKey<DamageType> type) {
         return new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type));

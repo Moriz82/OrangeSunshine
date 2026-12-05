@@ -39,6 +39,10 @@ public final class Services {
         return get(GameplayRegistryHelper.class);
     }
 
+    public static RegistryHelper registries() {
+        return get(RegistryHelper.class);
+    }
+
     /**
      * Client-only registrations. Call it only from client code that a client entrypoint reaches:
      * the implementations load client-only classes, so a dedicated server must never resolve it.

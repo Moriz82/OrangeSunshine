@@ -11,7 +11,7 @@
             "source": {
               "type": "minecraft:simple_state_provider",
               "state": {
-                "Name": "orangesunshine:peyote"
+                "Name": "orangesunshine:peyote_plant"
               }
             },
             "values": {
@@ -34,7 +34,7 @@
               },
               {
                 "type": "minecraft:matching_blocks",
-                "blocks": "orangesunshine:peyote",
+                "blocks": "orangesunshine:peyote_plant",
                 "offset": [
                   0,
                   -1,

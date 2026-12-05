@@ -9,7 +9,10 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Consumer;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
+import com.mojang.serialization.JsonOps;
 
 import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -49,6 +52,7 @@ import moriz.orangesunshine.recipe.FillRecepticalRecipe;
 import moriz.orangesunshine.recipe.FluidAwareShapelessRecipe;
 import moriz.orangesunshine.recipe.FluidIngredient;
 import moriz.orangesunshine.recipe.OptionalFluidIngredient;
+import moriz.orangesunshine.registry.PSAliases;
 import moriz.orangesunshine.screen.DryingTableScreenHandler;
 import moriz.orangesunshine.screen.FluidContraptionScreenHandler;
 import moriz.orangesunshine.screen.MixingTableScreenHandler;
@@ -177,7 +181,7 @@ public final class PSGameTests {
      * Recipe files in {@code data/orangesunshine/recipe} after the 1.21.11 data migration
      * ({@code dev-tools/migrate_data_1_21_11.py} prints it). Every one of them must load.
      */
-    static final int EXPECTED_RECIPE_COUNT = 158;
+    static final int EXPECTED_RECIPE_COUNT = 146;
 
     /**
      * Mod blocks with a loot table key but no loot table file, mapped to the reason. Every other
@@ -186,7 +190,7 @@ public final class PSGameTests {
      */
     static final Map<String, String> BLOCKS_WITHOUT_LOOT_TABLE = Map.of(
             "agave_plant", "crop without a loot table in the original data pack; Plan 3 decides its drops",
-            "ayahuasca_block", "its original loot table names an unregistered block (docs/parked-data); Plan 3 restores it",
+            "ayahuasca", "its original loot table names an unregistered block (docs/parked-data); Plan 3 restores it",
             "belladonna", "crop without a loot table in the original data pack; Plan 3 decides its drops",
             "coke_cake", "no loot table in the original data pack; Plan 3 decides its drops",
             "cut_poppy", "crop without a loot table in the original data pack; Plan 3 decides its drops",
@@ -276,6 +280,10 @@ public final class PSGameTests {
             new Entry("ores_and_potted_morning_glory_drop_items", PSGameTests::oresAndPottedMorningGloryDropItems),
             new Entry("unknown_drug_influence_is_dropped_on_load", PSGameTests::unknownDrugInfluenceIsDroppedOnLoad),
             new Entry("entity_tracking_ranges_match_original", PSGameTests::entityTrackingRangesMatchOriginal),
+            new Entry("aliases_resolve", PSGameTests::aliasesResolve),
+            new Entry("legacy_item_stack_loads_as_canonical", PSGameTests::legacyItemStackLoadsAsCanonical),
+            new Entry("legacy_block_state_loads_as_canonical", PSGameTests::legacyBlockStateLoadsAsCanonical),
+            new Entry("removed_items_alias_to_harmless_items", PSGameTests::removedItemsAliasToHarmlessItems),
             new Entry(RegistryCoverageTests.ITEM_ASSETS, RegistryCoverageTests::everyItemHasModelTextureAndName),
             new Entry(RegistryCoverageTests.BLOCK_DROPS, RegistryCoverageTests::everyBlockPlaceBreakDrops),
             new Entry(RegistryCoverageTests.OBTAINABLE, RegistryCoverageTests::everyItemObtainable),
@@ -302,8 +310,8 @@ public final class PSGameTests {
     }
 
     static void smokeModLoaded(GameTestHelper helper) {
-        helper.assertTrue(BuiltInRegistries.ITEM.containsKey(OrangeSunshine.id("joint")),
-                "item orangesunshine:joint is registered");
+        helper.assertTrue(BuiltInRegistries.ITEM.containsKey(OrangeSunshine.id("weed_joint")),
+                "item orangesunshine:weed_joint is registered");
         helper.succeed();
     }
 
@@ -666,12 +674,10 @@ public final class PSGameTests {
 
     /** Every drying table state maps to the drug dealer POI type (the loader POI API maps the states). */
     static void drugDealerPoiMatchesDryingTables(GameTestHelper helper) {
-        for (Block block : List.of(PSBlocks.DRYING_TABLE, PSBlocks.IRON_DRYING_TABLE)) {
-            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-                Optional<Holder<PoiType>> poi = PoiTypes.forState(state);
-                helper.assertTrue(poi.isPresent() && poi.get().is(PSTradeOffers.DRUG_DEALER_POI),
-                        state + " maps to the drug dealer POI, got " + poi.map(Holder::getRegisteredName).orElse("none"));
-            }
+        for (BlockState state : PSBlocks.DRYING_TABLE.getStateDefinition().getPossibleStates()) {
+            Optional<Holder<PoiType>> poi = PoiTypes.forState(state);
+            helper.assertTrue(poi.isPresent() && poi.get().is(PSTradeOffers.DRUG_DEALER_POI),
+                    state + " maps to the drug dealer POI, got " + poi.map(Holder::getRegisteredName).orElse("none"));
         }
         helper.succeed();
     }
@@ -950,7 +956,7 @@ public final class PSGameTests {
         } catch (RuntimeException e) {
             throw helper.assertionException("building the creative tab contents threw " + e);
         }
-        for (ResourceKey<CreativeModeTab> key : List.of(PSItemGroups.GENERAL, PSItemGroups.DRINKS, PSItemGroups.WEAPONS)) {
+        for (ResourceKey<CreativeModeTab> key : List.of(PSItemGroups.GENERAL, PSItemGroups.DRINKS)) {
             List<ItemStack> items = List.copyOf(BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(key).getDisplayItems());
             helper.assertTrue(!items.isEmpty(), "creative tab " + key.identifier() + " has items");
             for (int i = 0; i < items.size(); i++) {
@@ -1197,14 +1203,53 @@ public final class PSGameTests {
     }
 
     /**
-     * The 1.20.1 entity types used Fabric's {@code trackRangeBlocks(80)} (rift) and
-     * {@code trackRangeBlocks(64)} (molotov), which round up to 5 and 4 chunks.
-     * {@code EntityType.Builder.clientTrackingRange} takes chunks, and the server tracks an entity
-     * for a player up to that many chunks times 16 blocks (capped by the view distance).
+     * The 1.20.1 rift entity type used Fabric's {@code trackRangeBlocks(80)}, which rounds up to 5
+     * chunks. {@code EntityType.Builder.clientTrackingRange} takes chunks, and the server tracks an
+     * entity for a player up to that many chunks times 16 blocks (capped by the view distance).
      */
     static void entityTrackingRangesMatchOriginal(GameTestHelper helper) {
         helper.assertValueEqual(5, PSEntities.REALITY_RIFT.clientTrackingRange(), "reality_rift tracking range in chunks (80 blocks)");
-        helper.assertValueEqual(4, PSEntities.MOLOTOV_COCKTAIL.clientTrackingRange(), "molotov_cocktail tracking range in chunks (64 blocks)");
+        helper.succeed();
+    }
+
+    /** Every old item id ({@link PSAliases#ITEMS}) and the old iron drying table block id resolve to the canonical entry. */
+    static void aliasesResolve(GameTestHelper helper) {
+        PSAliases.ITEMS.forEach((from, to) -> helper.assertValueEqual(
+                BuiltInRegistries.ITEM.getValue(OrangeSunshine.id(from)), BuiltInRegistries.ITEM.getValue(OrangeSunshine.id(to)), from));
+        helper.assertTrue(BuiltInRegistries.BLOCK.getValue(OrangeSunshine.id("iron_drying_table")) == PSBlocks.DRYING_TABLE,
+                "iron drying table alias");
+        helper.succeed();
+    }
+
+    /** An item stack saved under an old item id loads as the canonical item with its count. */
+    static void legacyItemStackLoadsAsCanonical(GameTestHelper helper) {
+        JsonElement json = JsonParser.parseString("{\"id\":\"orangesunshine:cannabis_buds\",\"count\":5}");
+        ItemStack stack = ItemStack.CODEC.parse(helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE), json)
+                .getOrThrow(message -> helper.assertionException("legacy item stack does not load: " + message));
+        helper.assertValueEqual(PSItems.WEED_BUD, stack.getItem(), "item of the legacy stack");
+        helper.assertValueEqual(5, stack.getCount(), "count of the legacy stack");
+        helper.succeed();
+    }
+
+    /** A block state saved under an old block id loads as the canonical block with its properties. */
+    static void legacyBlockStateLoadsAsCanonical(GameTestHelper helper) {
+        JsonElement json = JsonParser.parseString("{\"Name\":\"orangesunshine:cannabis\",\"Properties\":{\"age\":\"3\"}}");
+        BlockState state = BlockState.CODEC.parse(JsonOps.INSTANCE, json)
+                .getOrThrow(message -> helper.assertionException("legacy block state does not load: " + message));
+        helper.assertValueEqual(PSBlocks.WEED, state.getBlock(), "block of the legacy state");
+        helper.assertValueEqual(3, state.getValue(PSBlocks.WEED.getAgeProperty()), "age of the legacy state");
+        helper.succeed();
+    }
+
+    /** The removed psych tools and armor and the molotov cocktail load as harmless items, and none is registered. */
+    static void removedItemsAliasToHarmlessItems(GameTestHelper helper) {
+        helper.assertValueEqual(PSItems.PSYCH_INGOT, BuiltInRegistries.ITEM.getValue(OrangeSunshine.id("psych_sword")), "psych_sword");
+        helper.assertValueEqual(PSItems.BOTTLE, BuiltInRegistries.ITEM.getValue(OrangeSunshine.id("molotov_cocktail")), "molotov_cocktail");
+        PSAliases.ITEMS.forEach((from, to) -> {
+            if (to.equals("psych_ingot") || to.equals("bottle")) {
+                helper.assertFalse(BuiltInRegistries.ITEM.keySet().contains(OrangeSunshine.id(from)), "removed item " + from + " is registered");
+            }
+        });
         helper.succeed();
     }
 

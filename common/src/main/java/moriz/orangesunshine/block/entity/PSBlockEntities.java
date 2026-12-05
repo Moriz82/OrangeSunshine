@@ -36,11 +36,11 @@ public final class PSBlockEntities {
     }
 
     public static void bootstrap() {
-        DRYING_TABLE = create("drying_table", DryingTableBlockEntity::new, PSBlocks.DRYING_TABLE, PSBlocks.IRON_DRYING_TABLE);
+        DRYING_TABLE = create("drying_table", DryingTableBlockEntity::new, PSBlocks.DRYING_TABLE);
         MASH_TUB = create("wooden_vat", MashTubBlockEntity::new, PSBlocks.MASH_TUB);
         MASH_TUB_EDGE = create("wooden_vat_edge", MashTubWallBlock.MasterPosition::new, PSBlocks.MASH_TUB_EDGE);
         RIFT_JAR = create("rift_jar", RiftJarBlockEntity::new, PSBlocks.RIFT_JAR);
-        PEYOTE = create("peyote", PeyoteBlockEntity::new, PSBlocks.PEYOTE);
+        PEYOTE = create("peyote", PeyoteBlockEntity::new, PSBlocks.PEYOTE_PLANT);
         DISTILLERY = create("distillery", DistilleryBlockEntity::new, PSBlocks.DISTILLERY);
         BOTTLE_RACK = create("bottle_rack", BottleRackBlockEntity::new, PSBlocks.BOTTLE_RACK);
         FLASK = create("flask", FlaskBlockEntity::new, PSBlocks.FLASK);

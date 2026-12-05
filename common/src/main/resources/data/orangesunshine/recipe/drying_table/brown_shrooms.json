@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:drying",
+  "cookingTime": 100,
+  "experience": 0.2,
+  "ingredient": "minecraft:brown_mushroom",
+  "result": {
+    "id": "orangesunshine:brown_shrooms",
+    "count": 3
+  }
+}

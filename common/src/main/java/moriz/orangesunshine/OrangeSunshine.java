@@ -12,7 +12,9 @@ import moriz.orangesunshine.item.PSItemGroups;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.network.Channel;
 import moriz.orangesunshine.particle.PSParticles;
+import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.recipe.PSRecipes;
+import moriz.orangesunshine.registry.PSAliases;
 import moriz.orangesunshine.screen.PSScreenHandlers;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.HitResult;
@@ -73,5 +75,6 @@ public class OrangeSunshine {
         DrugProperties.bootstrap();
         PSCriteria.bootstrap();
         PSParticles.bootstrap();
+        PSAliases.register(Services.registries());
     }
 }

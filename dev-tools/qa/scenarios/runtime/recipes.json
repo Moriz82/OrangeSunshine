@@ -43,13 +43,13 @@
     },
     {
       "id": "registry-joint",
-      "command": "give @a orangesunshine:joint 1",
+      "command": "give @a orangesunshine:weed_joint 1",
       "acceptable": ["No player was found", "no players online", "given|gave"],
       "must_not_match": "Unknown or invalid|No such item|unrecognized"
     },
     {
       "id": "registry-dried-cannabis-leaf",
-      "command": "give @a orangesunshine:dried_cannabis_leaf 1",
+      "command": "give @a orangesunshine:dried_weed_leaf 1",
       "acceptable": ["No player was found", "no players online", "given|gave"],
       "must_not_match": "Unknown or invalid|No such item|unrecognized"
     },

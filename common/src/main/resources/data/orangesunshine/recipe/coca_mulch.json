@@ -1,14 +1,14 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "orangesunshine:coca_leaves",
-    "orangesunshine:coca_leaves",
-    "orangesunshine:coca_leaves",
-    "orangesunshine:coca_leaves",
-    "orangesunshine:coca_leaves",
-    "orangesunshine:coca_leaves",
-    "orangesunshine:coca_leaves",
-    "orangesunshine:coca_leaves",
+    "orangesunshine:coca_leaf",
+    "orangesunshine:coca_leaf",
+    "orangesunshine:coca_leaf",
+    "orangesunshine:coca_leaf",
+    "orangesunshine:coca_leaf",
+    "orangesunshine:coca_leaf",
+    "orangesunshine:coca_leaf",
+    "orangesunshine:coca_leaf",
     "minecraft:water_bucket"
   ],
   "result": {

@@ -24,11 +24,6 @@
       "id": "orangesunshine:bottle",
       "height": 0.5,
       "fluid_origin": 0.5
-    },
-    {
-      "id": "orangesunshine:molotov_cocktail",
-      "height": 0.5,
-      "fluid_origin": 0.5
     }
   ]
 }

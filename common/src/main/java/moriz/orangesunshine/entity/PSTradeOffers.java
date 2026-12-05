@@ -4,9 +4,8 @@ import com.google.common.collect.ImmutableSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.config.PSConfig;
@@ -46,10 +45,10 @@ public interface PSTradeOffers {
             type -> type.is(DRUG_DEALER_POI),
             type -> type.is(DRUG_DEALER_POI),
             ImmutableSet.of(
-                    PSItems.CANNABIS_SEEDS, PSItems.HOP_SEEDS, PSItems.TOBACCO_SEEDS,
+                    PSItems.WEED_SEEDS, PSItems.HOP_SEEDS, PSItems.TOBACCO_SEEDS,
                     PSItems.COCA_SEEDS, PSItems.COFFEA_CHERRIES, PSItems.MORNING_GLORY_SEEDS,
-                    PSItems.CANNABIS_BUDS, PSItems.CANNABIS_LEAF,
-                    PSItems.TOBACCO_LEAVES, PSItems.COCA_LEAVES,
+                    PSItems.WEED_BUD, PSItems.WEED_LEAF,
+                    PSItems.TOBACCO_LEAVES, PSItems.COCA_LEAF,
                     PSItems.PEYOTE, PSItems.COFFEA_CHERRIES,
                     Items.BONE_MEAL
             ),
@@ -67,10 +66,7 @@ public interface PSTradeOffers {
     );
 
     static void bootstrap() {
-        registerPoi(DRUG_DEALER_POI, Stream.concat(
-                PSBlocks.DRYING_TABLE.getStateDefinition().getPossibleStates().stream(),
-                PSBlocks.IRON_DRYING_TABLE.getStateDefinition().getPossibleStates().stream()
-        ).collect(Collectors.toUnmodifiableSet()), 1, 1);
+        registerPoi(DRUG_DEALER_POI, Set.copyOf(PSBlocks.DRYING_TABLE.getStateDefinition().getPossibleStates()), 1, 1);
     }
 
     /**
@@ -80,41 +76,41 @@ public interface PSTradeOffers {
     static void registerTrades(GameplayRegistryHelper gameplay) {
         PSConfig.Balancing balancing = OrangeSunshine.getConfig().balancing;
         gameplay.addVillagerTrades(DRUG_DEALER_PROFESSION, 1, List.of(
-                sell(1, PSItems.CANNABIS_LEAF, 1, 9, 1, 0.7f),
-                sell(1, PSItems.CANNABIS_SEEDS, 5, 12, 2, 0.5f),
+                sell(1, PSItems.WEED_LEAF, 1, 9, 1, 0.7f),
+                sell(1, PSItems.WEED_SEEDS, 5, 12, 2, 0.5f),
                 sell(1, PSItems.HASH_MUFFIN, 2, 3, 1, 0.7f),
-                sell(1, PSItems.COCA_LEAVES, 4, 4, 1, 0.5f),
+                sell(1, PSItems.COCA_LEAF, 4, 4, 1, 0.5f),
                 sell(2, PSItems.COCA_SEEDS, 4, 4, 1, 0.5f),
                 sell(1, PSItems.PEYOTE, 5, 4, 4, 0.5f),
                 sell(1, PSItems.CIGARETTE, 4, 2, 3, 0.8f)));
         gameplay.addVillagerTrades(DRUG_DEALER_PROFESSION, 2, List.of(
-                sell(2, PSItems.DRIED_CANNABIS_BUDS, 2, 8, 2, 0.9f),
-                sell(2, PSItems.DRIED_CANNABIS_LEAF, 2, 5, 3, 0.8f),
+                sell(2, PSItems.DRIED_WEED_BUD, 2, 8, 2, 0.9f),
+                sell(2, PSItems.DRIED_WEED_LEAF, 2, 5, 3, 0.8f),
                 sell(3, PSItems.DRIED_PEYOTE, 10, 2, 2, 0.5f),
                 sell(3, PSItems.DRIED_COCA_LEAVES, 20, 3, 2, 0.5f),
                 sell(1, PSItems.CIGAR, 5, 2, 3, 0.5f),
                 sell(1, PSItems.SMOKING_PIPE, 5, 2, 3, 0.5f),
                 sell(6, PSItems.DRYING_TABLE, 1, 2, 3, 0.5f)));
         List<VillagerTrades.ItemListing> dealerLevel3 = new ArrayList<>(List.of(
-                sell(5, PSItems.BROWN_MAGIC_MUSHROOMS, 8, 3, 3, 0.5f),
-                sell(2, PSItems.RED_MAGIC_MUSHROOMS, 8, 3, 3, 0.5f),
+                sell(5, PSItems.BROWN_SHROOMS, 8, 3, 3, 0.5f),
+                sell(2, PSItems.RED_SHROOMS, 8, 3, 3, 0.5f),
                 sell(3, PSItems.SYRINGE, 4, 3, 1, 0.5f),
                 sell(3, PSItems.BONG, 4, 3, 1, 0.5f),
                 sell(1, PSItems.PEYOTE_JOINT, 3, 2, 3, 0.5f),
-                sell(1, PSItems.JOINT, 2, 2, 3, 0.5f)));
+                sell(1, PSItems.WEED_JOINT, 2, 2, 3, 0.5f)));
         if (balancing.enableHarmonium) {
             dealerLevel3.add(dyedForEmeralds(PSItems.HARMONIUM, 3, 7, 2));
         }
         gameplay.addVillagerTrades(DRUG_DEALER_PROFESSION, 3, dealerLevel3);
         gameplay.addVillagerTrades(DRUG_ADDICT_PROFESSION, 1, List.of(
-                buy(5, PSItems.BROWN_MAGIC_MUSHROOMS, 8, 3, 3, 0.5f),
-                buy(2, PSItems.RED_MAGIC_MUSHROOMS, 8, 3, 3, 0.5f),
-                buy(1, PSItems.JOINT, 2, 2, 3, 0.5f),
+                buy(5, PSItems.BROWN_SHROOMS, 8, 3, 3, 0.5f),
+                buy(2, PSItems.RED_SHROOMS, 8, 3, 3, 0.5f),
+                buy(1, PSItems.WEED_JOINT, 2, 2, 3, 0.5f),
                 buy(1, PSItems.CIGARETTE, 4, 2, 3, 0.8f),
                 buy(1, PSItems.CIGAR, 5, 2, 3, 0.5f),
                 buy(1, PSItems.HASH_MUFFIN, 2, 3, 1, 0.7f),
-                buy(4, PSItems.DRIED_CANNABIS_BUDS, 2, 8, 2, 0.9f),
-                buy(4, PSItems.DRIED_CANNABIS_LEAF, 2, 5, 3, 0.8f),
+                buy(4, PSItems.DRIED_WEED_BUD, 2, 8, 2, 0.9f),
+                buy(4, PSItems.DRIED_WEED_LEAF, 2, 5, 3, 0.8f),
                 buy(5, PSItems.DRIED_PEYOTE, 10, 2, 2, 0.5f),
                 buy(5, PSItems.DRIED_COCA_LEAVES, 20, 3, 2, 0.5f)));
         if (balancing.worldGeneration.farmerDrugDeals) {

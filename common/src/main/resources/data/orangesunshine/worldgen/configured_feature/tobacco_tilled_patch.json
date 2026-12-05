@@ -2,6 +2,6 @@
   "type": "orangesunshine:tilled_patch",
   "config": {
     "needsWater": false,
-    "block": "orangesunshine:tobacco"
+    "block": "orangesunshine:tobacco_plant"
   }
 }

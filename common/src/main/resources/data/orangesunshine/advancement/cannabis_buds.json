@@ -2,7 +2,7 @@
   "parent": "orangesunshine:make_drying_table",
   "display": {
     "icon": {
-      "id": "orangesunshine:cannabis_buds"
+      "id": "orangesunshine:weed_bud"
     },
     "title": {
       "translate": "advancements.orangesunshine.cannabis_buds.title"
@@ -21,7 +21,7 @@
       "conditions": {
         "items": [
           {
-            "items": "orangesunshine:cannabis_buds"
+            "items": "orangesunshine:weed_bud"
           }
         ]
       }

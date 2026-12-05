@@ -37,7 +37,6 @@ CHEMICAL = {"type": "orangesunshine:chemical"}
 TINTS: dict[str, list[dict]] = {
     "harmonium": [DYE],
     "bottle": [DYE, FLUID],
-    "molotov_cocktail": [NO_TINT, FLUID],
     "glass_chalice": [NO_TINT, FLUID],
     "stone_cup": [NO_TINT, FLUID],
     "wooden_mug": [NO_TINT, FLUID],
@@ -48,7 +47,7 @@ TINTS: dict[str, list[dict]] = {
 }
 # Smoking items with a lit "<id>_using" model. Vanilla's using_item condition (as on goat_horn)
 # replaces the 1.20 "orangesunshine:using" model override, which 1.21.4+ ignores.
-USING_ITEMS = {"joint", "peyote_joint", "cigarette"}
+USING_ITEMS = {"weed_joint", "peyote_joint", "cigarette"}
 # Chemistry items get CHEMICAL on layer0 when their model is one of the grey compound_* templates.
 # Items with their own colored texture (lysergic_acid) stay untinted.
 CHEMICAL_ITEM = re.compile(r"new (?:CompoundItem|MixtureItem|EdibleCompoundItem)\(\s*\"([^\"]+)\"")

@@ -13,7 +13,9 @@ import moriz.orangesunshine.neoforge.platform.NeoForgeGameplayRegistryHelper;
 import moriz.orangesunshine.neoforge.platform.NeoForgeNetworkHelper;
 import moriz.orangesunshine.neoforge.platform.NeoForgePlatformHelper;
 import moriz.orangesunshine.particle.PSParticles;
+import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.recipe.PSRecipes;
+import moriz.orangesunshine.registry.PSAliases;
 import moriz.orangesunshine.screen.PSScreenHandlers;
 import moriz.orangesunshine.world.gen.PSWorldGen;
 import moriz.orangesunshine.PSSounds;
@@ -29,6 +31,8 @@ public final class OrangeSunshineNeoForge {
         NeoForgeNetworkHelper.register(modEventBus);
         NeoForgePlatformHelper.register(modEventBus);
         NeoForgeGameplayRegistryHelper.register();
+        // NeoForge aliases need no unfrozen registry. The frozen registry snapshot keeps them.
+        PSAliases.register(Services.registries());
         // GameTests register in their own dev-only entrypoint, NeoForgeGameTests.
     }
 
