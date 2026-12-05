@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -19,14 +20,11 @@ import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.block.DistilleryBlock;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.block.PlacedDrinksBlock;
-import moriz.orangesunshine.block.entity.BarrelBlockEntity;
-import moriz.orangesunshine.block.entity.DistilleryBlockEntity;
 import moriz.orangesunshine.block.entity.DryingTableBlockEntity;
 import moriz.orangesunshine.block.entity.FlaskBlockEntity;
 import moriz.orangesunshine.block.entity.FluidProcessingBlockEntity;
 import moriz.orangesunshine.block.entity.MashTubBlockEntity;
-import moriz.orangesunshine.block.entity.MixingTableBlockEntity;
-import moriz.orangesunshine.block.entity.MortarPestleBlockEntity;
+import moriz.orangesunshine.block.entity.PSBlockEntities;
 import moriz.orangesunshine.fluid.AlcoholicFluid;
 import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.fluid.Processable;
@@ -50,6 +48,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.Container;
@@ -69,6 +68,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.AABB;
 
@@ -78,17 +78,20 @@ import org.jetbrains.annotations.Nullable;
  * GameTests that run every machine of the mod on one recipe: the custom recipe types
  * ({@link PSRecipes}) and the fluid processes ({@link Processable.ProcessType}) that the fluids
  * declare. Each test builds its cases from the registries, so a new recipe type, process or
- * machine block fails until it gets a case. Each machine stands on the test origin column, the
- * only column whose chunk ticks on both loaders, and the cases run one after another
- * ({@link TickSteps}).
+ * machine block fails until it gets a case: the cases group the mod's blocks by their block
+ * entity type, and a mod block entity type without a case and outside {@link #NOT_MACHINES} is a
+ * problem. Each machine stands on the test origin column, the only column whose chunk ticks on
+ * both loaders, and the cases run one after another ({@link TickSteps}). A test fails at its
+ * start when the cases could need more ticks than its limit ({@link PSGameTests#MACHINE_MAX_TICKS}).
  *
  * <p>Every case uses the first recipe of its type (by id). A fluid process case uses, for each
  * fluid, the first stage it declares ({@link Processable#getProcessStages}, the stages a recipe
  * viewer shows) that the fluid accepts, preferring one step with a fluid result. A fluid that
  * refuses all its stages is a problem. A fluid process takes 30 to 100 minutes of game time
  * ({@code PSConfig} tick info), so the test skips ahead to {@link #FLUID_TICKS_LEFT} ticks before
- * the end of each step with {@link FluidProcessingBlockEntity#setTimeProcessed}. The process
- * itself (the tick that completes it and what it changes) runs unchanged. The alcohol fluids
+ * the end of each step with {@link FluidProcessingBlockEntity#setTimeProcessed}. Before the first
+ * skip it checks that the machine needs the time the stage declares ({@code /duration}). The
+ * process itself (the tick that completes it and what it changes) runs unchanged. The alcohol fluids
  * declare MATURE stages that the barrel refuses (RC-16); each such stage also runs from full
  * fermentation ({@code /fermented}), so every barrel has a case that must pass.
  *
@@ -122,6 +125,10 @@ final class MachineTests {
                     .add("RC-17: the declared acetification stage resets fermentation to 0, but the mash tub keeps 2",
                             keys("ferment/mash_tub/", "/output", "apple", "corn", "honey", "juniper", "pineapple", "red_grapes", "rice",
                                     "sugar_cane", "wheat_hop"))
+                    .add("RC-17: the declared acetification stage takes ticksPerFermentation, but the mash tub needs ticksUntilAcetification"
+                                    + " once fermentation is full",
+                            keys("ferment/mash_tub/", "/duration", "apple", "corn", "honey", "juniper", "pineapple", "red_grapes", "rice",
+                                    "sugar_cane"))
                     .add(RC_18, "ferment/mash_tub/slurry/output", "mature/acacia_barrel/slurry/output")
                     .build(),
             HOPPER, new KnownGaps.Builder()
@@ -156,18 +163,31 @@ final class MachineTests {
     private static final int STEW_STEP_TICKS = 30;
     private static final int STEW_START_STEPS = 5;
 
-    /** The block entity of the machines that process each recipe type of the mod. */
-    private static final Map<RecipeType<?>, Class<? extends BlockEntity>> RECIPE_MACHINES = Map.of(
-            PSRecipes.DRYING_TYPE, DryingTableBlockEntity.class,
-            PSRecipes.MORTAR_PESTLE_TYPE, MortarPestleBlockEntity.class,
-            PSRecipes.MIXING_TABLE_TYPE, MixingTableBlockEntity.class,
-            PSRecipes.MASHING_TYPE, MashTubBlockEntity.class);
+    /** The block entity type of the machines that process each recipe type of the mod. */
+    private static final Map<RecipeType<?>, BlockEntityType<?>> RECIPE_MACHINES = Map.of(
+            PSRecipes.DRYING_TYPE, PSBlockEntities.DRYING_TABLE,
+            PSRecipes.MORTAR_PESTLE_TYPE, PSBlockEntities.MORTAR_PESTLE_BLOCK_ENTITY,
+            PSRecipes.MIXING_TABLE_TYPE, PSBlockEntities.MIXING_TABLE_BLOCK_ENTITY,
+            PSRecipes.MASHING_TYPE, PSBlockEntities.MASH_TUB);
 
-    /** The block entity of the machines that run each fluid process. */
-    private static final Map<Processable.ProcessType, Class<? extends BlockEntity>> PROCESS_MACHINES = Map.of(
-            Processable.ProcessType.MATURE, BarrelBlockEntity.class,
-            Processable.ProcessType.DISTILL, DistilleryBlockEntity.class,
-            Processable.ProcessType.FERMENT, MashTubBlockEntity.class);
+    /** The block entity type of the machines that run each fluid process. */
+    private static final Map<Processable.ProcessType, BlockEntityType<?>> PROCESS_MACHINES = Map.of(
+            Processable.ProcessType.MATURE, PSBlockEntities.BARREL,
+            Processable.ProcessType.DISTILL, PSBlockEntities.DISTILLERY,
+            Processable.ProcessType.FERMENT, PSBlockEntities.MASH_TUB);
+
+    /**
+     * The mod's block entity types that are not machines, by id path, with the reason. Every other
+     * mod block entity type needs a case ({@link #RECIPE_MACHINES}, {@link #PROCESS_MACHINES}). The
+     * list is exact: a listed type that gets a case or is no longer registered is a problem.
+     */
+    private static final Map<String, String> NOT_MACHINES = Map.of(
+            "wooden_vat_edge", "edge part of the 3x3 mash tub: it points to the centre block, which the mash tub cases run",
+            "flask", "holds a fluid and processes nothing; the distillery cases pour into it",
+            "bottle_rack", "stores bottles",
+            "placed_drink", "holds drinks placed on a block",
+            "peyote", "a crop: CropTests grows it",
+            "rift_jar", "stores a reality rift");
 
     private MachineTests() {
     }
@@ -181,9 +201,9 @@ final class MachineTests {
     static void everyMachineProcessesOneRecipe(GameTestHelper helper) {
         KnownGaps.start();
         Map<String, String> problems = new TreeMap<>();
-        List<Case> cases = cases(helper, problems);
-        TickSteps.run(helper, cases.stream().map(c -> new ProcessRun(helper, c, problems)).toList(),
-                () -> finish(helper, PROCESS, problems));
+        List<ProcessRun> runs = cases(helper, problems).stream().map(c -> new ProcessRun(helper, c, problems)).toList();
+        checkTickBudget(helper, PROCESS, runs);
+        TickSteps.run(helper, runs, () -> finish(helper, PROCESS, problems));
     }
 
     /**
@@ -196,9 +216,10 @@ final class MachineTests {
     static void machineHopperRoundTripConservesItems(GameTestHelper helper) {
         KnownGaps.start();
         Map<String, String> problems = new TreeMap<>();
-        List<Case> cases = firstCasePerBlock(cases(helper, new TreeMap<>()));
-        TickSteps.run(helper, cases.stream().map(c -> new HopperRun(helper, c, problems)).toList(),
-                () -> finish(helper, HOPPER, problems));
+        List<HopperRun> runs = firstCasePerBlock(cases(helper, new TreeMap<>())).stream()
+                .map(c -> new HopperRun(helper, c, problems)).toList();
+        checkTickBudget(helper, HOPPER, runs);
+        TickSteps.run(helper, runs, () -> finish(helper, HOPPER, problems));
     }
 
     /**
@@ -213,8 +234,11 @@ final class MachineTests {
     static void machineSaveLoadMidProcess(GameTestHelper helper) {
         KnownGaps.start();
         Map<String, String> problems = new TreeMap<>();
-        List<TickSteps.Step> steps = new ArrayList<>();
-        firstCasePerBlock(cases(helper, new TreeMap<>())).forEach(c -> steps.add(new SaveLoadRun(helper, c, problems)));
+        List<SaveLoadRun> runs = firstCasePerBlock(cases(helper, new TreeMap<>())).stream()
+                .map(c -> new SaveLoadRun(helper, c, problems)).toList();
+        checkTickBudget(helper, SAVE_LOAD, runs);
+        // The two storage checks run in the tick the last case finishes, so they need no ticks.
+        List<TickSteps.Step> steps = new ArrayList<>(runs);
         steps.add(() -> {
             mashTubSolidsSurviveSaveLoad(helper, problems);
             return true;
@@ -226,6 +250,22 @@ final class MachineTests {
         TickSteps.run(helper, steps, () -> finish(helper, SAVE_LOAD, problems));
     }
 
+    /**
+     * Fails the test at its start when its runs could need more ticks than its limit. Without this
+     * check, cases that overflow the limit end in a bare GameTest timeout, without a problem list
+     * or a known-gap record. A run's need is the most ticks it waits ({@link Run#maxTicks}).
+     */
+    private static void checkTickBudget(GameTestHelper helper, String test, List<? extends Run> runs) {
+        int total = runs.stream().mapToInt(Run::maxTicks).sum();
+        OrangeSunshine.LOGGER.info("[{}] {} runs need at most {} of {} ticks", test, runs.size(), total, PSGameTests.MACHINE_MAX_TICKS);
+        if (total >= PSGameTests.MACHINE_MAX_TICKS) {
+            throw helper.assertionException("the " + runs.size() + " runs need up to " + total + " ticks, but the test has "
+                    + PSGameTests.MACHINE_MAX_TICKS + " (PSGameTests.MACHINE_MAX_TICKS); raise the limit or shorten the cases: "
+                    + runs.stream().sorted(Comparator.comparingInt(Run::maxTicks).reversed())
+                            .map(run -> run.c.key + " " + run.maxTicks()).collect(Collectors.joining(", ")));
+        }
+    }
+
     private static void finish(GameTestHelper helper, String test, Map<String, String> problems) {
         RegistryCoverageTests.clearArea(helper);
         KnownGaps.finish(helper, test, KNOWN_GAPS.getOrDefault(test, Map.of()), FINDINGS, problems);
@@ -235,10 +275,12 @@ final class MachineTests {
 
     /**
      * The cases of every recipe type and fluid process of the mod, keyed
-     * {@code <type>/<block>[/<fluid>]}. A type without a machine is a problem.
+     * {@code <type>/<block>[/<fluid>]}. A type without a machine is a problem, and so is a mod
+     * block entity type without a case ({@link #uncoveredMachines}).
      */
     private static List<Case> cases(GameTestHelper helper, Map<String, String> problems) {
-        Map<Class<?>, List<Block>> machines = machineBlocks();
+        Map<BlockEntityType<?>, List<Block>> machines = machineBlocks();
+        uncoveredMachines(machines, problems);
         List<Case> cases = new ArrayList<>();
 
         List<RecipeType<?>> recipeTypes = BuiltInRegistries.RECIPE_TYPE.stream()
@@ -247,7 +289,7 @@ final class MachineTests {
                 .toList();
         for (RecipeType<?> type : recipeTypes) {
             String name = BuiltInRegistries.RECIPE_TYPE.getKey(type).getPath();
-            Class<? extends BlockEntity> machine = RECIPE_MACHINES.get(type);
+            BlockEntityType<?> machine = RECIPE_MACHINES.get(type);
             if (machine == null) {
                 problems.put(name + "/machine", "no machine case in MachineTests.RECIPE_MACHINES: add the machine that processes it");
                 continue;
@@ -257,7 +299,7 @@ final class MachineTests {
                     .filter(holder -> holder.value().getType() == type)
                     .min(Comparator.comparing(holder -> holder.id().identifier()));
             if (blocks.isEmpty()) {
-                problems.put(name + "/machine", "no block of the mod has a " + machine.getSimpleName());
+                problems.put(name + "/machine", "no block of the mod has a " + BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(machine) + " block entity");
             } else if (first.isEmpty()) {
                 problems.put(name + "/recipe", "no recipe of this type loaded");
             } else {
@@ -271,7 +313,7 @@ final class MachineTests {
             if (declared.isEmpty()) {
                 continue;
             }
-            Class<? extends BlockEntity> machine = PROCESS_MACHINES.get(type);
+            BlockEntityType<?> machine = PROCESS_MACHINES.get(type);
             List<Block> blocks = machine == null ? List.of() : machines.getOrDefault(machine, List.of());
             if (blocks.isEmpty()) {
                 problems.put(name + "/machine", "the fluids " + declared.keySet().stream().map(fluid -> fluid.getId().getPath()).toList()
@@ -323,18 +365,49 @@ final class MachineTests {
         return type + "/" + path(block) + "/" + stage.fluid().getId().getPath() + stage.variant();
     }
 
-    /** The mod's blocks grouped by the class of the block entity they create. */
-    private static Map<Class<?>, List<Block>> machineBlocks() {
-        Map<Class<?>, List<Block>> blocks = new HashMap<>();
+    /**
+     * The mod's blocks grouped by the type of the block entity they create. A block entity class
+     * that extends a machine's class has its own type, so it gets no case by accident.
+     */
+    private static Map<BlockEntityType<?>, List<Block>> machineBlocks() {
+        Map<BlockEntityType<?>, List<Block>> blocks = new HashMap<>();
         for (Block block : RegistryCoverageTests.modBlocks()) {
             if (block instanceof EntityBlock entityBlock) {
                 BlockEntity blockEntity = entityBlock.newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
                 if (blockEntity != null) {
-                    blocks.computeIfAbsent(blockEntity.getClass(), type -> new ArrayList<>()).add(block);
+                    blocks.computeIfAbsent(blockEntity.getType(), type -> new ArrayList<>()).add(block);
                 }
             }
         }
         return blocks;
+    }
+
+    /**
+     * Every mod block entity type that the mod's blocks create needs a case, unless
+     * {@link #NOT_MACHINES} lists it ({@code <type>/case}). The list is exact
+     * ({@code <type>/not_machine}).
+     */
+    private static void uncoveredMachines(Map<BlockEntityType<?>, List<Block>> machines, Map<String, String> problems) {
+        Set<BlockEntityType<?>> covered = new HashSet<>(RECIPE_MACHINES.values());
+        covered.addAll(PROCESS_MACHINES.values());
+        Set<String> seen = new TreeSet<>();
+        machines.forEach((type, blocks) -> {
+            Identifier id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
+            if (id == null || !RegistryCoverageTests.isOurs(id)) {
+                return;
+            }
+            seen.add(id.getPath());
+            boolean listed = NOT_MACHINES.containsKey(id.getPath());
+            if (covered.contains(type) && listed) {
+                problems.put(id.getPath() + "/not_machine", "MachineTests.NOT_MACHINES lists it, but it has a machine case: remove it there");
+            } else if (!covered.contains(type) && !listed) {
+                problems.put(id.getPath() + "/case", "the blocks " + blocks.stream().map(MachineTests::path).toList()
+                        + " create it, but no machine case runs it (MachineTests.RECIPE_MACHINES, PROCESS_MACHINES)"
+                        + " and MachineTests.NOT_MACHINES does not list it");
+            }
+        });
+        NOT_MACHINES.keySet().stream().filter(path -> !seen.contains(path)).forEach(path ->
+                problems.put(path + "/not_machine", "MachineTests.NOT_MACHINES lists it, but no block of the mod creates it: remove it there"));
     }
 
     private static Case recipeCase(String key, Block block, RecipeHolder<?> holder) {
@@ -465,8 +538,8 @@ final class MachineTests {
         /** Inserts the inputs: items through the {@link Container}, fluids through the machine's tank. */
         abstract void insert(BlockEntity machine, Map<String, String> problems);
 
-        /** Runs every tick before the output check. */
-        void beforeTick(BlockEntity machine, boolean skipAhead) {
+        /** Runs every tick before the output check. A check that fails puts its problem into {@code problems}. */
+        void beforeTick(BlockEntity machine, boolean skipAhead, Map<String, String> problems) {
         }
 
         /** Empty when the machine holds the output; otherwise what it holds. */
@@ -677,6 +750,8 @@ final class MachineTests {
     private static final class FluidCase extends Case {
         private final Processable.ProcessType type;
         private final Stage stage;
+        /** True after the first skip, which checks the step duration. */
+        private boolean durationChecked;
 
         FluidCase(String key, Block block, Processable.ProcessType type, Stage stage) {
             super(key, block, stage.fluid().getId() + " " + type + " stage" + (stage.variant().isEmpty() ? "" : " (" + stage.variant().substring(1) + ")"));
@@ -752,12 +827,22 @@ final class MachineTests {
             return ((Processable) stage.fluid()).getProcessingTime(tank, type, tank) != Processable.UNCONVERTABLE;
         }
 
-        /** Skips ahead to {@link #FLUID_TICKS_LEFT} ticks before the end of the current step. */
+        /**
+         * Skips ahead to {@link #FLUID_TICKS_LEFT} ticks before the end of the current step. The
+         * first skip comes at the start of the first step, so it first checks that the machine
+         * needs the time the stage declares ({@code /duration}). A later skip can come in the tick
+         * after the last step, when the machine already needs the time of the next stage.
+         */
         @Override
-        void beforeTick(BlockEntity machine, boolean skipAhead) {
+        void beforeTick(BlockEntity machine, boolean skipAhead, Map<String, String> problems) {
             FluidProcessingBlockEntity processing = (FluidProcessingBlockEntity) machine;
             int needed = processing.getTimeNeeded();
             if (skipAhead && needed > FLUID_TICKS_LEFT && processing.getTimeProcessed() < needed - FLUID_TICKS_LEFT) {
+                if (!durationChecked && needed != stage.time()) {
+                    problems.put(key + "/duration", "a step takes " + needed + " ticks in the " + path(block) + ", but the "
+                            + type + " stage declares " + stage.time() + " ticks");
+                }
+                durationChecked = true;
                 processing.setTimeProcessed(needed - FLUID_TICKS_LEFT);
             }
         }
@@ -816,6 +901,9 @@ final class MachineTests {
         /** Where the run is, for the messages of {@code /threw} and {@code /gone}. */
         abstract String phase();
 
+        /** The most server ticks the run takes: the tick that sets it up, then the ticks it waits. */
+        abstract int maxTicks();
+
         void setUp(BlockEntity machine) {
             c.insert(machine, problems);
         }
@@ -868,6 +956,11 @@ final class MachineTests {
         }
 
         @Override
+        int maxTicks() {
+            return 1 + c.budget();
+        }
+
+        @Override
         void setUp(BlockEntity machine) {
             c.inputProblem().ifPresent(problem -> problems.put(c.key + "/inputs", problem));
             super.setUp(machine);
@@ -875,7 +968,7 @@ final class MachineTests {
 
         @Override
         boolean step(BlockEntity machine) {
-            c.beforeTick(machine, true);
+            c.beforeTick(machine, true, problems);
             Optional<String> missing = c.missingOutput(helper, machine);
             if (missing.isEmpty()) {
                 if (c.declaredTicks() > 0 && ticks * 2 < c.declaredTicks()) {
@@ -908,6 +1001,16 @@ final class MachineTests {
             return "hopper";
         }
 
+        /** The recipe's budget, plus the hopper moves of every input and output. */
+        private int budget() {
+            return c.budget() + HOPPER_TICKS_PER_ITEM * (count(c.inputs()) + count(c.outputs()) + 2);
+        }
+
+        @Override
+        int maxTicks() {
+            return 1 + budget();
+        }
+
         @Override
         void setUp(BlockEntity machine) {
             helper.setBlock(ABOVE, Blocks.HOPPER);
@@ -934,10 +1037,9 @@ final class MachineTests {
             Set<Item> inputItems = c.inputs().stream().map(ItemStack::getItem).collect(Collectors.toSet());
             boolean delivered = top.isEmpty() && !(machine instanceof Container container
                     && stacks(container).stream().anyMatch(stack -> inputItems.contains(stack.getItem())));
-            c.beforeTick(machine, delivered);
+            c.beforeTick(machine, delivered, problems);
             boolean done = top.isEmpty() && holds(bottom, c.outputs());
-            int budget = c.budget() + HOPPER_TICKS_PER_ITEM * (count(c.inputs()) + count(c.outputs()) + 2);
-            if (!done && ticks < budget) {
+            if (!done && ticks < budget()) {
                 return false;
             }
             List<ItemStack> machineItems = machine instanceof Container container ? stacks(container) : List.of();
@@ -983,10 +1085,16 @@ final class MachineTests {
             return !referenceDone ? "uninterrupted run" : savedAt < 0 ? "before the save" : "after the load";
         }
 
+        /** The uninterrupted run, then the run with the save and load. */
+        @Override
+        int maxTicks() {
+            return 2 * (1 + c.budget());
+        }
+
         @Override
         boolean step(BlockEntity machine) {
             if (!referenceDone) {
-                c.beforeTick(machine, true);
+                c.beforeTick(machine, true, problems);
                 Optional<String> missing = c.missingOutput(helper, machine);
                 if (missing.isEmpty()) {
                     reference = snapshot(helper, machine);
@@ -1001,7 +1109,7 @@ final class MachineTests {
                 return false;
             }
             if (savedAt < 0) {
-                c.beforeTick(machine, true);
+                c.beforeTick(machine, true, problems);
                 if (ticks < c.saveTick()) {
                     return false;
                 }
