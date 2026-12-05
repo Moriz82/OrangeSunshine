@@ -559,6 +559,10 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void sanPedroGrowsOnItself(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void restoredPlantLoot(GameTestHelper helper) {
     }
 

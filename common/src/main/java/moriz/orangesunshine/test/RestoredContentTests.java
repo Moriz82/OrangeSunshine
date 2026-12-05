@@ -65,6 +65,7 @@ final class RestoredContentTests {
     static final String EVERY_USE = "every_item_has_use";
     static final String POPPY = "shears_cut_poppy_and_bottle_collects_opium";
     static final String SAN_PEDRO = "shears_take_san_pedro_cutting";
+    static final String SAN_PEDRO_STACK = "san_pedro_grows_on_itself";
     static final String PLANT_LOOT = "restored_plant_loot";
 
     private static final String FINDINGS = "docs/playtest-findings.md (Registry coverage GameTests)";
@@ -91,6 +92,12 @@ final class RestoredContentTests {
     private static final BlockPos PLANT = RegistryCoverageTests.TARGET;
     /** A San Pedro is mature at the last cactus age. */
     private static final int SAN_PEDRO_MAX_AGE = 15;
+    /** The age at which a vanilla cactus may grow a cactus flower on its top. */
+    private static final int CACTUS_FLOWER_AGE = 8;
+    /** Random ticks at {@link #CACTUS_FLOWER_AGE}. A vanilla cactus flowers at 10 % per tick, so 100 ticks flower with near certainty. */
+    private static final int FLOWER_TRIES = 100;
+    /** The shape update schedules the survival check 1 tick later. */
+    private static final int SURVIVAL_CHECK_TICKS = 3;
 
     private RestoredContentTests() {
     }
@@ -210,6 +217,53 @@ final class RestoredContentTests {
         helper.assertValueEqual(0, helper.getBlockState(PLANT).getValue(BlockStateProperties.AGE_15), "the cut San Pedro starts again at age 0");
         RegistryCoverageTests.clearArea(helper);
         helper.succeed();
+    }
+
+    /**
+     * Ruling P3-R46: a San Pedro stands on a San Pedro or on sand. The top segment of a two-high
+     * San Pedro on sand survives a shape update, and broken alone it drops {@code san_pedro}
+     * (ruling P3-R41). A San Pedro never grows a vanilla cactus flower: the 1.20.1 plant had none,
+     * and the flower cannot stand on it, so it would break at once and drop a free {@code cactus_flower}.
+     */
+    static void sanPedroGrowsOnItself(GameTestHelper helper) {
+        Block sanPedro = block(helper, "san_pedro_plant");
+        Item sanPedroItem = item(helper, "san_pedro");
+        BlockPos top = PLANT.above();
+        ServerLevel level = helper.getLevel();
+        // Sand falls, so a solid block holds it up while the test waits for ticks.
+        BlockPos floor = PLANT.below(2);
+        BlockState floorBefore = helper.getBlockState(floor);
+        RegistryCoverageTests.clearArea(helper);
+        helper.setBlock(floor, Blocks.STONE);
+        helper.setBlock(PLANT.below(), Blocks.SAND);
+        helper.setBlock(PLANT, sanPedro);
+        helper.setBlock(top, sanPedro);
+        // The shape update that the top segment gets when the block above it changes.
+        level.neighborShapeChanged(Direction.UP, helper.absolutePos(top), helper.absolutePos(top.above()),
+                Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL, Block.UPDATE_LIMIT);
+        helper.runAfterDelay(SURVIVAL_CHECK_TICKS, () -> {
+            helper.assertBlockPresent(sanPedro, top);
+            level.destroyBlock(helper.absolutePos(top), true);
+            List<ItemStack> drops = RegistryCoverageTests.collectDrops(helper);
+            helper.assertTrue(drops.size() == 1 && drops.get(0).is(sanPedroItem),
+                    "the top San Pedro segment broken alone drops san_pedro, dropped " + drops);
+            helper.assertBlockPresent(sanPedro, PLANT);
+
+            BlockPos above = helper.absolutePos(top);
+            for (int i = 0; i < FLOWER_TRIES; i++) {
+                helper.setBlock(PLANT, sanPedro.defaultBlockState().setValue(BlockStateProperties.AGE_15, CACTUS_FLOWER_AGE));
+                helper.getBlockState(PLANT).randomTick(level, helper.absolutePos(PLANT), level.getRandom());
+                // A vanilla cactus flower placed here breaks at once on a San Pedro, so look for its drop too.
+                List<ItemStack> grown = RegistryCoverageTests.collectDrops(helper);
+                helper.assertTrue(level.getBlockState(above).isAir() && grown.isEmpty(),
+                        "a San Pedro at age 8 grows nothing on its top, got " + level.getBlockState(above) + " and drops " + grown);
+                helper.assertValueEqual(CACTUS_FLOWER_AGE + 1, helper.getBlockState(PLANT).getValue(BlockStateProperties.AGE_15),
+                        "a San Pedro at age 8 ages after a random tick");
+            }
+            RegistryCoverageTests.clearArea(helper);
+            helper.setBlock(floor, floorBefore);
+            helper.succeed();
+        });
     }
 
     /**

@@ -390,6 +390,7 @@ public final class PSGameTests {
             new Entry(RestoredContentTests.EVERY_USE, RestoredContentTests::everyItemHasAUse),
             new Entry(RestoredContentTests.POPPY, RestoredContentTests::shearsCutPoppyAndBottleCollectsOpium),
             new Entry(RestoredContentTests.SAN_PEDRO, RestoredContentTests::shearsTakeSanPedroCutting),
+            new Entry(RestoredContentTests.SAN_PEDRO_STACK, RestoredContentTests::sanPedroGrowsOnItself),
             new Entry(RestoredContentTests.PLANT_LOOT, RestoredContentTests::restoredPlantLoot),
             new Entry(SyntheticChainTests.CHAINS, SyntheticChainTests::everySyntheticChainCompletes),
             new Entry(SyntheticChainTests.MIXING, SyntheticChainTests::glassmeltAndAngelWashDiffer),
