@@ -294,7 +294,7 @@ if [[ "$MODE" == "server" ]]; then
     fi
 
     # 5b. Check mod items exist via /recipe (recipes load at startup)
-    OUT=$(run_rcon "recipes" "recipe give @a orangesunshine:weed_joint")
+    OUT=$(run_rcon "recipes" "recipe give @a orangesunshine:joint")
     echo "  recipe test: $OUT"
 
     # 5c. Verify mod-registered items by trying /data get entity @e[type=item,limit=1]

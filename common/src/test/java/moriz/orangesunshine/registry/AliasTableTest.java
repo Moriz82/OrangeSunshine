@@ -14,11 +14,13 @@ class AliasTableTest {
         PSAliases.BLOCKS.forEach((from, to) -> assertFalse(PSAliases.BLOCKS.containsKey(to), from));
         PSAliases.ENTITY_TYPES.forEach((from, to) -> assertFalse(PSAliases.ENTITY_TYPES.containsKey(to), from));
         PSAliases.VILLAGER_PROFESSIONS.forEach((from, to) -> assertFalse(PSAliases.VILLAGER_PROFESSIONS.containsKey(to), from));
+        PSAliases.DRUG_TYPES.forEach((from, to) -> assertFalse(PSAliases.DRUG_TYPES.containsKey(to), from));
     }
 
     @Test
     void aliasesAreLowerCaseIdPaths() {
-        for (Map<String, String> table : List.of(PSAliases.ITEMS, PSAliases.BLOCKS, PSAliases.ENTITY_TYPES, PSAliases.VILLAGER_PROFESSIONS)) {
+        for (Map<String, String> table : List.of(PSAliases.ITEMS, PSAliases.BLOCKS, PSAliases.ENTITY_TYPES, PSAliases.VILLAGER_PROFESSIONS,
+                PSAliases.DRUG_TYPES)) {
             table.forEach((from, to) -> {
                 assertTrue(from.matches("[a-z0-9_]+"), from);
                 assertTrue(to.matches("([a-z0-9_]+:)?[a-z0-9_]+"), to);

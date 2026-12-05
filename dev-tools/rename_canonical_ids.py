@@ -21,10 +21,13 @@ What it does:
      stay.
 
 2. Renames files: item definitions, item models and item textures by the item table,
-   blockstates, block models, block textures and block loot tables by the block table, and
-   recipe files whose name is an old item id. When the canonical file already exists, the R
-   copy is deleted if it is a texture (the canonical texture is reused) or if it is JSON with
-   the same content after step 1. Different JSON content stops the script.
+   blockstates, block models, block textures and block loot tables by the block table, and the
+   recipe files that feature spec section 9.2 renames (``RECIPES``). Other recipe ids stay,
+   also when they are named after an old item id (``joint``, ``ergot``,
+   ``drying_table/coca_leaves``, ...), because section 9.2 keeps them. When the canonical file
+   already exists, the R copy is deleted if it is a texture (the canonical texture is reused)
+   or if it is JSON with the same content after step 1. Different JSON content stops the
+   script.
 
 Item ids ``ayahuasca_block``, ``peyote`` and ``tobacco`` stay: only their blocks get new ids.
 Advancement file names stay, so advancement ids and player progress do not change.
@@ -61,6 +64,11 @@ BLOCKS = {
     "tobacco": "tobacco_plant",
     "peyote": "peyote_plant",
     "ayahuasca_block": "ayahuasca",
+}
+# Recipe ids (paths under data/orangesunshine/recipe) that feature spec section 9.2 renames.
+RECIPES = {
+    "drying_table/brown_magic_mushrooms": "drying_table/brown_shrooms",
+    "drying_table/red_magic_mushrooms": "drying_table/red_shrooms",
 }
 # Item model and texture names: the item ids and the "using" model of the joint.
 ITEM_ASSETS = {**ITEMS, **{f"{old}_using": f"{new}_using" for old, new in ITEMS.items()}}
@@ -207,9 +215,8 @@ def rename_files():
         for suffix in TEXTURE_SUFFIXES:
             move(ASSETS / "textures/block" / f"{old}{suffix}", ASSETS / "textures/block" / f"{new}{suffix}")
         move(DATA / MOD / "loot_table/blocks" / f"{old}.json", DATA / MOD / "loot_table/blocks" / f"{new}.json")
-    for path in sorted((DATA / MOD / "recipe").rglob("*.json")):
-        if path.stem in ITEMS:
-            move(path, path.with_name(f"{ITEMS[path.stem]}.json"))
+    for old, new in RECIPES.items():
+        move(DATA / MOD / "recipe" / f"{old}.json", DATA / MOD / "recipe" / f"{new}.json")
 
 
 def main():

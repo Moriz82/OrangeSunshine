@@ -223,6 +223,10 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void legacyCoccaineDrugStateLoadsAsCocaine(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void everyItemHasModelTextureAndName(GameTestHelper helper) {
     }
 

@@ -284,6 +284,7 @@ public final class PSGameTests {
             new Entry("legacy_item_stack_loads_as_canonical", PSGameTests::legacyItemStackLoadsAsCanonical),
             new Entry("legacy_block_state_loads_as_canonical", PSGameTests::legacyBlockStateLoadsAsCanonical),
             new Entry("removed_items_alias_to_harmless_items", PSGameTests::removedItemsAliasToHarmlessItems),
+            new Entry("legacy_coccaine_drug_state_loads_as_cocaine", PSGameTests::legacyCoccaineDrugStateLoadsAsCocaine),
             new Entry(RegistryCoverageTests.ITEM_ASSETS, RegistryCoverageTests::everyItemHasModelTextureAndName),
             new Entry(RegistryCoverageTests.BLOCK_DROPS, RegistryCoverageTests::everyBlockPlaceBreakDrops),
             new Entry(RegistryCoverageTests.OBTAINABLE, RegistryCoverageTests::everyItemObtainable),
@@ -1250,6 +1251,48 @@ public final class PSGameTests {
                 helper.assertFalse(BuiltInRegistries.ITEM.keySet().contains(OrangeSunshine.id(from)), "removed item " + from + " is registered");
             }
         });
+        helper.succeed();
+    }
+
+    /**
+     * Drug state saved under the R drug id {@code coccaine} (a {@code Drugs} entry and a pending
+     * influence) loads as cocaine with its levels, through the interim alias
+     * {@link PSAliases#DRUG_TYPES} that Plan 3 Task 3 replaces.
+     */
+    static void legacyCoccaineDrugStateLoadsAsCocaine(GameTestHelper helper) {
+        double desired = 0.6;
+        double active = 0.4;
+        DrugProperties saved = DrugProperties.of(helper.makeMockPlayer(GameType.SURVIVAL));
+        saved.setDrugValue(DrugType.COCAINE, desired);
+        ((SimpleDrug) saved.getDrug(DrugType.COCAINE)).setActiveValue(active);
+        saved.addToDrug(new DrugInfluence(DrugType.COCAINE, 100, 0.5, 0, 1));
+        CompoundTag drugState = saved.toNbt();
+
+        String cocaine = DrugType.COCAINE.id().toString();
+        String legacy = OrangeSunshine.id("coccaine").toString();
+        CompoundTag drugs = drugState.getCompoundOrEmpty("Drugs");
+        drugs.put(legacy, drugs.getCompoundOrEmpty(cocaine));
+        drugs.remove(cocaine);
+        ListTag influences = drugState.getListOrEmpty("drugInfluences");
+        helper.assertValueEqual(1, influences.size(), "saved influences");
+        influences.getCompoundOrEmpty(0).putString("drugType", legacy);
+        CompoundTag savedDrugs = drugState.getCompoundOrEmpty("Drugs");
+        helper.assertTrue(savedDrugs.contains(legacy) && !savedDrugs.contains(cocaine)
+                && legacy.equals(drugState.getListOrEmpty("drugInfluences").getCompoundOrEmpty(0).getStringOr("drugType", "")),
+                "saved drug state names only the coccaine id");
+        CompoundTag playerData = new CompoundTag();
+        playerData.put("orangesunshine_drug_properties", drugState);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), playerData));
+        DrugProperties loaded = DrugProperties.of(player);
+        SimpleDrug drug = (SimpleDrug) loaded.getDrug(DrugType.COCAINE);
+        helper.assertValueEqual(desired, drug.getDesiredValue(), "cocaine desired level after loading coccaine");
+        helper.assertValueEqual(active, drug.getActiveValue(), "cocaine active level after loading coccaine");
+        ListTag loadedInfluences = loaded.toNbt().getListOrEmpty("drugInfluences");
+        helper.assertValueEqual(1, loadedInfluences.size(), "influences after loading a coccaine influence");
+        helper.assertValueEqual(cocaine, loadedInfluences.getCompoundOrEmpty(0).getStringOr("drugType", ""),
+                "drug type of the loaded coccaine influence");
         helper.succeed();
     }
 

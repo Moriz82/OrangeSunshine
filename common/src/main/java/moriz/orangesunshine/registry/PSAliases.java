@@ -3,6 +3,7 @@ package moriz.orangesunshine.registry;
 import java.util.Map;
 
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.platform.RegistryHelper;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,7 +23,8 @@ import net.minecraft.resources.Identifier;
  *       {@code psych_legs}: the 1.12.2 item registry ({@code ModItems}) has none of these ids.</li>
  *   <li>Entity {@code molotov_cocktail}: the entity is discarded. Minecraft drops an entity with an
  *       unknown type when it loads a chunk.</li>
- *   <li>The substance rows: they are drug ids in saved drug state, not registry ids.</li>
+ *   <li>The substance rows: Plan 3 Task 3 migrates them in the drug state codec. Until then only
+ *       {@link #DRUG_TYPES} keeps the renamed R drug id {@code coccaine} loading.</li>
  * </ul>
  */
 public final class PSAliases {
@@ -76,6 +78,14 @@ public final class PSAliases {
     public static final Map<String, String> VILLAGER_PROFESSIONS = Map.of(
             "shmoke_stackz", "shmokestackz");
 
+    /**
+     * Interim drug type alias for saved drug state ({@code DrugProperties.fromNbt} and
+     * {@code DrugInfluence.fromNbt} look drug ids up in {@link DrugType#REGISTRY}). Plan 3 Task 3
+     * replaces it with the substance codec aliases of feature spec section 14.
+     */
+    public static final Map<String, String> DRUG_TYPES = Map.of(
+            "coccaine", "cocaine");
+
     private PSAliases() {
     }
 
@@ -85,6 +95,8 @@ public final class PSAliases {
         register(helper, BuiltInRegistries.BLOCK, BLOCKS);
         register(helper, BuiltInRegistries.ENTITY_TYPE, ENTITY_TYPES);
         register(helper, BuiltInRegistries.VILLAGER_PROFESSION, VILLAGER_PROFESSIONS);
+        // Interim: Plan 3 Task 3 replaces this alias.
+        register(helper, DrugType.REGISTRY, DRUG_TYPES);
     }
 
     private static <T> void register(RegistryHelper helper, Registry<T> registry, Map<String, String> aliases) {
