@@ -26,7 +26,7 @@ public final class ClientPayloadHandlers {
         findEntity(message.entityId()).flatMap(DrugProperties::of).ifPresentOrElse(properties -> {
             OrangeSunshine.LOGGER.debug("[OrangeSunshine] S2C drug state for entity {} ({} keys)",
                     message.entityId(), message.compound().size());
-            properties.fromNbt(message.compound());
+            properties.acceptSync(message.compound());
         }, () -> OrangeSunshine.LOGGER.debug("[OrangeSunshine] S2C drug state for unknown entity {}", message.entityId()));
     }
 

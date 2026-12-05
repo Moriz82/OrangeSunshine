@@ -324,7 +324,9 @@ public final class PSGameTests {
             new Entry(EffectSourceTests.BRIDGE, EffectSourceTests::bridgeDrivesLegacyChannel),
             new Entry(EffectSourceTests.SERVER_SOURCE, EffectSourceTests::serverSourceReportsDosedPlayer),
             new Entry(EffectSourceTests.DEFAULTS, EffectSourceTests::sourcesReplaceLegacyDefaults),
-            new Entry(EffectSourceTests.GAME_ONLY, EffectSourceTests::gameOnlyStatesWriteThroughLegacyMapping));
+            new Entry(EffectSourceTests.GAME_ONLY, EffectSourceTests::gameOnlyStatesWriteThroughLegacyMapping),
+            new Entry(EffectSourceTests.PAYLOAD_KEEPS_BRIDGE, EffectSourceTests::payloadKeepsBridgedChannel),
+            new Entry(EffectSourceTests.BRIDGE_RELEASE, EffectSourceTests::bridgeZeroesReleasedChannel));
 
     private PSGameTests() {
     }

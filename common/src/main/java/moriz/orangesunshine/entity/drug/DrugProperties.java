@@ -63,6 +63,8 @@ public class DrugProperties implements NbtSerialisable {
     private final Map<DrugType, Drug> drugs = DrugType.REGISTRY.stream().collect(Collectors.toMap(Function.identity(), DrugType::create));
     private final List<DrugInfluence> influences = new ArrayList<>();
     private final SubstanceState substances = new SubstanceState();
+    /** Client side: drives the old drugs from {@link #substances} until Plan 4 removes the old shaders. */
+    private final LegacyDrugBridge legacyBridge = new LegacyDrugBridge();
 
     private boolean dirty;
 
@@ -316,12 +318,26 @@ public class DrugProperties implements NbtSerialisable {
             DoseEngine.tickPlayer(player);
         } else if (entity.level().isClientSide()) {
             SubstanceState state = getSubstances();
-            SubstanceIndex index = SubstanceManager.client();
             if (state.isActive()) {
-                state.tick(index, SubstanceManager.clientTiming());
+                state.tick(SubstanceManager.client(), SubstanceManager.clientTiming());
             }
-            LegacyDrugBridge.apply(state, index, this);
+            applyLegacyBridge();
         }
+    }
+
+    /** Drives the old drugs from the substances through {@link LegacyDrugBridge}. Client side, each tick and after each payload. */
+    public void applyLegacyBridge() {
+        legacyBridge.apply(getSubstances(), substanceIndex(), this);
+    }
+
+    /**
+     * Client side: applies a {@code MsgDrugProperties}. The payload replaces the old drugs with the
+     * server's, where every bridged drug is 0 because only the client runs the bridge, so the bridge
+     * runs again at once (ruling P3-R14).
+     */
+    public void acceptSync(CompoundTag tag) {
+        fromNbt(tag);
+        applyLegacyBridge();
     }
 
     /**

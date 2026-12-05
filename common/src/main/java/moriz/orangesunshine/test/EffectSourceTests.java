@@ -12,6 +12,7 @@ import moriz.orangesunshine.effect.legacy.LegacyInputs;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.entity.drug.type.SimpleDrug;
+import moriz.orangesunshine.network.MsgDrugProperties;
 import moriz.orangesunshine.substance.DoseEngine;
 import moriz.orangesunshine.substance.DoseLookup;
 import moriz.orangesunshine.substance.LegacyDrugBridge;
@@ -34,6 +35,8 @@ final class EffectSourceTests {
     static final String SERVER_SOURCE = "server_source_reports_dosed_player";
     static final String DEFAULTS = "sources_replace_legacy_defaults";
     static final String GAME_ONLY = "game_only_states_write_through_legacy_mapping";
+    static final String PAYLOAD_KEEPS_BRIDGE = "payload_keeps_bridged_channel";
+    static final String BRIDGE_RELEASE = "bridge_zeroes_released_channel";
 
     private EffectSourceTests() {
     }
@@ -68,12 +71,77 @@ final class EffectSourceTests {
         helper.assertValueEqual(0f, properties.getDrugValue(DrugType.LSD), "old LSD drug before the bridge");
         properties.getDrug(DrugType.CANNABIS).setDesiredValue(0.4);
 
-        LegacyDrugBridge.apply(state, SubstanceManager.current(), properties);
+        properties.applyLegacyBridge();
         helper.assertTrue(Math.abs(desired(properties, DrugType.LSD) - 0.6) < 1e-6,
                 "old LSD drug after the bridge is 0.6, got " + desired(properties, DrugType.LSD));
         helper.assertValueEqual(0.4, desired(properties, DrugType.CANNABIS), "old cannabis drug, which no substance drives");
         properties.getDrug(DrugType.LSD).update(properties);
         helper.assertTrue(properties.getDrugValue(DrugType.LSD) > 0f, "old LSD drug active value after one drug update");
+        helper.succeed();
+    }
+
+    /**
+     * Ruling P3-R14: a {@code MsgDrugProperties} in the peak replaces the client's old drugs with the
+     * server's, where the bridged drug is 0 because only the client runs the bridge. The client
+     * applies the payload with {@link DrugProperties#acceptSync}, and the bridged old LSD drug keeps
+     * its value instead of rising again from 0 over about 47 ticks. Two mock players stand for the
+     * client and the server copy of one player.
+     */
+    static void payloadKeepsBridgedChannel(GameTestHelper helper) {
+        ServerPlayer clientPlayer = DoseTests.mockPlayer(helper);
+        ServerPlayer serverPlayer = DoseTests.mockPlayer(helper);
+        DrugProperties client = DrugProperties.of(clientPlayer);
+        DrugProperties server = DrugProperties.of(serverPlayer);
+        int lsd = index("lsd");
+        for (ServerPlayer player : List.of(clientPlayer, serverPlayer)) {
+            DoseEngine.applyDose(player, lsdCommon());
+            DrugProperties.of(player).getSubstances().setPhaseForTest(lsd, Phase.PEAK, 100);
+        }
+        // The client ticks: the old drugs update, then the bridge runs (DrugProperties.onTick).
+        for (int tick = 0; tick < 100; tick++) {
+            client.getDrug(DrugType.LSD).update(client);
+            client.applyLegacyBridge();
+        }
+        double before = client.getDrugValue(DrugType.LSD);
+        helper.assertTrue(Math.abs(before - 0.6) < 0.01, "old LSD drug in the peak before the payload is 0.6, got " + before);
+        helper.assertValueEqual(0f, server.getDrugValue(DrugType.LSD), "old LSD drug on the server, which runs no bridge");
+
+        client.acceptSync(new MsgDrugProperties(server).compound());
+        double after = client.getDrugValue(DrugType.LSD);
+        helper.assertTrue(Math.abs(after - before) < 0.01,
+                "old LSD drug right after the payload stays at " + before + ", got " + after);
+        client.getDrug(DrugType.LSD).update(client);
+        client.applyLegacyBridge();
+        double nextTick = client.getDrugValue(DrugType.LSD);
+        helper.assertTrue(Math.abs(nextTick - before) < 0.01,
+                "old LSD drug on the tick after the payload stays at " + before + ", got " + nextTick);
+        helper.succeed();
+    }
+
+    /**
+     * Ruling P3-R14: a drug that the bridge drove on the last tick and no longer drives (here the
+     * doses are cleared in the peak, with no payload yet) goes to 0. A drug that the bridge never
+     * drove keeps its value, and after the release the bridge leaves the drug alone again.
+     */
+    static void bridgeZeroesReleasedChannel(GameTestHelper helper) {
+        ServerPlayer player = DoseTests.mockPlayer(helper);
+        DrugProperties properties = DrugProperties.of(player);
+        DoseEngine.applyDose(player, lsdCommon());
+        properties.getSubstances().setPhaseForTest(index("lsd"), Phase.PEAK, 0);
+        properties.getDrug(DrugType.CANNABIS).setDesiredValue(0.4);
+        properties.applyLegacyBridge();
+        helper.assertTrue(Math.abs(desired(properties, DrugType.LSD) - 0.6) < 1e-6,
+                "old LSD drug while lsd is dosed is 0.6, got " + desired(properties, DrugType.LSD));
+
+        properties.getSubstances().clearDoses();
+        properties.applyLegacyBridge();
+        helper.assertValueEqual(0.0, desired(properties, DrugType.LSD), "old LSD drug dose after the bridge released it");
+        helper.assertValueEqual(0f, properties.getDrugValue(DrugType.LSD), "old LSD drug active value after the bridge released it");
+        helper.assertValueEqual(0.4, desired(properties, DrugType.CANNABIS), "old cannabis drug, which the bridge never drove");
+
+        properties.getDrug(DrugType.LSD).setDesiredValue(0.5);
+        properties.applyLegacyBridge();
+        helper.assertValueEqual(0.5, desired(properties, DrugType.LSD), "old LSD drug set after the release, as /drug set does");
         helper.succeed();
     }
 

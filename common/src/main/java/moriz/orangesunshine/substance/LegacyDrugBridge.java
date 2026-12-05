@@ -4,9 +4,13 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 
+import org.jetbrains.annotations.Nullable;
+
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.entity.drug.Drug;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
+import moriz.orangesunshine.entity.drug.type.SimpleDrug;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -16,11 +20,15 @@ import net.minecraft.resources.Identifier;
  * {@code LegacyClientSource}. It is not a second mapping from drugs to effect intensities: the
  * effect sources read the substances through {@code EffectEvaluator}.
  *
- * <p>Each client tick, every old drug that a dosed substance maps to gets the desired value
- * {@code curve x tier fraction} (the tier ordinal + 1 over 5, so heavy is 1), times the map's
- * factor. Several substances on one drug combine as {@code 1 - (1 - a)(1 - b)}. The value is set
- * directly: no criteria trigger, no {@code markDirty}. A drug that no dosed substance maps to keeps
- * its value, so {@code /drug set} and the game-only states still work.
+ * <p>Each client tick and right after each {@code MsgDrugProperties}, every old drug that a dosed
+ * substance maps to gets {@code curve x tier fraction} (the tier ordinal + 1 over 5, so heavy is 1),
+ * times the map's factor. Several substances on one drug combine as {@code 1 - (1 - a)(1 - b)}. The
+ * value is set as the desired and the active value: the curve already ramps, and a payload, which
+ * carries the server's 0 for every bridged drug, does not drop the old shaders (ruling P3-R14). It
+ * is set directly: no criteria trigger, no {@code markDirty}. A drug that the bridge drove on the
+ * last call and no longer drives goes to 0 once. A drug that no dosed substance maps to keeps its
+ * value, so {@code /drug set} and the game-only states still work. Each {@link DrugProperties}
+ * owns one bridge, which remembers the drugs it drove.
  */
 public final class LegacyDrugBridge {
     /** One old drug channel of a substance. */
@@ -66,18 +74,23 @@ public final class LegacyDrugBridge {
 
     private static final float TIERS = PotencyTier.values().length;
 
-    private LegacyDrugBridge() {
-    }
+    /** Per drug registry id: the product of (1 - value) of its dosed substances, NaN when none. Null until a mapped substance is dosed. */
+    @Nullable
+    private float[] rest;
+    /** Per drug registry id: true when the last {@link #apply} drove the drug. */
+    @Nullable
+    private boolean[] driven;
 
     private static Map.Entry<Identifier, Channel> channel(String substance, DrugType type) {
         return Map.entry(OrangeSunshine.id(substance), new Channel(type, 1f));
     }
 
-    /** Sets the old drug of each dosed substance in {@code index}. Called every client tick. */
-    public static void apply(SubstanceState state, SubstanceIndex index, DrugProperties props) {
+    /** Sets the old drug of each dosed substance in {@code index}, and 0 on a drug released since the last call. */
+    public void apply(SubstanceState state, SubstanceIndex index, DrugProperties props) {
         state.resize(index);
-        // Per drug registry id: the product of (1 - value) of its substances, NaN when none is dosed.
-        float[] rest = null;
+        if (rest != null) {
+            Arrays.fill(rest, Float.NaN);
+        }
         for (int s = 0; s < index.size(); s++) {
             Phase phase = state.phase(s);
             if (phase == Phase.NONE) {
@@ -90,6 +103,7 @@ public final class LegacyDrugBridge {
             if (rest == null) {
                 rest = new float[DrugType.REGISTRY.size()];
                 Arrays.fill(rest, Float.NaN);
+                driven = new boolean[rest.length];
             }
             Optional<PotencyTier> tier = state.tier(s);
             float tierFraction = tier.isPresent() ? (tier.get().ordinal() + 1) / TIERS : 0f;
@@ -101,9 +115,18 @@ public final class LegacyDrugBridge {
             return;
         }
         for (int id = 0; id < rest.length; id++) {
-            if (!Float.isNaN(rest[id])) {
-                props.getDrug(DrugType.REGISTRY.byId(id)).setDesiredValue(1f - rest[id]);
+            boolean drives = !Float.isNaN(rest[id]);
+            if (drives || driven[id]) {
+                set(props.getDrug(DrugType.REGISTRY.byId(id)), drives ? 1f - rest[id] : 0f);
             }
+            driven[id] = drives;
+        }
+    }
+
+    private static void set(Drug drug, float value) {
+        drug.setDesiredValue(value);
+        if (drug instanceof SimpleDrug simple) {
+            simple.setActiveValue(value);
         }
     }
 }

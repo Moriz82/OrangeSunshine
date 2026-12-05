@@ -353,4 +353,12 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void gameOnlyStatesWriteThroughLegacyMapping(GameTestHelper helper) {
     }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void payloadKeepsBridgedChannel(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void bridgeZeroesReleasedChannel(GameTestHelper helper) {
+    }
 }
