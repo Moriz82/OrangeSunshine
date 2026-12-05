@@ -122,7 +122,7 @@ class EffectContractTest {
     }
 
     @Test
-    void sourceDefaultIsInactiveAndOverrideRestores() {
+    void sourceDefaultIsLegacyAndOverrideRestores() {
         ServerEffectSource original = EffectSources.server();
         try {
             ServerEffectSource custom = new ServerEffectSource() {
@@ -138,7 +138,7 @@ class EffectContractTest {
             EffectSources.overrideForTest(custom);
             assertSame(custom, EffectSources.server());
             EffectSources.overrideForTest(null);
-            assertFalse(EffectSources.server().isActive(null));
+            assertTrue(EffectSources.server() instanceof moriz.orangesunshine.effect.legacy.LegacyServerSource);
         } finally {
             EffectSources.setServer(original);
         }

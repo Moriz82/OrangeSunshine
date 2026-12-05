@@ -1,22 +1,13 @@
 package moriz.orangesunshine.effect;
 
 import java.util.Objects;
-import net.minecraft.server.level.ServerPlayer;
+import moriz.orangesunshine.effect.legacy.LegacyServerSource;
 
-/** Holder for the server effect source. The default source is never active. */
+/** Holder for the server effect source. The default is the legacy bridge until Plan 3 installs its source. */
 public final class EffectSources {
-    private static final ServerEffectSource NONE = new ServerEffectSource() {
-        @Override
-        public boolean isActive(ServerPlayer player) {
-            return false;
-        }
+    private static final ServerEffectSource LEGACY = new LegacyServerSource();
 
-        @Override
-        public void write(ServerPlayer player, EffectSink sink) {
-        }
-    };
-
-    private static volatile ServerEffectSource server = NONE;
+    private static volatile ServerEffectSource server = LEGACY;
 
     private EffectSources() {
     }
@@ -31,6 +22,6 @@ public final class EffectSources {
 
     /** Test hook. Passing null restores the default source. */
     public static void overrideForTest(ServerEffectSource source) {
-        server = source == null ? NONE : source;
+        server = source == null ? LEGACY : source;
     }
 }

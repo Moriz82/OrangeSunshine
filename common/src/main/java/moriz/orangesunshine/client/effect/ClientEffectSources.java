@@ -1,23 +1,10 @@
 package moriz.orangesunshine.client.effect;
 
 import java.util.Objects;
-import moriz.orangesunshine.effect.EffectSink;
-import net.minecraft.client.player.AbstractClientPlayer;
 
-/** Holder for the client effect source. The default source is never active. */
+/** Holder for the client effect source. The default is the legacy bridge until Plan 3 installs its source. */
 public final class ClientEffectSources {
-    private static final ClientEffectSource NONE = new ClientEffectSource() {
-        @Override
-        public boolean isActive(AbstractClientPlayer player) {
-            return false;
-        }
-
-        @Override
-        public void write(AbstractClientPlayer player, float partialTick, EffectSink sink) {
-        }
-    };
-
-    private static volatile ClientEffectSource source = NONE;
+    private static volatile ClientEffectSource source = LegacyClientSource.INSTANCE;
 
     private ClientEffectSources() {
     }
