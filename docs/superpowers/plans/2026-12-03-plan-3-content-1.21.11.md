@@ -535,6 +535,63 @@ static void templeChestContainsModPool(GameTestHelper h) { /* vanilla chests/vil
 - [ ] **Step 4:** Run the verification command. Expected: all pass, `allLootTablesLoad` with a 2-entry `BLOCKS_WITHOUT_LOOT_TABLE`.
 - [ ] **Step 5:** Commit: `fix: juniper trees, tilled patches, psych ore and plant worldgen; block loot and chest loot injection`.
 
+### Task 13b: Juniper boats (ruling P3-R33)
+
+FS 6 gives `juniper_boat` and `juniper_chest_boat` the use "boat". No boat entity exists (RC-38).
+
+**Files:**
+- Modify: the mod's entity registration: entity types `orangesunshine:juniper_boat` (vanilla `Boat`) and `orangesunshine:juniper_chest_boat` (vanilla `ChestBoat`), each built like the vanilla wood boats of 1.21.11, dropping its own item.
+- Modify: `item/PSItems.java`: `juniper_boat` and `juniper_chest_boat` become `BoatItem`s with these types.
+- Client, both loaders: register the boat renderers and their model layers (`orangesunshine:boat/juniper`, `orangesunshine:chest_boat/juniper`) the way vanilla does for its wood boats. The textures `textures/entity/boat/juniper.png` and `textures/entity/chest_boat/juniper.png` exist. Use them.
+- Remove RC-38 from `RestoredContentTests` KNOWN_GAPS and its `docs/playtest-findings.md` row.
+- Test: GameTests.
+
+**Interfaces:**
+- Consumes: `PSItems.JUNIPER_BOAT`, `PSItems.JUNIPER_CHEST_BOAT` (existing items), `RestoredContentTests.EVERY_USE` (Task 10).
+- Produces: the two entity types.
+
+- [ ] **Step 1: Write the failing tests.**
+
+```java
+static void juniperBoatPlacesOnWater(GameTestHelper h) { /* mock player uses juniper_boat on a water block; one entity of type orangesunshine:juniper_boat exists; destroying it drops juniper_boat */ }
+static void juniperChestBoatKeepsItsChest(GameTestHelper h) { /* place a juniper_chest_boat entity; put one item in slot 0 of its container; destroy it; juniper_chest_boat and the item drop */ }
+```
+
+- [ ] **Step 2:** Run the verification command. Expected: FAIL.
+- [ ] **Step 3:** Implement.
+- [ ] **Step 4:** Run the verification command. Expected: all pass, `every_item_has_use` with no RC-38 entry.
+- [ ] **Step 5:** Commit: `feat: juniper boat and chest boat entities`.
+
+### Task 13c: Restored advancements (rulings P3-R39, P3-R43)
+
+The 12 advancements in `docs/parked-data/orangesunshine/advancement/` were parked because their triggers are not registered. `CustomEventCriterion`, `DrugEffectsChangedCriterion` and `MashingTubEventCriterion` in `advancement/` are empty stubs.
+
+**Files:**
+- Modify: the three criteria in `advancement/`: real `SimpleCriterionTrigger`s with codecs, registered as `orangesunshine:drug_effects_changed`, `orangesunshine:custom` and `orangesunshine:mashed_item` in `Registries.TRIGGER_TYPE` at registry time on both loaders (NeoForge: `EarlyRegistration`, not common setup). `advancement/PSCriteria.java` holds the instances.
+- Fire the triggers: `drug_effects_changed` from the dose path every dose takes (`DoseEngine`); `custom` from the existing feed-a-villager and hangover call sites; `mashed_item` when a player's deposit makes the mash tub contents match a recipe (the stew starts), matching the output fluid only.
+- Drink advancements match the drink type the item shows (`DrinkTypes`: wine, brandy, beer, mature beer, rum, basi), through a registered item sub-predicate or a custom trigger, not exact NBT.
+- Restore the 12 advancements with current ids (FS 14). `all_drugs` keeps only the dose-able substances of its parked list (for example `coccaine` -> `cocaine`, `tobacco` -> `nicotine`) and drops the game-only states `warmth`, `zero`, `power` and `harmonium`. `wash_beer` names `orangesunshine:wheat_hop`. Remove the 12 files and their rows from `docs/parked-data`.
+- Lang: rewrite every advancement title and description, the 12 restored ones and the live ones, to the content rule (no quantities, conditions or procedure text). Fix "distilery".
+- Test: GameTests.
+
+**Interfaces:**
+- Consumes: `DoseEngine` (Task 3), `DrinkTypes`, `MashTubBlockEntity` (Task 8).
+- Produces: the three registered triggers.
+
+- [ ] **Step 1: Write the failing tests.**
+
+```java
+static void doseGrantsDrugEffectsAdvancement(GameTestHelper h) { /* joined mock player doses through DoseEngine; an advancement on drug_effects_changed is granted */ }
+static void wineGrantsDrinkWine(GameTestHelper h) { /* drinking a matured wine (any maturation the item shows as wine) grants drink_wine; an unfermented grape juice does not */ }
+static void mashDepositGrantsWashAdvancement(GameTestHelper h) { /* a player's deposit that starts a wheat_hop stew grants wash_beer */ }
+static void feedingVillagerGrantsAdvancement(GameTestHelper h) { /* the feed-a-villager call site grants feed_a_villager */ }
+```
+
+- [ ] **Step 2:** Run the verification command. Expected: FAIL.
+- [ ] **Step 3:** Implement.
+- [ ] **Step 4:** Run the verification command. Expected: all pass, `allAdvancementsLoad` with the 12 restored advancements.
+- [ ] **Step 5:** Commit: `feat: restore the parked advancements with working triggers`.
+
 ### Task 14: Villagers: ShmokeStackz, Dr. Fleur and the dealer
 
 **Files:**
