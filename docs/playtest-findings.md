@@ -19,16 +19,16 @@ art batches). Plan 4 is render (drug visuals, shaders, overlays, screen effects)
 that needs new textures or models. Plan 6 is compat (Sodium, Iris, JEI, Jade, Create, other mods).
 "Owner decision, then Plan N" means the fix depends on a design choice that the owner has not made yet.
 
-Count of the 15 findings (RC-1, RC-7, RC-8, RC-22 to RC-24, RC-26 to RC-33 and the village house templates; RC-34 was fixed by Plan 3 Task 10). A finding with an open
+Count of the 14 findings (RC-1, RC-8, RC-22 to RC-24, RC-26 to RC-33 and the village house templates; RC-34 was fixed by Plan 3 Task 10). A finding with an open
 owner decision counts under the plan that acts on it.
 
 | Owner plan | high | medium | low | Total | Findings |
 |---|---|---|---|---|---|
-| Plan 3 | 2 | 4 | 5 | 11 | RC-1, RC-7, RC-8, RC-22 to RC-24, RC-26, RC-27, RC-30, RC-32, village house templates |
+| Plan 3 | 1 | 4 | 5 | 10 | RC-1, RC-8, RC-22 to RC-24, RC-26, RC-27, RC-30, RC-32, village house templates |
 | Plan 4 | 0 | 1 | 2 | 3 | RC-28, RC-29, RC-33 |
 | Plan 5 | 0 | 0 | 0 | 0 | none yet |
 | Plan 6 | 0 | 0 | 1 | 1 | RC-31 |
-| Total | 2 | 5 | 8 | 15 | |
+| Total | 1 | 5 | 8 | 14 | |
 
 Owner decisions (2026-12-04): RC-25, a barrel always places facing sideways (Plan 3). Plan 3 Task 7
 (2026-12-05) built it, so RC-25 left the list. RC-29 and
@@ -51,7 +51,9 @@ blocks of RC-2 have loot tables (feature spec 15.9), a planted coffea gives its 
 `mortar_pestle` and `psych_ore` are in `minecraft:mineable/pickaxe` (RC-4), the agave and nightshade
 crops harvest with the convention tag `c:tools/shear` (RC-5), a grown coca drops leaves (RC-19), a
 grown hop drops seeds (RC-20) and bone meal ages morning glory (RC-21). The San Pedro loot table
-follows feature spec 15.2, so its `Unreachable entry` warning is gone.
+follows feature spec 15.2, so its `Unreachable entry` warning is gone. The same task closed RC-7:
+the `cut_poppy` block drops its item, and world generation places the ayahuasca vine (its loot
+table drops `ayahuasca_block`), `psych_ore` and `mushroom_cubensis` (feature spec section 11).
 Not counted: the Iris 1.10.8 crash on the NeoForge dev client (section below), which is a Plan 6
 fact about the dev profile and has no RC id.
 
@@ -91,7 +93,6 @@ example `coffea/no_drops`, so a known gap does not hide a new problem of another
 | Id | Test | Finding | Items | Owner plan | Severity | Status (Task 6 run, 2026-12-04) |
 |---|---|---|---|---|---|---|
 | RC-1 | `every_item_has_model_texture_and_name` | Since 1.21.4 the game ignores the `overrides` list of an item model. These models name override models that their item definition (`assets/orangesunshine/items/<id>.json`) never selects, so the filled, growth and in-use sprites never show. Owner decision 2026-12-03 for the bong and rig: they show the filled sprite when water is added, like a water bottle, and the water runs out after x uses. Plan 3 builds this. | bong, bottle, glass_chalice, morning_glory_lattice, obsidian_dust, paper_bag, peyote_joint, rig, shot_glass, stone_cup, wine_grape_lattice, wooden_mug | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-1]` in `task-6-logs/REPORT.md`, Fabric 13, NeoForge 13. Plan 3 Task 1 (2026-12-04) removed the `molotov_cocktail` item and its key, so 12 remain. Plan 3 Task 5 (2026-12-05) fixed bong and rig: their item definitions select the filled or empty sprite by the `orangesunshine:water_charges` component, so 10 remain. |
-| RC-7 | `every_item_obtainable` | Other sources that feature spec section 6 names do not exist yet. Plan 3 Task 10 added shears on a vanilla poppy, a glass bottle on a mature cut poppy (`opium_bottle_0` passes), shears on a mature San Pedro, the juniper hanging sign recipe and the dried shroom drying recipes. Still open: the ayahuasca vine drop (parked loot table); psych ore and `mushroom_cubensis` world generation (section 11, 15.15). | ayahuasca_block, psych_ore, mushroom_cubensis | Plan 3 Task 13 | high | reproduces: known-gap lines tagged `[RC-7]` in `task-6-logs/REPORT.md`, Fabric 9, NeoForge 9. 2026-12-05 Plan 3 Task 10: opium_bottle_0, san_pedro_plant (shears cutting), juniper_hanging_sign, dried_brown_shrooms and dried_red_shrooms pass; mushroom_cubensis added until its worldgen. 2026-12-05 Plan 3 Task 13: the `cut_poppy` block has a loot table that drops its item, so cut_poppy passes. |
 | RC-8 | `every_recipe_craftable` | The mash table recipe's ingredient is a `#c:` tag with no items, so the recipe can never be placed or made. | fluids/mash_table_with_banana, fluids/mash_table_with_corn, fluids/mash_table_with_pineapple, fluids/mash_table_with_rice | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-8]` in `task-6-logs/REPORT.md`, Fabric 4, NeoForge 4. |
 | RC-38 | `every_item_has_use` | `juniper_chest_boat` is a plain item. Feature spec section 6 gives it the use "boat", but no boat entity exists, so using it does nothing. `juniper_boat` passes only as an ingredient of `juniper_chest_boat`. | juniper_chest_boat | Plan 3 (no task names the juniper boat entity yet) | low | listed 2026-12-05 by Plan 3 Task 10. |
 | RC-39 | `every_item_obtainable` | Plan 3 Task 11 registers the prescription drugs `oxycodone`, `valium`, `xanax` and `steroids` (feature spec 5.2: not crafted). Their sources come later: Dr. Fleur trades in Plan 3 Task 14 and pharmacy loot in Plan 3 Task 13. `oxycodone` is already an input of `compound_compressor/perc_30`. | oxycodone, valium, xanax, steroids | Plan 3 Tasks 13, 14 | low | listed 2026-12-05 by Plan 3 Task 11. |

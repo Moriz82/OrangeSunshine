@@ -152,10 +152,6 @@ public final class RegistryCoverageTests {
                             "shot_glass/overrides", "stone_cup/overrides", "wine_grape_lattice/overrides", "wooden_mug/overrides")
                     .build(),
             OBTAINABLE, new KnownGaps.Builder()
-                    .add("RC-7: ayahuasca vine drop and its loot table are parked (feature spec 15.9)", "ayahuasca_block")
-                    .add("RC-7: psych ore world generation not restored (feature spec section 11, 15.15)", "psych_ore")
-                    .add("RC-7: mushroom_cubensis world generation comes with the swamp and dark forest patch (feature spec section 11, Plan 3 Task 13)",
-                            "mushroom_cubensis")
                     .add("RC-39: the prescription drugs come only from Dr. Fleur trades (Plan 3 Task 14) and pharmacy loot (Plan 3 Task 13)",
                             "oxycodone", "steroids", "valium", "xanax")
                     .build(),

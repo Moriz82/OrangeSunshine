@@ -83,6 +83,12 @@ public class PSConfig {
             public FeatureConfig agave = new FeatureConfig();
             public FeatureConfig salvia = new FeatureConfig();
             public FeatureConfig kratom = new FeatureConfig();
+            public FeatureConfig psychOre = new FeatureConfig();
+            public FeatureConfig ayahuasca = new FeatureConfig();
+            public FeatureConfig shrooms = new FeatureConfig();
+            public FeatureConfig sanPedro = new FeatureConfig();
+            public FeatureConfig mushroomCubensis = new FeatureConfig();
+            public FeatureConfig kava = new FeatureConfig();
 
             public boolean farmerDrugDeals = true;
             public boolean dungeonChests = true;

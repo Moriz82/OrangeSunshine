@@ -3,6 +3,7 @@ package moriz.orangesunshine.test;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import com.google.gson.JsonElement;
@@ -10,19 +11,38 @@ import com.mojang.serialization.JsonOps;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.block.PSBlocks;
+import moriz.orangesunshine.config.BiomeSelector;
+import moriz.orangesunshine.config.PSConfig;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.mixin.LootTableAccessor;
+import moriz.orangesunshine.platform.WorldgenHelper;
+import moriz.orangesunshine.platform.WorldgenHelper.BiomeFilter;
+import moriz.orangesunshine.world.gen.PSWorldGen;
+import moriz.orangesunshine.world.gen.TilledPatchFeature;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CactusBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -32,8 +52,196 @@ import net.minecraft.world.level.storage.loot.LootTable;
  */
 final class WorldgenLootTests {
     static final String SAN_PEDRO_LOOT = "san_pedro_loot_has_no_duplicate_pools";
+    static final String JUNIPER_TAG = "juniper_tree_biome_tag_not_empty";
+    static final String TILLED_PATCH = "tilled_patch_places_crops";
+    static final String UNTILLED_PATCH = "untilled_patches_place_plants";
+    static final String KAVA = "jungle_has_kava_patch";
+    static final String PSYCH_ORE = "overworld_has_psych_ore";
+
+    /** The crops of the tilled patch features (feature spec section 11). */
+    private static final List<String> TILLED_PATCH_CROPS = List.of("cannabis", "hop", "tobacco", "coffea", "coca", "salvia", "kratom");
+    /** The biomes of {@code has_feature/juniper_tree} (feature spec section 11). */
+    private static final List<ResourceKey<Biome>> JUNIPER_BIOMES = List.of(Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_FOREST,
+            Biomes.WINDSWEPT_GRAVELLY_HILLS, Biomes.MEADOW, Biomes.SAVANNA_PLATEAU);
+    /** The biomes of {@code has_feature/kava_patch} (feature spec section 11, R24). */
+    private static final List<ResourceKey<Biome>> KAVA_BIOMES = List.of(Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE);
+    private static final ResourceKey<PlacedFeature> KAVA_PATCH = PSWorldGen.createPlacement("kava_patch_checked");
+    private static final ResourceKey<PlacedFeature> PSYCH_ORE_PLACED = PSWorldGen.createPlacement("psych_ore_placed");
+    /** Soils a placement test tries, in order: plants, sand plants and mushrooms in daylight. */
+    private static final List<Block> SOILS = List.of(Blocks.GRASS_BLOCK, Blocks.SAND, Blocks.PODZOL);
+    /** Seeds a placement test tries before it reports that a feature places nothing. */
+    private static final int SEEDS = 16;
+    /** Half the side of the test ground: a random patch spreads up to 7 blocks from its origin. */
+    private static final int RADIUS = 7;
+    /**
+     * Heights of the test ground above the test origin, one per test, so that the grounds of
+     * tests that run at the same time never overlap. Other tests use only the blocks next to
+     * their origin.
+     */
+    private static final int TILLED_HEIGHT = 40;
+    private static final int UNTILLED_HEIGHT = 56;
+    private static final int KAVA_HEIGHT = 72;
 
     private WorldgenLootTests() {
+    }
+
+    /** FS 15.3: the biome tag {@code has_feature/juniper_tree} holds the five biomes of feature spec section 11. */
+    static void juniperTreeBiomeTagNotEmpty(GameTestHelper helper) {
+        assertTagHolds(helper, BiomeSelector.tag("has_feature/juniper_tree"), JUNIPER_BIOMES);
+        helper.succeed();
+    }
+
+    /**
+     * FS 15.4: each tilled patch feature, placed on grass next to water with a fixed random
+     * source, places at least one of its crop blocks, and the loader added its placed feature to
+     * the plains (tag {@code has_feature/tilled_patch}).
+     */
+    static void tilledPatchPlacesCrops(GameTestHelper helper) {
+        Registry<ConfiguredFeature<?, ?>> features = helper.getLevel().registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE);
+        List<String> problems = new ArrayList<>();
+        for (String crop : TILLED_PATCH_CROPS) {
+            String id = crop + "_tilled_patch";
+            assertBiomeHas(helper, Biomes.PLAINS, GenerationStep.Decoration.VEGETAL_DECORATION, PSWorldGen.createPlacement(id + "_checked"));
+            Optional<ConfiguredFeature<?, ?>> feature = features.getOptional(OrangeSunshine.id(id));
+            if (feature.isEmpty() || !(feature.get().config() instanceof TilledPatchFeature.Config config)) {
+                problems.add(id + " is no loaded tilled patch feature");
+                continue;
+            }
+            if (placedBlocks(helper, feature.get(), TILLED_HEIGHT, List.of(Blocks.GRASS_BLOCK)).stream().noneMatch(state -> state.is(config.block()))) {
+                problems.add(id + " placed no " + BuiltInRegistries.BLOCK.getKey(config.block()) + " in " + SEEDS + " tries");
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /**
+     * FS 15.4 ("untilled patches never spawn") and section 11: every random patch feature of the
+     * mod places at least one plant on grass, sand or podzol.
+     */
+    static void untilledPatchesPlacePlants(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        helper.getLevel().registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).listElements()
+                .filter(feature -> RegistryCoverageTests.isOurs(feature.key().identifier()))
+                .filter(feature -> feature.value().feature() == Feature.RANDOM_PATCH)
+                .forEach(feature -> {
+                    if (placedBlocks(helper, feature.value(), UNTILLED_HEIGHT, SOILS).isEmpty()) {
+                        problems.add(feature.key().identifier().getPath() + " placed nothing on " + SOILS + " in " + SEEDS + " tries each");
+                    }
+                });
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /**
+     * Section 11 (R24): the tag {@code has_feature/kava_patch} holds the three jungle biomes, and
+     * {@link PSWorldGen#addFeatures} adds the kava patch to them. The GameTest world generates
+     * only plains, so the loaders leave the jungle unchanged here: the test checks the filter that
+     * the mod hands to the loader. The patch places kava plants on grass. With
+     * {@code balancing.worldGeneration.kava} off, {@link PSWorldGen#addFeatures} adds no kava patch.
+     */
+    static void jungleHasKavaPatch(GameTestHelper helper) {
+        assertTagHolds(helper, BiomeSelector.tag("has_feature/kava_patch"), KAVA_BIOMES);
+        Registry<Biome> biomes = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
+        List<Added> kava = added(new PSConfig.Balancing.Generation()).stream().filter(entry -> entry.feature().equals(KAVA_PATCH)).toList();
+        helper.assertTrue(kava.size() == 1 && kava.get(0).step() == GenerationStep.Decoration.VEGETAL_DECORATION,
+                "the default config adds the kava patch once, as vegetation");
+        for (ResourceKey<Biome> biome : KAVA_BIOMES) {
+            helper.assertTrue(kava.get(0).filter().test(biomes.getOrThrow(biome), () -> true), "the kava patch filter selects " + biome.identifier());
+        }
+        helper.assertFalse(kava.get(0).filter().test(biomes.getOrThrow(Biomes.PLAINS), () -> true), "the kava patch filter leaves out the plains");
+
+        ConfiguredFeature<?, ?> patch = helper.getLevel().registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE)
+                .getOptional(OrangeSunshine.id("kava_patch"))
+                .orElseThrow(() -> helper.assertionException("configured feature orangesunshine:kava_patch is not loaded"));
+        helper.assertTrue(placedBlocks(helper, patch, KAVA_HEIGHT, List.of(Blocks.GRASS_BLOCK)).stream().anyMatch(state -> state.is(PSBlocks.KAVA_PLANT)),
+                "the kava patch places kava_plant on grass");
+
+        PSConfig.Balancing.Generation config = new PSConfig.Balancing.Generation();
+        config.kava.enabled = false;
+        helper.assertFalse(added(config).stream().anyMatch(entry -> entry.feature().equals(KAVA_PATCH)), "worldGeneration.kava false adds no kava patch");
+        helper.succeed();
+    }
+
+    /** Section 11: the loader added the psych ore to the plains (like {@code plains_has_sulfur_ore}), and its toggle works. */
+    static void overworldHasPsychOre(GameTestHelper helper) {
+        assertBiomeHas(helper, Biomes.PLAINS, GenerationStep.Decoration.UNDERGROUND_ORES, PSYCH_ORE_PLACED);
+        PSConfig.Balancing.Generation config = new PSConfig.Balancing.Generation();
+        config.psychOre.enabled = false;
+        helper.assertFalse(added(config).stream().anyMatch(entry -> entry.feature().equals(PSYCH_ORE_PLACED)),
+                "worldGeneration.psychOre false adds no psych ore");
+        helper.succeed();
+    }
+
+    /** One {@link WorldgenHelper#addFeature} call. */
+    private record Added(BiomeFilter filter, GenerationStep.Decoration step, ResourceKey<PlacedFeature> feature) {
+    }
+
+    /** The features that {@link PSWorldGen#addFeatures} adds with {@code config}. */
+    private static List<Added> added(PSConfig.Balancing.Generation config) {
+        List<Added> added = new ArrayList<>();
+        PSWorldGen.addFeatures(config, (filter, step, feature) -> added.add(new Added(filter, step, feature)));
+        return added;
+    }
+
+    private static void assertTagHolds(GameTestHelper helper, TagKey<Biome> tag, List<ResourceKey<Biome>> biomes) {
+        Registry<Biome> registry = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
+        List<ResourceKey<Biome>> tagged = registry.get(tag).stream()
+                .flatMap(HolderSet.Named::stream)
+                .flatMap(holder -> holder.unwrapKey().stream())
+                .toList();
+        helper.assertTrue(tagged.containsAll(biomes), "biome tag " + tag.location() + " holds " + biomes + ", got " + tagged);
+    }
+
+    private static void assertBiomeHas(GameTestHelper helper, ResourceKey<Biome> biomeKey, GenerationStep.Decoration step, ResourceKey<PlacedFeature> feature) {
+        Biome biome = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getValueOrThrow(biomeKey);
+        List<HolderSet<PlacedFeature>> steps = biome.getGenerationSettings().features();
+        helper.assertTrue(steps.size() > step.ordinal() && steps.get(step.ordinal()).stream().anyMatch(holder -> holder.is(feature)),
+                biomeKey.identifier() + " generates " + feature.identifier() + " in step " + step);
+    }
+
+    /**
+     * Places {@code feature} on a flat ground of each soil, with seeds 0 to {@link #SEEDS} - 1,
+     * until it places a block. The ground is {@code 2 * RADIUS + 1} blocks wide at
+     * {@code height} above the test origin, with dirt below and one water block next to the
+     * centre (tilled coca needs water). Returns the blocks it placed above the ground, or an
+     * empty list. Clears the ground afterwards.
+     */
+    private static List<BlockState> placedBlocks(GameTestHelper helper, ConfiguredFeature<?, ?> feature, int height, List<Block> soils) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = helper.absolutePos(RegistryCoverageTests.TARGET).above(height);
+        try {
+            for (Block soil : soils) {
+                for (int seed = 0; seed < SEEDS; seed++) {
+                    buildGround(level, centre, soil);
+                    feature.place(level, level.getChunkSource().getGenerator(), RandomSource.create(seed), centre.above());
+                    List<BlockState> placed = new ArrayList<>();
+                    for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-RADIUS, 1, -RADIUS), centre.offset(RADIUS, 4, RADIUS))) {
+                        BlockState state = level.getBlockState(pos);
+                        if (!state.isAir()) {
+                            placed.add(state);
+                        }
+                    }
+                    if (!placed.isEmpty()) {
+                        return placed;
+                    }
+                }
+            }
+            return List.of();
+        } finally {
+            for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-RADIUS, -2, -RADIUS), centre.offset(RADIUS, 4, RADIUS))) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+    }
+
+    private static void buildGround(ServerLevel level, BlockPos centre, Block soil) {
+        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-RADIUS, -2, -RADIUS), centre.offset(RADIUS, 4, RADIUS))) {
+            int y = pos.getY() - centre.getY();
+            Block block = y > 0 ? Blocks.AIR : y == 0 ? soil : Blocks.DIRT;
+            level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        level.setBlock(centre.east(), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
     /**

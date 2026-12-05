@@ -400,7 +400,12 @@ public final class PSGameTests {
             new Entry(BlotterSheetTests.NOT_EDIBLE, BlotterSheetTests::sheetCannotBeEaten),
             new Entry(BlotterSheetTests.FULL_INVENTORY, BlotterSheetTests::fullInventoryDropsTab),
             new Entry(BlotterSheetTests.CRAFTED_FULL, BlotterSheetTests::craftedSheetIsFull),
-            new Entry(WorldgenLootTests.SAN_PEDRO_LOOT, WorldgenLootTests::sanPedroLootHasNoDuplicatePools));
+            new Entry(WorldgenLootTests.SAN_PEDRO_LOOT, WorldgenLootTests::sanPedroLootHasNoDuplicatePools),
+            new Entry(WorldgenLootTests.JUNIPER_TAG, WorldgenLootTests::juniperTreeBiomeTagNotEmpty),
+            new Entry(WorldgenLootTests.TILLED_PATCH, WorldgenLootTests::tilledPatchPlacesCrops),
+            new Entry(WorldgenLootTests.UNTILLED_PATCH, WorldgenLootTests::untilledPatchesPlacePlants),
+            new Entry(WorldgenLootTests.KAVA, WorldgenLootTests::jungleHasKavaPatch),
+            new Entry(WorldgenLootTests.PSYCH_ORE, WorldgenLootTests::overworldHasPsychOre));
 
     private PSGameTests() {
     }
