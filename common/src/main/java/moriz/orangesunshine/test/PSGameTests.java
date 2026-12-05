@@ -58,6 +58,12 @@ import moriz.orangesunshine.screen.FluidContraptionScreenHandler;
 import moriz.orangesunshine.screen.MixingTableScreenHandler;
 import moriz.orangesunshine.screen.MortarPestleScreenHandler;
 import moriz.orangesunshine.screen.PSScreenHandlers;
+import moriz.orangesunshine.substance.DoseEngine;
+import moriz.orangesunshine.substance.DoseLookup;
+import moriz.orangesunshine.substance.PotencyTier;
+import moriz.orangesunshine.substance.Route;
+import moriz.orangesunshine.substance.SubstanceManager;
+import moriz.orangesunshine.substance.SubstanceState;
 import moriz.orangesunshine.world.gen.ModPlacedFeatures;
 import moriz.orangesunshine.world.gen.PSWorldGen;
 import net.minecraft.core.BlockPos;
@@ -174,6 +180,8 @@ public final class PSGameTests {
     private static final double LSD_DOSE = 0.75;
     /** The LSD level (active value) the save and load test applies. */
     private static final double LSD_ACTIVE = 0.5;
+    /** The lsd substance tolerance the respawn test sets before the death. */
+    private static final float DEATH_TOLERANCE = 0.4f;
     /** Brain ticks the addict test waits. Vanilla ResetProfession runs on every brain tick. */
     private static final int ADDICT_CHECK_DELAY_TICKS = 10;
 
@@ -409,9 +417,10 @@ public final class PSGameTests {
     /**
      * The game copies a player into a new player object when they leave the End and when they
      * respawn after death ({@code PlayerList.respawn}). Leaving the End keeps the drug state, and
-     * the client receives it. A respawn after death starts without drugs. The mock player joins
-     * through {@code PlayerList.placeNewPlayer} like {@link #syncOnJoinSendsFullState}, and
-     * {@link RecordingNetworkHelper} records the sends.
+     * the client receives it. A respawn after death starts without drugs and keeps the substance
+     * tolerance, and the client receives that state at once from the respawn hook (Review Focus 3,
+     * ruling P3-R13). The mock player joins through {@code PlayerList.placeNewPlayer} like
+     * {@link #syncOnJoinSendsFullState}, and {@link RecordingNetworkHelper} records the sends.
      */
     static void drugStateSurvivesRespawn(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
@@ -438,9 +447,23 @@ public final class PSGameTests {
             helper.assertValueEqual(DrugProperties.of(leftEnd).toNbt(), sent.get(sent.size() - 1).compound(),
                     "drug state in the last payload after leaving the End");
 
+            int lsd = SubstanceManager.current().indexOf(OrangeSunshine.id("lsd"));
+            long time = helper.getLevel().getGameTime();
+            DoseEngine.applyDose(leftEnd, new DoseLookup(lsd, Route.SUBLINGUAL, PotencyTier.COMMON, List.of()));
+            DrugProperties.of(leftEnd).getSubstances().setTolerance(lsd, DEATH_TOLERANCE, time);
+
             ServerPlayer respawned = players.respawn(leftEnd, false, Entity.RemovalReason.KILLED);
             current = respawned;
             helper.assertValueEqual(0.0, lsdDose(respawned), "LSD dose after respawning from death");
+            List<MsgDrugProperties> afterDeath = recorder.sentTo(respawned, MsgDrugProperties.class);
+            helper.assertTrue(!afterDeath.isEmpty(), "MsgDrugProperties sent to the player after respawning from death");
+            MsgDrugProperties last = afterDeath.get(afterDeath.size() - 1);
+            helper.assertValueEqual(respawned.getId(), last.entityId(), "entity id in the last payload after respawning from death");
+            SubstanceState received = DoseTests.received(last);
+            helper.assertValueEqual(0, DoseTests.activeSubstances(received),
+                    "active substances in the last payload after respawning from death");
+            helper.assertValueEqual(DEATH_TOLERANCE, received.tolerance(lsd, time),
+                    "lsd tolerance in the last payload after respawning from death");
         } finally {
             Services.overrideForTest(NetworkHelper.class, network);
             players.remove(current);

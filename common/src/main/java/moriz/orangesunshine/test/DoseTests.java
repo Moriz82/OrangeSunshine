@@ -69,7 +69,7 @@ final class DoseTests {
     }
 
     /** The substance state in a sent payload, read with the server's index. */
-    private static SubstanceState received(MsgDrugProperties message) {
+    static SubstanceState received(MsgDrugProperties message) {
         SubstanceState state = new SubstanceState();
         state.fromNbt(message.compound().getCompoundOrEmpty("substances"), SubstanceManager.current());
         return state;
@@ -147,7 +147,11 @@ final class DoseTests {
         helper.succeed();
     }
 
-    /** Review Focus 3: death clears the doses, keeps the tolerance and sends the new state at once. */
+    /**
+     * Review Focus 3: the copy of a dead player clears the doses and keeps the tolerance. The respawn
+     * hook delivers this state to the client; {@code PSGameTests.drugStateSurvivesRespawn} checks that
+     * payload in a real respawn (ruling P3-R13).
+     */
     static void respawnClearsDosesKeepsTolerance(GameTestHelper helper) {
         ServerPlayer old = mockPlayer(helper);
         ServerPlayer respawned = mockPlayer(helper);
@@ -156,14 +160,11 @@ final class DoseTests {
         DoseEngine.applyDose(old, dose("lsd", Route.SUBLINGUAL, PotencyTier.COMMON));
         state(old).setTolerance(lsd, 0.4f, time);
 
-        RecordingNetworkHelper recorder = recording(() -> DrugProperties.of(respawned).copyFrom(DrugProperties.of(old), false));
+        DrugProperties.of(respawned).copyFrom(DrugProperties.of(old), false);
         SubstanceState state = state(respawned);
         helper.assertValueEqual(0f, state.effectiveUnits(lsd), "lsd units after death");
         helper.assertValueEqual(Phase.NONE, state.phase(lsd), "lsd phase after death");
         helper.assertValueEqual(0.4f, state.tolerance(lsd, time), "lsd tolerance after death");
-        List<MsgDrugProperties> sent = recorder.sentTo(respawned, MsgDrugProperties.class);
-        helper.assertValueEqual(1, sent.size(), "MsgDrugProperties payloads on respawn");
-        helper.assertValueEqual(DrugProperties.of(respawned).toNbt(), sent.get(0).compound(), "full state in the payload");
         helper.assertValueEqual(Phase.ONSET, state(old).phase(lsd), "the old player keeps its doses");
         helper.succeed();
     }
@@ -185,7 +186,8 @@ final class DoseTests {
         return player;
     }
 
-    private static int activeSubstances(SubstanceState state) {
+    /** The substances of the server's index that are dosed in {@code state}. */
+    static int activeSubstances(SubstanceState state) {
         int active = 0;
         for (int i = 0; i < SubstanceManager.current().size(); i++) {
             if (state.phase(i) != Phase.NONE) {

@@ -433,8 +433,9 @@ public class DrugProperties implements NbtSerialisable {
 
     /**
      * Copies the state of the old player object. Leaving the End ({@code alive}) keeps everything.
-     * Death clears the doses, keeps the substance tolerance (Review Focus 3) and sends the new state
-     * at once.
+     * Death clears the doses and keeps the substance tolerance (Review Focus 3). The copy sends
+     * nothing: the game sets the new player's entity id after the copy, and the respawn hook
+     * ({@link #bootstrap}) sends the state with that id (ruling P3-R13).
      */
     public void copyFrom(DrugProperties old, boolean alive) {
         substances.copyFrom(old.substances);
@@ -448,7 +449,6 @@ public class DrugProperties implements NbtSerialisable {
             dirty = true;
         } else {
             substances.clearDoses();
-            sendCapabilities();
         }
     }
 
