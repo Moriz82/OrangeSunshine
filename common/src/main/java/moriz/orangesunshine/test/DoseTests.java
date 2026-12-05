@@ -7,6 +7,7 @@ import java.util.UUID;
 import com.mojang.authlib.GameProfile;
 
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.network.MsgDrugProperties;
@@ -138,12 +139,22 @@ final class DoseTests {
         helper.assertValueEqual(1, second.sentTo(player, MsgDrugProperties.class).size(),
                 "MsgDrugProperties payloads for a dose that keeps the common tier and adds units");
 
-        RecordingNetworkHelper spam = recording(() -> {
-            for (int i = 0; i < 64; i++) {
-                DoseEngine.applyDose(player, dose("cannabis", Route.SMOKED, PotencyTier.HEAVY));
-                serverTick(player);
-            }
-        });
+        // The 64 doses pass the smoker's cough line (judgment call 20). This mock player has no
+        // connection, so the Slowness packet of a random cough would throw: the cough is off here.
+        SubstanceConfig substances = OrangeSunshine.getConfig().balancing.substances;
+        boolean cough = substances.smokersCough;
+        substances.smokersCough = false;
+        RecordingNetworkHelper spam;
+        try {
+            spam = recording(() -> {
+                for (int i = 0; i < 64; i++) {
+                    DoseEngine.applyDose(player, dose("cannabis", Route.SMOKED, PotencyTier.HEAVY));
+                    serverTick(player);
+                }
+            });
+        } finally {
+            substances.smokersCough = cough;
+        }
         helper.assertValueEqual(3, spam.sentTo(player, MsgDrugProperties.class).size(),
                 "MsgDrugProperties payloads for 64 heavy doses on 64 ticks (5.5 to 15.5, 25.5 and 30 units, then capped)");
         helper.assertValueEqual(SubstanceState.MAX_UNITS, state(player).effectiveUnits(cannabis), "capped cannabis units");
