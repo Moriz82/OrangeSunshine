@@ -24,12 +24,20 @@ import com.mojang.math.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import java.util.HashMap;
+import java.util.Map;
 
 public class BarrelBlockEntityRenderer implements BlockEntityRenderer<BarrelBlockEntity, BarrelRenderState> {
     private static final float SYMBOL_Z = -0.4376F + 0.06F;
     private static final float SYMBOL_SIZE = 0.5F;
 
     private final BarrelModel model;
+    /**
+     * Whether each fluid symbol texture exists. A resource reload builds a new renderer
+     * (BlockEntityRenderDispatcher.onResourceManagerReload), so this cache never outlives the
+     * resource packs it was filled from. Render thread only.
+     */
+    private final Map<Identifier, Boolean> symbolExists = new HashMap<>();
 
     public BarrelBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
         model = new BarrelModel(BarrelModel.getTexturedMeshDefinition().bakeRoot());
@@ -58,7 +66,11 @@ public class BarrelBlockEntityRenderer implements BlockEntityRenderer<BarrelBloc
         SimpleFluid fluid = tank.getFluidType();
         Identifier symbol = fluid.isEmpty() ? null : fluid.getSymbol(tank.getStack());
         // A fluid without its own symbol texture shows no symbol (the original checked the same).
-        state.symbol = symbol != null && Minecraft.getInstance().getResourceManager().getResource(symbol).isPresent() ? symbol : null;
+        state.symbol = symbol != null && symbolExists.computeIfAbsent(symbol, BarrelBlockEntityRenderer::textureExists) ? symbol : null;
+    }
+
+    private static boolean textureExists(Identifier texture) {
+        return Minecraft.getInstance().getResourceManager().getResource(texture).isPresent();
     }
 
     @Override
