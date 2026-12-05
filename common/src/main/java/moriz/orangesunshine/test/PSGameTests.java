@@ -319,7 +319,12 @@ public final class PSGameTests {
             new Entry(DoseTests.RESPAWN, DoseTests::respawnClearsDosesKeepsTolerance),
             new Entry(DoseTests.LEGACY, DoseTests::legacyDrugStateMigrates),
             new Entry(DoseTests.UNKNOWN_KEPT, DoseTests::unknownSubstanceInSavedStateIsKept),
-            new Entry(DoseTests.SECONDARY, DoseTests::applyDoseAlsoDosesSecondary));
+            new Entry(DoseTests.SECONDARY, DoseTests::applyDoseAlsoDosesSecondary),
+            new Entry(DoseTests.UNITS_WITHIN_TIER, DoseTests::doseSyncsUnitsWithinTier),
+            new Entry(EffectSourceTests.BRIDGE, EffectSourceTests::bridgeDrivesLegacyChannel),
+            new Entry(EffectSourceTests.SERVER_SOURCE, EffectSourceTests::serverSourceReportsDosedPlayer),
+            new Entry(EffectSourceTests.DEFAULTS, EffectSourceTests::sourcesReplaceLegacyDefaults),
+            new Entry(EffectSourceTests.GAME_ONLY, EffectSourceTests::gameOnlyStatesWriteThroughLegacyMapping));
 
     private PSGameTests() {
     }

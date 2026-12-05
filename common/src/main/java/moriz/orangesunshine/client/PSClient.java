@@ -3,6 +3,8 @@ package moriz.orangesunshine.client;
 import java.util.Optional;
 
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.client.effect.ClientEffectSources;
+import moriz.orangesunshine.client.effect.SubstanceClientSource;
 import moriz.orangesunshine.client.item.PSItemTintSources;
 import moriz.orangesunshine.client.item.PSModelPredicates;
 import moriz.orangesunshine.client.particle.PSParticleFactories;
@@ -27,6 +29,8 @@ public final class PSClient {
     public static void bootstrap() {
         OrangeSunshine.globalDrugProperties = () -> DrugProperties.of((Entity) Minecraft.getInstance().player);
         OrangeSunshine.crossHairTarget = () -> Optional.ofNullable(Minecraft.getInstance().hitResult);
+        // Plan 3's source replaces Plan 4's legacy default. MixinMinecraft ticks it.
+        ClientEffectSources.set(SubstanceClientSource.INSTANCE);
 
         PSRenderers.register();
         OrangeSunshine.LOGGER.info("[OrangeSunshine] RENDERERS_OK");

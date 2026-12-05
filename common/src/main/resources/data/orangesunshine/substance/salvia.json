@@ -13,6 +13,7 @@
       ]}
   ],
   "tolerance": {"half_life_days": 0, "baseline_days": 0, "gain": 0},
+  "geometry_style": "mechanical",
   "effects": [
     {"effect": "orangesunshine:visual/depth_perception_distortions", "start": "light"},
     {"effect": "orangesunshine:visual/visual_drifting", "start": "light"},

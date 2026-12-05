@@ -26,6 +26,7 @@ import moriz.orangesunshine.test.PlaytestDrugs;
 import moriz.orangesunshine.test.PlaytestDrugs.State;
 import moriz.orangesunshine.test.PlaytestDrugs.Tier;
 import moriz.orangesunshine.test.PlaytestResults;
+import moriz.orangesunshine.test.PlaytestSubstances;
 import moriz.orangesunshine.test.ScreenshotChecks;
 import moriz.orangesunshine.test.ScreenshotChecks.Shot;
 import net.minecraft.client.Minecraft;
@@ -80,6 +81,9 @@ import net.neoforged.neoforge.common.NeoForge;
  * <li>Every drug at the light and the heavy tier: {@code /drug @s set} through the integrated
  * server's command dispatcher, a shot with vanilla {@link Screenshot#grab} at the client's peak,
  * which must not be black.</li>
+ * <li>{@link PlaytestSubstances#CASE} (Plan 3 Task 4): the debug dose of lsd at heavy, the
+ * substance effect source on the client, and a shot at the peak of the old LSD drug that the
+ * legacy bridge drives, which must not be black.</li>
  * <li>Every mod fluid as a source block (ruling P11: NeoForge draws fluids from its own client
  * fluid type extensions): a shot without missing texture, the fluid on the client, and the
  * fluid's NeoForge sprites.</li>
@@ -223,6 +227,7 @@ public final class ClientTestDriver {
                 results.run(name, () -> doseAndShoot(server, results, type, tier, name));
             }
         }
+        results.run(PlaytestSubstances.CASE, () -> substance(server, results));
         fluids(server, results);
         results.record("client_log_has_no_missing_art",
                 MissingArtChecks.logProblems(FMLPaths.GAMEDIR.get().resolve("logs").resolve("latest.log")));
@@ -329,6 +334,37 @@ public final class ClientTestDriver {
         }
         waitFor(type.id() + " clears on the client", PlaytestDrugs.CLEAR_TICKS, client -> State.of(client.player, type).active() == 0);
         onServer(server, minecraftServer -> onlyPlayer(minecraftServer).removeAllEffects());
+        return problems;
+    }
+
+    /**
+     * Doses lsd at heavy through the dose engine ({@link PlaytestSubstances#doseLsdHeavyAtPeak}),
+     * checks the client effect source, waits for the peak of the old LSD drug that the legacy
+     * bridge drives, takes the shot, then clears the doses until the old LSD drug is 0 on the client.
+     */
+    private List<String> substance(MinecraftServer server, PlaytestResults results) {
+        List<String> problems = new ArrayList<>();
+        lookAt(HORIZON);
+        onServer(server, minecraftServer -> {
+            PlaytestSubstances.doseLsdHeavyAtPeak(onlyPlayer(minecraftServer));
+            return null;
+        });
+        try {
+            int synced = waitFor("the bridge drives the old LSD drug on the client", PlaytestDrugs.SYNC_TICKS,
+                    client -> State.of(client.player, DrugType.LSD).dose() > 0);
+            problems.addAll(onClient(client -> PlaytestSubstances.clientSourceProblems(client.player)));
+            int peak = waitForPeak(DrugType.LSD);
+            problems.addAll(screenshot(results, PlaytestSubstances.CASE).luminanceProblems());
+            OrangeSunshine.LOGGER.info("[playtest] {}: bridge after {} ticks, peak after {} more ticks, client LSD {}",
+                    PlaytestSubstances.CASE, synced, peak, onClient(client -> State.of(client.player, DrugType.LSD)));
+        } finally {
+            onServer(server, minecraftServer -> {
+                PlaytestSubstances.clearDoses(onlyPlayer(minecraftServer));
+                return null;
+            });
+        }
+        waitFor("the old LSD drug clears on the client", PlaytestDrugs.CLEAR_TICKS,
+                client -> State.of(client.player, DrugType.LSD).active() == 0);
         return problems;
     }
 

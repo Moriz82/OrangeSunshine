@@ -49,24 +49,37 @@ public record Timeline(float onset, float comeup, float peak, float offset, floa
     /**
      * FS 3.1 timeline curve: 0 at the start of the onset, rising linearly over onset and come-up to
      * 1, 1 through the peak, falling linearly to 0 at the end of the offset. 0 in {@code NONE} and
-     * {@code AFTER} (after-effect-only effects use their own after-phase curve). Allocation-free.
+     * {@code AFTER} (after-effect-only effects use {@link #afterCurve}). Allocation-free.
      *
+     * @param ticksInPhase the ticks in the phase; a fraction adds the partial tick of a frame
      * @param ticks the phase lengths from {@link #toTicks}
      */
-    public static float curve(Phase phase, int ticksInPhase, int[] ticks) {
+    public static float curve(Phase phase, float ticksInPhase, int[] ticks) {
         return switch (phase) {
             case ONSET, COMEUP -> {
                 int ramp = ticks[0] + ticks[1];
                 if (ramp <= 0) {
                     yield 1f;
                 }
-                int elapsed = phase == Phase.ONSET ? ticksInPhase : ticks[0] + ticksInPhase;
-                yield clamp(elapsed / (float) ramp);
+                float elapsed = phase == Phase.ONSET ? ticksInPhase : ticks[0] + ticksInPhase;
+                yield clamp(elapsed / ramp);
             }
             case PEAK -> 1f;
-            case OFFSET -> ticks[3] <= 0 ? 0f : clamp(1f - ticksInPhase / (float) ticks[3]);
+            case OFFSET -> ticks[3] <= 0 ? 0f : clamp(1f - ticksInPhase / ticks[3]);
             case NONE, AFTER -> 0f;
         };
+    }
+
+    /**
+     * The curve of after-effect-only effects (FS 4.9 mark ‡): 1 at the start of the after-effects,
+     * falling linearly to 0 at their end, the way the main curve falls over the offset. 0 in every
+     * other phase and when the route has no after-effects. Allocation-free.
+     *
+     * @param ticksInPhase the ticks in the phase; a fraction adds the partial tick of a frame
+     * @param ticks the phase lengths from {@link #toTicks}
+     */
+    public static float afterCurve(Phase phase, float ticksInPhase, int[] ticks) {
+        return phase != Phase.AFTER || ticks[4] <= 0 ? 0f : clamp(1f - ticksInPhase / ticks[4]);
     }
 
     private static float clamp(float value) {

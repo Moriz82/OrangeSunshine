@@ -44,6 +44,7 @@ final class DoseTests {
     static final String LEGACY = "legacy_drug_state_migrates";
     static final String UNKNOWN_KEPT = "unknown_substance_in_saved_state_is_kept";
     static final String SECONDARY = "apply_dose_also_doses_secondary";
+    static final String UNITS_WITHIN_TIER = "dose_syncs_units_within_tier";
 
     /** The key of the drug state in the player data ({@code MixinPlayerEntity}). */
     private static final String PLAYER_DATA_KEY = "orangesunshine_drug_properties";
@@ -59,7 +60,7 @@ final class DoseTests {
         return new DoseLookup(index(substance), route, tier, List.of());
     }
 
-    private static ServerPlayer mockPlayer(GameTestHelper helper) {
+    static ServerPlayer mockPlayer(GameTestHelper helper) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-dose"), false);
         return new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
     }
@@ -112,8 +113,10 @@ final class DoseTests {
     }
 
     /**
-     * Review Focus 4: five doses in one tick send one payload, and a later dose that changes no tier
-     * or phase sends none. Units stay capped (FS 3.1).
+     * Review Focus 4: five doses in one tick send one payload. Units stay capped (FS 3.1), and a dose
+     * that the cap absorbs sends nothing, so redose spam sends no payload per tick. A dose that
+     * changes the units sends them even inside a tier band (Plan 3 Task 4, note 8b: the client's
+     * intensity ramp reads units), so 64 heavy doses send one payload per dose until the cap.
      */
     static void rapidRedoseSendsOnlyTierChanges(GameTestHelper helper) {
         ServerPlayer player = mockPlayer(helper);
@@ -132,8 +135,8 @@ final class DoseTests {
             DoseEngine.applyDose(player, dose("cannabis", Route.SMOKED, PotencyTier.THRESHOLD));
             serverTick(player);
         });
-        helper.assertValueEqual(0, second.sentTo(player, MsgDrugProperties.class).size(),
-                "MsgDrugProperties payloads for a dose that keeps the common tier");
+        helper.assertValueEqual(1, second.sentTo(player, MsgDrugProperties.class).size(),
+                "MsgDrugProperties payloads for a dose that keeps the common tier and adds units");
 
         RecordingNetworkHelper spam = recording(() -> {
             for (int i = 0; i < 64; i++) {
@@ -141,9 +144,32 @@ final class DoseTests {
                 serverTick(player);
             }
         });
-        helper.assertValueEqual(1, spam.sentTo(player, MsgDrugProperties.class).size(),
-                "MsgDrugProperties payloads for 64 heavy doses on 64 ticks (one tier change)");
+        helper.assertValueEqual(3, spam.sentTo(player, MsgDrugProperties.class).size(),
+                "MsgDrugProperties payloads for 64 heavy doses on 64 ticks (5.5 to 15.5, 25.5 and 30 units, then capped)");
         helper.assertValueEqual(SubstanceState.MAX_UNITS, state(player).effectiveUnits(cannabis), "capped cannabis units");
+        helper.succeed();
+    }
+
+    /**
+     * Note 8b: a dose that changes the units inside a tier band is sent, so the client's intensity
+     * ramp (FS 3.1, which reads units) matches the server between tier and phase changes.
+     */
+    static void doseSyncsUnitsWithinTier(GameTestHelper helper) {
+        ServerPlayer player = mockPlayer(helper);
+        int cannabis = index("cannabis");
+        recording(() -> {
+            DoseEngine.applyDose(player, dose("cannabis", Route.SMOKED, PotencyTier.LIGHT));
+            serverTick(player);
+        });
+        RecordingNetworkHelper redose = recording(() -> {
+            DoseEngine.applyDose(player, dose("cannabis", Route.SMOKED, PotencyTier.THRESHOLD));
+            serverTick(player);
+        });
+        List<MsgDrugProperties> sent = redose.sentTo(player, MsgDrugProperties.class);
+        helper.assertValueEqual(1, sent.size(), "MsgDrugProperties payloads for a threshold dose inside the light band");
+        SubstanceState received = received(sent.get(0));
+        helper.assertValueEqual(Optional.of(PotencyTier.LIGHT), received.tier(cannabis), "cannabis tier in the payload");
+        helper.assertValueEqual(1.5f, received.effectiveUnits(cannabis), "cannabis units in the payload");
         helper.succeed();
     }
 

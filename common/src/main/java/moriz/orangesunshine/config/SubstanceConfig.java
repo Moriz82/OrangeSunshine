@@ -8,11 +8,13 @@ public class SubstanceConfig {
     /** FS 3.2 range of {@link #timeScale}. */
     public static final float MIN_TIME_SCALE = 0.1f;
     public static final float MAX_TIME_SCALE = 10f;
+    /** FS 3.2 default of {@link #minActiveTicks}. */
+    public static final int DEFAULT_MIN_ACTIVE_TICKS = 1200;
 
     /** FS 3.2: wiki minutes to ticks factor, also for tolerance half-lives. */
     public float timeScale = 1.0f;
     /** FS 3.2: onset, come-up, peak and offset together last at least this many ticks. */
-    public int minActiveTicks = 1200;
+    public int minActiveTicks = DEFAULT_MIN_ACTIVE_TICKS;
     public boolean interactionDamage = true;
     public boolean lethalInteractions = true;
     public boolean overdose = true;

@@ -12,6 +12,7 @@
     {"with": "#stimulant", "level": "caution"},
     {"with": "cannabis", "level": "caution"}
   ],
+  "geometry_style": "mechanical",
   "effects": [
     {"effect": "orangesunshine:visual/colour_enhancement", "start": "threshold"},
     {"effect": "orangesunshine:visual/magnification", "start": "light"},

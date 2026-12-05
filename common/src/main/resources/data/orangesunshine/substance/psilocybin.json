@@ -19,6 +19,7 @@
     {"with": "cannabis", "level": "caution"}
   ],
   "tint": 5054297,
+  "geometry_style": "mechanical",
   "effects": [
     {"effect": "orangesunshine:visual/colour_enhancement", "start": "threshold"},
     {"effect": "orangesunshine:visual/pattern_recognition_enhancement", "start": "light"},

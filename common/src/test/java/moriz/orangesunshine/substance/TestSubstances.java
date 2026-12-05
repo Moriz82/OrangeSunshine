@@ -1,0 +1,55 @@
+package moriz.orangesunshine.substance;
+
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+
+import net.minecraft.resources.Identifier;
+
+/** Small substance definitions and dosed states for the effect tests. */
+public final class TestSubstances {
+    /**
+     * Oral phases of every test substance in ticks at time scale 1: onset 100, come-up 100, peak 1000,
+     * offset 1000, after-effects 1000 (wiki minutes 6, 6, 60, 60, 60).
+     */
+    public static final int[] TICKS = {100, 100, 1000, 1000, 1000};
+
+    private TestSubstances() {
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath("orangesunshine", path);
+    }
+
+    /**
+     * A substance with one oral route ({@link #TICKS}) and the given effect entries (JSON objects,
+     * comma separated). {@code extra} holds further top-level fields, each followed by a comma, or "".
+     */
+    public static Substance substance(String path, String extra, String effects) {
+        String json = """
+                {"routes": [{"route": "oral", "timeline": {"onset": 6, "comeup": 6, "peak": 60, "offset": 60, "after": 60}}],
+                 "tolerance": {"half_life_days": 1, "baseline_days": 1, "gain": 0.1},
+                 %s
+                 "effects": [%s]}
+                """.formatted(extra, effects);
+        return Substance.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow().withId(id(path));
+    }
+
+    /** One effect entry as JSON. */
+    public static String effect(String effect, String start, float weight) {
+        return "{\"effect\": \"orangesunshine:%s\", \"start\": \"%s\", \"weight\": %s}".formatted(effect, start, weight);
+    }
+
+    /** A state sized to {@code index} with no dose. */
+    public static SubstanceState sober(SubstanceIndex index) {
+        SubstanceState state = new SubstanceState();
+        state.resize(index);
+        return state;
+    }
+
+    /** Doses {@code path} once at {@code tier} by mouth and puts it at {@code ticksInPhase} of {@code phase}. */
+    public static void dose(SubstanceState state, SubstanceIndex index, String path, PotencyTier tier, Phase phase, int ticksInPhase) {
+        int s = index.indexOf(id(path));
+        state.dose(s, Route.ORAL, tier, SubstanceState.MAX_UNITS);
+        state.setPhaseForTest(s, phase, ticksInPhase);
+    }
+}

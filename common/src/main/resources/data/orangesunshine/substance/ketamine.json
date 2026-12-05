@@ -18,6 +18,7 @@
     {"with": "#benzodiazepine", "level": "dangerous"},
     {"with": "#stimulant", "level": "caution"}
   ],
+  "geometry_style": "mechanical",
   "effects": [
     {"effect": "orangesunshine:visual/double_vision", "start": "common"},
     {"effect": "orangesunshine:visual/pattern_recognition_suppression", "start": "light"},

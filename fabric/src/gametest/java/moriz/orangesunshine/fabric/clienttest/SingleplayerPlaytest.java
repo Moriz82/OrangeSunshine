@@ -23,6 +23,7 @@ import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.test.PlaytestDrugs;
 import moriz.orangesunshine.test.PlaytestDrugs.Tier;
 import moriz.orangesunshine.test.PlaytestResults;
+import moriz.orangesunshine.test.PlaytestSubstances;
 import moriz.orangesunshine.test.ScreenshotChecks.Shot;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -62,7 +63,7 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * Client playtest in a singleplayer world (Plan 1b Task 4): a flat creative world, every drug at
- * the light and the heavy tier, every machine screen, every block entity renderer, and the
+ * the light and the heavy tier, a substance dose (Plan 3 Task 4), every machine screen, every block entity renderer, and the
  * in-game check of art batches 2 and 3 (every block, crop and fluid). Each part takes its cases
  * from the registries of the {@code orangesunshine} namespace. Screenshots and
  * {@code results.json} go to {@code build/playtest/fabric-client-sp/}.
@@ -101,6 +102,7 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
                     clearArea(server);
                     singleplayer.getClientWorld().waitForChunksRender();
                     drugs(context, results);
+                    substance(context, server, results);
                     machines(context, server, results);
                     blockEntities(context, server, results);
                     blockArt(context, server, results);
@@ -147,6 +149,35 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
         }
         Ticks.until(context, PlaytestDrugs.CLEAR_TICKS, type.id() + " clears on the client", () -> clientState(context, type).active() == 0);
         return problems;
+    }
+
+    /**
+     * {@link PlaytestSubstances#CASE}: the debug dose of lsd at heavy on the server. The client must
+     * have the substance effect source and the legacy bridge must drive the old LSD drug, so the
+     * shot at its peak still shows the post shaders. The doses are then cleared until the old LSD
+     * drug is 0 again on the client.
+     */
+    private static void substance(ClientGameTestContext context, TestServerContext server, PlaytestResults results) {
+        results.run(PlaytestSubstances.CASE, () -> {
+            List<String> problems = new ArrayList<>();
+            lookAt(context, HORIZON);
+            server.runOnServer(minecraftServer -> PlaytestSubstances.doseLsdHeavyAtPeak(onlyPlayer(minecraftServer)));
+            try {
+                int synced = Ticks.until(context, PlaytestDrugs.SYNC_TICKS, "the bridge drives the old LSD drug on the client",
+                        () -> clientState(context, DrugType.LSD).dose() > 0);
+                problems.addAll(context.computeOnClient(client -> PlaytestSubstances.clientSourceProblems(client.player)));
+                int peak = waitForPeak(context, DrugType.LSD);
+                Shot shot = Screenshots.take(context, results.dir(), PlaytestSubstances.CASE);
+                problems.addAll(shot.luminanceProblems());
+                OrangeSunshine.LOGGER.info("[playtest] {}: bridge after {} ticks, peak after {} more ticks, client LSD {}",
+                        PlaytestSubstances.CASE, synced, peak, clientState(context, DrugType.LSD));
+            } finally {
+                server.runOnServer(minecraftServer -> PlaytestSubstances.clearDoses(onlyPlayer(minecraftServer)));
+            }
+            Ticks.until(context, PlaytestDrugs.CLEAR_TICKS, "the old LSD drug clears on the client",
+                    () -> clientState(context, DrugType.LSD).active() == 0);
+            return problems;
+        });
     }
 
     /** Ticks until the client's active value stops rising and returns the ticks waited. */

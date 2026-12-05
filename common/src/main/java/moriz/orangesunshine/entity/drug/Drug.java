@@ -181,6 +181,9 @@ public interface Drug extends NbtSerialisable {
 
         float get(float initial, DrugProperties properties);
 
+        /** Combines only {@code drugs}, from the initial value, as if no other drug were active. */
+        float get(Iterable<? extends Drug> drugs);
+
         static AggregateModifier create(float initial, Modifier modifier, Combiner combiner) {
             AggregateModifier result = new AggregateModifier() {
                 @Override
@@ -190,7 +193,16 @@ public interface Drug extends NbtSerialisable {
 
                 @Override
                 public float get(float value, DrugProperties properties) {
-                    for (Drug drug : properties.getAllDrugs()) {
+                    return combine(value, properties.getAllDrugs());
+                }
+
+                @Override
+                public float get(Iterable<? extends Drug> drugs) {
+                    return combine(initial, drugs);
+                }
+
+                private float combine(float value, Iterable<? extends Drug> drugs) {
+                    for (Drug drug : drugs) {
                         value = combiner.combine(value, modifier.get(drug));
                     }
                     return value;
@@ -201,13 +213,16 @@ public interface Drug extends NbtSerialisable {
         }
 
         static Function<DrugProperties, float[]> createColorModification(BiConsumer<Drug, float[]> modifier) {
-            return properties -> {
-                float[] initial = {1, 1, 1, 0};
-                for (Drug drug : properties.getAllDrugs()) {
-                    modifier.accept(drug, initial);
-                }
-                return initial;
-            };
+            return properties -> combineColors(modifier, properties.getAllDrugs());
+        }
+
+        /** Applies the colour modification of each of {@code drugs} to white with alpha 0. Returns a new array. */
+        static float[] combineColors(BiConsumer<Drug, float[]> modifier, Iterable<? extends Drug> drugs) {
+            float[] rgba = {1, 1, 1, 0};
+            for (Drug drug : drugs) {
+                modifier.accept(drug, rgba);
+            }
+            return rgba;
         }
 
         interface Combiner {

@@ -16,6 +16,7 @@ import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.network.MsgSubstanceDefinitions;
 import moriz.orangesunshine.platform.NetworkHelper;
@@ -153,7 +154,7 @@ final class SubstanceTests {
     @SuppressWarnings("deprecation")
     static void definitionsPayloadRoundTrip(GameTestHelper helper) {
         List<Substance> all = SubstanceManager.current().substances();
-        MsgSubstanceDefinitions message = new MsgSubstanceDefinitions(all);
+        MsgSubstanceDefinitions message = new MsgSubstanceDefinitions(all, 2.5f, 600);
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
         MsgSubstanceDefinitions.STREAM_CODEC.encode(buf, message);
         int size = buf.readableBytes();
@@ -169,10 +170,20 @@ final class SubstanceTests {
                         new SecondaryLookup(index("caffeine"), Route.ORAL, PotencyTier.THRESHOLD)),
                 decodedIndex.forItem(new ItemStack(PSItems.SOURIN_AIR), ItemStack.EMPTY), "secondary dose after the round trip");
 
-        SubstanceManager.acceptFromServer(decoded.substances());
-        SubstanceIndex client = SubstanceManager.client();
-        helper.assertValueEqual(all, client.substances(), "client substances");
-        helper.assertValueEqual(index("cocaine"), client.indexOf(OrangeSunshine.id("coccaine")), "client alias");
+        helper.assertValueEqual(2.5f, decoded.timeScale(), "time scale after the round trip");
+        helper.assertValueEqual(600, decoded.minActiveTicks(), "minimum active ticks after the round trip");
+
+        try {
+            SubstanceManager.acceptFromServer(decoded.substances(), decoded.timeScale(), decoded.minActiveTicks());
+            SubstanceIndex client = SubstanceManager.client();
+            helper.assertValueEqual(all, client.substances(), "client substances");
+            helper.assertValueEqual(index("cocaine"), client.indexOf(OrangeSunshine.id("coccaine")), "client alias");
+            helper.assertValueEqual(2.5f, SubstanceManager.clientTiming().clampedTimeScale(), "client time scale");
+            helper.assertValueEqual(600, SubstanceManager.clientTiming().minActiveTicks, "client minimum active ticks");
+        } finally {
+            // The client copy is static. A server test must not leave its definitions behind.
+            SubstanceManager.resetClient();
+        }
         helper.succeed();
     }
 
@@ -200,6 +211,10 @@ final class SubstanceTests {
             List<MsgSubstanceDefinitions> sent = recorder.sentTo(player, MsgSubstanceDefinitions.class);
             helper.assertValueEqual(1, sent.size(), "MsgSubstanceDefinitions payloads sent to the joining player");
             helper.assertValueEqual(SubstanceManager.current().substances(), sent.get(0).substances(), "substances in the payload");
+            // Note 8a: the client ticks its copy with the server's FS 3.2 timing.
+            SubstanceConfig config = OrangeSunshine.getConfig().balancing.substances;
+            helper.assertValueEqual(config.clampedTimeScale(), sent.get(0).timeScale(), "time scale in the payload");
+            helper.assertValueEqual(config.minActiveTicks, sent.get(0).minActiveTicks(), "minimum active ticks in the payload");
         } finally {
             server.getPlayerList().remove(player);
         }

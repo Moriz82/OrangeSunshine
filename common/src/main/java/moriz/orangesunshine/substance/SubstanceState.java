@@ -72,8 +72,10 @@ public final class SubstanceState {
     private float[] tolerance = new float[0];
     /** The game time that {@link #tolerance} values hold at. */
     private long toleranceTime;
-    /** The time scale of the last decay or tick. {@link #tolerance(int, long)} decays with it. */
+    /** The time scale of the last decay or tick. {@link #tolerance(int, long)} decays with it, and {@link #phaseTicks} uses it. */
     private float timeScale = 1f;
+    /** The minimum active ticks of the last tick (FS 3.2). {@link #phaseTicks} uses it. */
+    private int minActiveTicks = SubstanceConfig.DEFAULT_MIN_ACTIVE_TICKS;
     private final Map<Identifier, CompoundTag> dormant = new HashMap<>();
 
     /** The tier of each substance at the last report: 0 for none, else the tier ordinal + 1. */
@@ -103,19 +105,28 @@ public final class SubstanceState {
         phaseChanged = unreported;
     }
 
-    /** Applies one dose of tier {@code t} by route {@code r} with the FS 3.1 stacking rules. */
-    public void dose(int s, Route r, PotencyTier t, float maxUnits) {
+    /**
+     * Applies one dose of tier {@code t} by route {@code r} with the FS 3.1 stacking rules.
+     *
+     * @return true when the dose started a phase or changed the units. A dose that the cap absorbs
+     *         in the onset or come-up changes nothing.
+     */
+    public boolean dose(int s, Route r, PotencyTier t, float maxUnits) {
+        float before = units[s];
         switch (phase(s)) {
             case NONE, AFTER -> {
                 units[s] = Math.min(t.units(), maxUnits);
                 start(s, Phase.ONSET, r);
+                return true;
             }
             case ONSET, COMEUP -> units[s] = Math.min(units[s] + t.units(), maxUnits);
             case PEAK, OFFSET -> {
                 units[s] = Math.min(units[s] + t.units(), maxUnits);
                 start(s, Phase.COMEUP, r);
+                return true;
             }
         }
+        return units[s] != before;
     }
 
     private void start(int s, Phase newPhase, Route r) {
@@ -135,7 +146,8 @@ public final class SubstanceState {
     public boolean tick(SubstanceIndex idx, SubstanceConfig cfg) {
         resize(idx);
         timeScale = cfg.clampedTimeScale();
-        int[][] ticks = timelineTicks(cfg);
+        minActiveTicks = cfg.minActiveTicks;
+        int[][] ticks = timelineTicks(timeScale, minActiveTicks);
         for (int s = 0; s < phase.length; s++) {
             int current = phase[s];
             if (current == NO_PHASE) {
@@ -180,9 +192,11 @@ public final class SubstanceState {
 
     /** True when a substance is dosed or a change is not reported yet. Only an active state ticks (FS 3.4). */
     public boolean isActive() {
-        if (phaseChanged) {
-            return true;
-        }
+        return phaseChanged || hasDose();
+    }
+
+    /** True when a substance is dosed, in any phase. Does not allocate. */
+    public boolean hasDose() {
         for (byte p : phase) {
             if (p != NO_PHASE) {
                 return true;
@@ -202,6 +216,27 @@ public final class SubstanceState {
 
     public int ticksInPhase(int s) {
         return ticksInPhase[s];
+    }
+
+    /**
+     * The phase lengths ({@link Timeline#toTicks}) of the route that substance {@code s} follows, for
+     * {@link Timeline#curve}. They use the time scale and minimum active ticks of the last
+     * {@link #tick} (the FS 3.2 defaults before the first one), so the server and a client that ticks
+     * with the server's timing agree. The array is shared; callers must not change it. Does not
+     * allocate unless the index, the time scale or the minimum changed since the last call.
+     */
+    public int[] phaseTicks(int s) {
+        return timelineTicks(timeScale, minActiveTicks)[s * ROUTES.length + route[s]];
+    }
+
+    /**
+     * Test hook: puts the dosed substance {@code s} at {@code ticks} ticks into {@code newPhase}, as
+     * if its timeline had advanced there. The change counts as unreported.
+     */
+    public void setPhaseForTest(int s, Phase newPhase, int ticks) {
+        phase[s] = (byte) newPhase.ordinal();
+        ticksInPhase[s] = ticks;
+        phaseChanged = true;
     }
 
     /** The route whose timeline the substance follows. Meaningful only while dosed. */
@@ -289,6 +324,7 @@ public final class SubstanceState {
         tolerance = other.tolerance.clone();
         toleranceTime = other.toleranceTime;
         timeScale = other.timeScale;
+        minActiveTicks = other.minActiveTicks;
         reportedTier = other.reportedTier.clone();
         phaseChanged = other.phaseChanged;
         dormant.clear();
@@ -408,27 +444,26 @@ public final class SubstanceState {
     }
 
     /**
-     * The phase lengths of every substance and route for the current index and config, built when
+     * The phase lengths of every substance and route for the current index and timing, built when
      * either changes. A route the substance does not have uses its first route.
      */
-    private int[][] timelineTicks(SubstanceConfig cfg) {
-        float scale = cfg.clampedTimeScale();
-        if (timelineIndex != index || timelineScale != scale || timelineMinActive != cfg.minActiveTicks) {
+    private int[][] timelineTicks(float scale, int minActive) {
+        if (timelineIndex != index || timelineScale != scale || timelineMinActive != minActive) {
             int[][] ticks = new int[index.size() * ROUTES.length][];
             for (int s = 0; s < index.size(); s++) {
                 List<SubstanceRoute> routes = index.get(s).routes();
-                int[] first = routes.get(0).timeline().toTicks(scale, cfg.minActiveTicks);
+                int[] first = routes.get(0).timeline().toTicks(scale, minActive);
                 for (Route r : ROUTES) {
                     ticks[s * ROUTES.length + r.ordinal()] = first;
                 }
                 for (SubstanceRoute substanceRoute : routes) {
-                    ticks[s * ROUTES.length + substanceRoute.route().ordinal()] = substanceRoute.timeline().toTicks(scale, cfg.minActiveTicks);
+                    ticks[s * ROUTES.length + substanceRoute.route().ordinal()] = substanceRoute.timeline().toTicks(scale, minActive);
                 }
             }
             timelineTicks = ticks;
             timelineIndex = index;
             timelineScale = scale;
-            timelineMinActive = cfg.minActiveTicks;
+            timelineMinActive = minActive;
         }
         return timelineTicks;
     }

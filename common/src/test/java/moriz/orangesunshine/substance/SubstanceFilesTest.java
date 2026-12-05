@@ -201,6 +201,18 @@ class SubstanceFilesTest {
         assertEquals(Set.of("25b_nbome", "methamphetamine", "flakka", "mdma", "mda", "pma", "atropine"), listing);
     }
 
+    /**
+     * Ruling P3-R12 ({@code docs/effect-library.md}, row {@code visual/machinescapes}): every substance
+     * that lists machinescapes has the mechanical geometry style, and no other substance has a style.
+     */
+    @Test
+    void machinescapesSubstancesHaveTheMechanicalStyle() {
+        decodeAll().forEach((name, substance) -> {
+            boolean machinescapes = substance.effects().stream().anyMatch(entry -> entry.effect().equals(id("visual/machinescapes")));
+            assertEquals(machinescapes ? Optional.of(GeometryStyle.MECHANICAL) : Optional.empty(), substance.geometryStyle(), name);
+        });
+    }
+
     /** An omitted id and an id the library does not know are legal in a data pack and resolve to no key. */
     @Test
     void omittedAndUnknownEffectIdsResolveToNoKey() {

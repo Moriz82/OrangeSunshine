@@ -1,5 +1,10 @@
 package moriz.orangesunshine.effect.legacy;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+
 import moriz.orangesunshine.entity.drug.Drug;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
@@ -41,41 +46,70 @@ public final class LegacyInputs {
     public int bloomArgb;
 
     public void readFrom(DrugProperties p) {
-        speed = p.getModifier(Drug.SPEED);
-        digSpeed = p.getModifier(Drug.DIG_SPEED);
-        soundVolume = p.getModifier(Drug.SOUND_VOLUME);
-        breathVolume = p.getModifier(Drug.BREATH_VOLUME);
-        heartBeatVolume = p.getModifier(Drug.HEART_BEAT_VOLUME);
-        jumpChance = p.getModifier(Drug.JUMP_CHANCE);
-        punchChance = p.getModifier(Drug.PUNCH_CHANCE);
-        handTremble = p.getModifier(Drug.HAND_TREMBLE_STRENGTH);
-        headMotionInertness = p.getModifier(Drug.HEAD_MOTION_INERTNESS);
-        weightlessness = p.getModifier(Drug.WEIGHTLESSNESS);
-        hungerSuppression = p.getModifier(Drug.HUNGER_SUPPRESSION);
-        drowsyness = p.getModifier(Drug.DROWSYNESS);
-        viewTremble = p.getModifier(Drug.VIEW_TREMBLE_STRENGTH);
-        viewWobblyness = p.getModifier(Drug.VIEW_WOBBLYNESS);
-        doubleVision = p.getModifier(Drug.DOUBLE_VISION);
-        colorHallucination = p.getModifier(Drug.COLOR_HALLUCINATION_STRENGTH);
-        movementHallucination = p.getModifier(Drug.MOVEMENT_HALLUCINATION_STRENGTH);
-        contextualHallucination = p.getModifier(Drug.CONTEXTUAL_HALLUCINATION_STRENGTH);
-        superSaturation = p.getModifier(Drug.SUPER_SATURATION_HALLUCINATION_STRENGTH);
-        desaturation = p.getModifier(Drug.DESATURATION_HALLUCINATION_STRENGTH);
-        inversion = p.getModifier(Drug.INVERSION_HALLUCINATION_STRENGTH);
-        bloomHallucination = p.getModifier(Drug.BLOOM_HALLUCINATION_STRENGTH);
-        motionBlur = p.getModifier(Drug.MOTION_BLUR);
-        alcohol = p.getDrugValue(DrugType.ALCOHOL);
-        warmth = p.getDrugValue(DrugType.WARMTH);
-        tintArgb = strongestTint(p, toArgb(Drug.CONTRAST_COLORIZATION.apply(p)));
-        bloomArgb = toArgb(Drug.BLOOM.apply(p));
+        read(p.getAllDrugs());
+    }
+
+    /**
+     * Reads only the drugs of {@code types}, as if no other drug were active. Plan 3 reads the FS 4.8
+     * game-only states this way, because its substances drive the other drugs through
+     * {@code LegacyDrugBridge}. Allocates like {@link #readFrom(DrugProperties)}.
+     */
+    public void readFrom(DrugProperties p, Set<DrugType> types) {
+        List<Drug> drugs = new ArrayList<>(types.size());
+        for (Drug drug : p.getAllDrugs()) {
+            if (types.contains(drug.getType())) {
+                drugs.add(drug);
+            }
+        }
+        read(drugs);
+    }
+
+    private void read(Collection<Drug> drugs) {
+        speed = Drug.SPEED.get(drugs);
+        digSpeed = Drug.DIG_SPEED.get(drugs);
+        soundVolume = Drug.SOUND_VOLUME.get(drugs);
+        breathVolume = Drug.BREATH_VOLUME.get(drugs);
+        heartBeatVolume = Drug.HEART_BEAT_VOLUME.get(drugs);
+        jumpChance = Drug.JUMP_CHANCE.get(drugs);
+        punchChance = Drug.PUNCH_CHANCE.get(drugs);
+        handTremble = Drug.HAND_TREMBLE_STRENGTH.get(drugs);
+        headMotionInertness = Drug.HEAD_MOTION_INERTNESS.get(drugs);
+        weightlessness = Drug.WEIGHTLESSNESS.get(drugs);
+        hungerSuppression = Drug.HUNGER_SUPPRESSION.get(drugs);
+        drowsyness = Drug.DROWSYNESS.get(drugs);
+        viewTremble = Drug.VIEW_TREMBLE_STRENGTH.get(drugs);
+        viewWobblyness = Drug.VIEW_WOBBLYNESS.get(drugs);
+        doubleVision = Drug.DOUBLE_VISION.get(drugs);
+        colorHallucination = Drug.COLOR_HALLUCINATION_STRENGTH.get(drugs);
+        movementHallucination = Drug.MOVEMENT_HALLUCINATION_STRENGTH.get(drugs);
+        contextualHallucination = Drug.CONTEXTUAL_HALLUCINATION_STRENGTH.get(drugs);
+        superSaturation = Drug.SUPER_SATURATION_HALLUCINATION_STRENGTH.get(drugs);
+        desaturation = Drug.DESATURATION_HALLUCINATION_STRENGTH.get(drugs);
+        inversion = Drug.INVERSION_HALLUCINATION_STRENGTH.get(drugs);
+        bloomHallucination = Drug.BLOOM_HALLUCINATION_STRENGTH.get(drugs);
+        motionBlur = Drug.MOTION_BLUR.get(drugs);
+        alcohol = value(drugs, DrugType.ALCOHOL);
+        warmth = value(drugs, DrugType.WARMTH);
+        tintArgb = strongestTint(drugs, toArgb(Drug.AggregateModifier.combineColors(Drug::applyContrastColorization, drugs)));
+        bloomArgb = toArgb(Drug.AggregateModifier.combineColors(Drug::applyColorBloom, drugs));
+    }
+
+    /** The active value of the drug of {@code type} among {@code drugs}, 0 when it is not there. */
+    private static float value(Collection<Drug> drugs, DrugType type) {
+        for (Drug drug : drugs) {
+            if (drug.getType() == type) {
+                return (float) drug.getActiveValue();
+            }
+        }
+        return 0f;
     }
 
     /** The overlay colour with the highest alpha wins over the contrast colour. */
-    private static int strongestTint(DrugProperties p, int argb) {
+    private static int strongestTint(Collection<Drug> drugs, int argb) {
         int best = argb;
         int bestAlpha = argb >>> 24;
         for (LegacyEffectMapping.Tint tint : LegacyEffectMapping.TINTS) {
-            int candidate = tint.argb(p.getDrugValue(tint.type()));
+            int candidate = tint.argb(value(drugs, tint.type()));
             if ((candidate >>> 24) > bestAlpha) {
                 best = candidate;
                 bestAlpha = candidate >>> 24;

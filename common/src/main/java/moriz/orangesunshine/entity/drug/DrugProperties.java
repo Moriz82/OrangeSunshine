@@ -12,6 +12,7 @@ import moriz.orangesunshine.network.Channel;
 import moriz.orangesunshine.network.MsgDrugProperties;
 import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.substance.DoseEngine;
+import moriz.orangesunshine.substance.LegacyDrugBridge;
 import moriz.orangesunshine.substance.PotencyTier;
 import moriz.orangesunshine.substance.SubstanceIndex;
 import moriz.orangesunshine.substance.SubstanceManager;
@@ -307,16 +308,19 @@ public class DrugProperties implements NbtSerialisable {
 
     /**
      * Ticks the substances. The server ticks them through {@link DoseEngine#tickPlayer}. The client
-     * advances its copy between payloads, so its timeline curve moves every tick (FS 3.4).
+     * advances its copy between payloads with the server's timing, so its timeline curve moves every
+     * tick (FS 3.4), and drives the old drugs through {@link LegacyDrugBridge} for the old shaders.
      */
     private void tickSubstances() {
         if (entity instanceof ServerPlayer player) {
             DoseEngine.tickPlayer(player);
         } else if (entity.level().isClientSide()) {
             SubstanceState state = getSubstances();
+            SubstanceIndex index = SubstanceManager.client();
             if (state.isActive()) {
-                state.tick(SubstanceManager.client(), OrangeSunshine.getConfig().balancing.substances);
+                state.tick(index, SubstanceManager.clientTiming());
             }
+            LegacyDrugBridge.apply(state, index, this);
         }
     }
 

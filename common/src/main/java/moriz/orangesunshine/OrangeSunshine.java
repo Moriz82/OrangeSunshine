@@ -4,6 +4,7 @@ import moriz.orangesunshine.advancement.PSCriteria;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.config.JsonConfig;
 import moriz.orangesunshine.config.PSConfig;
+import moriz.orangesunshine.effect.EffectSources;
 import moriz.orangesunshine.entity.PSEntities;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.fluid.PSFluids;
@@ -17,6 +18,7 @@ import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.registry.PSAliases;
 import moriz.orangesunshine.screen.PSScreenHandlers;
 import moriz.orangesunshine.substance.SubstanceManager;
+import moriz.orangesunshine.substance.effect.SubstanceServerSource;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.HitResult;
 
@@ -74,6 +76,7 @@ public class OrangeSunshine {
         PSScreenHandlers.bootstrap();
         Channel.bootstrap();
         SubstanceManager.bootstrap();
+        EffectSources.setServer(new SubstanceServerSource());
         DrugProperties.bootstrap();
         PSCriteria.bootstrap();
         PSParticles.bootstrap();

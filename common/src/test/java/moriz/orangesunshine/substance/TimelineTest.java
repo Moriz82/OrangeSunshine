@@ -63,6 +63,25 @@ class TimelineTest {
         assertEquals(0.5f, Timeline.curve(Phase.ONSET, lsa[0] / 2, lsa), 0.001f);
     }
 
+    @Test
+    void curveTakesFractionalTicks() {
+        assertEquals(0.275f, Timeline.curve(Phase.ONSET, 5.5f, TENS), 1e-6f);
+        assertEquals(0.45f, Timeline.curve(Phase.OFFSET, 5.5f, TENS), 1e-6f);
+        assertEquals(1f, Timeline.curve(Phase.COMEUP, 10.5f, TENS), "clamped past the end of the come-up");
+    }
+
+    /** FS 4.9 mark ‡: after-only effects use the after-effects, 1 at their start and 0 at their end. */
+    @Test
+    void afterCurveFallsOverTheAfterEffects() {
+        assertEquals(1f, Timeline.afterCurve(Phase.AFTER, 0, TENS));
+        assertEquals(0.45f, Timeline.afterCurve(Phase.AFTER, 5.5f, TENS), 1e-6f);
+        assertEquals(0f, Timeline.afterCurve(Phase.AFTER, 10, TENS));
+        for (Phase phase : new Phase[]{Phase.NONE, Phase.ONSET, Phase.COMEUP, Phase.PEAK, Phase.OFFSET}) {
+            assertEquals(0f, Timeline.afterCurve(phase, 3, TENS), phase.name());
+        }
+        assertEquals(0f, Timeline.afterCurve(Phase.AFTER, 0, new int[]{10, 10, 10, 10, 0}), "no after-effects");
+    }
+
     @Tag("alloc")
     @Test
     void curveDoesNotAllocate() {
@@ -70,7 +89,8 @@ class TimelineTest {
         Phase[] phases = Phase.values();
         AllocationProbe.assertNoAllocation("curve", () -> {
             for (Phase phase : phases) {
-                Timeline.curve(phase, 100, ticks);
+                Timeline.curve(phase, 100.5f, ticks);
+                Timeline.afterCurve(phase, 100.5f, ticks);
             }
         }, 20_000, 100_000);
     }

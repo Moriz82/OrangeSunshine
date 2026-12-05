@@ -7,8 +7,9 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Server side of the dose model: applies doses to a player's {@link SubstanceState} and ticks it.
- * The state sync follows from {@link SubstanceState#tick}: {@link DrugProperties} is marked dirty
- * only when a tier or phase changed, and sends the state at the end of the server tick (FS 3.4).
+ * The state sync follows from {@link SubstanceState#tick} and the doses: {@link DrugProperties} is
+ * marked dirty when a tier or phase changed or a dose changed the units, and sends the state at the
+ * end of the server tick (FS 3.4).
  */
 public final class DoseEngine {
     private DoseEngine() {
@@ -22,13 +23,21 @@ public final class DoseEngine {
      * Applies {@code dose} (an index into {@link SubstanceManager#current()}) and each of its
      * secondary doses ({@link DoseLookup#also()}, ruling P3-R9) as a normal dose of its substance on
      * its resolved route. The tolerance decays to the current game time first (FS 3.4).
+     *
+     * <p>A dose that changed the state marks the drug state dirty, so it is sent at the end of the
+     * tick even when no tier changed: the client's intensity ramp reads units (FS 3.1). A dose that
+     * the cap absorbs sends nothing, so redose spam sends no payload per tick (Review Focus 4).
      */
     public static void applyDose(ServerPlayer player, DoseLookup dose) {
-        SubstanceState state = DrugProperties.of(player).getSubstances();
+        DrugProperties properties = DrugProperties.of(player);
+        SubstanceState state = properties.getSubstances();
         state.decayTolerance(player.level().getGameTime(), config().clampedTimeScale());
-        state.dose(dose.substance(), dose.route(), dose.tier(), SubstanceState.MAX_UNITS);
+        boolean changed = state.dose(dose.substance(), dose.route(), dose.tier(), SubstanceState.MAX_UNITS);
         for (SecondaryLookup also : dose.also()) {
-            state.dose(also.substance(), also.route(), also.tier(), SubstanceState.MAX_UNITS);
+            changed |= state.dose(also.substance(), also.route(), also.tier(), SubstanceState.MAX_UNITS);
+        }
+        if (changed) {
+            properties.markDirty();
         }
     }
 

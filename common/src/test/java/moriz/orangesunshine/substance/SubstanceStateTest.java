@@ -7,6 +7,7 @@ import static moriz.orangesunshine.substance.PotencyTier.STRONG;
 import static moriz.orangesunshine.substance.PotencyTier.THRESHOLD;
 import static moriz.orangesunshine.substance.Route.ORAL;
 import static moriz.orangesunshine.substance.Route.SMOKED;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -408,6 +409,48 @@ class SubstanceStateTest {
         CompoundTag expected = new CompoundTag();
         expected.putFloat("tolerance", 0.2f);
         assertEquals(expected, saved.getCompoundOrEmpty("entries").getCompoundOrEmpty("orangesunshine:removed_one"));
+    }
+
+    /** Note 8b: a dose reports whether it changed the units or started a phase, so the owner syncs units inside a tier. */
+    @Test
+    void doseReportsWhetherItChangedTheState() {
+        var s = stateWithCannabis();
+        assertTrue(s.dose(0, SMOKED, LIGHT, SubstanceState.MAX_UNITS), "a first dose starts the onset");
+        assertTrue(s.dose(0, SMOKED, THRESHOLD, SubstanceState.MAX_UNITS), "a dose in the onset adds units");
+        for (int i = 0; i < 3; i++) {
+            s.dose(0, SMOKED, HEAVY, SubstanceState.MAX_UNITS);
+        }
+        assertFalse(s.dose(0, SMOKED, HEAVY, SubstanceState.MAX_UNITS), "the cap absorbs a dose in the onset");
+        tickInto(s, Phase.PEAK);
+        assertTrue(s.dose(0, SMOKED, HEAVY, SubstanceState.MAX_UNITS), "a capped dose in the peak still restarts the come-up");
+    }
+
+    @Test
+    void hasDoseFollowsThePhases() {
+        var s = stateWithCannabis();
+        assertFalse(s.hasDose());
+        s.dose(0, SMOKED, LIGHT, SubstanceState.MAX_UNITS);
+        assertTrue(s.hasDose());
+        s.clearDoses();
+        assertFalse(s.hasDose());
+        assertTrue(s.isActive(), "the cleared dose is not reported yet");
+    }
+
+    /** The evaluator reads the phase lengths with the timing of the last tick, and the FS 3.2 defaults before it. */
+    @Test
+    void phaseTicksFollowTheRouteAndTheLastTick() {
+        var s = stateWithCannabis();
+        s.dose(0, ORAL, LIGHT, SubstanceState.MAX_UNITS);
+        int[] oral = new Timeline(40, 45, 90, 300, 540).toTicks(1f, 1200);
+        assertArrayEquals(oral, s.phaseTicks(0));
+        SubstanceConfig fast = new SubstanceConfig();
+        fast.timeScale = 0.5f;
+        fast.minActiveTicks = 600;
+        s.tick(CANNABIS, fast);
+        assertArrayEquals(new Timeline(40, 45, 90, 300, 540).toTicks(0.5f, 600), s.phaseTicks(0));
+        SubstanceState copy = new SubstanceState();
+        copy.copyFrom(s);
+        assertArrayEquals(s.phaseTicks(0), copy.phaseTicks(0), "a copy keeps the timing");
     }
 
     @Tag("alloc")
