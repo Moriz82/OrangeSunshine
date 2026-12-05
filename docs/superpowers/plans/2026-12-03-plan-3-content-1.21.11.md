@@ -44,8 +44,8 @@ Plan 3 additions:
 - **Effect contract with Plan 4 (fixed names).** Plan 4 Tasks 1 to 3 land before Plan 3 Task 2, because Tasks 2 and 4 use and implement their interfaces: `Effects`, `EffectKey`, `EffectSink`, `EffectIntensities` (package `moriz.orangesunshine.effect`), `ServerEffectSource`, `EffectSources.setServer` (same package), and `ClientEffectSource`, `ClientEffectSources.set`, `EffectFrame` (package `moriz.orangesunshine.client.effect`). Plan 3 uses these names and signatures exactly and never declares a second type with one of these simple names. Plan 3 owns substance data, doses, timelines, tolerance, interactions, overdose and the intensities it writes. Plan 4 owns every visual, auditory and cognitive module and the hallucination rendering. Physical modules are Plan 4 as well, as the library says (attributes, nausea sway, vomit trigger, appetite). The library omits `cognitive/compulsive_redosing` as a module, so Plan 3 owns the craving mechanic (Task 6).
 - **Seizure depiction (decided, owner 2026-12-03, FS judgment call 25).** `physical/seizure` is a module in the library (no-flash collapse event). Plan 3 owns the trigger, chance and cooldown (Task 6). Plan 4 Task 13 owns the client presentation. The 3 Hz flash limit (R23) applies.
 - **Tests.** Every task adds GameTests to `PSGameTests.ALL` as `PSGameTests.Entry(name, test, maxTicks)` (Plan 1b). `maxTicks` is the time limit of the test on both loaders: the test calls `succeed()` within it. `new Entry(name, test)` uses `PSGameTests.MAX_TICKS` (20). A test that needs more game ticks gives its own limit, as `MachineTests` (`MACHINE_MAX_TICKS`) and `CropTests` (`CROP_MAX_TICKS`) do, and runs its phases on real server ticks with `TickSteps.run`. Each entry needs a Fabric `@GameTest` stub of the same camel-case name in `FabricGameTests`, with `maxTicks` equal to the entry's limit. The Fabric run fails when a stub is missing or has another limit. Pure logic gets JUnit tests in `common/src/test/java` (no Minecraft bootstrap).
-- **Verification command** for every task: `./gradlew :common:test :fabric:runGametest :neoforge:runGameTestServer` (with the storage rule). Expected: all pass on both loaders.
-- **Known gaps (Plan 1b).** A task that fixes an RC finding, or that renames or removes an id, removes or renames the KNOWN_GAPS keys that name it and updates the matching `docs/playtest-findings.md` rows and statuses in the same commit (Task 1 touches `molotov_cocktail/overrides`, `drying/iron_drying_table/*`, `ayahuasca_block/*` and the `lsd25` keys). The lists are in `RegistryCoverageTests`, `MachineTests`, `CropTests` and `CommandTests`. They are exact: a listed gap that passes fails the verification command with "listed in KNOWN_GAPS but passes now".
+- **Verification command** for every task: `./gradlew :common:test :common:allocTest :fabric:runGametest :neoforge:runGameTestServer` (with the storage rule). Expected: all pass on both loaders.
+- **Known gaps (Plan 1b).** A task that fixes an RC finding, or that renames or removes an id, removes or renames the KNOWN_GAPS keys that name it and updates the matching `docs/playtest-findings.md` rows and statuses in the same commit (Task 1 touches `molotov_cocktail/overrides`, `drying/iron_drying_table/*`, `ayahuasca_block/*` and the `lsd25` keys). A task that registers an item whose source comes in a later task adds that item to the OBTAINABLE KNOWN_GAPS with the later task named. The later task removes it. The lists are in `RegistryCoverageTests`, `MachineTests`, `CropTests` and `CommandTests`. They are exact: a listed gap that passes fails the verification command with "listed in KNOWN_GAPS but passes now".
 - **First new fluid (Plan 1b final review, triage 7).** No task below names a new fluid. The first task that registers one, or that leaves a `SimpleFluid` without a physical fluid, first changes the NeoForge client driver (`ClientTestDriver`) to list the mod fluids from `BuiltInRegistries.FLUID`, as the Fabric `SingleplayerPlaytest` does. The driver lists them through `SimpleFluid.all()` now: a fluid without a physical form throws a `NullPointerException` there and stops the whole NeoForge scenario (`run_completes`), and the NeoForge set differs from the Fabric set.
 - `EXPECTED_RECIPE_COUNT` in `PSGameTests` changes with every task that adds or removes recipe files. The final value is 214 (FS section 9).
 
@@ -66,9 +66,9 @@ Plan 3 additions:
 - Create: `fabric/.../fabric/platform/FabricRegistryHelper.java`. Use Fabric API registry aliases if Fabric API for 1.21.11 has them. Otherwise add a common mixin `mixin/MappedRegistryAliasMixin.java` on `MappedRegistry` (`getValue(Identifier)`, `get(ResourceKey)`, `containsKey`) that resolves through an alias map, and have the Fabric helper fill that map.
 - Create: `neoforge/.../neoforge/platform/NeoForgeRegistryHelper.java` using `Registry#addAlias`.
 - Create: `common/.../registry/PSAliases.java` with `static void register(RegistryHelper helper)`. It holds every row of FS section 14 for the item, block, entity and villager profession registries.
-- Create: `dev-tools/rename_canonical_ids.py` (run with `python3 -I`, one time). It renames the R ids in FS 14 across `common/src/main/resources` (item and block models, item definitions, blockstates, lang keys, recipes, loot tables, tags, advancements) and prints every changed file. Texture files that already exist under the canonical name (FS: R orphan textures such as `item/weed_bud`) are reused, and the R copies are deleted.
-- Modify: `item/PSItems.java`, `block/PSBlocks.java` (register under canonical ids), `entity/drug/DrugType.java` (`coccaine` becomes `cocaine`).
-- Remove: the psych armor and tool items, `molotov_cocktail` (item, entity, damage source use, config `disableMolotovs`), `iron_drying_table` (block, item and config `ironDryingTableTickDuration`), and their recipes (FS 9.3). Keep the damage types `molotov` and `self_molotov` registered.
+- Create: `dev-tools/rename_canonical_ids.py` (run with `python3 -I`, one time). It renames the R ids in FS 14 across `common/src/main/resources` (item and block models, item definitions, blockstates, lang keys, recipes, loot tables, tags, advancements) and prints every changed file. Rename block ids only in blockstates, block models, block loot tables, block tags and `block.*` lang keys. Item ids `ayahuasca_block`, `peyote` and `tobacco` stay. The script also renames recipe file paths. Texture files that already exist under the canonical name (FS: R orphan textures such as `item/weed_bud`) are reused, and the R copies are deleted.
+- Modify: `item/PSItems.java`, `block/PSBlocks.java` (register under canonical ids; register block `ayahuasca` with block item `ayahuasca_block`, FS judgment call 8), `entity/drug/DrugType.java` (`coccaine` becomes `cocaine`).
+- Remove: the psych armor and tool items, `molotov_cocktail` (item, entity, damage source use, config `disableMolotovs`), `iron_drying_table` (block, item and config `ironDryingTableTickDuration`), and their recipes (FS 9.3). Keep the damage types `molotov` and `self_molotov` registered. Also update `PSGameTests` (`drugDealerPoiMatchesDryingTables` keeps only `DRYING_TABLE`, drop the molotov tracking assert, rename the `BLOCKS_WITHOUT_LOOT_TABLE` key to `ayahuasca`), the Fabric EMI and Mod Menu compat, `PSTradeOffers`, `PSBlockEntities`, `PSItemGroups` and `PSRenderers`.
 - Test: `PSGameTests`, `common/src/test/java/moriz/orangesunshine/registry/AliasTableTest.java`.
 
 **Interfaces:**
@@ -110,10 +110,10 @@ static void removedItemsAliasToHarmlessItems(GameTestHelper h) { /* psych_sword 
   - `ToleranceSpec.java`: `record ToleranceSpec(float halfLifeDays, float baselineDays, float gain, Optional<String> group, List<String> receivesFrom)`. `group` is the FS 4.4 cross-tolerance group. `receivesFrom` lists the groups that give this substance half their gain without receiving any back (FS 4.4: `mda` from serotonergic_psychedelic, `two_cb` from serotonergic_psychedelic, the benzodiazepines from gabaergic_depressant).
   - `RiskLevel.java`: enum `CAUTION, UNSAFE, DANGEROUS`. `InteractionSpec.java`: `record InteractionSpec(String with, RiskLevel level)` where `with` is a substance id or `#group`.
   - `OverdoseSpec.java`: `record OverdoseSpec(float lineUnits, ResourceKey<DamageType> damage)`.
-  - `Substance.java`: `record Substance(Identifier id, Optional<String> wikiPage, List<String> aliases, List<String> groups, List<SubstanceRoute> routes, ToleranceSpec tolerance, List<InteractionSpec> interactions, Optional<OverdoseSpec> overdose, List<EffectEntry> effects, OptionalInt tintRgb, Optional<GeometryStyle> geometryStyle)` (`GeometryStyle` is `LATTICE, FRACTAL, ORGANIC, MECHANICAL`, in that order, passed to `EffectSink.setGeometryStyle` as its ordinal; `tintRgb` feeds `EffectSink.setTintRgb`) with `static final Codec<Substance> CODEC`. `groups` are the FS 4.5 interaction classes (`psychedelic`, `stimulant`, `opioid`, `benzodiazepine`, `depressant`, `dissociative`, `deliriant`, `maoi`), separate from the tolerance group. `aliases` are the old drug ids of FS 14.
+  - `Substance.java`: `record Substance(Identifier id, Optional<String> wikiPage, List<String> aliases, List<String> groups, List<SubstanceRoute> routes, ToleranceSpec tolerance, List<InteractionSpec> interactions, Optional<OverdoseSpec> overdose, List<EffectEntry> effects, OptionalInt tintRgb, Optional<GeometryStyle> geometryStyle)` (`GeometryStyle` is `LATTICE, FRACTAL, ORGANIC, MECHANICAL`, in that order, passed to `EffectSink.setGeometryStyle` as its ordinal; `tintRgb` feeds `EffectSink.setTintRgb`) with `static final Codec<Substance> CODEC`. `groups` are the FS 4.5 interaction classes (`psychedelic`, `stimulant`, `opioid`, `benzodiazepine`, `depressant`, `dissociative`, `deliriant`, `maoi`), separate from the tolerance group. `aliases` are the old drug ids of FS 14. Ordinals are fixed: LATTICE 0, FRACTAL 1, ORGANIC 2, MECHANICAL 3. Plan 4 reads the same order.
   - `SubstanceIndex.java`: immutable snapshot. `int size()`, `int indexOf(Identifier idOrAlias)` (-1 when unknown), `Substance get(int index)`, `Optional<DoseLookup> forItem(ItemStack main, ItemStack offHand)`, `Optional<DoseLookup> forFluid(Identifier fluid)`, `EffectKey[] effectKeys(int substance)` (one entry per `EffectEntry`, resolved once at build with `Effects.resolve`, `null` for an omitted id). Index order is the sorted substance id order. Effect indexes come from Plan 4's `Effects` registry, not from Plan 3.
   - `DoseLookup.java`: `record DoseLookup(int substance, Route route, PotencyTier tier)`.
-  - `SubstanceManager.java`: `SimpleJsonResourceReloadListener<Substance>` on directory `substance`. `static SubstanceIndex current()` on the server; `static void acceptFromServer(List<Substance>)` on the client.
+  - `SubstanceManager.java`: `SimpleJsonResourceReloadListener<Substance>` on directory `substance`. `static SubstanceIndex current()` on the server; `static void acceptFromServer(List<Substance>)` on the client. The client keeps its own index (`SubstanceManager.client()`).
 - Create: `network/MsgSubstanceDefinitions.java`: `record MsgSubstanceDefinitions(List<Substance> substances)` with `TYPE` and `STREAM_CODEC` (`ByteBufCodecs.fromCodecWithRegistries(Substance.CODEC)` list). Send it on player join and after a datapack reload.
 - Modify: `platform/PlatformHelper.java` add `void registerServerReloadListener(Identifier id, PreparableReloadListener listener)`. Modify `platform/EventHelper.java` add `void onDatapackSync(Consumer<ServerPlayer> callback)`. Implement both on Fabric (`ResourceManagerHelper` SERVER_DATA, `ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS`) and NeoForge (`AddServerReloadListenersEvent`, `OnDatapackSyncEvent`).
 - Create: `common/src/main/resources/data/orangesunshine/substance/<id>.json` for the 36 substances of FS 4.1, written by hand from FS 4.1 (tolerance), 4.2 (sources and tiers), 4.3 (wiki minutes, not ticks), 4.4 (groups), 4.5 (interactions), 4.6 (overdose) and 4.9 and 4.10 (effects, start tiers, overrides). Example shape:
@@ -128,7 +128,7 @@ static void removedItemsAliasToHarmlessItems(GameTestHelper h) { /* psych_sword 
   "tolerance": {"half_life_days": 2, "baseline_days": 5, "gain": 0.6, "group": "serotonergic_psychedelic", "receives_from": []},
   "interactions": [{"with": "atropine", "level": "unsafe"}, {"with": "#stimulant", "level": "caution"}],
   "tint": 16755200,
-  "effects": [{"effect": "orangesunshine:visual/visual_drifting", "start": "light"}, {"effect": "orangesunshine:visual/geometry", "start": "threshold"}]
+  "effects": [{"effect": "orangesunshine:visual/visual_drifting", "start": "light"}, {"effect": "orangesunshine:visual/geometry", "start": "light"}]
 }
 ```
 
@@ -166,6 +166,7 @@ static void definitionsPayloadRoundTrip(GameTestHelper h) { /* encode and decode
 ### Task 3: Dose state, timelines and stacking
 
 **Files:**
+- Modify: `entity/drug/DrugProperties.java` `copyFrom`: on death keep tolerance, clear doses, send the full state.
 - Create: `substance/SubstanceState.java`: compact arrays sized to the index: `float[] units`, `byte[] phase`, `int[] ticksInPhase`, `byte[] route`, `float[] tolerance`. Methods: `void resize(SubstanceIndex)`, `void dose(int s, Route r, PotencyTier t, float maxUnits)`, `boolean tick(SubstanceIndex idx, SubstanceConfig cfg)` (returns true when a tier or phase changed), `Optional<PotencyTier> tier(int s)`, `Phase phase(int s)`, `float effectiveUnits(int s)`, `float tolerance(int s, long gameTime)`, `void clearDoses()`, `void toNbt(CompoundTag)` and `void fromNbt(CompoundTag, SubstanceIndex)` keyed by substance id. Unknown ids in a saved tag go to a `Map<Identifier, CompoundTag> dormant` and are written back unchanged.
 - Create: `substance/DoseEngine.java`: `static void applyDose(ServerPlayer player, DoseLookup dose)`, `static void tickPlayer(ServerPlayer player)`.
 - Create: `config/SubstanceConfig.java` (the `PSConfig.balancing.substances` block of FS 13: `timeScale` 1.0, `minActiveTicks` 1200, `interactionDamage` true, `lethalInteractions` true, `overdose` true, `counterfeitLaceChance` 0.3, `ergotDropChance` 0.05, `riftSaltDropChance` 0.25, `smokersCough` true).
@@ -191,9 +192,9 @@ static void definitionsPayloadRoundTrip(GameTestHelper h) { /* encode and decode
 
 ```java
 static void doseSyncsOnlyOnChange(GameTestHelper h) { /* RecordingNetworkHelper; dose a mock player; tick 10 times inside the onset; assert exactly 1 MsgDrugProperties sent */ }
-static void rapidRedoseSendsOnlyTierChanges(GameTestHelper h) { /* 6 light doses in one tick then 1 tick: assert one message, tier COMMON */ }
+static void rapidRedoseSendsOnlyTierChanges(GameTestHelper h) { /* 5 light doses in one tick then 1 tick: assert one message, tier COMMON */ }
 static void respawnClearsDosesKeepsTolerance(GameTestHelper h) { /* dose lsd, set tolerance 0.4, copyFrom(old, alive=false); assert units 0, tolerance 0.4, a full-state message sent */ }
-static void legacyDrugStateMigrates(GameTestHelper h) { /* load a DrugProperties tag holding {"coccaine": 0.5}; assert cocaine tier COMMON */ }
+static void legacyDrugStateMigrates(GameTestHelper h) { /* load a DrugProperties tag holding the R `Drugs` tag with entry `orangesunshine:coccaine` at value 0.5; assert cocaine tier COMMON */ }
 static void unknownSubstanceInSavedStateIsKept(GameTestHelper h) { /* load tag with substance "orangesunshine:removed_one"; save again; assert the entry is still present */ }
 ```
 
@@ -205,11 +206,11 @@ static void unknownSubstanceInSavedStateIsKept(GameTestHelper h) { /* load tag w
 ### Task 4: Effect sources for Plan 4 and the legacy bridge
 
 **Files:**
-- Create: `substance/effect/EffectEvaluator.java` (common): `static void evaluate(SubstanceState state, SubstanceIndex index, float partialTick, EffectSink out)`. Per FS 3.1: intensity = curve x tier ramp (0 below the effect's start tier, linear to 1 at heavy) x weight; after-only effects use the after phase. For each `EffectKey` from `SubstanceIndex.effectKeys` it calls `out.add(key, value)` (Plan 4 combines several substances as `1 - (1 - a)(1 - b)`, so there is no "maximum wins" rule here). The substance with the highest `visual/colour_tinting` intensity calls `out.setTintRgb(substance.tintRgb)`. The substance with the highest `visual/geometry` intensity calls `out.setGeometryStyle(style.ordinal())`. No allocation.
+- Create: `substance/effect/EffectEvaluator.java` (common): `static void evaluate(SubstanceState state, SubstanceIndex index, float partialTick, EffectSink out)`. Per FS 3.1: intensity = curve x tier ramp (0 below the effect's start tier, linear to 1 at heavy) x weight; after-only effects use the after phase. For each `EffectKey` from `SubstanceIndex.effectKeys` it calls `out.add(key, value)` (Plan 4 combines several substances as `1 - (1 - a)(1 - b)`, so there is no "maximum wins" rule here). The substance with the highest `visual/colour_tinting` intensity calls `out.setTintRgb(substance.tintRgb)`. The substance with the highest `visual/geometry` intensity calls `out.setGeometryStyle(style.ordinal())`. No allocation. Skip `physical/seizure`. Only `SeizureTrigger` writes it.
 - Create: `substance/effect/SubstanceServerSource.java` (common): `implements ServerEffectSource` (`isActive(ServerPlayer)`: the player has any dose or any `ConsequenceState` entry, `write(ServerPlayer, EffectSink)`: `EffectEvaluator.evaluate` at partial tick 0, then the consequence contributions of Task 6).
-- Create: `client/effect/SubstanceClientSource.java` (common): `implements ClientEffectSource` (`isActive(AbstractClientPlayer)`, `write(AbstractClientPlayer, float partialTick, EffectSink)`). It reads the player's synced `SubstanceState`, so it serves the local player and remote players (Plan 4 Task 14). The local-player write must not allocate.
+- Create: `client/effect/SubstanceClientSource.java` (common): `implements ClientEffectSource` (`isActive(AbstractClientPlayer)`, `write(AbstractClientPlayer, float partialTick, EffectSink)`). It reads the player's synced `SubstanceState`, so it serves the local player and remote players (Plan 4 Task 14). The local-player write must not allocate. `SubstanceClientSource` and `SubstanceServerSource` also write the FS 4.8 game-only states (`sugar`, `warmth`, `sleep_deprivation`, `power`, `zero`, `harmonium`) through Plan 4's `LegacyEffectMapping`.
 - Modify: common init and client init. Call `EffectSources.setServer(new SubstanceServerSource())` and `ClientEffectSources.set(new SubstanceClientSource())`. These calls replace Plan 4's legacy default sources.
-- Create: `substance/LegacyDrugBridge.java`: `static void apply(SubstanceState state, SubstanceIndex index, DrugProperties props)`, called every tick on both sides. It sets the old `DrugType` value for each active substance to curve x tier fraction (map: cannabis -> CANNABIS, nicotine -> TOBACCO, cocaine -> COCAINE, lsd/ald52/lsa/25b_nbome -> LSD, psilocybin -> RED_SHROOMS, mescaline -> MESCALINE, dmt/5_meo_dmt/ayahuasca -> DMT, opium -> OPIUM, morphine/heroin/oxycodone/fentanyl -> MORPHINE, codeine -> CODEINE, kratom -> KRATOM, alcohol -> ALCOHOL, kava -> KAVA, caffeine -> CAFFEINE, atropine -> ATROPINE, salvia -> SALVIA, ketamine/pcp -> KETAMINE, two_cb -> TWO_CB, mdma -> MDMA, mda -> MDA, pma -> PMA, methamphetamine/flakka/bath_salts -> BATH_SALTS, diazepam/alprazolam -> ALCOHOL at half). It exists only so the old shaders keep working until Plan 4 Task 7 removes them. Plan 4 Task 20 deletes this class together with its own `LegacyEffectMapping`, `LegacyInputs`, `LegacyServerSource` and `LegacyClientSource`. Plan 3 does not write a second mapping from `DrugProperties` to intensities.
+- Create: `substance/LegacyDrugBridge.java`: `static void apply(SubstanceState state, SubstanceIndex index, DrugProperties props)`, called every client tick (the old shaders are client-side). It sets the old `DrugType` value for each active substance to curve x tier fraction (map: cannabis -> CANNABIS, nicotine -> TOBACCO, cocaine -> COCAINE, lsd/ald52/lsa/25b_nbome -> LSD, psilocybin -> RED_SHROOMS, mescaline -> MESCALINE, dmt/5_meo_dmt/ayahuasca -> DMT, opium -> OPIUM, morphine/heroin/oxycodone/fentanyl -> MORPHINE, codeine -> CODEINE, kratom -> KRATOM, alcohol -> ALCOHOL, kava -> KAVA, caffeine -> CAFFEINE, atropine -> ATROPINE, salvia -> SALVIA, ketamine/pcp -> KETAMINE, two_cb -> TWO_CB, mdma -> MDMA, mda -> MDA, pma -> PMA, methamphetamine/flakka/bath_salts -> BATH_SALTS, diazepam/alprazolam -> ALCOHOL at half). It exists only so the old shaders keep working until Plan 4 Task 7 removes them. Plan 4 Task 20 deletes this class together with its own `LegacyEffectMapping`, `LegacyInputs`, `LegacyServerSource` and `LegacyClientSource`. Plan 3 does not write a second mapping from `DrugProperties` to intensities. The bridge sets `getDrug(type).setDesiredValue(v)` directly, with no criteria trigger and no `markDirty`.
 - Remove: the per-item `DrugInfluence` application paths are replaced in Task 5. `DrugInfluence` stays for the game-only states (FS 4.8).
 - Test: `common/src/test/java/moriz/orangesunshine/substance/EffectEvaluatorTest.java`, GameTests.
 
@@ -232,13 +233,13 @@ static void unknownSubstanceInSavedStateIsKept(GameTestHelper h) { /* load tag w
 
 ```java
 static void bridgeDrivesLegacyChannel(GameTestHelper h) { /* dose lsd common, tick into peak via engine loop; assert props.getDrugValue(DrugType.LSD) > 0 */ }
-static void serverSourceReportsDosedPlayer(GameTestHelper h) { /* dose lsd; EffectSources.server().isActive(player) is true and write gives visual_drifting > 0; sober player: isActive is false */ }
+static void serverSourceReportsDosedPlayer(GameTestHelper h) { /* dose lsd and set its phase to PEAK through the test hook; EffectSources.server().isActive(player) is true and write gives visual_drifting > 0; sober player: isActive is false */ }
 static void sourcesReplaceLegacyDefaults(GameTestHelper h) { /* after init, EffectSources.server() is a SubstanceServerSource and ClientEffectSources.get() is a SubstanceClientSource */ }
 ```
 
 - [ ] **Step 2:** Run the verification command. Expected: FAIL.
 - [ ] **Step 3:** Implement. Plan 4 `ClientEffects.beginFrame` already calls the client source once per frame, so Plan 3 adds no frame hook.
-- [ ] **Step 4:** Run the verification command and `./gradlew :fabric:smokeClient :neoforge:smokeClient`. Expected: all pass, and the client smoke still shows post shaders after `/drug @s dose lsd heavy` (Task 16 adds the command; until then use a debug dose call in the smoke harness).
+- [ ] **Step 4:** Run the verification command and `./gradlew :fabric:smokeClient :neoforge:smokeClient`. Expected: all pass, and the client smoke still shows post shaders (or the R2 backend output, if Plan 4 Task 7 has landed) after `/drug @s dose lsd heavy` (Task 16 adds the command; until then use a debug dose call in the smoke harness).
 - [ ] **Step 5:** Commit: `feat: substance effect sources for the Plan 4 contract`.
 
 ### Task 5: Item doses, potency tooltips and device hints
@@ -279,14 +280,14 @@ static void emptyBongShowsHint(GameTestHelper h) { /* use bong with empty off ha
 **Files:**
 - Create: `substance/ToleranceModel.java` (pure): `static float afterDose(float tolerance, float gain, float units)`, `static float decay(float tolerance, float halfLifeTicks, int ticks)`, clamped to -0.3 and 0.9. Cross-tolerance: half the gain to the other members of `tolerance.group` and to every substance whose `receivesFrom` names that group.
 - Create: `substance/InteractionResolver.java` (pure): `static Optional<RiskLevel> risk(Substance a, Substance b)`, which checks both sides' `interactions` against ids and `#group` entries and returns the higher level.
-- Create: `substance/ConsequenceTicker.java`: `static void tick(ServerPlayer player, SubstanceState state, SubstanceIndex index, SubstanceConfig cfg)`. Applies FS 4.5 (Caution, Unsafe, Dangerous effects, damage intervals, damage type per pair) and FS 4.6 (overdose lines and damage types, `in_sleep` for sleeping at heavy depressant tier). It keeps a per-player `ConsequenceState` (timed contributions) that `SubstanceServerSource` and `SubstanceClientSource` write into the `EffectSink`: `physical/nausea` and `cognitive/anxiety` (an alias of `physical/increased_heart_rate`). It applies Slowness as a vanilla mob effect. It does not trigger vomiting itself: Plan 4 Task 16 owns the vomit trigger and reads `physical/nausea`.
-- Create: `item/PSDataComponents.java`: `DataComponentType<PillContents> PILL_CONTENTS` (`enum PillContents { GENUINE, UNKNOWN, FENTANYL }`) and `DataComponentType<Boolean> PILL_CONTENTS_KNOWN`.
+- Create: `substance/ConsequenceTicker.java`: `static void tick(ServerPlayer player, SubstanceState state, SubstanceIndex index, SubstanceConfig cfg)`. Applies FS 4.5 (Caution, Unsafe, Dangerous effects, damage intervals, damage type per pair) and FS 4.6 (overdose lines and damage types, `in_sleep` for sleeping at heavy depressant tier). It keeps a per-player `ConsequenceState` (timed contributions) that `SubstanceServerSource` and `SubstanceClientSource` write into the `EffectSink`: `physical/nausea` and `cognitive/anxiety` (an alias of `physical/increased_heart_rate`). It applies Slowness as a vanilla mob effect. The FS 4.5 Unsafe vomit is a direct `Stomach` vomit request once per minute from `ConsequenceTicker` (Plan 3 owns it), not a nausea level. FS strong-tier vomiting comes from each listed substance's `physical/nausea` entry reaching at least 0.8 at the strong tier, so the Plan 4 library trigger (Task 16, chance 0.0005 per tick above 0.8) fires. Apart from the Unsafe request, `ConsequenceTicker` does not trigger vomiting itself.
+- Modify: `item/PSDataComponents.java`: `DataComponentType<PillContents> PILL_CONTENTS` (`enum PillContents { GENUINE, UNKNOWN, FENTANYL }`) and `DataComponentType<Boolean> PILL_CONTENTS_KNOWN`.
 - Modify: `DrugClearItem`: `naloxone` sets every `opioid` group substance to 0 units and applies withdrawal (600 ticks of nausea and anxiety at 0.6). `furosemide` calls a new `Stomach.flushPending()`.
 - Implement the PERC-30 rules of FS 4.7: roll `UNKNOWN` at use with `counterfeitLaceChance`; `FENTANYL` always laces; after a laced use send `message.orangesunshine.perc_30_laced` and set `PILL_CONTENTS_KNOWN` on the rest of the stack. Before the first use the tooltip is identical for all three values.
 - Implement the smoker's cough (FS judgment call 20) behind `smokersCough`.
 - Implement the craving mechanic for `cognitive/compulsive_redosing` (FS 4.10). The library omits it as a module, so Plan 3 owns it: a hint message and a HUD icon when a dose wears off.
 - Classic psychedelics (FS judgment call 23, ruling R24) have no `overdose` entry, so they never take overdose damage. Their heavy tier only raises intensities and the bad-trip effects. 25B-NBOMe keeps its damage overdose. Its `physical/seizure` is decided (see the seizure rule below).
-- Create: `substance/SeizureTrigger.java`: `static boolean shouldTrigger(Substance s, DoseTier tier, boolean overdoseLineCrossed, long ticksSinceLast, float roll, SubstanceConfig cfg)` (pure) and `tick(ServerPlayer, SubstanceState, SubstanceIndex, SubstanceConfig)`. Seizure rule (FS judgment call 25): a substance whose FS 4.9 list includes `physical/seizure` (25b_nbome, methamphetamine, flakka, mdma, mda, pma, atropine) can trigger at heavy tier, or when its overdose line is crossed. Classic psychedelics never trigger (R24), and no benzodiazepine withdrawal is modelled. Roll once per second with `balancing.seizure.chancePerSecond` (default 0.04), then a cooldown `balancing.seizure.cooldownTicks` (default 2400). A trigger sets `physical/seizure` to 1.0 for `balancing.seizure.collapseTicks` (default 100), then 200 ticks of slowness and `physical/nausea` at 0.6 (dazed). It deals no damage.
+- Create: `substance/SeizureTrigger.java`: `static boolean shouldTrigger(Substance s, PotencyTier tier, boolean overdoseLineCrossed, long ticksSinceLast, float roll, SubstanceConfig cfg)` (pure) and `tick(ServerPlayer, SubstanceState, SubstanceIndex, SubstanceConfig)`. Seizure rule (FS judgment call 25): a substance whose FS 4.9 list includes `physical/seizure` (25b_nbome, methamphetamine, flakka, mdma, mda, pma, atropine) can trigger at heavy tier, or when its overdose line is crossed. Classic psychedelics never trigger (R24), and no benzodiazepine withdrawal is modelled. Roll once per second with `balancing.seizure.chancePerSecond` (default 0.04), then a cooldown `balancing.seizure.cooldownTicks` (default 2400). A trigger sets `physical/seizure` to 1.0 for `balancing.seizure.collapseTicks` (default 100), then 200 ticks of slowness and `physical/nausea` at 0.6 (dazed). It deals no damage. `SubstanceConfig` holds the three `balancing.seizure` values (added to FS 13 with a note to the owner).
 - Test: `SeizureTriggerTest.java` (JUnit) and GameTest `seizureTriggersAtHeavyFlakka`.
 - `Stomach.java` is also edited by Plan 4 Task 16 (appetite and nausea vomit trigger). This task only adds `flushPending()`. Land this task first and keep the two changes in separate methods.
 - Test: `ToleranceModelTest.java`, `InteractionResolverTest.java` (JUnit), GameTests.
@@ -326,6 +327,7 @@ static void lacedPerc30RevealsOnlyAfterUse(GameTestHelper h) { /* stack of 3 FEN
 ### Task 7: Recipe bug fixes and the three-input mixing table
 
 **Files:**
+- Modify: `test/MachineTests.java` (`RECIPE_MACHINES` and `recipeCase`).
 - Modify: `recipe/SmeltingFluidRecipe.java` and `recipe/FluidAwareShapelessRecipe.java`: replace the `Ingredient.of(Stream.of())` sentinel with `Optional<Ingredient>` and fluid-only matching (FS 15.5). Restore `fluids/hot_coffee` from `docs/parked-recipes`.
 - Modify: `recipe/FillRecepticalRecipe.java`: match only an empty container or one with the same fluid (FS 15.7).
 - Modify: `block/BarrelBlock.java` (RC-25, owner decision 2026-12-04): a barrel always places facing sideways (the horizontal direction opposite the player), never `up` or `down`, also when the player looks straight down. Add GameTest `barrelPlacedLookingDownFacesSideways` (place with the player looking down, assert a horizontal `facing` and that a right-click opens the barrel screen). Remove the RC-25 rows and keys per the Known gaps constraint.
@@ -358,11 +360,13 @@ static void mixingNeedsAllIngredients(GameTestHelper h) { /* de_ionized_water al
 ### Task 8: Restored machines (fridge, compound extractor, compound compressor) and parked recipes
 
 **Files:**
+- Fix RC-10 (drying table ignores `cookingTime`), RC-11 (drying table hopper faces), RC-12 (mortar and mixing table hopper pull), RC-14 (mash tub hopper accepts only containers), RC-15 (mash tub does not save its stew), RC-16 (alcohol DISTILL and MATURE stages), RC-17 (acetification stage ends at fermentation 0), RC-18 (slurry never hardens into dirt). (remove its KNOWN_GAPS keys per the Known gaps constraint).
+- Modify: `test/MachineTests.java` (`RECIPE_MACHINES` and `recipeCase`).
 - Create: `block/entity/ProcessingMachineBlockEntity.java` (abstract): `inputSlots` (constructor argument), 1 output slot, `WorldlyContainer` (inputs from top and sides, output from below), saved progress, early return when no recipe matches, `static void serverTick(Level, BlockPos, BlockState, ProcessingMachineBlockEntity)`, drops all contents when the block is removed.
 - Create: `recipe/MachineRecipe.java`: `record`-style recipe with `List<Ingredient> ingredients`, `ItemStack result` (same result codec as `DryingRecipe`), `int processingTime`; `matches(MachineInput, Level)` is the FS 8 rule (every ingredient present in any slot, no unrelated items). `MachineRecipe.Serializer(int defaultTicks)`.
 - Modify: `recipe/PSRecipes.java`: types and serializers `fridge`, `compound_extractor`, `compound_compressor` (default 1000 ticks).
 - Create: `FridgeBlockEntity`, `CompoundExtractorBlockEntity`, `CompoundCompressorBlockEntity` (9 inputs), their blocks become `BaseEntityBlock`s; `screen/ProcessingMachineMenu.java` (slot count from the block entity); register menu types in `PSScreenHandlers`; screens through `Services.client().registerMenuScreen`. Use the L16 GUI textures if they exist under `assets/orangesunshine/textures/gui/`, else a placeholder (Plan 5 draws the art).
-- Move and convert: the 28 active parked recipes of FS 9.2 from `docs/parked-recipes/orangesunshine/recipe/` into `common/src/main/resources/data/orangesunshine/recipe/<machine>/<name>.json` in the new format (ids from FS 9.2; `drying_table_crafting` becomes `drying`). Add the new fridge, compound extractor and compound compressor recipes of FS 9.2 that use only existing items (L12 opium fridge chain, `compound_extractor/psilocybin` waits for Task 10). Delete the moved files from `docs/parked-recipes` and update its README.
+- Move and convert: the 23 parked machine recipes of FS 9.2 from `docs/parked-recipes/orangesunshine/recipe/` into `common/src/main/resources/data/orangesunshine/recipe/<machine>/<name>.json` in the new format (ids from FS 9.2; `drying_table_crafting` becomes `drying`). Add the new fridge, compound extractor and compound compressor recipes of FS 9.2 that use only existing items (L12 opium fridge chain, `compound_extractor/psilocybin` waits for Task 10). Delete the moved files from `docs/parked-recipes` and update its README.
 - Test: GameTests.
 
 **Interfaces:**
@@ -382,16 +386,17 @@ static void parkedRecipesAllRestored(GameTestHelper h) { /* every FS 9.2 id with
 ```
 
 - [ ] **Step 2:** Run the verification command. Expected: FAIL.
-- [ ] **Step 3:** Implement. Update `EXPECTED_RECIPE_COUNT`.
+- [ ] **Step 3:** Implement. Update `EXPECTED_RECIPE_COUNT` (+26, 173).
 - [ ] **Step 4:** Run the verification command. Expected: all pass. Plan 1b `everyMachineProcessesOneRecipe` and the hopper and reload tests include the three machines and pass.
 - [ ] **Step 5:** Commit: `feat: restore fridge, compound extractor and compound compressor with menus and recipes`.
 
 ### Task 9: Bunsen burner and tray machines
 
 **Files:**
+- Modify: `test/MachineTests.java` (`RECIPE_MACHINES` and `recipeCase`).
 - Create: `BunsenBurnerBlockEntity` (2 inputs) and `TrayBlockEntity` (1 input), both `ProcessingMachineBlockEntity`; make the blocks entity blocks; menus and screens as in Task 8.
 - Modify: `PSRecipes`: types and serializers `bunsen_burner` (default 400 ticks) and `tray` (default 600 ticks), both `MachineRecipe.Serializer`.
-- Recipes: `bunsen_burner/shard_slurry` and `tray/crystal_meth` (FS 9.2). Register their items `glassmelt_base`, `shard_slurry` and `crystal_meth` in `PSItems` now as plain items. Task 11 adds the rest of the meth chain and makes `crystal_meth` a dose item.
+- Recipes: `bunsen_burner/shard_slurry` and `tray/crystal_meth` (FS 9.2). Register their items `glassmelt_base`, `shard_slurry` and `crystal_meth` in `PSItems` now as plain items. Add `glassmelt_base` to OBTAINABLE KNOWN_GAPS until Task 11. Task 11 adds the rest of the meth chain and makes `crystal_meth` a dose item.
 - Test: GameTests.
 
 **Interfaces:**
@@ -414,7 +419,7 @@ static void trayProcessesOneRecipe(GameTestHelper h) { /* shard_slurry -> crysta
 **Files:**
 - Blocks and items (FS 6 and 7): `red_shrooms` and `brown_shrooms` crop blocks (placeable by their item, edible like sweet berries), `peyote_plant` with `peyote_seeds`, `peyote` as a food item, `ayahuasca` vine block with block item `ayahuasca_block`, `rye_crop` with `rye` and `rye_seed`, `mushroom_cubensis` block and item, `psilocybin` item, the wild `kava_plant` block (drops `kava_root`, a kava dose item, FS 6 and 7, ruling R24). Use the 1.12.2 and 1.16.5 textures named in the inventory; placeholders where none exist.
 - Mechanics: breaking mature wheat or rye drops `ergorot_infected_wheat` with `ergotDropChance`; shears on a vanilla poppy gives `cut_poppy` and a glass bottle on a mature `cut_poppy` gives `opium_bottle_0` (L16 mechanic, add if R lacks it); shears on a mature San Pedro gives `san_pedro_plant`.
-- Recipes (FS 9.2): `weed_seeds`, `rye_seed`, `compound_extractor/psilocybin`, the changed `ayahuasca` recipe, the rolling paper changes, the shroom drying recipes, `peyote_seeds`, `bottle` (output 1), and the FS 2 judgment call 12 recipes (`lysergic_acid_from_ergopeptines`, `mixing/dissolved_ergopeptines_acid`, `gunpowder_from_sulfur`, `leather_from_salt`, `purple_glass_from_manganese`, `juniper_hanging_sign`, `stripped_juniper_wood`). Tag `#orangesunshine:mash_grains` (wheat, rye) in `mash_table_with_wheat`.
+- Recipes (FS 9.2): `weed_seeds`, `rye_seed`, `compound_extractor/psilocybin`, the changed `ayahuasca` recipe, the rolling paper changes, the shroom drying recipes, `peyote_seeds`, `bottle` (output 1), and the FS 2 judgment call 12 recipes (`lysergic_acid_from_ergopeptines`, `mixing/dissolved_ergopeptines_acid`, `gunpowder_from_sulfur`, `leather_from_salt`, `purple_glass_from_manganese`), and the new recipes `juniper_hanging_sign` and `stripped_juniper_wood` (new, missing on R). Tag `#orangesunshine:mash_grains` (wheat, rye) in `mash_table_with_wheat`.
 - Tags: remove `"required": false` from `tags/item/drugs/shrooms.json` (FS 15.10). Compost values for `tomato_leaf` and `vomit`.
 - Test: GameTests.
 
@@ -432,7 +437,7 @@ static void everyItemHasAUse(GameTestHelper h) { /* for every orangesunshine ite
 ```
 
 - [ ] **Step 2:** Run the verification command. Expected: FAIL.
-- [ ] **Step 3:** Implement. Update `EXPECTED_RECIPE_COUNT`.
+- [ ] **Step 3:** Implement. Update `EXPECTED_RECIPE_COUNT` (+14, 189).
 - [ ] **Step 4:** Run the verification command. Expected: all pass.
 - [ ] **Step 5:** Commit: `feat: restore shrooms, peyote seeds, ayahuasca vine, rye, cubensis and wild kava; give every item a use`.
 
@@ -440,7 +445,7 @@ static void everyItemHasAUse(GameTestHelper h) { /* for every orangesunshine ite
 
 **Files:**
 - Items (FS 6, FS 5.2): `psych_dust`, `sunshine_spirit`, `rift_salt`, `void_paste`, `fentanyl_powder`, `angel_wash`, `wet_joint`, `angel_dust`, `bitter_ink`, `nbome_blotter`, `fizz_grit`, `flakka_gravel`, `shade_oil`, `black_tar`, `rose_dust`, `pill_binder`, `perc_30`, `oxycodone`, `valium`, `xanax`, `steroids` (and the three meth items from Task 9). `nbome_blotter` (display name `25B Blotter`) tooltip: `Bitter. Numbs the tongue.` New dose items use the Task 5 item class that matches their FS 4.2 route.
-- Recipes: every row of FS 9.2 marked "new (shared)", "new (meth)", "new (fentanyl)", "new (PCP)", "new (25B-NBOMe)", "new (flakka)", "new (heroin)", "new (2C-B)", "new (pill press)", "new (counterfeit)" and "new (genuine press)", except the rows that also say "blotter sheets" (Task 12). Mixing recipes use the third input from FS judgment call 1 (ruled R24): glass pane for meth, feather for PCP.
+- Recipes: every row of FS 9.2 marked "new (shared)", "new (meth)", "new (fentanyl)", "new (PCP)", "new (25B-NBOMe)", "new (flakka)", "new (heroin)", "new (2C-B)", "new (pill press)", "new (counterfeit)" and "new (genuine press)", except the rows that also say "blotter sheets" (Task 12) and except the 2 meth rows of Task 9. Mixing recipes use the third input from FS judgment call 1 (ruled R24): glass pane for meth, feather for PCP.
 - Mechanic: `RealityRiftEntity` drops `rift_salt` with `riftSaltDropChance` when it finishes closing (the `discard()` at the end of the closing phase).
 - Substance files: confirm the new items appear as sources in the Task 2 JSON (they were written there from FS 4.2).
 - Test: GameTests.
@@ -458,7 +463,7 @@ static void closingRiftDropsSalt(GameTestHelper h) { /* riftSaltDropChance 1.0; 
 ```
 
 - [ ] **Step 2:** Run the verification command. Expected: FAIL.
-- [ ] **Step 3:** Implement. Update `EXPECTED_RECIPE_COUNT`.
+- [ ] **Step 3:** Implement. Update `EXPECTED_RECIPE_COUNT` (+21, 210).
 - [ ] **Step 4:** Run the verification command. Expected: all pass.
 - [ ] **Step 5:** Commit: `feat: approved synthetic chains, shared materials and prescription items`.
 
@@ -504,9 +509,10 @@ static void craftedSheetIsFull(GameTestHelper h) { /* result of recipe lsd_blott
 ### Task 13: Worldgen and loot
 
 **Files:**
+- Fix RC-3 (planted coffea drops nothing), RC-19 (coca drops no leaves when grown), RC-20 (grown hop drops no seeds), RC-21 (bone meal on morning glory), RC-4 (no `mineable/*` tag for `mortar_pestle` and `psych_ore`), RC-5 (`c:shears` tag for agave and nightshade), the village house template pool (`docs/parked-data/.../houses.json`) and the 12 parked advancements. (remove its KNOWN_GAPS keys per the Known gaps constraint).
 - Worldgen data (FS 11): fill `tags/worldgen/biome/has_feature/juniper_tree.json`; add placed and configured features `psych_ore`, `ayahuasca_patch`, `red_shrooms_patch`, `brown_shrooms_patch`, `san_pedro_patch`, `mushroom_cubensis_patch`, `kava_patch` (jungle, sparse jungle and bamboo jungle, R24), with biome tags and `Services.worldgen().addFeature` calls in `PSWorldGen`, each behind its config toggle.
 - Fix the tilled patches (FS 15.4): find the cause with a GameTest that places each `*_tilled_patch` configured feature on grass at a test origin and counts crops, then fix the crop block (`NATURAL` property or `canSurvive`).
-- Loot (FS 7, 15.2, 15.9): tables for the 8 `BLOCKS_WITHOUT_LOOT_TABLE` blocks, `potted_morning_glory`, the 4 ores and the restored crops (restore the parked tables from `docs/parked-data`, renamed to canonical ids); rewrite `san_pedro_plant`. Empty `BLOCKS_WITHOUT_LOOT_TABLE`.
+- Loot (FS 7, 15.2, 15.9): tables for the 8 `BLOCKS_WITHOUT_LOOT_TABLE` blocks, `potted_morning_glory`, the 4 ores and the restored crops (restore the parked `ayahuasca`, `brown_shrooms` and `red_shrooms` tables. Keep the R29 ore tables and the Task 1 crop tables, and delete their parked copies); rewrite `san_pedro_plant`. Remove the 8 FS 15.9 entries from `BLOCKS_WITHOUT_LOOT_TABLE`. Keep `mash_tub_edge` and `placed_drink` (FS 7).
 - Chest loot (FS 15.8): `GameplayRegistryHelper.injectLoot(ResourceKey<LootTable> target, ResourceKey<LootTable> nested, float weight)`. Fabric: `LootTableEvents.MODIFY` adds a pool with a `NestedLootTable` entry. NeoForge: `LootTableLoadEvent` adds the same pool. Inject the existing `orangesunshine:chests/*` tables and the new `orangesunshine:chests/pharmacy` (oxycodone, perc_30, valium, xanax, steroids) into the vanilla tables named in FS 11.
 - Test: GameTests.
 
@@ -521,13 +527,12 @@ static void tilledPatchPlacesCrops(GameTestHelper h) { /* for each of the 7 till
 static void jungleHasKavaPatch(GameTestHelper h) { /* biome tag for kava_patch resolves to jungle, sparse jungle and bamboo jungle; placing the feature on grass gives at least one kava_plant; toggle balancing.worldGeneration.kava false skips it */ }
 static void overworldHasPsychOre(GameTestHelper h) { /* like plainsHasSulfurOre, for psych_ore */ }
 static void sanPedroLootHasNoDuplicatePools(GameTestHelper h) { /* loot table pools via LootTableAccessor: no two pools with equal conditions; age 15 drop includes seeds */ }
-static void oresDropTheirItem(GameTestHelper h) { /* break sulfur_ore, salt_deposit, pyrolusite, phosphorus_ore with an iron pickaxe; assert sulfur, salt, manganese_dioxide, phosphorus */ }
 static void templeChestContainsModPool(GameTestHelper h) { /* vanilla chests/village/village_temple has a pool whose entry nests orangesunshine:chests/village/village_temple, and one nesting orangesunshine:chests/pharmacy */ }
 ```
 
 - [ ] **Step 2:** Run the verification command. Expected: FAIL.
 - [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run the verification command. Expected: all pass, `allLootTablesLoad` with an empty `BLOCKS_WITHOUT_LOOT_TABLE`.
+- [ ] **Step 4:** Run the verification command. Expected: all pass, `allLootTablesLoad` with a 2-entry `BLOCKS_WITHOUT_LOOT_TABLE`.
 - [ ] **Step 5:** Commit: `fix: juniper trees, tilled patches, psych ore and plant worldgen; block loot and chest loot injection`.
 
 ### Task 14: Villagers: ShmokeStackz, Dr. Fleur and the dealer
@@ -560,6 +565,7 @@ static void dealerSellsCounterfeitPerc30(GameTestHelper h) { /* dealer level 4 l
 ### Task 15: How-to books and the content-rule check
 
 **Files:**
+- Fix RC-1 (the remaining `overrides` items), RC-26 (art batch 2 models), RC-27 (art batch 3 models), RC-30 (4 missing drug sound events) and RC-32 (untranslated item tag keys). (remove its KNOWN_GAPS keys per the Known gaps constraint).
 - Create: `item/HowToBooks.java`: `static ItemStack create(String key)` returns a `minecraft:written_book` with `WrittenBookContent` (title `book.orangesunshine.how_to.<key>.title`, author `Orange Sunshine`, generation original, translatable pages `book.orangesunshine.how_to.<key>.page.<n>`). `static List<String> KEYS` = the 15 keys of FS 12.
 - Create: loot tables `orangesunshine:books/how_to_<key>` (`set_book_cover`, `set_written_book_pages` with translatable components), injected into the chests named in FS 12 through `injectLoot`.
 - Modify: dealer level 4 and 5 trades (FS 10.1) to sell `HowToBooks.create(key)` for emeralds plus a book.
@@ -619,7 +625,7 @@ static void drugToleranceCommandSetsValue(GameTestHelper h) { /* tolerance lsd 0
 ### Task 17: Coverage close-out
 
 **Files:**
-- Modify: Plan 1b `everyItemObtainable`: empty `KNOWN_GAPS`. Keep the five entries of `RegistryCoverageTests.SOURCES_OUTSIDE_SIMULATION`: the two lattice states `morning_glory_lattice` and `wine_grape_lattice` (creative-only, reason from FS 6), and `vomit`, `bag_o_vomit` and `fruiting_juniper_leaves`, whose sources exist (vomiting, juniper leaves that fruit by random tick) but are not simulated. The list is exact, so remove an entry only in a change that adds a simulation of its source.
+- Modify: Plan 1b `everyItemObtainable`: empty every Plan 3 KNOWN_GAPS list. Keep the five entries of `RegistryCoverageTests.SOURCES_OUTSIDE_SIMULATION`: the two lattice states `morning_glory_lattice` and `wine_grape_lattice` (creative-only, reason from FS 6), and `vomit`, `bag_o_vomit` and `fruiting_juniper_leaves`, whose sources exist (vomiting, juniper leaves that fruit by random tick) but are not simulated. The list is exact, so remove an entry only in a change that adds a simulation of its source.
 - Modify: Plan 1b `everyItemObtainable` to a fixed point (final review M4 and triage 8). An item counts as obtainable only when one of its sources has all inputs obtainable. Seed the mod fluids from their real sources (machines, fill recipes), and count a `filled_*` container only for a fluid that is obtainable. Today the test checks one hop: a recipe output counts even when an input has no source, and every filled container counts for every mod fluid.
 - Modify: `PSGameTests.EXPECTED_RECIPE_COUNT` to 214.
 - Create: `PSGameTests.everySubstanceSourceItemIsRegistered`: every `item` and `via` id in every substance file is a registered item (this ends the Task 5 skip).

@@ -1609,6 +1609,7 @@ Example page (How to DMT, page 2): `Logs + Strainer -> Root Bark (crafting)`, `R
 | `/hallucinate`, `/vomit` | existing | existing |
 | game rule `orangesunshine:do_sleep_deprivation` | existing | existing |
 | `PSConfig.balancing.substances` | `timeScale` 1.0, `minActiveTicks` 1200, `interactionDamage` true, `lethalInteractions` true, `overdose` true, `counterfeitLaceChance` 0.3, `ergotDropChance` 0.05, `riftSaltDropChance` 0.25, `smokersCough` true | new |
+| `PSConfig.balancing.seizure` | `chancePerSecond` 0.04, `cooldownTicks` 2400, `collapseTicks` 100 (added in Plan 3 pre-flight, Claude's call, owner may change) | new |
 | `PSConfig.balancing` | remove `ironDryingTableTickDuration`, `disableMolotovs`; add worldgen toggles from section 11 | changed |
 
 All commands need permission level 2. Substance arguments suggest ids and accept aliases.
