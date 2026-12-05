@@ -1,11 +1,15 @@
 package moriz.orangesunshine.test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.block.entity.MashTubBlockEntity;
 import moriz.orangesunshine.entity.PSTradeOffers;
+import moriz.orangesunshine.entity.drug.DrugProperties;
+import moriz.orangesunshine.entity.drug.DrugType;
+import moriz.orangesunshine.entity.drug.type.SimpleDrug;
 import moriz.orangesunshine.fluid.AlcoholicFluid;
 import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.fluid.container.FluidContainer;
@@ -23,8 +27,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -45,6 +52,7 @@ final class AdvancementTests {
     static final String MASH = "mash_deposit_grants_wash_advancement";
     static final String VILLAGER = "feeding_villager_grants_advancement";
     static final String HANGOVER = "hangover_grants_advancement";
+    static final String DRINK_ICONS = "drink_icons_grant_their_advancement";
 
     /** The dose-able substances of {@code all_drugs} (ruling P3-R43 Q2). */
     private static final List<String> ALL_DRUGS = List.of(
@@ -54,6 +62,11 @@ final class AdvancementTests {
     private static final int[] WINE_MATURATIONS = {1, 4, 8, 14};
     private static final String WHEAT_HOP_RECIPE = "fluids/mash_table_with_wheat_hop";
     private static final BlockPos TUB = new BlockPos(0, 1, 0);
+    /** The advancements that {@code minecraft:consume_item} grants for a drink. */
+    private static final List<String> DRINK_ADVANCEMENTS = List.of(
+            "drink_wine", "drink_brandy", "drink_beer", "drink_mature_beer", "drink_rum", "drink_basi");
+    /** The sleep deprivation that one hangover adds. */
+    private static final double HANGOVER_SLEEP_DEPRIVATION = 0.25;
 
     private AdvancementTests() {
     }
@@ -143,16 +156,75 @@ final class AdvancementTests {
         helper.succeed();
     }
 
-    /** Waking up sober grants no hangover. Waking up with a heavy alcohol dose grants hangover. */
+    /**
+     * The hangover (ruling P3-R49, review findings 1 to 4 of fix round 1). A night's sleep while
+     * sober gives nothing. With a heavy alcohol dose, lying down and leaving at once gives nothing,
+     * and a night's sleep gives the hangover once: sleep deprivation, the hurt animation and sound
+     * sent to the waking player, and the advancement. A second night's sleep without a new dose
+     * gives nothing. A new dose allows the next hangover. A kava hangover grants no advancement.
+     */
     static void hangoverGrantsAdvancement(GameTestHelper helper) {
         AdvancementHolder hangover = advancement(helper, "hangover");
         try (RegistryCoverageTests.MockServerPlayer mock = joined(helper)) {
             ServerPlayer player = mock.player();
-            player.stopSleepInBed(true, true);
-            helper.assertFalse(done(player, hangover), "waking up sober grants hangover");
+            sleep(helper, player, true);
+            helper.assertFalse(done(player, hangover), "a night's sleep while sober grants hangover");
+            assertSleepDeprivation(helper, player, 0, "a night's sleep while sober");
+
             dose(helper, player, "alcohol", PotencyTier.HEAVY);
-            player.stopSleepInBed(true, true);
-            helper.assertTrue(done(player, hangover), "waking up with a heavy alcohol dose grants hangover");
+            sleep(helper, player, false);
+            helper.assertFalse(done(player, hangover), "lying down and leaving at once grants hangover");
+            assertSleepDeprivation(helper, player, 0, "lying down and leaving at once");
+
+            sentPackets(mock);
+            sleep(helper, player, true);
+            helper.assertTrue(done(player, hangover), "a night's sleep with a heavy alcohol dose grants hangover");
+            assertSleepDeprivation(helper, player, HANGOVER_SLEEP_DEPRIVATION, "the hangover");
+            List<Object> sent = sentPackets(mock);
+            helper.assertTrue(sent.stream().anyMatch(packet -> packet instanceof ClientboundHurtAnimationPacket hurt && hurt.id() == player.getId()),
+                    "the hangover sends the hurt animation to the waking player, sent " + sent);
+            helper.assertTrue(sent.stream().anyMatch(packet -> packet instanceof ClientboundSoundPacket sound
+                            && sound.getSound().value() == SoundEvents.PLAYER_HURT),
+                    "the hangover sends the hurt sound to the waking player, sent " + sent);
+
+            revoke(player, hangover);
+            sleep(helper, player, true);
+            helper.assertFalse(done(player, hangover), "a second night's sleep without a new dose grants hangover again");
+            assertSleepDeprivation(helper, player, 0, "a second night's sleep without a new dose");
+
+            dose(helper, player, "alcohol", PotencyTier.HEAVY);
+            // A relog between the dose and the night's sleep keeps the new dose's hangover.
+            DrugProperties properties = DrugProperties.of(player);
+            properties.fromNbt(properties.toNbt());
+            sleep(helper, player, true);
+            helper.assertTrue(done(player, hangover), "a night's sleep after a new heavy alcohol dose and a relog grants hangover again");
+            assertSleepDeprivation(helper, player, HANGOVER_SLEEP_DEPRIVATION, "the hangover after a new dose");
+
+            revoke(player, hangover);
+            dose(helper, player, "kava", PotencyTier.HEAVY);
+            sleep(helper, player, true);
+            assertSleepDeprivation(helper, player, HANGOVER_SLEEP_DEPRIVATION, "the kava hangover");
+            helper.assertFalse(done(player, hangover), "a kava hangover grants hangover");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Drinking the icon stack of each drink advancement grants that advancement. Each icon is a
+     * full wooden mug whose fluid state matches its advancement.
+     */
+    static void drinkIconsGrantTheirAdvancement(GameTestHelper helper) {
+        try (RegistryCoverageTests.MockServerPlayer mock = joined(helper)) {
+            ServerPlayer player = mock.player();
+            for (String path : DRINK_ADVANCEMENTS) {
+                AdvancementHolder holder = advancement(helper, path);
+                ItemStack icon = holder.value().display()
+                        .orElseThrow(() -> helper.assertionException(path + " has no display"))
+                        .getIcon().copy();
+                helper.assertFalse(done(player, holder), path + " is granted before its icon is drunk");
+                drink(helper, player, icon, path + " icon");
+                helper.assertTrue(done(player, holder), "drinking the icon of " + path + " grants it");
+            }
         }
         helper.succeed();
     }
@@ -196,11 +268,49 @@ final class AdvancementTests {
         attributes.putInt("fermentation", fermentation);
         attributes.putInt("maturation", maturation);
         ItemStack mug = MachineTests.filled(PSItems.WOODEN_MUG, PSFluids.RED_GRAPES, attributes);
+        drink(helper, player, mug, "the mug of red grapes (fermentation " + fermentation + ", maturation " + maturation + ")");
+    }
+
+    /** The player drinks {@code mug} through the item's own use. */
+    private static void drink(GameTestHelper helper, ServerPlayer player, ItemStack mug, String name) {
         int before = FluidContainer.of(mug).getLevel(mug);
         player.getFoodData().setFoodLevel(0);
         player.setItemInHand(InteractionHand.MAIN_HAND, mug);
         ItemStack after = mug.finishUsingItem(helper.getLevel(), player);
-        helper.assertTrue(FluidContainer.of(after).getLevel(after) < before,
-                "the mug of red grapes (fermentation " + fermentation + ", maturation " + maturation + ") was not drunk");
+        helper.assertTrue(FluidContainer.of(after).getLevel(after) < before, name + " was not drunk");
+    }
+
+    /**
+     * Lies the player down where it stands and wakes it up. A long sleep is one that vanilla counts
+     * toward skipping the night ({@code Player.isSleepingLongEnough}, sleep counter 100): a wake
+     * as the night skip does it ({@code stopSleepInBed(false, false)}) leaves the counter at 100,
+     * and lying down again with {@code startSleeping} keeps it. Each call ends with the counter at 0.
+     */
+    private static void sleep(GameTestHelper helper, ServerPlayer player, boolean longEnough) {
+        if (longEnough) {
+            player.startSleeping(player.blockPosition());
+            player.stopSleepInBed(false, false);
+        }
+        player.startSleeping(player.blockPosition());
+        helper.assertTrue(player.isSleepingLongEnough() == longEnough,
+                "the player is sleeping long enough: expected " + longEnough + ", sleep counter " + player.getSleepTimer());
+        player.stopSleepInBed(true, true);
+        helper.assertFalse(player.isSleeping(), "the player is still sleeping");
+    }
+
+    private static void assertSleepDeprivation(GameTestHelper helper, ServerPlayer player, double expected, String after) {
+        double value = ((SimpleDrug) DrugProperties.of(player).getDrug(DrugType.SLEEP_DEPRIVATION)).getDesiredValue();
+        helper.assertTrue(Math.abs(value - expected) < 1e-6, "sleep deprivation after " + after + ": expected " + expected + ", got " + value);
+    }
+
+    /** The packets sent to the mock player since the last call. */
+    private static List<Object> sentPackets(RegistryCoverageTests.MockServerPlayer mock) {
+        mock.channel().flushOutbound();
+        List<Object> sent = new ArrayList<>();
+        Object packet;
+        while ((packet = mock.channel().readOutbound()) != null) {
+            sent.add(packet);
+        }
+        return sent;
     }
 }

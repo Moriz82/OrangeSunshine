@@ -45,16 +45,28 @@ public final class DoseEngine {
         SubstanceState state = properties.getSubstances();
         long gameTime = player.level().getGameTime();
         state.decayTolerance(gameTime, config().clampedTimeScale());
-        boolean changed = state.dose(dose.substance(), dose.route(), dose.tier(), SubstanceState.MAX_UNITS);
+        boolean changed = dose(properties, state, dose.substance(), dose.route(), dose.tier());
         recordSmoked(properties, dose.substance(), dose.route(), dose.tier(), gameTime);
         for (SecondaryLookup also : dose.also()) {
-            changed |= state.dose(also.substance(), also.route(), also.tier(), SubstanceState.MAX_UNITS);
+            changed |= dose(properties, state, also.substance(), also.route(), also.tier());
             recordSmoked(properties, also.substance(), also.route(), also.tier(), gameTime);
         }
         if (changed) {
             properties.markDirty();
             PSCriteria.DRUG_EFFECTS_CHANGED.trigger(player, state, SubstanceManager.current());
         }
+    }
+
+    /**
+     * One dose of {@code substance}. A dose that changed the state tells the old drug of the same
+     * id ({@link DrugProperties#onDosed}): a new alcohol dose allows the next hangover.
+     */
+    private static boolean dose(DrugProperties properties, SubstanceState state, int substance, Route route, PotencyTier tier) {
+        boolean changed = state.dose(substance, route, tier, SubstanceState.MAX_UNITS);
+        if (changed) {
+            properties.onDosed(SubstanceManager.current().get(substance).id());
+        }
+        return changed;
     }
 
     /** Judgment call 20: smoked nicotine and cannabis count toward the smoker's cough. */

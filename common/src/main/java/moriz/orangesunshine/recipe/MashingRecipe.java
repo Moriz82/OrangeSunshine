@@ -54,10 +54,14 @@ public class MashingRecipe extends FillRecepticalRecipe {
     }
 
     /**
-     * Matches the supplied items against the ingredients. Each supplied item takes one matching
-     * ingredient that is still free, so the result does not depend on the order of {@code inputs}.
-     * The inputs match when every supplied item found an ingredient, and the recipe is complete when
-     * no ingredient is left.
+     * Matches the supplied items against the ingredients. Each supplied item takes the first free
+     * ingredients that match it, up to its count. The inputs match when every supplied item found an
+     * ingredient, and the recipe is complete when no ingredient is left.
+     *
+     * <p>The match is greedy. The result does not depend on the order of {@code inputs} only when
+     * the ingredients are disjoint: no ingredient matches two different supplied items, as in every
+     * mashing recipe today. With overlapping ingredients, for example a tag ingredient and an item
+     * ingredient that both match one supplied item, the order can change the result.
      */
     public MatchResult matchPartially(Object2IntMap<Item> inputs) {
         List<Ingredient> expectedInputs = new ArrayList<>(getIngredients());

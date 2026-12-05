@@ -49,6 +49,17 @@ public interface Drug extends NbtSerialisable {
     void onWakeUp(DrugProperties properties);
 
     /**
+     * Runs once every drug has run {@link #onWakeUp}, while the player is still in bed, so an
+     * effect added here is not cleared by another drug's wake-up.
+     */
+    default void afterWakeUp(DrugProperties properties) {
+    }
+
+    /** A dose of the substance with this drug's id changed the server's substance state. */
+    default void onDosed(DrugProperties properties) {
+    }
+
+    /**
      * A value from 0 to 1 indicating the strength of this particular effect.
      */
     double getActiveValue();

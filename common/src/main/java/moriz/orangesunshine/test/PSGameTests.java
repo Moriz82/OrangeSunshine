@@ -423,7 +423,8 @@ public final class PSGameTests {
             new Entry(AdvancementTests.WINE, AdvancementTests::wineGrantsDrinkWine),
             new Entry(AdvancementTests.MASH, AdvancementTests::mashDepositGrantsWashAdvancement),
             new Entry(AdvancementTests.VILLAGER, AdvancementTests::feedingVillagerGrantsAdvancement),
-            new Entry(AdvancementTests.HANGOVER, AdvancementTests::hangoverGrantsAdvancement));
+            new Entry(AdvancementTests.HANGOVER, AdvancementTests::hangoverGrantsAdvancement),
+            new Entry(AdvancementTests.DRINK_ICONS, AdvancementTests::drinkIconsGrantTheirAdvancement));
 
     private PSGameTests() {
     }

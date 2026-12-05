@@ -486,12 +486,20 @@ public class DrugProperties implements NbtSerialisable {
     }
 
     public boolean onAwoken() {
-        drugs.values().forEach(drug -> drug.onWakeUp(this));
+        // A copy: a drug's wake-up may add another drug to the map.
+        List<Drug> awoken = List.copyOf(drugs.values());
+        awoken.forEach(drug -> drug.onWakeUp(this));
+        awoken.forEach(drug -> drug.afterWakeUp(this));
         influences.clear();
         dirty = true;
 
         // TODO: Implement longer sleeping/comas
         return true;
+    }
+
+    /** Tells the old drug with the id of {@code substance} that a dose of it changed the substance state ({@link Drug#onDosed}). */
+    public void onDosed(Identifier substance) {
+        DrugType.REGISTRY.getOptional(substance).ifPresent(type -> getDrug(type).onDosed(this));
     }
 
     public Optional<Component> trySleep(BlockPos pos) {
