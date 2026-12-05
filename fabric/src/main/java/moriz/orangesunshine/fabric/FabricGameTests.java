@@ -581,4 +581,32 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void nbomeBlotterTooltipIsBitter(GameTestHelper helper) {
     }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void tearingTabLowersCount(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void sheetModelStageMatchesCount(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void lastTabRemovesSheet(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void tabGivesCommonPotency(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void sheetCannotBeEaten(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void fullInventoryDropsTab(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void craftedSheetIsFull(GameTestHelper helper) {
+    }
 }

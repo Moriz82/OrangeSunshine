@@ -31,6 +31,7 @@ import moriz.orangesunshine.entity.drug.influence.DrugInfluence;
 import moriz.orangesunshine.entity.drug.influence.HarmoniumDrugInfluence;
 
 import java.util.Map;
+import java.util.function.Supplier;
 
 public interface PSItems {
     
@@ -219,6 +220,8 @@ public interface PSItems {
     ////////////////////////// OTHER /////////////////////////////
     HarmoniumItem HARMONIUM = register("harmonium", new HarmoniumItem(new Item.Properties().setId(itemKey("harmonium"))));
     Item BLOTTER = register("blotter");
+    /** FS 6.1: a blank perforated sheet of 16 tabs, printed into a {@link BlotterSheetItem} in the crafting grid. */
+    Item BLOTTER_SHEET = register("blotter_sheet");
     Item ROLLING_PAPER = register("rolling_paper");
     Item JOLLY_RANCHER = register("jolly_rancher", new EdibleItem(
             new Item.Properties().setId(itemKey("jolly_rancher")).food(EdibleItem.NON_FILLING_EDIBLE),
@@ -242,6 +245,9 @@ public interface PSItems {
     Item ORANGESUNSINE_BLOTTER = register("orangesunshine_blotter", new EdibleItem(
             new Item.Properties().setId(itemKey("orangesunshine_blotter")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
+    /** FS 6.1: printed sheets tear into single tabs with sneak + use. */
+    Item LSD_BLOTTER_SHEET = registerBlotterSheet("lsd_blotter_sheet", () -> PSItems.LSD_BLOTTER);
+    Item ORANGESUNSHINE_BLOTTER_SHEET = registerBlotterSheet("orangesunshine_blotter_sheet", () -> PSItems.ORANGESUNSINE_BLOTTER);
     Item DRIED_BROWN_SHROOMS = register("dried_brown_shrooms", new EdibleItem(
             new Item.Properties().setId(itemKey("dried_brown_shrooms")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
@@ -533,6 +539,7 @@ public interface PSItems {
     Item NBOME_BLOTTER = register("nbome_blotter", new DescribedEdibleItem(
             new Item.Properties().setId(itemKey("nbome_blotter")).food(EdibleItem.NON_FILLING_EDIBLE), "tooltip.orangesunshine.nbome_blotter"
     ));
+    Item NBOME_BLOTTER_SHEET = registerBlotterSheet("nbome_blotter_sheet", () -> PSItems.NBOME_BLOTTER);
 
     ////////////////////////// FLAKKA /////////////////////////////
     Item FIZZ_GRIT = register("fizz_grit");
@@ -586,6 +593,11 @@ public interface PSItems {
 
     static <T extends Item> T register(String name, T item) {
         return Registry.register(BuiltInRegistries.ITEM, OrangeSunshine.id(name), item);
+    }
+
+    /** A full printed sheet ({@link BlotterSheetItem#fullSheet}) that tears into {@code tab}. */
+    static Item registerBlotterSheet(String name, Supplier<Item> tab) {
+        return register(name, new BlotterSheetItem(BlotterSheetItem.fullSheet(new Item.Properties().setId(itemKey(name))), tab));
     }
 
     static CompoundItem registerCompound(CompoundItem item){

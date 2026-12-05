@@ -54,6 +54,17 @@ public interface PSDataComponents {
                     .networkSynchronized(ByteBufCodecs.BOOL)
                     .build());
 
+    /**
+     * FS 6.1: the tabs left on a printed blotter sheet. Printed sheets have {@link BlotterTabs#FULL}
+     * as a default component, and {@link BlotterSheetItem#setTabs} writes it together with the model
+     * stage in {@code minecraft:custom_model_data}.
+     */
+    DataComponentType<Integer> BLOTTER_TABS = register("blotter_tabs",
+            DataComponentType.<Integer>builder()
+                    .persistent(ExtraCodecs.intRange(0, BlotterTabs.FULL))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT)
+                    .build());
+
     /** The contents of a PERC-30 ({@link #PILL_CONTENTS}). */
     enum PillContents implements StringRepresentable {
         GENUINE,

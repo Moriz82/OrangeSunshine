@@ -16,6 +16,7 @@ import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.block.DrugCropBlock;
 import moriz.orangesunshine.block.PeyoteBlock;
 import moriz.orangesunshine.config.SubstanceConfig;
+import moriz.orangesunshine.item.BlotterSheetItem;
 import moriz.orangesunshine.item.BongItem;
 import moriz.orangesunshine.item.EdibleItem;
 import moriz.orangesunshine.substance.DoseSource;
@@ -214,7 +215,8 @@ final class RestoredContentTests {
     /**
      * Every item of the mod has a use (FS section 6, "Use"): a substance file or game-only state
      * doses it, a recipe consumes it, it places a block, it is a tool, weapon, armor or projectile,
-     * it is in {@link #MANUAL_USES}, or a composter takes it.
+     * it is a printed blotter sheet that tears into tabs (FS 6.1), it is in {@link #MANUAL_USES}, or
+     * a composter takes it.
      */
     static void everyItemHasAUse(GameTestHelper helper) {
         KnownGaps.start();
@@ -240,6 +242,10 @@ final class RestoredContentTests {
             if (stack.has(DataComponents.TOOL) || stack.has(DataComponents.WEAPON) || stack.has(DataComponents.EQUIPPABLE)
                     || item instanceof ProjectileItem) {
                 uses.add("tool");
+            }
+            if (item instanceof BlotterSheetItem) {
+                // FS 6.1: sneak + use tears off a tab; BlotterSheetTests simulates it.
+                uses.add("tear");
             }
             if (MANUAL_USES.containsKey(id)) {
                 if (!uses.isEmpty()) {

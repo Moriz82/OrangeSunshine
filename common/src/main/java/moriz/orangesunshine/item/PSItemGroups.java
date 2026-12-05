@@ -57,6 +57,7 @@ public interface PSItemGroups {
                 entries.accept(PSItems.WEED_JOINT);
                 entries.accept(PSItems.CAKE_BAR);
                 entries.accept(PSItems.BLOTTER);
+                entries.accept(PSItems.BLOTTER_SHEET);
                 entries.accept(PSItems.ROLLING_PAPER);
                 entries.accept(PSItems.JOLLY_RANCHER);
                 entries.accept(PSItems.NALOXONE);
@@ -81,6 +82,7 @@ public interface PSItemGroups {
                 entries.accept(PSItems.ANGEL_DUST);
                 entries.accept(PSItems.BITTER_INK);
                 entries.accept(PSItems.NBOME_BLOTTER);
+                entries.accept(PSItems.NBOME_BLOTTER_SHEET);
                 entries.accept(PSItems.FIZZ_GRIT);
                 entries.accept(PSItems.FLAKKA_GRAVEL);
                 entries.accept(PSItems.SHADE_OIL);
@@ -150,6 +152,8 @@ public interface PSItemGroups {
                 entries.accept(PSItems.LSA_BLOTTER);
                 entries.accept(PSItems.LSD_BLOTTER);
                 entries.accept(PSItems.ORANGESUNSINE_BLOTTER);
+                entries.accept(PSItems.LSD_BLOTTER_SHEET);
+                entries.accept(PSItems.ORANGESUNSHINE_BLOTTER_SHEET);
                 entries.accept(PSItems.ETH_HCL);
                 entries.accept(PSBlocks.MORTAR_PESTLE);
                 entries.accept(PSBlocks.MIXING_TABLE);

@@ -207,9 +207,10 @@ public final class PSGameTests {
      * Task 9, and 14 of Plan 3 Task 10 (weed_seeds, rye_seed, compound_extractor/psilocybin, the two
      * shroom drying recipes, peyote_seeds, bottle, the five judgment call 12 recipes,
      * juniper_hanging_sign and stripped_juniper_wood), and 21 of Plan 3 Task 11 (the feature spec
-     * 9.2 synthetic chain, shared material and pill press rows). Every one of them must load.
+     * 9.2 synthetic chain, shared material and pill press rows), and 4 of Plan 3 Task 12 (the
+     * feature spec 9.2 blotter sheet rows). Every one of them must load.
      */
-    static final int EXPECTED_RECIPE_COUNT = 210;
+    static final int EXPECTED_RECIPE_COUNT = 214;
 
     /**
      * Mod blocks with a loot table key but no loot table file, mapped to the reason. Every other
@@ -398,7 +399,14 @@ public final class PSGameTests {
             new Entry(SyntheticChainTests.MIXING, SyntheticChainTests::glassmeltAndAngelWashDiffer),
             new Entry(SyntheticChainTests.PRESSED, SyntheticChainTests::pressedFentanylPillIsLaced),
             new Entry(SyntheticChainTests.RIFT, SyntheticChainTests::closingRiftDropsSalt),
-            new Entry(SyntheticChainTests.NBOME_TOOLTIP, SyntheticChainTests::nbomeBlotterTooltipIsBitter));
+            new Entry(SyntheticChainTests.NBOME_TOOLTIP, SyntheticChainTests::nbomeBlotterTooltipIsBitter),
+            new Entry(BlotterSheetTests.TEAR, BlotterSheetTests::tearingTabLowersCount),
+            new Entry(BlotterSheetTests.MODEL_STAGE, BlotterSheetTests::sheetModelStageMatchesCount),
+            new Entry(BlotterSheetTests.LAST_TAB, BlotterSheetTests::lastTabRemovesSheet),
+            new Entry(BlotterSheetTests.TAB_POTENCY, BlotterSheetTests::tabGivesCommonPotency),
+            new Entry(BlotterSheetTests.NOT_EDIBLE, BlotterSheetTests::sheetCannotBeEaten),
+            new Entry(BlotterSheetTests.FULL_INVENTORY, BlotterSheetTests::fullInventoryDropsTab),
+            new Entry(BlotterSheetTests.CRAFTED_FULL, BlotterSheetTests::craftedSheetIsFull));
 
     private PSGameTests() {
     }
