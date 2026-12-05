@@ -645,4 +645,12 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void grassDropsRyeSeed(GameTestHelper helper) {
     }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void villageTemplatesNameRegisteredBlocks(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void vanillaVillagePoolsHaveModHouses(GameTestHelper helper) {
+    }
 }

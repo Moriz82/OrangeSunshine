@@ -21,4 +21,3 @@ structure references.
 | orangesunshine/advancement/wash_beer.json | trigger orangesunshine:mashed_item is not registered |
 | orangesunshine/advancement/wash_grapes.json | trigger orangesunshine:mashed_item is not registered |
 | orangesunshine/advancement/wash_sugar_cane.json | trigger orangesunshine:mashed_item is not registered |
-| orangesunshine/worldgen/template_pool/village/plains/houses.json | elements name missing structure templates: orangesunshine:village/plains/houses/lattice_wall_1 |

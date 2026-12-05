@@ -19,16 +19,16 @@ art batches). Plan 4 is render (drug visuals, shaders, overlays, screen effects)
 that needs new textures or models. Plan 6 is compat (Sodium, Iris, JEI, Jade, Create, other mods).
 "Owner decision, then Plan N" means the fix depends on a design choice that the owner has not made yet.
 
-Count of the 14 findings (RC-1, RC-8, RC-22 to RC-24, RC-26 to RC-33 and the village house templates; RC-34 was fixed by Plan 3 Task 10). A finding with an open
+Count of the 13 findings (RC-1, RC-8, RC-22 to RC-24 and RC-26 to RC-33; RC-34 was fixed by Plan 3 Task 10, the village house templates by Plan 3 Task 13). A finding with an open
 owner decision counts under the plan that acts on it.
 
 | Owner plan | high | medium | low | Total | Findings |
 |---|---|---|---|---|---|
-| Plan 3 | 1 | 4 | 5 | 10 | RC-1, RC-8, RC-22 to RC-24, RC-26, RC-27, RC-30, RC-32, village house templates |
+| Plan 3 | 1 | 3 | 5 | 9 | RC-1, RC-8, RC-22 to RC-24, RC-26, RC-27, RC-30, RC-32 |
 | Plan 4 | 0 | 1 | 2 | 3 | RC-28, RC-29, RC-33 |
 | Plan 5 | 0 | 0 | 0 | 0 | none yet |
 | Plan 6 | 0 | 0 | 1 | 1 | RC-31 |
-| Total | 1 | 5 | 8 | 14 | |
+| Total | 1 | 4 | 8 | 13 | |
 
 Owner decisions (2026-12-04): RC-25, a barrel always places facing sideways (Plan 3). Plan 3 Task 7
 (2026-12-05) built it, so RC-25 left the list. RC-29 and
@@ -316,7 +316,7 @@ Test choices:
   because `/difficulty` reports an unchanged difficulty as a failure in the chat. Its option
   changes are not saved to `neoforge/run/options.txt`.
 
-## Village house templates (product finding, Plan 1b Task 2 review)
+## Village house templates (product finding, Plan 1b Task 2 review, fixed)
 
 All 6 village house templates (`data/orangesunshine/structure/village/*/houses/*.nbt`) name their
 mod blocks with `psychedelicraft:*` ids, for example `psychedelicraft:drying_table`,
@@ -328,6 +328,12 @@ place the houses is parked (`docs/parked-data`).
 - Owner plan: Plan 3.
 - Severity: medium (the houses lose their mod blocks once the pool is restored).
 - Status (Task 6 run, 2026-12-04): reproduces. All 6 templates have `psychedelicraft:` ids (6, 21, 22, 19, 8 and 11 lines) and no `orangesunshine:` id.
+- Fixed (Plan 3 Task 13, 2026-12-05, ruling P3-R38): `dev-tools/rename_template_palettes.py`
+  rewrote the ids to the canonical `orangesunshine:` ids (palette names by the block aliases of
+  feature spec section 14, other strings by the item aliases). The plains pool names
+  `plains_lattice_wall_1` again and left `docs/parked-data`. The GameTests
+  `village_templates_name_registered_blocks` and `vanilla_village_pools_have_mod_houses` check
+  the palettes and the vanilla village pools. The finding left the count.
 - Reproduction: decompress a template with gzip and search for `psychedelicraft:`. Every one of
   `desert_hot_house_1`, `desert_hot_house_2`, `plains_hot_house_1`, `plains_hot_house_2`,
   `plains_lattice_wall_1` and `plains_vineyard` has such ids, and none has an `orangesunshine:` id.

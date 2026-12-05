@@ -1,10 +1,14 @@
 package moriz.orangesunshine.test;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -26,10 +30,17 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
@@ -45,12 +56,14 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * GameTests for the world generation and loot of Plan 3 Task 13 (feature spec sections 7 and 11,
- * bugs 15.2, 15.3, 15.4 and 15.8).
+ * bugs 15.2, 15.3, 15.4 and 15.8) and the village houses (ruling P3-R38).
  */
 final class WorldgenLootTests {
     static final String SAN_PEDRO_LOOT = "san_pedro_loot_has_no_duplicate_pools";
@@ -62,6 +75,8 @@ final class WorldgenLootTests {
     static final String TEMPLE_CHEST = "temple_chest_contains_mod_pool";
     static final String CHESTS_INJECTED = "mod_chest_tables_are_injected";
     static final String GRASS_RYE = "grass_drops_rye_seed";
+    static final String TEMPLATE_PALETTES = "village_templates_name_registered_blocks";
+    static final String VILLAGE_HOUSES = "vanilla_village_pools_have_mod_houses";
 
     private static final Identifier PHARMACY = OrangeSunshine.id("chests/pharmacy");
     /** Vanilla chests that also roll the pharmacy table (feature spec section 11). */
@@ -249,6 +264,77 @@ final class WorldgenLootTests {
             helper.assertFalse(sheared.stream().anyMatch(stack -> stack.is(PSItems.RYE_SEED)), "short grass cut with shears drops no rye_seed");
         }
         helper.succeed();
+    }
+
+    /**
+     * Ruling P3-R38: every block that a mod structure template names in its palette is registered.
+     * The game loads an unknown block name as air, so the raw NBT is read, not the loaded template.
+     */
+    static void villageTemplatesNameRegisteredBlocks(GameTestHelper helper) {
+        ResourceManager resources = helper.getLevel().getServer().getResourceManager();
+        FileToIdConverter lister = new FileToIdConverter("structure", ".nbt");
+        List<String> problems = new ArrayList<>();
+        Map<Identifier, Resource> files = lister.listMatchingResources(resources);
+        files.forEach((file, resource) -> {
+            if (!RegistryCoverageTests.isOurs(file)) {
+                return;
+            }
+            Set<String> names = new TreeSet<>();
+            try (InputStream in = resource.open()) {
+                CompoundTag template = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
+                template.getListOrEmpty("palette").compoundStream().forEach(state -> names.add(state.getStringOr("Name", "")));
+                template.getListOrEmpty("palettes").stream()
+                        .flatMap(palette -> palette.asList().stream().flatMap(ListTag::compoundStream))
+                        .forEach(state -> names.add(state.getStringOr("Name", "")));
+            } catch (IOException e) {
+                problems.add(file + " does not read: " + e);
+                return;
+            }
+            names.stream()
+                    .filter(name -> {
+                        Identifier id = Identifier.tryParse(name);
+                        return id == null || !BuiltInRegistries.BLOCK.containsKey(id);
+                    })
+                    .forEach(name -> problems.add(lister.fileToId(file) + " names unregistered block " + name));
+        });
+        helper.assertTrue(files.keySet().stream().anyMatch(RegistryCoverageTests::isOurs), "no structure templates in data/orangesunshine/structure");
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /**
+     * Ruling P3-R38: {@code MutableStructurePool} appends each mod village pool to the vanilla pool
+     * of the same path, so the vanilla plains houses include every mod house, the lattice wall too.
+     */
+    static void vanillaVillagePoolsHaveModHouses(GameTestHelper helper) {
+        Registry<StructureTemplatePool> pools = helper.getLevel().registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+        List<String> problems = new ArrayList<>();
+        Identifier latticeWall = OrangeSunshine.id("village/plains/houses/plains_lattice_wall_1");
+        Set<Identifier> modPlains = templates(pools, OrangeSunshine.id("village/plains/houses"));
+        if (!modPlains.contains(latticeWall)) {
+            problems.add("orangesunshine:village/plains/houses does not name " + latticeWall + ", got " + modPlains);
+        }
+        pools.listElements().filter(pool -> RegistryCoverageTests.isOurs(pool.key().identifier())).forEach(pool -> {
+            Identifier target = Identifier.withDefaultNamespace(pool.key().identifier().getPath());
+            Set<Identifier> missing = new TreeSet<>(templates(pools, pool.key().identifier()));
+            missing.removeAll(templates(pools, target));
+            if (!missing.isEmpty()) {
+                problems.add(target + " does not include " + missing);
+            }
+        });
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /** The single-template locations of the template pool {@code id}. */
+    private static Set<Identifier> templates(Registry<StructureTemplatePool> pools, Identifier id) {
+        Set<Identifier> locations = new TreeSet<>();
+        pools.getOptional(id).ifPresent(pool -> pool.getTemplates().forEach(element -> {
+            if (element.getFirst() instanceof SinglePoolElement single) {
+                locations.add(single.getTemplateLocation());
+            }
+        }));
+        return locations;
     }
 
     /** The loot tables that the pools of {@code table} nest by key, at any depth of their entries. */

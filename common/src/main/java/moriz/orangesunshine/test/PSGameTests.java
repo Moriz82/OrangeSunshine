@@ -408,7 +408,9 @@ public final class PSGameTests {
             new Entry(WorldgenLootTests.PSYCH_ORE, WorldgenLootTests::overworldHasPsychOre),
             new Entry(WorldgenLootTests.TEMPLE_CHEST, WorldgenLootTests::templeChestContainsModPool),
             new Entry(WorldgenLootTests.CHESTS_INJECTED, WorldgenLootTests::modChestTablesAreInjected),
-            new Entry(WorldgenLootTests.GRASS_RYE, WorldgenLootTests::grassDropsRyeSeed));
+            new Entry(WorldgenLootTests.GRASS_RYE, WorldgenLootTests::grassDropsRyeSeed),
+            new Entry(WorldgenLootTests.TEMPLATE_PALETTES, WorldgenLootTests::villageTemplatesNameRegisteredBlocks),
+            new Entry(WorldgenLootTests.VILLAGE_HOUSES, WorldgenLootTests::vanillaVillagePoolsHaveModHouses));
 
     private PSGameTests() {
     }
