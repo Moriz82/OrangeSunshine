@@ -101,8 +101,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
@@ -275,7 +273,7 @@ public final class PSGameTests {
             new Entry("lsa_blotter_matches_distilled_fluid", PSGameTests::lsaBlotterMatchesDistilledFluid),
             new Entry("sleep_deprivation_game_rule_registered", PSGameTests::sleepDeprivationGameRuleRegistered),
             new Entry("juniper_signs_have_block_entities", PSGameTests::juniperSignsHaveBlockEntities),
-            new Entry("drug_dealer_poi_matches_drying_tables", PSGameTests::drugDealerPoiMatchesDryingTables),
+            new Entry("drug_dealer_poi_is_mixing_table", PSGameTests::drugDealerPoiIsMixingTable),
             new Entry("drug_addict_keeps_profession_without_job_site", PSGameTests::drugAddictKeepsProfessionWithoutJobSite),
             new Entry("drug_command_registered", PSGameTests::drugCommandRegistered),
             new Entry("fuel_registered", PSGameTests::fuelRegistered),
@@ -424,7 +422,14 @@ public final class PSGameTests {
             new Entry(AdvancementTests.MASH, AdvancementTests::mashDepositGrantsWashAdvancement),
             new Entry(AdvancementTests.VILLAGER, AdvancementTests::feedingVillagerGrantsAdvancement),
             new Entry(AdvancementTests.HANGOVER, AdvancementTests::hangoverGrantsAdvancement),
-            new Entry(AdvancementTests.DRINK_ICONS, AdvancementTests::drinkIconsGrantTheirAdvancement));
+            new Entry(AdvancementTests.DRINK_ICONS, AdvancementTests::drinkIconsGrantTheirAdvancement),
+            new Entry(VillagerTests.SHMOKESTACKZ_POI, VillagerTests::shmokestackzPoiIsDryingTable),
+            new Entry(VillagerTests.DR_FLEUR_POI, VillagerTests::drFleurPoiIsCompoundExtractor),
+            new Entry(VillagerTests.SHMOKESTACKZ_ALIAS, VillagerTests::shmokeStackzProfessionAliasResolves),
+            new Entry(VillagerTests.TRADE_TABLES, VillagerTests::shmokestackzAndDrFleurTradesMatchFeatureSpec),
+            new Entry(VillagerTests.PRESCRIPTIONS, VillagerTests::drFleurSellsPrescriptions),
+            new Entry(VillagerTests.COUNTERFEIT, VillagerTests::dealerSellsCounterfeitPerc30),
+            new Entry(VillagerTests.KAVA, VillagerTests::dealerSellsKavaBowl));
 
     private PSGameTests() {
     }
@@ -822,13 +827,9 @@ public final class PSGameTests {
         helper.succeed();
     }
 
-    /** Every drying table state maps to the drug dealer POI type (the loader POI API maps the states). */
-    static void drugDealerPoiMatchesDryingTables(GameTestHelper helper) {
-        for (BlockState state : PSBlocks.DRYING_TABLE.getStateDefinition().getPossibleStates()) {
-            Optional<Holder<PoiType>> poi = PoiTypes.forState(state);
-            helper.assertTrue(poi.isPresent() && poi.get().is(PSTradeOffers.DRUG_DEALER_POI),
-                    state + " maps to the drug dealer POI, got " + poi.map(Holder::getRegisteredName).orElse("none"));
-        }
+    /** Every mixing table state maps to the drug dealer POI type (judgment call 4). */
+    static void drugDealerPoiIsMixingTable(GameTestHelper helper) {
+        VillagerTests.assertPoi(helper, PSBlocks.MIXING_TABLE, PSTradeOffers.DRUG_DEALER_POI);
         helper.succeed();
     }
 

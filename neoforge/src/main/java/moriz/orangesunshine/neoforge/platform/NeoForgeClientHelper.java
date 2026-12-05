@@ -1,6 +1,7 @@
 package moriz.orangesunshine.neoforge.platform;
 
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -13,6 +14,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.npc.VillagerModel;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -20,6 +22,10 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.VillagerRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.VillagerRenderState;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.resources.Identifier;
@@ -62,6 +68,12 @@ public final class NeoForgeClientHelper implements ClientHelper {
             new ReplayQueue<>("EntityRenderersEvent.RegisterLayerDefinitions");
     private static final List<ReplayQueue<?>> QUEUES =
             List.of(TINT_SOURCES, PARTICLE_PROVIDERS, MENU_SCREENS, RELOAD_LISTENERS, RENDERERS, LAYER_DEFINITIONS);
+    /**
+     * The villager layers. {@link EntityRenderersEvent.AddLayers} fires at every resource reload,
+     * with new renderers, so these are applied each time instead of once like the queues.
+     */
+    private static final List<Function<RenderLayerParent<VillagerRenderState, VillagerModel>, RenderLayer<VillagerRenderState, VillagerModel>>> VILLAGER_LAYERS =
+            new CopyOnWriteArrayList<>();
     private static Runnable pendingBootstrap;
 
     /**
@@ -79,6 +91,15 @@ public final class NeoForgeClientHelper implements ClientHelper {
         listen(modEventBus, AddClientReloadListenersEvent.class, RELOAD_LISTENERS);
         listen(modEventBus, EntityRenderersEvent.RegisterRenderers.class, RENDERERS);
         listen(modEventBus, EntityRenderersEvent.RegisterLayerDefinitions.class, LAYER_DEFINITIONS);
+        modEventBus.addListener(EntityRenderersEvent.AddLayers.class, NeoForgeClientHelper::addVillagerLayers);
+    }
+
+    private static void addVillagerLayers(EntityRenderersEvent.AddLayers event) {
+        runPendingBootstrap();
+        VillagerRenderer renderer = event.getRenderer(EntityType.VILLAGER);
+        if (renderer != null) {
+            VILLAGER_LAYERS.forEach(factory -> renderer.addLayer(factory.apply(renderer)));
+        }
     }
 
     private static <E extends Event> void listen(IEventBus modEventBus, Class<E> type, ReplayQueue<E> queue) {
@@ -86,12 +107,16 @@ public final class NeoForgeClientHelper implements ClientHelper {
     }
 
     private static synchronized <E> void replay(ReplayQueue<E> queue, E event) {
+        runPendingBootstrap();
+        queue.replay(event);
+    }
+
+    private static synchronized void runPendingBootstrap() {
         if (pendingBootstrap != null) {
             Runnable bootstrap = pendingBootstrap;
             pendingBootstrap = null;
             bootstrap.run();
         }
-        queue.replay(event);
     }
 
     /**
@@ -154,6 +179,11 @@ public final class NeoForgeClientHelper implements ClientHelper {
     public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void registerMenuScreen(
             MenuType<? extends M> type, PSScreens.Factory<M, S> factory) {
         MENU_SCREENS.add(event -> event.<M, S>register(type, factory::create));
+    }
+
+    @Override
+    public void addVillagerLayer(Function<RenderLayerParent<VillagerRenderState, VillagerModel>, RenderLayer<VillagerRenderState, VillagerModel>> factory) {
+        VILLAGER_LAYERS.add(factory);
     }
 
     /** {@link ItemTooltipEvent} fires on the game bus, so this listens at once. */

@@ -9,6 +9,7 @@ import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.block.entity.PSBlockEntities;
 import moriz.orangesunshine.client.render.blocks.*;
+import moriz.orangesunshine.client.render.entity.DrFleurLayer;
 import moriz.orangesunshine.entity.PSEntities;
 import moriz.orangesunshine.platform.ClientHelper;
 import moriz.orangesunshine.platform.Services;
@@ -136,6 +137,7 @@ public interface PSRenderers {
         entityRenderers().forEach(entry -> register(client, entry));
         blockEntityRenderers().forEach(entry -> register(client, entry));
         blockRenderLayers().forEach(client::registerBlockRenderLayer);
+        client.addVillagerLayer(DrFleurLayer::new);
     }
 
     private static <T extends Entity> void register(ClientHelper client, EntityRendererEntry<T> entry) {

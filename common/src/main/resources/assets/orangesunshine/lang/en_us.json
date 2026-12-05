@@ -405,6 +405,8 @@
 
   "entity.minecraft.villager.drug_dealer": "Drug Dealer",
   "entity.minecraft.villager.drug_addict": "Drug Addict",
+  "entity.minecraft.villager.shmokestackz": "ShmokeStackz",
+  "entity.minecraft.villager.dr_fleur": "Dr. Fleur",
 
   "orangesunshine.sleep.fail.coccaine": "The drugs in your system keep you awake",
   "orangesunshine.sleep.fail.caffiene": "You do not feel tired",

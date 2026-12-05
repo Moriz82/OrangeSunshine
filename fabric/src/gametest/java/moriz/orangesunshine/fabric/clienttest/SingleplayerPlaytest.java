@@ -24,6 +24,7 @@ import moriz.orangesunshine.test.PlaytestDrugs;
 import moriz.orangesunshine.test.PlaytestDrugs.Tier;
 import moriz.orangesunshine.test.PlaytestResults;
 import moriz.orangesunshine.test.PlaytestSubstances;
+import moriz.orangesunshine.test.PlaytestVillagers;
 import moriz.orangesunshine.test.ScreenshotChecks.Shot;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -65,7 +66,8 @@ import org.lwjgl.glfw.GLFW;
  * Client playtest in a singleplayer world (Plan 1b Task 4): a flat creative world, every drug at
  * the light and the heavy tier, a substance dose (Plan 3 Task 4), every machine screen, every block entity renderer, and the
  * in-game check of art batches 2 and 3 (every block, crop and fluid). Each part takes its cases
- * from the registries of the {@code orangesunshine} namespace. Screenshots and
+ * from the registries of the {@code orangesunshine} namespace. Last, Dr. Fleur (Plan 3 Task 14)
+ * stands beside a vanilla farmer. Screenshots and
  * {@code results.json} go to {@code build/playtest/fabric-client-sp/}.
  *
  * <p>The player stands at {@link ClientPlaytests#STAND} and looks south. Each case puts its
@@ -106,6 +108,7 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
                     machines(context, server, results);
                     blockEntities(context, server, results);
                     blockArt(context, server, results);
+                    villagers(context, server, results);
                 }
                 results.record("client_log_has_no_missing_art", MissingArt.logProblems());
             } finally {
@@ -412,6 +415,29 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
         } finally {
             clearArea(server);
         }
+    }
+
+    // Villagers
+
+    /**
+     * {@link PlaytestVillagers#CASE}: Dr. Fleur faces the player beside a vanilla farmer. The shot
+     * must show no missing texture, and the client must show the villager as Dr. Fleur.
+     */
+    private static void villagers(ClientGameTestContext context, TestServerContext server, PlaytestResults results) {
+        setHideGui(context, true);
+        results.run(PlaytestVillagers.CASE, () -> {
+            try {
+                server.runOnServer(minecraftServer -> PlaytestVillagers.spawn(minecraftServer.overworld()));
+                context.waitFor(client -> PlaytestVillagers.clientHasDrFleur(client.level), RENDER_TICKS);
+                lookAt(context, PlaytestVillagers.LOOK_AT);
+                context.waitTicks(5);
+                List<String> problems = new ArrayList<>(Screenshots.take(context, results.dir(), PlaytestVillagers.CASE).artProblems());
+                problems.addAll(context.computeOnClient(client -> PlaytestVillagers.clientProblems(client.level)));
+                return problems;
+            } finally {
+                server.runOnServer(minecraftServer -> PlaytestVillagers.remove(minecraftServer.overworld()));
+            }
+        });
     }
 
     // World helpers

@@ -37,6 +37,7 @@
       "client.MixinInGameHud",
       "client.MixinMinecraft",
       "client.MixinSoundSystem",
+      "client.MixinVillagerModel",
       "client.MixinWorldRenderer"
     ]
 }

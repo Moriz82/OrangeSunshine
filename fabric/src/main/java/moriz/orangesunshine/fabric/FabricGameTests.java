@@ -103,7 +103,7 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
-    public void drugDealerPoiMatchesDryingTables(GameTestHelper helper) {
+    public void drugDealerPoiIsMixingTable(GameTestHelper helper) {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
@@ -696,5 +696,33 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void drinkIconsGrantTheirAdvancement(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void shmokestackzPoiIsDryingTable(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void drFleurPoiIsCompoundExtractor(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void shmokeStackzProfessionAliasResolves(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void shmokestackzAndDrFleurTradesMatchFeatureSpec(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void drFleurSellsPrescriptions(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void dealerSellsCounterfeitPerc30(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void dealerSellsKavaBowl(GameTestHelper helper) {
     }
 }

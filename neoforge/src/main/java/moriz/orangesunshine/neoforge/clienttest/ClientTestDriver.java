@@ -27,6 +27,7 @@ import moriz.orangesunshine.test.PlaytestDrugs.State;
 import moriz.orangesunshine.test.PlaytestDrugs.Tier;
 import moriz.orangesunshine.test.PlaytestResults;
 import moriz.orangesunshine.test.PlaytestSubstances;
+import moriz.orangesunshine.test.PlaytestVillagers;
 import moriz.orangesunshine.test.ScreenshotChecks;
 import moriz.orangesunshine.test.ScreenshotChecks.Shot;
 import net.minecraft.client.Minecraft;
@@ -229,6 +230,7 @@ public final class ClientTestDriver {
         }
         results.run(PlaytestSubstances.CASE, () -> substance(server, results));
         fluids(server, results);
+        results.run(PlaytestVillagers.CASE, () -> villagers(server, results));
         results.record("client_log_has_no_missing_art",
                 MissingArtChecks.logProblems(FMLPaths.GAMEDIR.get().resolve("logs").resolve("latest.log")));
     }
@@ -432,6 +434,32 @@ public final class ClientTestDriver {
             return problems;
         } finally {
             onServer(server, minecraftServer -> minecraftServer.overworld().setBlock(GROUND, Blocks.GRASS_BLOCK.defaultBlockState(), PLACE_FLAGS));
+        }
+    }
+
+    /**
+     * {@link PlaytestVillagers#CASE}: Dr. Fleur faces the player beside a vanilla farmer, without
+     * the HUD. The shot must show no missing texture, and the client must show Dr. Fleur.
+     */
+    private List<String> villagers(MinecraftServer server, PlaytestResults results) {
+        onClient(client -> client.options.hideGui = true);
+        try {
+            onServer(server, minecraftServer -> {
+                PlaytestVillagers.spawn(minecraftServer.overworld());
+                return null;
+            });
+            waitFor("the client shows Dr. Fleur", RENDER_TICKS, client -> PlaytestVillagers.clientHasDrFleur(client.level));
+            lookAt(PlaytestVillagers.LOOK_AT);
+            waitTicks(5);
+            List<String> problems = new ArrayList<>(screenshot(results, PlaytestVillagers.CASE).artProblems());
+            problems.addAll(onClient(client -> PlaytestVillagers.clientProblems(client.level)));
+            return problems;
+        } finally {
+            onServer(server, minecraftServer -> {
+                PlaytestVillagers.remove(minecraftServer.overworld());
+                return null;
+            });
+            onClient(client -> client.options.hideGui = false);
         }
     }
 

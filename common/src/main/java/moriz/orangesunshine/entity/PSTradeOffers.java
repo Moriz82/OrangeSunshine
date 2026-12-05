@@ -6,9 +6,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.config.PSConfig;
+import moriz.orangesunshine.fluid.PSFluids;
+import moriz.orangesunshine.item.PSDataComponents;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.platform.GameplayRegistryHelper;
 import moriz.orangesunshine.platform.Services;
@@ -56,6 +59,28 @@ public interface PSTradeOffers {
             SoundEvents.WANDERING_TRADER_DRINK_POTION
     );
 
+    /** FS 10: the L16 weed trader. Its job site is the drying table (judgment call 4). */
+    ResourceKey<PoiType> SHMOKESTACKZ_POI = poi("shmokestackz");
+    ResourceKey<VillagerProfession> SHMOKESTACKZ_PROFESSION = profession("shmokestackz");
+    VillagerProfession SHMOKESTACKZ = register(SHMOKESTACKZ_PROFESSION,
+            type -> type.is(SHMOKESTACKZ_POI),
+            type -> type.is(SHMOKESTACKZ_POI),
+            ImmutableSet.of(),
+            ImmutableSet.of(),
+            SoundEvents.VILLAGER_WORK_CLERIC
+    );
+
+    /** FS 10: the L16 doctor with the sunflower head (client model {@code DrFleurModel}). Job site: the compound extractor. */
+    ResourceKey<PoiType> DR_FLEUR_POI = poi("dr_fleur");
+    ResourceKey<VillagerProfession> DR_FLEUR_PROFESSION = profession("dr_fleur");
+    VillagerProfession DR_FLEUR = register(DR_FLEUR_PROFESSION,
+            type -> type.is(DR_FLEUR_POI),
+            type -> type.is(DR_FLEUR_POI),
+            ImmutableSet.of(),
+            ImmutableSet.of(),
+            SoundEvents.VILLAGER_WORK_CLERIC
+    );
+
     ResourceKey<VillagerProfession> DRUG_ADDICT_PROFESSION = profession("drug_addict");
     VillagerProfession DRUG_ADDICT = register(DRUG_ADDICT_PROFESSION,
             PoiType.NONE,
@@ -65,13 +90,31 @@ public interface PSTradeOffers {
             null
     );
 
+    /** L16 {@code maxUses} and villager XP of every ShmokeStackz and Dr. Fleur trade (FS 10.1). */
+    int L16_MAX_USES = 10;
+    int L16_XP = 20;
+    /** L16 price multiplier of those trades. */
+    float L16_PRICE_MULTIPLIER = 0.05F;
+
+    /**
+     * Registers the job sites. A block state belongs to one POI type only, so each profession has
+     * its own block (judgment call 4): the dealer the mixing table, ShmokeStackz the drying table
+     * (which absorbs the iron drying table, an alias) and Dr. Fleur the compound extractor.
+     */
     static void bootstrap() {
-        registerPoi(DRUG_DEALER_POI, Set.copyOf(PSBlocks.DRYING_TABLE.getStateDefinition().getPossibleStates()), 1, 1);
+        registerPoi(DRUG_DEALER_POI, allStates(PSBlocks.MIXING_TABLE), 1, 1);
+        registerPoi(SHMOKESTACKZ_POI, allStates(PSBlocks.DRYING_TABLE), 1, 1);
+        registerPoi(DR_FLEUR_POI, allStates(PSBlocks.COMPOUND_EXTRACTOR), 1, 1);
+    }
+
+    private static Set<BlockState> allStates(Block block) {
+        return Set.copyOf(block.getStateDefinition().getPossibleStates());
     }
 
     /**
-     * Adds the trades of the drug dealer and the drug addict, and the farmer's extra trades if the
-     * config enables them. Called by {@code PSGameplay.bootstrap()}.
+     * Adds the trades of FS 10.1: the drug dealer, the drug addict, ShmokeStackz, Dr. Fleur, and the
+     * farmer's extra trades if the config enables them. The dealer's how-to books come with the
+     * books (Plan 3 Task 15). Called by {@code PSGameplay.bootstrap()}.
      */
     static void registerTrades(GameplayRegistryHelper gameplay) {
         PSConfig.Balancing balancing = OrangeSunshine.getConfig().balancing;
@@ -90,7 +133,8 @@ public interface PSTradeOffers {
                 sell(3, PSItems.DRIED_COCA_LEAVES, 20, 3, 2, 0.5f),
                 sell(1, PSItems.CIGAR, 5, 2, 3, 0.5f),
                 sell(1, PSItems.SMOKING_PIPE, 5, 2, 3, 0.5f),
-                sell(6, PSItems.DRYING_TABLE, 1, 2, 3, 0.5f)));
+                sell(6, PSItems.DRYING_TABLE, 1, 2, 3, 0.5f),
+                sellStack(2, () -> PSItems.FILLED_BOWL.getDefaultStack(PSFluids.KAVA), 4, 3, 0.5f)));
         List<VillagerTrades.ItemListing> dealerLevel3 = new ArrayList<>(List.of(
                 sell(5, PSItems.BROWN_SHROOMS, 8, 3, 3, 0.5f),
                 sell(2, PSItems.RED_SHROOMS, 8, 3, 3, 0.5f),
@@ -102,6 +146,9 @@ public interface PSTradeOffers {
             dealerLevel3.add(dyedForEmeralds(PSItems.HARMONIUM, 3, 7, 2));
         }
         gameplay.addVillagerTrades(DRUG_DEALER_PROFESSION, 3, dealerLevel3);
+        // Judgment call 19: the dealer's PERC-30 is counterfeit, its contents are rolled at the first use.
+        gameplay.addVillagerTrades(DRUG_DEALER_PROFESSION, 4, List.of(
+                sellStack(2, PSTradeOffers::counterfeitPerc30, 4, 15, 0.2f)));
         gameplay.addVillagerTrades(DRUG_ADDICT_PROFESSION, 1, List.of(
                 buy(5, PSItems.BROWN_SHROOMS, 8, 3, 3, 0.5f),
                 buy(2, PSItems.RED_SHROOMS, 8, 3, 3, 0.5f),
@@ -113,6 +160,8 @@ public interface PSTradeOffers {
                 buy(4, PSItems.DRIED_WEED_LEAF, 2, 5, 3, 0.8f),
                 buy(5, PSItems.DRIED_PEYOTE, 10, 2, 2, 0.5f),
                 buy(5, PSItems.DRIED_COCA_LEAVES, 20, 3, 2, 0.5f)));
+        registerShmokeStackzTrades(gameplay);
+        registerDrFleurTrades(gameplay);
         if (balancing.worldGeneration.farmerDrugDeals) {
             gameplay.addVillagerTrades(VillagerProfession.FARMER, 1, List.of(
                     sell(2, PSItems.WINE_GRAPES, 3, 8, 1, 0.5F),
@@ -126,6 +175,66 @@ public interface PSTradeOffers {
                     sell(1, PSItems.COFFEE_BEANS, 1, 4, 1, 0.8F),
                     sell(1, PSItems.COFFEA_CHERRIES, 1, 4, 1, 0.6F)));
         }
+    }
+
+    /** FS 10.1, ShmokeStackz: the L16 weed trades, one item for one emerald. */
+    private static void registerShmokeStackzTrades(GameplayRegistryHelper gameplay) {
+        gameplay.addVillagerTrades(SHMOKESTACKZ_PROFESSION, 1, List.of(
+                l16Buy(PSItems.WEED_BUD), l16Buy(PSItems.WEED_LEAF)));
+        gameplay.addVillagerTrades(SHMOKESTACKZ_PROFESSION, 2, List.of(
+                l16Buy(PSItems.DRIED_WEED_BUD), l16Buy(PSItems.DRIED_WEED_LEAF), l16Buy(PSItems.WEED_SEEDS)));
+        gameplay.addVillagerTrades(SHMOKESTACKZ_PROFESSION, 3, List.of(
+                l16Sell(1, PSItems.WEED_SEEDS), l16Sell(1, PSItems.WEED_JOINT)));
+        gameplay.addVillagerTrades(SHMOKESTACKZ_PROFESSION, 4, List.of(
+                l16Sell(1, PSItems.DRIED_WEED_BUD), l16Sell(1, PSItems.WEED_EXTRACT)));
+        gameplay.addVillagerTrades(SHMOKESTACKZ_PROFESSION, 5, List.of(
+                l16Sell(1, PSItems.WEED_EXTRACT), l16Sell(1, PSItems.WEED_JOINT)));
+    }
+
+    /**
+     * FS 10.1, Dr. Fleur: the L16 trades (one item for one emerald) and the genuine prescriptions.
+     * A PERC-30 without {@code PILL_CONTENTS} is genuine (judgment call 19).
+     */
+    private static void registerDrFleurTrades(GameplayRegistryHelper gameplay) {
+        gameplay.addVillagerTrades(DR_FLEUR_PROFESSION, 1, List.of(
+                l16Buy(PSItems.RED_SHROOMS), l16Buy(PSItems.BROWN_SHROOMS), l16Buy(PSItems.OPIUM_BOTTLE_0)));
+        gameplay.addVillagerTrades(DR_FLEUR_PROFESSION, 2, List.of(
+                l16Buy(PSItems.DRIED_RED_SHROOMS), l16Buy(PSItems.DRIED_BROWN_SHROOMS), l16Sell(2, PSItems.VALIUM)));
+        gameplay.addVillagerTrades(DR_FLEUR_PROFESSION, 3, List.of(
+                l16Sell(1, PSItems.LSD_BLOTTER), l16Sell(1, PSItems.ORANGESUNSINE_BLOTTER),
+                l16Sell(3, PSItems.XANAX), l16Sell(3, PSItems.OXYCODONE)));
+        gameplay.addVillagerTrades(DR_FLEUR_PROFESSION, 4, List.of(
+                l16Sell(1, PSItems.DMT), l16Sell(1, PSItems.DMT_5_MEO),
+                l16Sell(4, PSItems.PERC_30), l16Sell(4, PSItems.STEROIDS)));
+        gameplay.addVillagerTrades(DR_FLEUR_PROFESSION, 5, List.of(
+                l16Sell(1, PSItems.LSD_BOTTLE), l16Sell(1, PSItems.ORANGESUNSHINE_BOTTLE)));
+    }
+
+    private static ItemStack counterfeitPerc30() {
+        ItemStack stack = new ItemStack(PSItems.PERC_30);
+        stack.set(PSDataComponents.PILL_CONTENTS, PSDataComponents.PillContents.UNKNOWN);
+        return stack;
+    }
+
+    /** The villager buys one {@code item} for one emerald, with the L16 uses, XP and price multiplier. */
+    private static VillagerTrades.ItemListing l16Buy(Item item) {
+        return buy(1, item, 1, L16_MAX_USES, L16_XP, L16_PRICE_MULTIPLIER);
+    }
+
+    /** The villager sells one {@code item} for {@code cost} emeralds, with the L16 uses, XP and price multiplier. */
+    private static VillagerTrades.ItemListing l16Sell(int cost, Item item) {
+        return sell(cost, item, 1, L16_MAX_USES, L16_XP, L16_PRICE_MULTIPLIER);
+    }
+
+    /** Sells a fresh copy of {@code result} (an item with components) for {@code cost} emeralds. */
+    private static VillagerTrades.ItemListing sellStack(int cost, Supplier<ItemStack> result, int maxUses, int experience, float priceChange) {
+        return (level, entity, random) -> new MerchantOffer(
+                new ItemCost(Items.EMERALD, cost),
+                result.get(),
+                maxUses,
+                experience,
+                priceChange
+        );
     }
 
     /**
