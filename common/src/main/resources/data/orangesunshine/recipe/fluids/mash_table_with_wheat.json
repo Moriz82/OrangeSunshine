@@ -5,13 +5,13 @@
     "fluid": "minecraft:water"
   },
   "ingredients": [
-    "minecraft:wheat",
-    "minecraft:wheat",
-    "minecraft:wheat",
-    "minecraft:wheat",
-    "minecraft:wheat",
-    "minecraft:wheat",
-    "minecraft:wheat"
+    "#orangesunshine:mash_grains",
+    "#orangesunshine:mash_grains",
+    "#orangesunshine:mash_grains",
+    "#orangesunshine:mash_grains",
+    "#orangesunshine:mash_grains",
+    "#orangesunshine:mash_grains",
+    "#orangesunshine:mash_grains"
   ],
   "result": {
     "fluid": "orangesunshine:wheat"

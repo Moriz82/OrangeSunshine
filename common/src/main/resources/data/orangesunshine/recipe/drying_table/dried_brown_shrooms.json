@@ -1,0 +1,8 @@
+{
+  "type": "orangesunshine:drying",
+  "experience": 0.2,
+  "ingredient": "orangesunshine:brown_shrooms",
+  "result": {
+    "id": "orangesunshine:dried_brown_shrooms"
+  }
+}

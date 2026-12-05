@@ -35,6 +35,7 @@ import moriz.orangesunshine.substance.SubstanceRoute;
 import moriz.orangesunshine.substance.SubstanceState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -80,8 +81,6 @@ final class ItemDoseTests {
 
     /** Known gaps of {@link #EVERY_SOURCE}, exact like the other {@link KnownGaps} lists. */
     static final Map<String, String> SOURCE_GAPS = new KnownGaps.Builder()
-            .add("RC-34: peyote still places peyote_plant; Plan 3 Task 10 makes it edible when it restores peyote_seeds "
-                    + "(feature spec judgment call 7)", "peyote/no_dose")
             .add("RC-37: crystal_meth is a plain item until Plan 3 Task 11 makes it a dose item (the substance files already give it doses)",
                     "crystal_meth/no_dose")
             .build();
@@ -487,7 +486,7 @@ final class ItemDoseTests {
         return SubstanceManager.current().indexOf(OrangeSunshine.id(path));
     }
 
-    private static SubstanceState state(ServerPlayer player) {
+    static SubstanceState state(ServerPlayer player) {
         return DrugProperties.of(player).getSubstances();
     }
 
@@ -519,13 +518,14 @@ final class ItemDoseTests {
 
     /**
      * One use of the main-hand item as the server runs it: {@code use}, then {@code finishUsingItem}
-     * when the player started using it. A block item instead places its block on
-     * {@link RegistryCoverageTests#TARGET} and the player uses the block with an empty hand.
+     * when the player started using it. A block item that is not eaten (no consumable component)
+     * instead places its block on {@link RegistryCoverageTests#TARGET} and the player uses the
+     * block with an empty hand. An edible block item (shrooms, like sweet berries) is eaten.
      */
     static InteractionResult useOnce(GameTestHelper helper, ServerPlayer player) {
         ServerLevel level = helper.getLevel();
         ItemStack main = player.getMainHandItem();
-        if (main.getItem() instanceof BlockItem block) {
+        if (main.getItem() instanceof BlockItem block && !main.has(DataComponents.CONSUMABLE)) {
             helper.setBlock(RegistryCoverageTests.TARGET, block.getBlock());
             BlockPos pos = helper.absolutePos(RegistryCoverageTests.TARGET);
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);

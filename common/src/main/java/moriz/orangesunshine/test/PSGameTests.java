@@ -203,10 +203,12 @@ public final class PSGameTests {
     /**
      * Recipe files in {@code data/orangesunshine/recipe}: 147 after the 1.21.11 data migration
      * ({@code dev-tools/migrate_data_1_21_11.py} prints it), 26 fridge, compound extractor and
-     * compound compressor recipes of Plan 3 Task 8, and the bunsen burner and tray recipe of Plan 3
-     * Task 9. Every one of them must load.
+     * compound compressor recipes of Plan 3 Task 8, the bunsen burner and tray recipe of Plan 3
+     * Task 9, and 14 of Plan 3 Task 10 (weed_seeds, rye_seed, compound_extractor/psilocybin, the two
+     * shroom drying recipes, peyote_seeds, bottle, the five judgment call 12 recipes,
+     * juniper_hanging_sign and stripped_juniper_wood). Every one of them must load.
      */
-    static final int EXPECTED_RECIPE_COUNT = 175;
+    static final int EXPECTED_RECIPE_COUNT = 189;
 
     /**
      * Mod blocks with a loot table key but no loot table file, mapped to the reason. Every other
@@ -383,7 +385,14 @@ public final class PSGameTests {
             new Entry(ConsequenceTests.FUROSEMIDE, ConsequenceTests::furosemideFlushesStomach),
             new Entry(ConsequenceTests.UNSAFE_VOMITS, ConsequenceTests::unsafePairVomitsNeverKill),
             new Entry(ConsequenceTests.REAL_TICKS, ConsequenceTests::dangerousPairHurtsOnServerTicks, CONSEQUENCE_MAX_TICKS),
-            new Entry(CounterfeitTests.LACED_PERC_30, CounterfeitTests::lacedPerc30RevealsOnlyAfterUse));
+            new Entry(CounterfeitTests.LACED_PERC_30, CounterfeitTests::lacedPerc30RevealsOnlyAfterUse),
+            new Entry(RestoredContentTests.SHROOMS_TAG, RestoredContentTests::shroomsTagResolvesBothItems),
+            new Entry(RestoredContentTests.PEYOTE_SEEDS, RestoredContentTests::peyoteSeedsPlacePeyotePlant),
+            new Entry(RestoredContentTests.KAVA, RestoredContentTests::kavaPlantDropsRoot),
+            new Entry(RestoredContentTests.ERGOT, RestoredContentTests::matureWheatCanDropErgot),
+            new Entry(RestoredContentTests.EVERY_USE, RestoredContentTests::everyItemHasAUse),
+            new Entry(RestoredContentTests.POPPY, RestoredContentTests::shearsCutPoppyAndBottleCollectsOpium),
+            new Entry(RestoredContentTests.SAN_PEDRO, RestoredContentTests::shearsTakeSanPedroCutting));
 
     private PSGameTests() {
     }

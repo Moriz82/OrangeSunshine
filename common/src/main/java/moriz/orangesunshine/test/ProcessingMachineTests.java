@@ -75,7 +75,6 @@ final class ProcessingMachineTests {
      * it here.
      */
     static final Map<String, String> WAITING = Map.of(
-            "compound_extractor/psilocybin", "needs mushroom_cubensis and psilocybin (Plan 3 Task 10)",
             "compound_extractor/shade_oil", "needs psych_dust, sunshine_spirit and shade_oil (Plan 3 Task 11)",
             "compound_extractor/void_paste", "needs rift_salt, psych_dust and void_paste (Plan 3 Task 11)",
             "compound_compressor/fentanyl_powder", "needs void_paste and fentanyl_powder (Plan 3 Task 11)",
@@ -93,7 +92,7 @@ final class ProcessingMachineTests {
             restored.put("fridge/" + path, PSRecipes.FRIDGE_TYPE);
         }
         for (String path : List.of("ergopeptines", "ergot_alkaloids", "ergotamine", "furosemide", "mescaline",
-                "mescaline_from_san_pedro", "naloxone", "nic", "salvia_extract", "weed_extract")) {
+                "mescaline_from_san_pedro", "naloxone", "nic", "psilocybin", "salvia_extract", "weed_extract")) {
             restored.put("compound_extractor/" + path, PSRecipes.COMPOUND_EXTRACTOR_TYPE);
         }
         for (String path : List.of("ammonia", "codeine", "diethylamine", "ergopeptine_crystals", "ketamine_powder",

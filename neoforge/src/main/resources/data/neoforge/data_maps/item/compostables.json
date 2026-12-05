@@ -2,6 +2,12 @@
   "values": {
     "orangesunshine:weed_seeds": {
       "chance": 0.3
+    },
+    "orangesunshine:tomato_leaf": {
+      "chance": 0.3
+    },
+    "orangesunshine:vomit": {
+      "chance": 0.3
     }
   }
 }

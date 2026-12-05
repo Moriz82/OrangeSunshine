@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "#M#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:glass",
+    "M": "orangesunshine:manganese_dioxide_powder"
+  },
+  "result": {
+    "id": "minecraft:purple_stained_glass",
+    "count": 8
+  }
+}

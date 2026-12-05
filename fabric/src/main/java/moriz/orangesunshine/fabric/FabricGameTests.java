@@ -529,4 +529,32 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void lacedPerc30RevealsOnlyAfterUse(GameTestHelper helper) {
     }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void shroomsTagResolvesBothItems(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void peyoteSeedsPlacePeyotePlant(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void kavaPlantDropsRoot(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void matureWheatCanDropErgot(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void everyItemHasUse(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void shearsCutPoppyAndBottleCollectsOpium(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void shearsTakeSanPedroCutting(GameTestHelper helper) {
+    }
 }

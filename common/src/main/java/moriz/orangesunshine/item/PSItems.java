@@ -47,7 +47,8 @@ public interface PSItems {
     Item COFFEE_BEANS = register("coffee_beans", new EdibleItem(new Item.Properties().setId(itemKey("coffee_beans")).food(EdibleItem.NON_FILLING_EDIBLE)));
 
     ////////////////////////// PEYOTE /////////////////////////////
-    Item PEYOTE = register("peyote", PSBlocks.PEYOTE_PLANT);
+    Item PEYOTE = register("peyote", new EdibleItem(new Item.Properties().setId(itemKey("peyote")).food(EdibleItem.NON_FILLING_EDIBLE)));
+    Item PEYOTE_SEEDS = register("peyote_seeds", PSBlocks.PEYOTE_PLANT);
     Item DRIED_PEYOTE = register("dried_peyote", new EdibleItem(
             new Item.Properties().setId(itemKey("dried_peyote")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
@@ -64,6 +65,8 @@ public interface PSItems {
     Item MORNING_GLORY = register("morning_glory");
     Item ERGOROT_INFECTED_WHEAT = register("ergorot_infected_wheat");
     Item ERGOT_POWDER = register("ergot_powder");
+    Item RYE = register("rye");
+    Item RYE_SEED = register("rye_seed", PSBlocks.RYE_CROP);
     Item MORNING_GLORY_SEEDS = register("morning_glory_seeds", new BlockItem(PSBlocks.MORNING_GLORY, new Item.Properties().setId(itemKey("morning_glory_seeds"))));
 
     ////////////////////////// HOP /////////////////////////////
@@ -112,6 +115,11 @@ public interface PSItems {
             new Item.Properties().setId(itemKey("salvia_extract")), 2, new Vector3f(0.4F, 0.7F, 0.3F)
     ));
 
+    ////////////////////////// KAVA /////////////////////////////
+    Item KAVA_ROOT = register("kava_root", new EdibleItem(
+            new Item.Properties().setId(itemKey("kava_root")).food(EdibleItem.NON_FILLING_EDIBLE)
+    ));
+
     ////////////////////////// KRATOM /////////////////////////////
     Item KRATOM_SEEDS = register("kratom_seeds", new BlockItem(PSBlocks.KRATOM, new Item.Properties().setId(itemKey("kratom_seeds"))));
     Item KRATOM_LEAVES = register("kratom_leaves");
@@ -131,11 +139,18 @@ public interface PSItems {
 
     ////////////////////////// MUSHROOMS /////////////////////////////
 
-    Item BROWN_SHROOMS = register("brown_shrooms", new EdibleItem(
+    // Placeable and edible, like sweet berries (feature spec judgment call 6).
+    Item BROWN_SHROOMS = register("brown_shrooms", new EdibleBlockItem(PSBlocks.BROWN_SHROOMS,
             new Item.Properties().setId(itemKey("brown_shrooms")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
-    Item RED_SHROOMS = register("red_shrooms", new EdibleItem(
+    Item RED_SHROOMS = register("red_shrooms", new EdibleBlockItem(PSBlocks.RED_SHROOMS,
             new Item.Properties().setId(itemKey("red_shrooms")).food(EdibleItem.NON_FILLING_EDIBLE)
+    ));
+    Item MUSHROOM_CUBENSIS = register("mushroom_cubensis", new EdibleBlockItem(PSBlocks.MUSHROOM_CUBENSIS,
+            new Item.Properties().setId(itemKey("mushroom_cubensis")).food(EdibleItem.NON_FILLING_EDIBLE)
+    ));
+    Item PSILOCYBIN = register("psilocybin", new EdibleItem(
+            new Item.Properties().setId(itemKey("psilocybin")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
 
     ////////////////////////// TOBACCO /////////////////////////////

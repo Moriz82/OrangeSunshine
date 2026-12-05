@@ -44,7 +44,7 @@ final class CropTests {
                     .add("RC-2: no loot table (feature spec 15.9, PSGameTests.BLOCKS_WITHOUT_LOOT_TABLE)",
                             "agave_plant/loot", "ayahuasca/loot", "belladonna/loot", "cut_poppy/loot", "jimsonweed/loot",
                             "tomatoes/loot")
-                    .add("RC-7: shears on a mature San Pedro not implemented, and its loot table never drops it (feature spec 15.2)",
+                    .add("RC-7: the San Pedro loot table never drops at a grown age (feature spec 15.2, Plan 3 Task 13)",
                             "san_pedro_plant/produce")
                     .add("RC-19: the coca loot table drops leaves at age 1 to 3 only, but a grown coca is age 12", "coca/produce")
                     .add("RC-20: a grown hop drops cones only; its loot table drops seeds below age 11", "hop/seed")

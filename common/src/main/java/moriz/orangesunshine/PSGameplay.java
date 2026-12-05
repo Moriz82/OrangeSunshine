@@ -48,9 +48,14 @@ public final class PSGameplay {
             new Fuel("cigarette", 50),
             new Fuel("wooden_mug", 50));
 
-    /** Seeds compost like vanilla seeds (chance 0.3). */
+    /**
+     * Seeds and leaves compost like vanilla seeds and leaves (chance 0.3). Vomit is the only use
+     * of the item (feature spec judgment call 12).
+     */
     public static final List<Compostable> COMPOSTABLES = List.of(
-            new Compostable("weed_seeds", 0.3F));
+            new Compostable("weed_seeds", 0.3F),
+            new Compostable("tomato_leaf", 0.3F),
+            new Compostable("vomit", 0.3F));
 
     private PSGameplay() {
     }

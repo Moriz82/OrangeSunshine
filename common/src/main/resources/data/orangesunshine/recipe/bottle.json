@@ -6,10 +6,9 @@
     "###"
   ],
   "key": {
-    "#": { "tag": "c:glass_blocks" }
+    "#": "#c:glass_blocks"
   },
   "result": {
-    "item": "orangesunshine:bottle",
-    "count": 8
+    "id": "orangesunshine:bottle"
   }
 }

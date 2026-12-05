@@ -1,0 +1,8 @@
+{
+  "type": "orangesunshine:drying",
+  "experience": 0.2,
+  "ingredient": "orangesunshine:red_shrooms",
+  "result": {
+    "id": "orangesunshine:dried_red_shrooms"
+  }
+}

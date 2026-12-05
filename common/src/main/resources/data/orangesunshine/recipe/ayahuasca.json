@@ -1,6 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
+    "orangesunshine:ayahuasca_block",
     "orangesunshine:root_bark",
     "minecraft:water_bucket",
     "minecraft:bowl"

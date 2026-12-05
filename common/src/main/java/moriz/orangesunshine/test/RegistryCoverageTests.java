@@ -59,6 +59,7 @@ import moriz.orangesunshine.substance.SubstanceState;
 import moriz.orangesunshine.substance.effect.GameOnlyEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -161,15 +162,12 @@ public final class RegistryCoverageTests {
             OBTAINABLE, new KnownGaps.Builder()
                     .add("RC-5: shears do nothing on agave and nightshade crops (tag c:shears is empty), and the crops have no loot table",
                             "agave_leaf", "belladonna_leaf", "jimsonweed_leaf", "tomato_leaf")
-                    .add("RC-7: cut poppy mechanics not restored (shears on a poppy, glass bottle on a mature cut poppy)",
-                            "cut_poppy", "opium_bottle_0")
-                    .add("RC-7: shears on a mature San Pedro not implemented, and its loot table never drops it (feature spec 15.2)",
-                            "san_pedro_plant")
+                    .add("RC-7: shears cut a poppy into a cut_poppy block, but the block has no loot table that drops its item (feature spec 15.9, Plan 3 Task 13)",
+                            "cut_poppy")
                     .add("RC-7: ayahuasca vine drop and its loot table are parked (feature spec 15.9)", "ayahuasca_block")
                     .add("RC-7: psych ore world generation not restored (feature spec section 11, 15.15)", "psych_ore")
-                    .add("RC-7: juniper hanging sign has no recipe (feature spec section 6: recipe new)", "juniper_hanging_sign")
-                    .add("RC-7: drying table recipes for dried shrooms are missing (feature spec 15.10)",
-                            "dried_brown_shrooms", "dried_red_shrooms")
+                    .add("RC-7: mushroom_cubensis world generation comes with the swamp and dark forest patch (feature spec section 11, Plan 3 Task 13)",
+                            "mushroom_cubensis")
                     .add("RC-35: perc_30 is registered early (Plan 3 Task 6); its presses, trades and loot come in Plan 3 Tasks 11, 13 and 14",
                             "perc_30")
                     .add("RC-36: glassmelt_base has no source yet: its mixing table recipe needs psych_dust and sunshine_spirit (Plan 3 Task 11)",
@@ -217,7 +215,8 @@ public final class RegistryCoverageTests {
 
     /**
      * Where the block placement test puts a support block and which of its faces the player
-     * clicks: below (farmland for crops, dirt for plants, stone for the rest, sand for cacti),
+     * clicks: below (farmland for crops, dirt for plants, stone for the rest, sand for cacti,
+     * podzol for mushrooms in daylight),
      * then a stone wall (wall signs) and a stone ceiling (hanging signs). Each one places at
      * {@link #TARGET}.
      */
@@ -226,6 +225,7 @@ public final class RegistryCoverageTests {
             new Support(TARGET.below(), Direction.UP, Blocks.DIRT),
             new Support(TARGET.below(), Direction.UP, Blocks.STONE),
             new Support(TARGET.below(), Direction.UP, Blocks.SAND),
+            new Support(TARGET.below(), Direction.UP, Blocks.PODZOL),
             new Support(TARGET.south(), Direction.NORTH, Blocks.STONE),
             new Support(TARGET.above(), Direction.DOWN, Blocks.STONE));
 
@@ -429,7 +429,7 @@ public final class RegistryCoverageTests {
         Optional<Support> support = SUPPORTS.stream().filter(candidate -> place(helper, player, block, item, candidate)).findFirst();
         if (support.isEmpty()) {
             return Optional.of(new Outcome("place", "its item " + BuiltInRegistries.ITEM.getKey(item) + " places no " + BuiltInRegistries.BLOCK.getKey(block)
-                    + " on farmland, dirt, stone or sand, against a stone wall or under a stone ceiling"));
+                    + " on farmland, dirt, stone, sand or podzol, against a stone wall or under a stone ceiling"));
         }
         ResourceKey<LootTable> tableKey = block.getLootTable().orElse(null);
         LootItems possible = tableKey == null ? LootItems.NONE : loot.items(tableKey);
@@ -677,7 +677,8 @@ public final class RegistryCoverageTests {
 
     /**
      * Uses every mod block without a block entity, at every age, with each tool, and every
-     * vanilla small flower with shears (the cut poppy mechanic of feature spec section 6).
+     * vanilla small flower with shears (the cut poppy mechanic of feature spec section 6). The
+     * items a use drops or puts into the player's inventory count.
      */
     private static void addHarvestOutputs(GameTestHelper helper, LootWalker loot, Set<Block> worldgen, Set<Item> out) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -703,13 +704,23 @@ public final class RegistryCoverageTests {
         clearArea(helper);
         helper.setBlock(TARGET.below(), Blocks.FARMLAND);
         helper.setBlock(TARGET, state);
+        player.getInventory().clearContent();
         player.setItemInHand(InteractionHand.MAIN_HAND, tool.copy());
         try {
             helper.useBlock(TARGET, player);
         } catch (RuntimeException e) {
             // A block that cannot be used this way gives nothing.
         }
-        collectDrops(helper).stream()
+        // What the use drops, and what it puts into the player's inventory (a filled bottle).
+        List<ItemStack> given = new ArrayList<>(collectDrops(helper));
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (!stack.isEmpty() && !stack.is(tool.getItem())) {
+                given.add(stack.copy());
+            }
+        }
+        player.getInventory().clearContent();
+        given.stream()
                 .map(ItemStack::getItem)
                 .filter(item -> item != state.getBlock().asItem() || worldgen.contains(state.getBlock()))
                 .forEach(out::add);
@@ -1095,8 +1106,9 @@ public final class RegistryCoverageTests {
             }
             return;
         }
-        // A block item doses through its block (coke_cake): ItemDoseTests covers it.
-        List<SecondaryLookup> own = item instanceof BlockItem ? List.of() : doses(index.forItem(new ItemStack(item), ItemStack.EMPTY));
+        // A block item that is not eaten doses through its block (coke_cake): ItemDoseTests covers it.
+        boolean placedToDose = item instanceof BlockItem && !new ItemStack(item).has(DataComponents.CONSUMABLE);
+        List<SecondaryLookup> own = placedToDose ? List.of() : doses(index.forItem(new ItemStack(item), ItemStack.EMPTY));
         List<DrugInfluence> gameOnly = item instanceof EdibleItem edible ? edible.getGameOnlyState().stream().toList() : List.of();
         if (!own.isEmpty() || !gameOnly.isEmpty()) {
             // A container with its own dose (a filled syringe) consumes what it holds through that dose.

@@ -1,12 +1,10 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "orangesunshine:peyote"
-    }
+    "orangesunshine:weed_leaf"
   ],
   "result": {
-    "item": "orangesunshine:peyote_seeds",
+    "id": "orangesunshine:weed_seeds",
     "count": 4
   }
 }

@@ -153,7 +153,18 @@ public interface PSBlocks {
 
     Block SAN_PEDRO_BLOCK = registerBlock("san_pedro_plant", new SanPedroPlantBlock(Properties.of().setId(blockKey("san_pedro_plant")).mapColor(MapColor.PLANT).sound(SoundType.WOOL)));
     Block COKE_CAKE_BLOCK = registerBlock("coke_cake", new CokeCakeBlock(Properties.of().setId(blockKey("coke_cake")).mapColor(MapColor.SNOW).sound(SoundType.WOOL)));
-    Block CUT_POPPY_BLOCK = registerBlock("cut_poppy", new DrugCropBlock(Properties.of().setId(blockKey("cut_poppy")).mapColor(MapColor.PLANT).sound(SoundType.GRASS).noOcclusion().instabreak()));
+    Block CUT_POPPY_BLOCK = registerBlock("cut_poppy", new CutPoppyBlock(Properties.of().setId(blockKey("cut_poppy")).mapColor(MapColor.PLANT).sound(SoundType.GRASS).noOcclusion().instabreak()));
+    // Shroom blocks: their items (PSItems.RED_SHROOMS, BROWN_SHROOMS, MUSHROOM_CUBENSIS) place them and are eaten,
+    // like sweet berries. The R ids red_mushroom_crop and brown_mushroom_crop alias to them (PSAliases).
+    Block RED_SHROOMS = register("red_shrooms", new ShroomBlock(shroom(MapColor.COLOR_RED).setId(blockKey("red_shrooms"))));
+    Block BROWN_SHROOMS = register("brown_shrooms", new ShroomBlock(shroom(MapColor.COLOR_BROWN).setId(blockKey("brown_shrooms"))));
+    Block MUSHROOM_CUBENSIS = register("mushroom_cubensis", new ShroomBlock(shroom(MapColor.COLOR_YELLOW).setId(blockKey("mushroom_cubensis"))));
+    Block RYE_CROP = register("rye_crop", new RyeCropBlock(Properties.of().setId(blockKey("rye_crop")).mapColor(MapColor.PLANT)
+            .noCollision().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.DESTROY)));
+    // The wild kava plant has no item: it drops kava_root (PSItems.KAVA_ROOT), feature spec judgment call 13.
+    Block KAVA_PLANT = register("kava_plant", new KavaPlantBlock(Properties.of().setId(blockKey("kava_plant")).mapColor(MapColor.PLANT)
+            .replaceable().noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ)
+            .ignitedByLava().pushReaction(PushReaction.DESTROY)));
     // Block id ayahuasca with the item id ayahuasca_block (PSItems.AYAHUASCA_BLOCK), feature spec judgment call 8.
     Block AYAHUASCA = register("ayahuasca", new DrugCropBlock(Properties.of().setId(blockKey("ayahuasca")).mapColor(MapColor.PLANT).sound(SoundType.GRASS).noOcclusion().instabreak()));
     Block FRIDGE = registerBlock("fridge", new ProcessingMachineBlock(ProcessingMachineBlock.Machine.FRIDGE,
@@ -163,6 +174,12 @@ public interface PSBlocks {
     Block COMPOUND_COMPRESSOR = registerBlock("compound_compressor", new ProcessingMachineBlock(ProcessingMachineBlock.Machine.COMPOUND_COMPRESSOR,
             Properties.of().setId(blockKey("compound_compressor")).strength(3.5F).sound(SoundType.METAL)));
     Block PSYCH_ORE = registerBlock("psych_ore", new Block(Properties.ofFullCopy(Blocks.IRON_ORE).setId(blockKey("psych_ore"))));
+
+    /** The properties of a vanilla small mushroom. */
+    private static Properties shroom(MapColor color) {
+        return Properties.of().mapColor(color).noCollision().randomTicks().instabreak().sound(SoundType.GRASS)
+                .hasPostProcess(BlockConstructionUtils::always).pushReaction(PushReaction.DESTROY);
+    }
 
     static ResourceKey<Block> blockKey(String name) {
         return ResourceKey.create(Registries.BLOCK, OrangeSunshine.id(name));

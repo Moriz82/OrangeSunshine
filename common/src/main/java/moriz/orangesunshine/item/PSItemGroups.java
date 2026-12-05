@@ -83,6 +83,7 @@ public interface PSItemGroups {
                 entries.accept(PSItems.DMT);
                 entries.accept(PSItems.DMT_5_MEO);
                 entries.accept(PSItems.AYAHUASCA);
+                entries.accept(PSItems.AYAHUASCA_BLOCK);
                 entries.accept(PSItems.SAN_PEDRO);
                 entries.accept(PSItems.SAN_PEDRO_SEEDS);
 
@@ -110,6 +111,8 @@ public interface PSItemGroups {
                 entries.accept(PSItems.MORNING_GLORY);
                 entries.accept(PSItems.MORNING_GLORY_SEEDS);
                 entries.accept(PSItems.ERGOROT_INFECTED_WHEAT);
+                entries.accept(PSItems.RYE);
+                entries.accept(PSItems.RYE_SEED);
                 entries.accept(PSItems.ERGOT_POWDER);
 
                 entries.accept(PSItems.SULFUR);
@@ -168,6 +171,7 @@ public interface PSItemGroups {
 
                 entries.accept(PSItems.AGAVE_LEAF);
                 entries.accept(PSItems.PEYOTE);
+                entries.accept(PSItems.PEYOTE_SEEDS);
                 entries.accept(PSItems.DRIED_PEYOTE);
                 entries.accept(PSItems.PEYOTE_JOINT);
 
@@ -176,6 +180,7 @@ public interface PSItemGroups {
                 entries.accept(PSItems.DRIED_SALVIA);
                 entries.accept(PSItems.SALVIA_EXTRACT);
 
+                entries.accept(PSItems.KAVA_ROOT);
                 entries.accept(PSItems.KRATOM_SEEDS);
                 entries.accept(PSItems.KRATOM_LEAVES);
                 entries.accept(PSItems.DRIED_KRATOM);
@@ -197,6 +202,8 @@ public interface PSItemGroups {
                 entries.accept(PSItems.RED_SHROOMS);
                 entries.accept(PSItems.DRIED_BROWN_SHROOMS);
                 entries.accept(PSItems.DRIED_RED_SHROOMS);
+                entries.accept(PSItems.MUSHROOM_CUBENSIS);
+                entries.accept(PSItems.PSILOCYBIN);
 
                 entries.accept(PSItems.LATTICE);
                 entries.accept(PSItems.WINE_GRAPES);

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "orangesunshine:stripped_juniper_log"
+  },
+  "result": {
+    "id": "orangesunshine:stripped_juniper_wood",
+    "count": 3
+  }
+}
