@@ -43,7 +43,7 @@
     {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},
     {"effect": "orangesunshine:physical/motor_control_loss", "start": "common"},
     {"effect": "orangesunshine:physical/temperature_regulation_suppression", "start": "light"},
-    {"effect": "orangesunshine:physical/nausea", "start": "common"},
+    {"effect": "orangesunshine:physical/nausea", "start": "common", "weight": 1.4},
     {"effect": "orangesunshine:physical/increased_heart_rate", "start": "threshold"},
     {"effect": "orangesunshine:physical/muscle_contractions", "start": "light"},
     {"effect": "orangesunshine:physical/muscle_spasms", "start": "light"},

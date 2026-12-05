@@ -431,6 +431,14 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void unsafePairVomitsNeverKill(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.CONSEQUENCE_MAX_TICKS)
+    public void dangerousPairHurtsOnServerTicks(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void lacedPerc30RevealsOnlyAfterUse(GameTestHelper helper) {
     }
 }

@@ -30,7 +30,7 @@
     {"effect": "orangesunshine:physical/respiratory_depression", "start": "strong"},
     {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
     {"effect": "orangesunshine:physical/stimulation", "start": "threshold"},
-    {"effect": "orangesunshine:physical/nausea", "start": "common"},
+    {"effect": "orangesunshine:physical/nausea", "start": "common", "weight": 1.4},
     {"effect": "orangesunshine:physical/pupil_constriction", "start": "light"},
     {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
     {"effect": "orangesunshine:physical/increased_perspiration", "start": "light"},

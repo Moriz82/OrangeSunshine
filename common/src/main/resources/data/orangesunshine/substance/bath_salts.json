@@ -33,7 +33,7 @@
     {"effect": "orangesunshine:physical/muscle_contractions", "start": "light"},
     {"effect": "orangesunshine:physical/muscle_spasms", "start": "light"},
     {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
-    {"effect": "orangesunshine:physical/nausea", "start": "common"},
+    {"effect": "orangesunshine:physical/nausea", "start": "common", "weight": 1.4},
     {"effect": "orangesunshine:cognitive/anxiety", "start": "light"},
     {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light", "after_only": true},
     {"effect": "orangesunshine:cognitive/wakefulness", "start": "threshold"},

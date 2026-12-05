@@ -47,7 +47,7 @@
     {"effect": "orangesunshine:physical/pain_relief", "start": "threshold"},
     {"effect": "orangesunshine:physical/optical_sliding", "start": "light"},
     {"effect": "orangesunshine:physical/dizziness", "start": "light"},
-    {"effect": "orangesunshine:physical/nausea", "start": "common"},
+    {"effect": "orangesunshine:physical/nausea", "start": "common", "weight": 1.4},
     {"effect": "orangesunshine:physical/pupil_dilation", "start": "light"},
     {"effect": "orangesunshine:physical/physical_disconnection", "start": "strong"},
     {"effect": "orangesunshine:cognitive/synaesthesia", "start": "light"},

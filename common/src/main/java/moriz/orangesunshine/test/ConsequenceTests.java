@@ -25,6 +25,7 @@ import moriz.orangesunshine.substance.SubstanceManager;
 import moriz.orangesunshine.substance.SubstanceState;
 import moriz.orangesunshine.substance.effect.SubstanceServerSource;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,6 +52,8 @@ final class ConsequenceTests {
     static final String SEIZURE = "seizure_triggers_at_heavy_flakka";
     static final String NALOXONE = "naloxone_clears_opioids";
     static final String FUROSEMIDE = "furosemide_flushes_stomach";
+    static final String UNSAFE_VOMITS = "unsafe_pair_vomits_never_kill";
+    static final String REAL_TICKS = "dangerous_pair_hurts_on_server_ticks";
 
     /** An upper bound for running a timeline to its end in an engine loop. */
     private static final int MAX_ENGINE_TICKS = 200_000;
@@ -181,6 +184,66 @@ final class ConsequenceTests {
             assertLastDamage(helper, player, "alcohol and morphine at strong");
         }
         helper.succeed();
+    }
+
+    /**
+     * FS 4.5, ruling P3-R19: an Unsafe pair (alcohol and cocaine at common) held for more vomit
+     * intervals than the over-eating limit (16 vomits) leaves the player alive and unhurt. A vomit
+     * that a substance causes never counts toward the over-eating death.
+     */
+    static void unsafePairVomitsNeverKill(GameTestHelper helper) {
+        try (RegistryCoverageTests.MockServerPlayer mock = joined(helper)) {
+            ServerPlayer player = mock.player();
+            SubstanceState state = state(player);
+            int alcohol = index("alcohol");
+            int cocaine = index("cocaine");
+            dose(player, "alcohol", PotencyTier.COMMON);
+            dose(player, "cocaine", PotencyTier.COMMON);
+            helper.assertFalse(player.hasEffect(MobEffects.NAUSEA), "no vomit before the first interval");
+            int vomits = 20;
+            for (int v = 0; v < vomits; v++) {
+                for (int t = 0; t < ConsequenceTicker.UNSAFE_VOMIT_INTERVAL; t++) {
+                    // Hold both doses at their peak, so the pair stays active.
+                    state.setPhaseForTest(alcohol, Phase.PEAK, 0);
+                    state.setPhaseForTest(cocaine, Phase.PEAK, 0);
+                    DoseEngine.tickPlayer(player);
+                }
+                helper.assertTrue(player.hasEffect(MobEffects.NAUSEA), "vomit " + (v + 1) + " happened");
+                helper.assertTrue(player.isAlive(), "alive after vomit " + (v + 1));
+            }
+            helper.assertValueEqual(player.getMaxHealth(), player.getHealth(), "health after " + vomits + " unsafe vomits");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Ruling P3-R21: the real tick wiring. The test adds the mock connection to the server's
+     * connection list, so the server ticks the player on real server ticks
+     * ({@code ServerGamePacketListenerImpl.tick} to {@code ServerPlayer.doTick} to
+     * {@link DrugProperties#onTick} to {@link DoseEngine#tickPlayer} to {@link ConsequenceTicker}).
+     * A dangerous depressant pair (alcohol and morphine at strong) then deals respiratory_failure.
+     */
+    static void dangerousPairHurtsOnServerTicks(GameTestHelper helper) {
+        RegistryCoverageTests.MockServerPlayer mock = joined(helper);
+        ServerPlayer player = mock.player();
+        List<Connection> connections = helper.getLevel().getServer().getConnection().getConnections();
+        Connection connection = mock.channel().pipeline().get(Connection.class);
+        // ItemDoseTests.reset empties the food bar. On real ticks an empty bar starves the player.
+        player.getFoodData().setFoodLevel(20);
+        connections.add(connection);
+        dose(player, "alcohol", PotencyTier.STRONG);
+        dose(player, "morphine", PotencyTier.STRONG);
+        int[] ticks = new int[1];
+        TickSteps.run(helper, List.of(() -> ++ticks[0] > ConsequenceTicker.DANGEROUS_DAMAGE_INTERVAL + 20
+                || player.getHealth() < player.getMaxHealth()), () -> {
+                    try {
+                        assertLastDamage(helper, player, "alcohol and morphine at strong after " + ticks[0] + " server ticks");
+                    } finally {
+                        connections.remove(connection);
+                        mock.close();
+                    }
+                    helper.succeed();
+                });
     }
 
     /** FS 4.6: morphine overdoses at 15 effective units, not at 14. */

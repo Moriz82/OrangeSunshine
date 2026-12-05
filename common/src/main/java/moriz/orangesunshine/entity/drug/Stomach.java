@@ -109,6 +109,31 @@ public class Stomach implements NbtSerialisable {
     }
 
     /**
+     * A vomit that a substance causes (FS 4.5 Unsafe interaction now, the Plan 4 nausea trigger
+     * later, ruling P3-R19). It looks and sounds like {@link #vomit()}, but it never counts toward
+     * the over-eating death and leaves the over-eating state alone.
+     */
+    public void substanceVomit() {
+        ItemStack heldItem = entity.getItemInHand(InteractionHand.OFF_HAND);
+        if (heldItem.is(PSItems.PAPER_BAG) && PaperBagItem.getContents(heldItem).isEmpty()) {
+            playBarfNoise();
+
+            if (!entity.isCreative()) {
+                heldItem.shrink(1);
+            }
+            if (heldItem.isEmpty()) {
+                entity.setItemInHand(InteractionHand.OFF_HAND, PSItems.BAG_O_VOMIT.getDefaultInstance());
+            } else {
+                entity.getInventory().placeItemBackInInventory(PSItems.BAG_O_VOMIT.getDefaultInstance());
+            }
+        } else {
+            vomitingTicks = Mth.nextInt(entity.getRandom(), 10, 100);
+        }
+        entity.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 100, 1));
+        properties.markDirty();
+    }
+
+    /**
      * FS 4.7 furosemide: removes the oral doses still waiting in the stomach (an oral dose in its
      * onset), so they never start. Active doses stay.
      */

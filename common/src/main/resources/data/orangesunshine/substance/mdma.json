@@ -46,7 +46,7 @@
     {"effect": "orangesunshine:physical/increased_heart_rate", "start": "threshold"},
     {"effect": "orangesunshine:physical/increased_perspiration", "start": "light"},
     {"effect": "orangesunshine:physical/muscle_contractions", "start": "light"},
-    {"effect": "orangesunshine:physical/nausea", "start": "common"},
+    {"effect": "orangesunshine:physical/nausea", "start": "common", "weight": 1.4},
     {"effect": "orangesunshine:physical/pain_relief", "start": "threshold"},
     {"effect": "orangesunshine:physical/pupil_dilation", "start": "light"},
     {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},

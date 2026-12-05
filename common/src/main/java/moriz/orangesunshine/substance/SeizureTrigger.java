@@ -8,6 +8,7 @@ import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.substance.ConsequenceState.Channel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
@@ -42,10 +43,15 @@ public final class SeizureTrigger {
      */
     public static boolean shouldTrigger(Substance s, PotencyTier tier, boolean overdoseLineCrossed, long ticksSinceLast, float roll,
             SubstanceConfig cfg) {
-        if (!listsSeizure(s) || (tier != PotencyTier.HEAVY && !overdoseLineCrossed)) {
+        if (!canTrigger(s, tier, overdoseLineCrossed)) {
             return false;
         }
         return ticksSinceLast >= cfg.seizure.cooldownTicks && roll < cfg.seizure.chancePerSecond;
+    }
+
+    /** True when {@code s} lists {@code physical/seizure} and is at heavy or over its overdose line. */
+    public static boolean canTrigger(Substance s, PotencyTier tier, boolean overdoseLineCrossed) {
+        return listsSeizure(s) && (tier == PotencyTier.HEAVY || overdoseLineCrossed);
     }
 
     /** True when the substance lists {@code physical/seizure} (FS 4.9). Does not allocate. */
@@ -60,7 +66,7 @@ public final class SeizureTrigger {
 
     /**
      * One engine tick, after {@link ConsequenceState#tick}: a seizure that ended starts the dazed
-     * after-effect, and once per second each dosed substance rolls while no seizure runs.
+     * after-effect, and once per second the player rolls once while no seizure runs.
      */
     public static void tick(ServerPlayer player, SubstanceState state, SubstanceIndex index, SubstanceConfig cfg) {
         DrugProperties properties = DrugProperties.of(player);
@@ -77,6 +83,19 @@ public final class SeizureTrigger {
         if (consequences.isActive(Channel.SEIZURE) || !state.hasDose()) {
             return;
         }
+        if (roll(state, index, consequences.ticksSinceSeizure, player.getRandom(), cfg)) {
+            consequences.start(Channel.SEIZURE, 1f, cfg.seizure.collapseTicks);
+            consequences.ticksSinceSeizure = 0;
+            properties.markDirty();
+        }
+    }
+
+    /**
+     * The roll of one second. The first dosed substance that can trigger decides, and the player
+     * rolls once, so a second seizure substance does not raise the chance. Draws from
+     * {@code random} only when a substance can trigger.
+     */
+    static boolean roll(SubstanceState state, SubstanceIndex index, long ticksSinceLast, RandomSource random, SubstanceConfig cfg) {
         for (int s = 0; s < index.size(); s++) {
             Optional<PotencyTier> tier = state.tier(s);
             if (tier.isEmpty()) {
@@ -84,12 +103,10 @@ public final class SeizureTrigger {
             }
             Substance substance = index.get(s);
             boolean crossed = substance.overdose().isPresent() && state.effectiveUnits(s) >= substance.overdose().get().lineUnits();
-            if (shouldTrigger(substance, tier.get(), crossed, consequences.ticksSinceSeizure, player.getRandom().nextFloat(), cfg)) {
-                consequences.start(Channel.SEIZURE, 1f, cfg.seizure.collapseTicks);
-                consequences.ticksSinceSeizure = 0;
-                properties.markDirty();
-                return;
+            if (canTrigger(substance, tier.get(), crossed)) {
+                return shouldTrigger(substance, tier.get(), crossed, ticksSinceLast, random.nextFloat(), cfg);
             }
         }
+        return false;
     }
 }

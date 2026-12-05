@@ -52,7 +52,7 @@
     {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
     {"effect": "orangesunshine:physical/perception_of_bodily_heaviness", "start": "light"},
     {"effect": "orangesunshine:physical/pain_relief", "start": "threshold"},
-    {"effect": "orangesunshine:physical/nausea", "start": "common"},
+    {"effect": "orangesunshine:physical/nausea", "start": "common", "weight": 1.4},
     {"effect": "orangesunshine:physical/changes_in_felt_gravity", "start": "light"},
     {"effect": "orangesunshine:physical/muscle_contractions", "start": "light"},
     {"effect": "orangesunshine:physical/pupil_dilation", "start": "light"},

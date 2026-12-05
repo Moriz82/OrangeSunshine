@@ -175,6 +175,8 @@ public final class PSGameTests {
     public static final int MACHINE_MAX_TICKS = 12_000;
     /** The limit of each {@link CropTests} test: the wait for daylight, then one tick per crop. */
     public static final int CROP_MAX_TICKS = 400;
+    /** The limit of the {@link ConsequenceTests} test that runs on real server ticks: one dangerous damage interval with a margin. */
+    public static final int CONSEQUENCE_MAX_TICKS = 300;
 
     /** The LSD dose (desired value) the drug state tests apply. */
     private static final double LSD_DOSE = 0.75;
@@ -344,6 +346,8 @@ public final class PSGameTests {
             new Entry(ConsequenceTests.SEIZURE, ConsequenceTests::seizureTriggersAtHeavyFlakka),
             new Entry(ConsequenceTests.NALOXONE, ConsequenceTests::naloxoneClearsOpioids),
             new Entry(ConsequenceTests.FUROSEMIDE, ConsequenceTests::furosemideFlushesStomach),
+            new Entry(ConsequenceTests.UNSAFE_VOMITS, ConsequenceTests::unsafePairVomitsNeverKill),
+            new Entry(ConsequenceTests.REAL_TICKS, ConsequenceTests::dangerousPairHurtsOnServerTicks, CONSEQUENCE_MAX_TICKS),
             new Entry(CounterfeitTests.LACED_PERC_30, CounterfeitTests::lacedPerc30RevealsOnlyAfterUse));
 
     private PSGameTests() {

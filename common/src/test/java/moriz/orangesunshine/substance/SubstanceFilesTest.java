@@ -31,6 +31,8 @@ import com.mojang.serialization.JsonOps;
 
 import moriz.orangesunshine.effect.EffectKey;
 import moriz.orangesunshine.effect.Effects;
+import moriz.orangesunshine.effect.MutableEffectIntensities;
+import moriz.orangesunshine.substance.effect.EffectEvaluator;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -39,6 +41,8 @@ import net.minecraft.resources.Identifier;
  */
 class SubstanceFilesTest {
     private static final Path DIR = Path.of("src/main/resources/data/orangesunshine/substance");
+    /** The Plan 4 vomit trigger fires above this nausea level (Task 16). */
+    private static final float VOMIT_LEVEL = 0.8f;
     private static final Pattern EFFECT_ID = Pattern.compile("^orangesunshine:(visual|auditory|physical|cognitive)/[a-z0-9_]+$");
 
     private static Identifier id(String path) {
@@ -215,18 +219,39 @@ class SubstanceFilesTest {
     }
 
     /**
-     * FS 4.6 and 4.10: strong-tier vomiting comes from each substance's own nausea entry reaching
-     * 0.8 inside the strong band (Plan 4 vomit trigger), so every nausea entry starts by strong and
-     * has a weight of at least 0.8.
+     * FS 4.6 and 4.10, ruling P3-R20: "vomiting at strong tier". At the peak of a strong dose
+     * without tolerance, every substance that lists {@code physical/nausea} reaches the Plan 4
+     * vomit level (0.8). At common it stays below that level.
      */
     @Test
-    void nauseaEntriesReachTheVomitLevelAtStrong() {
-        decodeAll().forEach((name, substance) -> substance.effects().stream()
-                .filter(entry -> entry.effect().equals(id("physical/nausea")))
-                .forEach(entry -> {
-                    assertTrue(entry.start().compareTo(PotencyTier.STRONG) <= 0, name + " nausea starts by strong");
-                    assertTrue(entry.weight() >= 0.8f, name + " nausea weight reaches 0.8");
-                }));
+    void nauseaReachesTheVomitLevelAtStrongOnly() {
+        Map<String, Substance> all = decodeAll();
+        SubstanceIndex index = SubstanceIndex.of(all.values());
+        int listed = 0;
+        for (Map.Entry<String, Substance> substance : all.entrySet()) {
+            if (substance.getValue().effects().stream().noneMatch(entry -> entry.effect().equals(id("physical/nausea")))) {
+                continue;
+            }
+            listed++;
+            String name = substance.getKey();
+            float strong = nauseaAtPeak(index, name, PotencyTier.STRONG);
+            float common = nauseaAtPeak(index, name, PotencyTier.COMMON);
+            assertTrue(strong >= VOMIT_LEVEL, name + " nausea at strong reaches 0.8, got " + strong);
+            assertTrue(common < VOMIT_LEVEL, name + " nausea at common stays below 0.8, got " + common);
+        }
+        assertEquals(26, listed, "substances that list physical/nausea");
+    }
+
+    /** The {@code physical/nausea} intensity at the peak of one dose of {@code name} at {@code tier}, without tolerance. */
+    private static float nauseaAtPeak(SubstanceIndex index, String name, PotencyTier tier) {
+        SubstanceState state = new SubstanceState();
+        state.resize(index);
+        int s = index.indexOf(id(name));
+        state.dose(s, index.get(s).routes().get(0).route(), tier, SubstanceState.MAX_UNITS);
+        state.setPhaseForTest(s, Phase.PEAK, 0);
+        MutableEffectIntensities out = new MutableEffectIntensities();
+        EffectEvaluator.evaluate(state, index, 0f, out);
+        return out.get(Effects.NAUSEA);
     }
 
     /** FS 4.6, ruling R24: classic psychedelics have no overdose entry. */

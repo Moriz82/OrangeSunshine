@@ -24,7 +24,7 @@ import net.minecraft.world.effect.MobEffects;
  * <ul>
  *   <li><b>Interactions (FS 4.5).</b> Caution (both at light or higher): nausea and anxiety at
  *       0.25. Unsafe (both at common or higher): nausea at 0.5, Slowness I, a vomit request once per
- *       minute, and 1 damage every 10 s of the pair's damage type when either side is strong or
+ *       minute ({@code Stomach.substanceVomit}, never counted toward the over-eating death), and 1 damage every 10 s of the pair's damage type when either side is strong or
  *       higher. Dangerous (both at light or higher): a blackout chance every 30 s and 1 damage every
  *       5 s, 2 when either side is strong. Interaction damage leaves the player at half a heart,
  *       unless {@code lethalInteractions} is on, a side is strong and the summed units reach heavy.</li>
@@ -191,7 +191,7 @@ public final class ConsequenceTicker {
             }
             if (++consequences.unsafeVomitTicks >= UNSAFE_VOMIT_INTERVAL) {
                 consequences.unsafeVomitTicks = 0;
-                properties.getStomach().vomit();
+                properties.getStomach().substanceVomit();
             }
         } else {
             consequences.unsafeVomitTicks = 0;
