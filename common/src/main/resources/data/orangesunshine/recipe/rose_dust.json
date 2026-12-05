@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "orangesunshine:psych_dust",
+    "minecraft:rose_bush"
+  ],
+  "result": {
+    "id": "orangesunshine:rose_dust"
+  }
+}

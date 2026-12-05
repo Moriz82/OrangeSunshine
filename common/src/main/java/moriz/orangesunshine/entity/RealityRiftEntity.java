@@ -3,10 +3,12 @@ package moriz.orangesunshine.entity;
 import com.google.common.base.Suppliers;
 import java.util.function.Supplier;
 import org.joml.Vector3f;
+import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.ParticleHelper;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
+import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.util.MathUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -198,6 +200,11 @@ public class RealityRiftEntity extends Entity {
             }
 
             if (visualRiftSize <= 0.0f && getRiftSize() <= 0.0f) {
+                if (isRiftClosing() && level() instanceof ServerLevel serverLevel
+                        && random.nextFloat() < OrangeSunshine.getConfig().balancing.substances.riftSaltDropChance) {
+                    // FS 5.2 and 10: a rift that finishes closing may leave rift salt behind.
+                    spawnAtLocation(serverLevel, PSItems.RIFT_SALT);
+                }
                 discard();
             }
         }

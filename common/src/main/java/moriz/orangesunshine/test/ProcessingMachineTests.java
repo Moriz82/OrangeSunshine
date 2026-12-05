@@ -64,24 +64,17 @@ final class ProcessingMachineTests {
     private static final int IDLE_TICKS = 200;
 
     /**
-     * The feature spec 9.2 recipes of the machines restored so far (Plan 3 Tasks 8 and 9), by id
-     * path, with their type. Every one must load.
+     * The feature spec 9.2 recipes of the machines restored so far (Plan 3 Tasks 8, 9 and 11), by
+     * id path, with their type. Every one must load.
      */
     private static final Map<String, RecipeType<MachineRecipe>> RESTORED = restored();
 
     /**
      * The feature spec 9.2 recipes of the three machines that need items a later task adds, with
      * that task. The list is exact: the test fails if one of them loads, so the later task removes
-     * it here.
+     * it here. Plan 3 Task 11 added the last of them, so none waits now.
      */
-    static final Map<String, String> WAITING = Map.of(
-            "compound_extractor/shade_oil", "needs psych_dust, sunshine_spirit and shade_oil (Plan 3 Task 11)",
-            "compound_extractor/void_paste", "needs rift_salt, psych_dust and void_paste (Plan 3 Task 11)",
-            "compound_compressor/fentanyl_powder", "needs void_paste and fentanyl_powder (Plan 3 Task 11)",
-            "compound_compressor/perc_30", "needs pill_binder, oxycodone and perc_30 (Plan 3 Task 11)",
-            "compound_compressor/perc_30_laced", "needs pill_binder, fentanyl_powder and perc_30 (Plan 3 Task 11)",
-            "compound_compressor/pill_binder", "needs psych_dust and pill_binder (Plan 3 Task 11)",
-            "compound_compressor/two_cb_from_rose_dust", "needs rose_dust (Plan 3 Task 11)");
+    static final Map<String, String> WAITING = Map.of();
 
     private ProcessingMachineTests() {
     }
@@ -92,13 +85,16 @@ final class ProcessingMachineTests {
             restored.put("fridge/" + path, PSRecipes.FRIDGE_TYPE);
         }
         for (String path : List.of("ergopeptines", "ergot_alkaloids", "ergotamine", "furosemide", "mescaline",
-                "mescaline_from_san_pedro", "naloxone", "nic", "psilocybin", "salvia_extract", "weed_extract")) {
+                "mescaline_from_san_pedro", "naloxone", "nic", "psilocybin", "salvia_extract", "shade_oil", "void_paste",
+                "weed_extract")) {
             restored.put("compound_extractor/" + path, PSRecipes.COMPOUND_EXTRACTOR_TYPE);
         }
-        for (String path : List.of("ammonia", "codeine", "diethylamine", "ergopeptine_crystals", "ketamine_powder",
-                "lsd_bottle", "mda", "mdma", "orangesunshine_bottle", "pma", "two_cb")) {
+        for (String path : List.of("ammonia", "codeine", "diethylamine", "ergopeptine_crystals", "fentanyl_powder",
+                "ketamine_powder", "lsd_bottle", "mda", "mdma", "orangesunshine_bottle", "perc_30", "perc_30_laced",
+                "pill_binder", "pma", "two_cb", "two_cb_from_rose_dust")) {
             restored.put("compound_compressor/" + path, PSRecipes.COMPOUND_COMPRESSOR_TYPE);
         }
+        restored.put("bunsen_burner/black_tar", PSRecipes.BUNSEN_BURNER_TYPE);
         restored.put("bunsen_burner/shard_slurry", PSRecipes.BUNSEN_BURNER_TYPE);
         restored.put("tray/crystal_meth", PSRecipes.TRAY_TYPE);
         return restored;

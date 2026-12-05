@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:mixing",
+  "ingredients": [
+    "orangesunshine:psych_dust",
+    "minecraft:ink_sac"
+  ],
+  "output": {
+    "id": "orangesunshine:bitter_ink"
+  }
+}

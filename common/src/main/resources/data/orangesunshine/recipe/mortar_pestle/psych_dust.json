@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:mortar_pestle_recipe",
+  "ingredients": [
+    "orangesunshine:psych_ore"
+  ],
+  "output": {
+    "id": "orangesunshine:psych_dust"
+  }
+}

@@ -62,6 +62,30 @@ public interface PSItemGroups {
                 entries.accept(PSItems.NALOXONE);
                 entries.accept(PSItems.FUROSEMIDE);
                 entries.accept(PSItems.PERC_30);
+                entries.accept(PSItems.OXYCODONE);
+                entries.accept(PSItems.VALIUM);
+                entries.accept(PSItems.XANAX);
+                entries.accept(PSItems.STEROIDS);
+                entries.accept(PSItems.PILL_BINDER);
+
+                entries.accept(PSItems.PSYCH_DUST);
+                entries.accept(PSItems.SUNSHINE_SPIRIT);
+                entries.accept(PSItems.RIFT_SALT);
+                entries.accept(PSItems.GLASSMELT_BASE);
+                entries.accept(PSItems.SHARD_SLURRY);
+                entries.accept(PSItems.CRYSTAL_METH);
+                entries.accept(PSItems.VOID_PASTE);
+                entries.accept(PSItems.FENTANYL_POWDER);
+                entries.accept(PSItems.ANGEL_WASH);
+                entries.accept(PSItems.WET_JOINT);
+                entries.accept(PSItems.ANGEL_DUST);
+                entries.accept(PSItems.BITTER_INK);
+                entries.accept(PSItems.NBOME_BLOTTER);
+                entries.accept(PSItems.FIZZ_GRIT);
+                entries.accept(PSItems.FLAKKA_GRAVEL);
+                entries.accept(PSItems.SHADE_OIL);
+                entries.accept(PSItems.BLACK_TAR);
+                entries.accept(PSItems.ROSE_DUST);
 
                 entries.accept(PSItems.BONG);
                 entries.accept(PSItems.SYRINGE);

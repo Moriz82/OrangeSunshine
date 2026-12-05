@@ -1,0 +1,17 @@
+{
+  "type": "orangesunshine:shapeless_fluid",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    {
+      "receptical": "#orangesunshine:suitable_alcoholic_drink_recepticals",
+      "fluid": {
+        "fluid": "orangesunshine:sugar_cane",
+        "attributes": "{distillation:1}",
+        "level": 1
+      }
+    }
+  ],
+  "result": {
+    "id": "orangesunshine:sunshine_spirit"
+  }
+}

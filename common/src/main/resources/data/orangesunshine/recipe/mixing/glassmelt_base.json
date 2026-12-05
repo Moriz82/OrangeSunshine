@@ -1,0 +1,11 @@
+{
+  "type": "orangesunshine:mixing",
+  "ingredients": [
+    "orangesunshine:psych_dust",
+    "orangesunshine:sunshine_spirit",
+    "minecraft:glass_pane"
+  ],
+  "output": {
+    "id": "orangesunshine:glassmelt_base"
+  }
+}

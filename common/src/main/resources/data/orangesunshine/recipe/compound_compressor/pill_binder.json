@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:compound_compressor",
+  "ingredients": [
+    "orangesunshine:psych_dust",
+    "minecraft:clay_ball"
+  ],
+  "result": {
+    "id": "orangesunshine:pill_binder"
+  }
+}

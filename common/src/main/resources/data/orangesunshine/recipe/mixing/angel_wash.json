@@ -1,0 +1,11 @@
+{
+  "type": "orangesunshine:mixing",
+  "ingredients": [
+    "orangesunshine:psych_dust",
+    "orangesunshine:sunshine_spirit",
+    "minecraft:feather"
+  ],
+  "output": {
+    "id": "orangesunshine:angel_wash"
+  }
+}

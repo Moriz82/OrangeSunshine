@@ -1,0 +1,13 @@
+{
+  "type": "orangesunshine:compound_compressor",
+  "ingredients": [
+    "orangesunshine:pill_binder",
+    "orangesunshine:fentanyl_powder"
+  ],
+  "result": {
+    "id": "orangesunshine:perc_30",
+    "components": {
+      "orangesunshine:pill_contents": "fentanyl"
+    }
+  }
+}

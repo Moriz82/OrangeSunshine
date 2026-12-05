@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "orangesunshine:psych_dust",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "orangesunshine:fizz_grit"
+  }
+}

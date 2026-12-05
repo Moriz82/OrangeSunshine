@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:bunsen_burner",
+  "ingredients": [
+    "orangesunshine:morphine_bottle",
+    "orangesunshine:shade_oil"
+  ],
+  "result": {
+    "id": "orangesunshine:black_tar"
+  }
+}

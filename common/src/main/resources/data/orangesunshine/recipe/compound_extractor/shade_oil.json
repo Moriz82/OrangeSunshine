@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:compound_extractor",
+  "ingredients": [
+    "orangesunshine:psych_dust",
+    "orangesunshine:sunshine_spirit"
+  ],
+  "result": {
+    "id": "orangesunshine:shade_oil"
+  }
+}

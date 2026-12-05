@@ -91,13 +91,13 @@ example `coffea/no_drops`, so a known gap does not hide a new problem of another
 | RC-5 | `every_item_obtainable` | `AgavePlantBlock` and `NightshadeBlock` harvest only with an item in tag `c:shears`. Neither loader nor the mod defines that tag (the convention tag is `c:tools/shear`), so shears do nothing: the simulated shears use on every age popped no leaf on both loaders. The crops also have no loot table (RC-2). | agave_leaf, belladonna_leaf, jimsonweed_leaf, tomato_leaf | Plan 3 | high | reproduces: known-gap lines tagged `[RC-5]` in `task-6-logs/REPORT.md`, Fabric 4, NeoForge 4. |
 | RC-7 | `every_item_obtainable` | Other sources that feature spec section 6 names do not exist yet. Plan 3 Task 10 added shears on a vanilla poppy, a glass bottle on a mature cut poppy (`opium_bottle_0` passes), shears on a mature San Pedro, the juniper hanging sign recipe and the dried shroom drying recipes. Still open: the `cut_poppy` block has no loot table, so no source gives the `cut_poppy` item (15.9); the ayahuasca vine drop (parked loot table); psych ore and `mushroom_cubensis` world generation (section 11, 15.15). | cut_poppy, ayahuasca_block, psych_ore, mushroom_cubensis | Plan 3 Task 13 | high | reproduces: known-gap lines tagged `[RC-7]` in `task-6-logs/REPORT.md`, Fabric 9, NeoForge 9. 2026-12-05 Plan 3 Task 10: opium_bottle_0, san_pedro_plant (shears cutting), juniper_hanging_sign, dried_brown_shrooms and dried_red_shrooms pass; mushroom_cubensis added until its worldgen. |
 | RC-8 | `every_recipe_craftable` | The mash table recipe's ingredient is a `#c:` tag with no items, so the recipe can never be placed or made. | fluids/mash_table_with_banana, fluids/mash_table_with_corn, fluids/mash_table_with_pineapple, fluids/mash_table_with_rice | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-8]` in `task-6-logs/REPORT.md`, Fabric 4, NeoForge 4. |
-| RC-35 | `every_item_obtainable` | Plan 3 Task 6 registers `perc_30` early, because its counterfeit-pill rules (feature spec 4.7) need the item. Its survival sources come later: the compound compressor presses (`compound_compressor/perc_30`, `compound_compressor/perc_30_laced`) in Plan 3 Task 11, the Dr. Fleur and dealer trades in Plan 3 Task 14, and pharmacy loot in Plan 3 Task 13. | perc_30 | Plan 3 Tasks 11, 13, 14 | low | listed 2026-12-05 by Plan 3 Task 6. |
-| RC-36 | `every_item_obtainable` | Plan 3 Task 9 registers `glassmelt_base`, the input of `bunsen_burner/shard_slurry`. Its only recipe, `mixing/glassmelt_base`, needs `psych_dust` and `sunshine_spirit`, which Plan 3 Task 11 adds, so no survival source exists yet. `shard_slurry` and `crystal_meth` have recipes and pass. | glassmelt_base | Plan 3 Task 11 | low | listed 2026-12-05 by Plan 3 Task 9. |
 | RC-38 | `every_item_has_use` | `juniper_chest_boat` is a plain item. Feature spec section 6 gives it the use "boat", but no boat entity exists, so using it does nothing. `juniper_boat` passes only as an ingredient of `juniper_chest_boat`. | juniper_chest_boat | Plan 3 (no task names the juniper boat entity yet) | low | listed 2026-12-05 by Plan 3 Task 10. |
+| RC-39 | `every_item_obtainable` | Plan 3 Task 11 registers the prescription drugs `oxycodone`, `valium`, `xanax` and `steroids` (feature spec 5.2: not crafted). Their sources come later: Dr. Fleur trades in Plan 3 Task 14 and pharmacy loot in Plan 3 Task 13. `oxycodone` is already an input of `compound_compressor/perc_30`. | oxycodone, valium, xanax, steroids | Plan 3 Tasks 13, 14 | low | listed 2026-12-05 by Plan 3 Task 11. |
 
 Intended exceptions are not gaps. `RegistryCoverageTests.SOURCES_OUTSIDE_SIMULATION` lists the
 items whose only source the test does not simulate, each with its reason: vomit and bag_o_vomit
-(`Stomach`), fruiting_juniper_leaves (random tick of juniper leaves), and the two lattice crop
+(`Stomach`), fruiting_juniper_leaves (random tick of juniper leaves), rift_salt (a closing reality
+rift drops it, Plan 3 Task 11), and the two lattice crop
 states that feature spec section 6 marks creative only. `CODE_ROLLED_LOOT_TABLES` lists the two
 `blocks/*_lattice_farming` loot tables that no block owns: `BurdenedLatticeBlock.useItemOn` rolls
 them when shears cut a grown lattice, and the block use simulation counts their items that way.
@@ -123,9 +123,8 @@ Known problems that these server tests cannot detect:
 tier. A device source (`via`) uses the device filled with water and the item in the off hand.
 `SOURCE_GAPS` in that class is the exact known-gap list, like `RegistryCoverageTests.KNOWN_GAPS`.
 
-| Id | Test | Finding | Items | Owner plan | Severity | Status (Task 5 run, 2026-12-05) |
-|---|---|---|---|---|---|---|
-| RC-37 | `every_feature_spec_dose_item_doses`, `every_consumable_applies_its_substance` | Plan 3 Task 9 registers `crystal_meth` as a plain item. The substance files already give it methamphetamine doses, so using it does not dose (`crystal_meth/no_dose`) and `use` does not start eating (`crystal_meth/refused`). | crystal_meth | Plan 3 Task 11 (makes it a dose item) | low | listed 2026-12-05 by Plan 3 Task 9. |
+No finding is open. Plan 3 Task 11 (2026-12-05) made `crystal_meth` a dose item, so RC-37
+(`crystal_meth/no_dose` and `crystal_meth/refused`) left both lists.
 
 ## Machine, crop and command GameTests (Plan 1b Task 3)
 

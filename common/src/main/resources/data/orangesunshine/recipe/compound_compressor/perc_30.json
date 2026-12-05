@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:compound_compressor",
+  "ingredients": [
+    "orangesunshine:pill_binder",
+    "orangesunshine:oxycodone"
+  ],
+  "result": {
+    "id": "orangesunshine:perc_30"
+  }
+}

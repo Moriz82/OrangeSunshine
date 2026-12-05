@@ -1,0 +1,8 @@
+{
+  "type": "orangesunshine:drying",
+  "experience": 0.2,
+  "ingredient": "orangesunshine:fizz_grit",
+  "result": {
+    "id": "orangesunshine:flakka_gravel"
+  }
+}

@@ -206,9 +206,10 @@ public final class PSGameTests {
      * compound compressor recipes of Plan 3 Task 8, the bunsen burner and tray recipe of Plan 3
      * Task 9, and 14 of Plan 3 Task 10 (weed_seeds, rye_seed, compound_extractor/psilocybin, the two
      * shroom drying recipes, peyote_seeds, bottle, the five judgment call 12 recipes,
-     * juniper_hanging_sign and stripped_juniper_wood). Every one of them must load.
+     * juniper_hanging_sign and stripped_juniper_wood), and 21 of Plan 3 Task 11 (the feature spec
+     * 9.2 synthetic chain, shared material and pill press rows). Every one of them must load.
      */
-    static final int EXPECTED_RECIPE_COUNT = 189;
+    static final int EXPECTED_RECIPE_COUNT = 210;
 
     /**
      * Mod blocks with a loot table key but no loot table file, mapped to the reason. Every other
@@ -392,7 +393,12 @@ public final class PSGameTests {
             new Entry(RestoredContentTests.EVERY_USE, RestoredContentTests::everyItemHasAUse),
             new Entry(RestoredContentTests.POPPY, RestoredContentTests::shearsCutPoppyAndBottleCollectsOpium),
             new Entry(RestoredContentTests.SAN_PEDRO, RestoredContentTests::shearsTakeSanPedroCutting),
-            new Entry(RestoredContentTests.PLANT_LOOT, RestoredContentTests::restoredPlantLoot));
+            new Entry(RestoredContentTests.PLANT_LOOT, RestoredContentTests::restoredPlantLoot),
+            new Entry(SyntheticChainTests.CHAINS, SyntheticChainTests::everySyntheticChainCompletes),
+            new Entry(SyntheticChainTests.MIXING, SyntheticChainTests::glassmeltAndAngelWashDiffer),
+            new Entry(SyntheticChainTests.PRESSED, SyntheticChainTests::pressedFentanylPillIsLaced),
+            new Entry(SyntheticChainTests.RIFT, SyntheticChainTests::closingRiftDropsSalt),
+            new Entry(SyntheticChainTests.NBOME_TOOLTIP, SyntheticChainTests::nbomeBlotterTooltipIsBitter));
 
     private PSGameTests() {
     }

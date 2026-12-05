@@ -227,7 +227,7 @@ public interface PSItems {
 
     Item NALOXONE = register("naloxone", new DrugClearItem(new Item.Properties().setId(itemKey("naloxone")).food(EdibleItem.NON_FILLING_EDIBLE), ItemUseAnimation.BOW, 1));
     Item FUROSEMIDE = register("furosemide", new DrugClearItem(new Item.Properties().setId(itemKey("furosemide")).food(EdibleItem.NON_FILLING_EDIBLE), ItemUseAnimation.BOW, 1));
-    /** FS 6 {@code perc_30}: an oxycodone pill that may be counterfeit (FS 4.7). Its recipes and trades come in Plan 3 Tasks 11 and 14. */
+    /** FS 6 {@code perc_30}: an oxycodone pill that may be counterfeit (FS 4.7). The compound compressor presses it (Plan 3 Task 11); its trades and loot come in Plan 3 Tasks 14 and 13. */
     Item PERC_30 = register("perc_30", new PillItem(new Item.Properties().setId(itemKey("perc_30")).food(EdibleItem.NON_FILLING_EDIBLE)));
 
     //</editor-fold>
@@ -493,10 +493,78 @@ public interface PSItems {
             ItemUseAnimation.DRINK
     ));
     Item NIC = register("nic", new EdibleItem(new Item.Properties().setId(itemKey("nic")).food(EdibleItem.NON_FILLING_EDIBLE, Consumables.DEFAULT_DRINK)));
-    /** FS 6 meth chain: glassmelt_base (mixing table, Plan 3 Task 11) [bunsen burner] shard_slurry [tray] crystal_meth. Task 11 makes crystal_meth a dose item. */
+    //</editor-fold>
+
+    //<editor-fold desc="SYNTHETIC CHAINS">
+    ////////////////////////////////////////////// SYNTHETIC CHAINS //////////////////////////////////////////////
+    // FS 5.2 and 6: the owner-approved synthetic chains. Each dose item uses the class of its FS 4.2 route.
+
+    ////////////////////////// SHARED MATERIALS /////////////////////////////
+    Item PSYCH_DUST = register("psych_dust");
+    Item SUNSHINE_SPIRIT = register("sunshine_spirit");
+    /** A closing reality rift drops it ({@code RealityRiftEntity}, config {@code riftSaltDropChance}). */
+    Item RIFT_SALT = register("rift_salt");
+
+    ////////////////////////// METH /////////////////////////////
     Item GLASSMELT_BASE = register("glassmelt_base");
     Item SHARD_SLURRY = register("shard_slurry");
-    Item CRYSTAL_METH = register("crystal_meth");
+    Item CRYSTAL_METH = register("crystal_meth", new CocainePowderItem(
+            new Item.Properties().setId(itemKey("crystal_meth")).food(EdibleItem.NON_FILLING_EDIBLE)
+    ));
+
+    ////////////////////////// FENTANYL /////////////////////////////
+    Item VOID_PASTE = register("void_paste");
+    Item FENTANYL_POWDER = register("fentanyl_powder", new CocainePowderItem(
+            new Item.Properties().setId(itemKey("fentanyl_powder")).food(EdibleItem.NON_FILLING_EDIBLE)
+    ));
+
+    ////////////////////////// PCP /////////////////////////////
+    Item ANGEL_WASH = register("angel_wash");
+    SmokeableItem WET_JOINT = register("wet_joint", new SmokeableItem(
+            new Item.Properties().setId(itemKey("wet_joint")).durability(2), 2, new Vector3f(0.75F, 0.8F, 0.7F)
+    ));
+    Item ANGEL_DUST = register("angel_dust", new CocainePowderItem(
+            new Item.Properties().setId(itemKey("angel_dust")).food(EdibleItem.NON_FILLING_EDIBLE)
+    ));
+
+    ////////////////////////// 25B-NBOMe /////////////////////////////
+    Item BITTER_INK = register("bitter_ink");
+    /** FS 5.2: the tab tooltip is {@code Bitter. Numbs the tongue.} */
+    Item NBOME_BLOTTER = register("nbome_blotter", new DescribedEdibleItem(
+            new Item.Properties().setId(itemKey("nbome_blotter")).food(EdibleItem.NON_FILLING_EDIBLE), "tooltip.orangesunshine.nbome_blotter"
+    ));
+
+    ////////////////////////// FLAKKA /////////////////////////////
+    Item FIZZ_GRIT = register("fizz_grit");
+    /** FS 4.2: smoked with the eat action. */
+    Item FLAKKA_GRAVEL = register("flakka_gravel", new SmokeableItem(
+            new Item.Properties().setId(itemKey("flakka_gravel")), 1, new Vector3f(0.85F, 0.85F, 0.8F)
+    ));
+
+    ////////////////////////// HEROIN /////////////////////////////
+    Item SHADE_OIL = register("shade_oil");
+    /** FS 4.2: smoked in a smoking pipe or bong from the off hand (the substance file's {@code via} sources). */
+    Item BLACK_TAR = register("black_tar");
+
+    ////////////////////////// 2C-B /////////////////////////////
+    Item ROSE_DUST = register("rose_dust");
+
+    ////////////////////////// PILLS /////////////////////////////
+    /** FS 5.2: presses counterfeit and genuine PERC-30 in the compound compressor. */
+    Item PILL_BINDER = register("pill_binder");
+    /** FS 5.2 prescription drugs: not crafted. Dr. Fleur trades (Plan 3 Task 14) and pharmacy loot (Plan 3 Task 13). */
+    Item OXYCODONE = register("oxycodone", new EdibleItem(
+            new Item.Properties().setId(itemKey("oxycodone")).food(EdibleItem.NON_FILLING_EDIBLE)
+    ));
+    Item VALIUM = register("valium", new EdibleItem(
+            new Item.Properties().setId(itemKey("valium")).food(EdibleItem.NON_FILLING_EDIBLE)
+    ));
+    Item XANAX = register("xanax", new EdibleItem(
+            new Item.Properties().setId(itemKey("xanax")).food(EdibleItem.NON_FILLING_EDIBLE)
+    ));
+    Item STEROIDS = register("steroids", new EdibleItem(
+            new Item.Properties().setId(itemKey("steroids")).food(EdibleItem.NON_FILLING_EDIBLE)
+    ));
     //</editor-fold>
 
     //<editor-fold desc="PSYCH MATERIALS">

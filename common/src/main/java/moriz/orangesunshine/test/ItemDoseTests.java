@@ -80,10 +80,7 @@ final class ItemDoseTests {
     static final String FINDINGS = "docs/playtest-findings.md (Item dose GameTests)";
 
     /** Known gaps of {@link #EVERY_SOURCE}, exact like the other {@link KnownGaps} lists. */
-    static final Map<String, String> SOURCE_GAPS = new KnownGaps.Builder()
-            .add("RC-37: crystal_meth is a plain item until Plan 3 Task 11 makes it a dose item (the substance files already give it doses)",
-                    "crystal_meth/no_dose")
-            .build();
+    static final Map<String, String> SOURCE_GAPS = new KnownGaps.Builder().build();
 
     /** Ticks to let the breath of smoke end between two rips (at most 30, {@code BongItem}). */
     private static final int MAX_SMOKE_TICKS = 100;
@@ -102,7 +99,7 @@ final class ItemDoseTests {
      * when a player uses it, and each secondary dose by its own tier. A {@code via} source holds the
      * device in the main hand (a bong or rig filled with water) and the item in the off hand. A block
      * item places its block and the player uses the block with an empty hand ({@code coke_cake}).
-     * Sources whose item or device is not registered yet (Tasks 9, 11 and 12) are skipped.
+     * Sources whose item or device is not registered yet (Task 12) are skipped.
      */
     static void everyFeatureSpecDoseItemDoses(GameTestHelper helper) {
         KnownGaps.start();

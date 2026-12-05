@@ -1,0 +1,10 @@
+{
+  "type": "orangesunshine:compound_extractor",
+  "ingredients": [
+    "orangesunshine:rift_salt",
+    "orangesunshine:psych_dust"
+  ],
+  "result": {
+    "id": "orangesunshine:void_paste"
+  }
+}
