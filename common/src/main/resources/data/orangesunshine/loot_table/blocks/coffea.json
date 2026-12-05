@@ -77,6 +77,26 @@
         }
       ],
       "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "orangesunshine:coffea",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "0",
+            "top": "false"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "orangesunshine:coffea_cherries"
+        }
+      ],
+      "rolls": 1.0
     }
   ]
 }

@@ -39,19 +39,7 @@ final class CropTests {
     private static final String FINDINGS = "docs/playtest-findings.md, \"Machine, crop and command GameTests\"";
 
     /** Problems each test knows about, mapped to their finding. The lists are exact ({@link KnownGaps#finish}). */
-    static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of(
-            GROWS_AND_DROPS, new KnownGaps.Builder()
-                    .add("RC-2: no loot table (feature spec 15.9, PSGameTests.BLOCKS_WITHOUT_LOOT_TABLE)",
-                            "agave_plant/loot", "belladonna/loot", "cut_poppy/loot", "jimsonweed/loot",
-                            "tomatoes/loot")
-                    .add("RC-7: the San Pedro loot table never drops at a grown age (feature spec 15.2, Plan 3 Task 13)",
-                            "san_pedro_plant/produce")
-                    .add("RC-19: the coca loot table drops leaves at age 1 to 3 only, but a grown coca is age 12", "coca/produce")
-                    .add("RC-20: a grown hop drops cones only; its loot table drops seeds below age 11", "hop/seed")
-                    .build(),
-            BONEMEAL, new KnownGaps.Builder()
-                    .add("RC-21: morning glory is not bonemealable (VineStemBlock extends FlowerBlock)", "morning_glory/bonemeal")
-                    .build());
+    static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of();
 
     /** The light level a crop needs ({@link CropBlock#hasSufficientLight}). */
     private static final int MIN_LIGHT = 8;

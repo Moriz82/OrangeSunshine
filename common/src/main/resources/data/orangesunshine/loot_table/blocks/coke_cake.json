@@ -6,12 +6,19 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:pyrolusite"
+          "name": "orangesunshine:coke_cake"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "orangesunshine:coke_cake",
+          "properties": {
+            "bites": "0"
+          }
         }
       ]
     }

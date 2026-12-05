@@ -218,15 +218,8 @@ public final class PSGameTests {
      * without an item form. The list is exact: the test fails if an entry gets a loot table.
      */
     static final Map<String, String> BLOCKS_WITHOUT_LOOT_TABLE = Map.of(
-            "agave_plant", "crop without a loot table in the original data pack; Plan 3 decides its drops",
-            "belladonna", "crop without a loot table in the original data pack; Plan 3 decides its drops",
-            "coke_cake", "no loot table in the original data pack; Plan 3 decides its drops",
-            "cut_poppy", "crop without a loot table in the original data pack; Plan 3 decides its drops",
-            "jimsonweed", "crop without a loot table in the original data pack; Plan 3 decides its drops",
-            "juniper_wall_hanging_sign", "no loot table in the original data pack, and it does not reuse the hanging sign's table like vanilla; Plan 3",
             "mash_tub_edge", "edge part of the 3x3 mash tub: breaking it breaks the centre block, whose loot table drops the mash tub",
-            "placed_drink", "drops the drinks it holds from its block entity when it is removed (PlacedDrinksBlock.Data.dropAllDrinks)",
-            "tomatoes", "crop without a loot table in the original data pack; Plan 3 decides its drops");
+            "placed_drink", "drops the drinks it holds from its block entity when it is removed (PlacedDrinksBlock.Data.dropAllDrinks)");
 
     /**
      * Crafting recipes of the mod's own serializers that no grid can be built for from their
@@ -406,7 +399,8 @@ public final class PSGameTests {
             new Entry(BlotterSheetTests.TAB_POTENCY, BlotterSheetTests::tabGivesCommonPotency),
             new Entry(BlotterSheetTests.NOT_EDIBLE, BlotterSheetTests::sheetCannotBeEaten),
             new Entry(BlotterSheetTests.FULL_INVENTORY, BlotterSheetTests::fullInventoryDropsTab),
-            new Entry(BlotterSheetTests.CRAFTED_FULL, BlotterSheetTests::craftedSheetIsFull));
+            new Entry(BlotterSheetTests.CRAFTED_FULL, BlotterSheetTests::craftedSheetIsFull),
+            new Entry(WorldgenLootTests.SAN_PEDRO_LOOT, WorldgenLootTests::sanPedroLootHasNoDuplicatePools));
 
     private PSGameTests() {
     }

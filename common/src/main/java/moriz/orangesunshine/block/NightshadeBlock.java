@@ -3,14 +3,12 @@ package moriz.orangesunshine.block;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import moriz.orangesunshine.PSTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -19,7 +17,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
@@ -47,7 +44,6 @@ public class NightshadeBlock extends BushBlock {
     ).apply(instance, NightshadeBlock::new));
     public static final IntegerProperty AGE = BlockStateProperties.AGE_7;
     public static final int MAX_AGE = 7;
-    private static final TagKey<Item> SHEARS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "shears"));
 
     private static final VoxelShape[] SHAPES = {
             ShapeUtil.createCenteredShape(1, 2, 1),
@@ -112,9 +108,9 @@ public class NightshadeBlock extends BushBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         int age = state.getValue(AGE);
-        if ((stack.is(SHEARS) && age >= 1) || (stack.is(Items.BONE_MEAL) && age == MAX_AGE)) {
+        if ((stack.is(PSTags.Items.SHEAR_TOOLS) && age >= 1) || (stack.is(Items.BONE_MEAL) && age == MAX_AGE)) {
             if (!world.isClientSide()) {
-                if (stack.is(SHEARS)) {
+                if (stack.is(PSTags.Items.SHEAR_TOOLS)) {
                     stack.hurtAndBreak(1, player, hand);
                 }
                 Block.popResource(world, pos, new ItemStack((age == MAX_AGE ? fruit : leaf).asItem(), 1 + world.random.nextInt(2)));

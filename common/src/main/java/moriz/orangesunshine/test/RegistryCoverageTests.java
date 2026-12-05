@@ -151,19 +151,7 @@ public final class RegistryCoverageTests {
                             "obsidian_dust/overrides", "paper_bag/overrides", "peyote_joint/overrides",
                             "shot_glass/overrides", "stone_cup/overrides", "wine_grape_lattice/overrides", "wooden_mug/overrides")
                     .build(),
-            BLOCK_DROPS, new KnownGaps.Builder()
-                    .add("RC-2: no loot table (feature spec 15.9, PSGameTests.BLOCKS_WITHOUT_LOOT_TABLE)",
-                            "agave_plant/no_drops", "belladonna/no_drops", "coke_cake/no_drops",
-                            "cut_poppy/no_drops", "jimsonweed/no_drops", "juniper_wall_hanging_sign/no_drops", "tomatoes/no_drops")
-                    .add("RC-3: coffea loot table drops nothing at age 0", "coffea/no_drops")
-                    .add("RC-4: needs the correct tool for drops, but no mineable tag names it",
-                            "mortar_pestle/no_drops", "psych_ore/no_drops")
-                    .build(),
             OBTAINABLE, new KnownGaps.Builder()
-                    .add("RC-5: shears do nothing on agave and nightshade crops (tag c:shears is empty), and the crops have no loot table",
-                            "agave_leaf", "belladonna_leaf", "jimsonweed_leaf", "tomato_leaf")
-                    .add("RC-7: shears cut a poppy into a cut_poppy block, but the block has no loot table that drops its item (feature spec 15.9, Plan 3 Task 13)",
-                            "cut_poppy")
                     .add("RC-7: ayahuasca vine drop and its loot table are parked (feature spec 15.9)", "ayahuasca_block")
                     .add("RC-7: psych ore world generation not restored (feature spec section 11, 15.15)", "psych_ore")
                     .add("RC-7: mushroom_cubensis world generation comes with the swamp and dark forest patch (feature spec section 11, Plan 3 Task 13)",

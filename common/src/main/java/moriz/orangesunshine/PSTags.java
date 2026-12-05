@@ -1,6 +1,7 @@
 package moriz.orangesunshine;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -30,6 +31,8 @@ public interface PSTags {
         TagKey<Item> VIALS = of("chemistry/vials");
         TagKey<Item> REAGENTS = of("chemistry/reagents");
         TagKey<Item> CHEMISTRY_TOOLS = of("chemistry/tools");
+        /** The convention tag {@code c:tools/shear}: Fabric API and NeoForge both fill it with the vanilla shears. */
+        TagKey<Item> SHEAR_TOOLS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "tools/shear"));
 
         static TagKey<Item> of(String name) {
             return TagKey.create(Registries.ITEM, OrangeSunshine.id(name));

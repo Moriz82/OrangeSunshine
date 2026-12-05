@@ -19,16 +19,16 @@ art batches). Plan 4 is render (drug visuals, shaders, overlays, screen effects)
 that needs new textures or models. Plan 6 is compat (Sodium, Iris, JEI, Jade, Create, other mods).
 "Owner decision, then Plan N" means the fix depends on a design choice that the owner has not made yet.
 
-Count of the 22 findings (RC-1 to RC-33 without RC-6, RC-9 to RC-18 and RC-25, and the village house templates; RC-34 was fixed by Plan 3 Task 10). A finding with an open
+Count of the 15 findings (RC-1, RC-7, RC-8, RC-22 to RC-24, RC-26 to RC-33 and the village house templates; RC-34 was fixed by Plan 3 Task 10). A finding with an open
 owner decision counts under the plan that acts on it.
 
 | Owner plan | high | medium | low | Total | Findings |
 |---|---|---|---|---|---|
-| Plan 3 | 4 | 6 | 8 | 18 | RC-1 to RC-5, RC-7, RC-8, RC-19 to RC-24, RC-26, RC-27, RC-30, RC-32, village house templates |
+| Plan 3 | 2 | 4 | 5 | 11 | RC-1, RC-7, RC-8, RC-22 to RC-24, RC-26, RC-27, RC-30, RC-32, village house templates |
 | Plan 4 | 0 | 1 | 2 | 3 | RC-28, RC-29, RC-33 |
 | Plan 5 | 0 | 0 | 0 | 0 | none yet |
 | Plan 6 | 0 | 0 | 1 | 1 | RC-31 |
-| Total | 4 | 7 | 11 | 22 | |
+| Total | 2 | 5 | 8 | 15 | |
 
 Owner decisions (2026-12-04): RC-25, a barrel always places facing sideways (Plan 3). Plan 3 Task 7
 (2026-12-05) built it, so RC-25 left the list. RC-29 and
@@ -46,6 +46,12 @@ It also restored the fridge, the compound extractor and the compound compressor 
 For RC-16 and RC-17 the declared fluid stages now follow the machines and feature spec 5.1: a drink ferments
 in the mash tub first, then distills and matures. A fully fermented drink turns into vinegar after
 `ticksUntilAcetification` and keeps its fermentation.
+Plan 3 Task 13 (2026-12-05) fixed RC-2 to RC-5 and RC-19 to RC-21, so they left the list. The seven
+blocks of RC-2 have loot tables (feature spec 15.9), a planted coffea gives its cherry back (RC-3),
+`mortar_pestle` and `psych_ore` are in `minecraft:mineable/pickaxe` (RC-4), the agave and nightshade
+crops harvest with the convention tag `c:tools/shear` (RC-5), a grown coca drops leaves (RC-19), a
+grown hop drops seeds (RC-20) and bone meal ages morning glory (RC-21). The San Pedro loot table
+follows feature spec 15.2, so its `Unreachable entry` warning is gone.
 Not counted: the Iris 1.10.8 crash on the NeoForge dev client (section below), which is a Plan 6
 fact about the dev profile and has no RC id.
 
@@ -85,11 +91,7 @@ example `coffea/no_drops`, so a known gap does not hide a new problem of another
 | Id | Test | Finding | Items | Owner plan | Severity | Status (Task 6 run, 2026-12-04) |
 |---|---|---|---|---|---|---|
 | RC-1 | `every_item_has_model_texture_and_name` | Since 1.21.4 the game ignores the `overrides` list of an item model. These models name override models that their item definition (`assets/orangesunshine/items/<id>.json`) never selects, so the filled, growth and in-use sprites never show. Owner decision 2026-12-03 for the bong and rig: they show the filled sprite when water is added, like a water bottle, and the water runs out after x uses. Plan 3 builds this. | bong, bottle, glass_chalice, morning_glory_lattice, obsidian_dust, paper_bag, peyote_joint, rig, shot_glass, stone_cup, wine_grape_lattice, wooden_mug | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-1]` in `task-6-logs/REPORT.md`, Fabric 13, NeoForge 13. Plan 3 Task 1 (2026-12-04) removed the `molotov_cocktail` item and its key, so 12 remain. Plan 3 Task 5 (2026-12-05) fixed bong and rig: their item definitions select the filled or empty sprite by the `orangesunshine:water_charges` component, so 10 remain. |
-| RC-2 | `every_block_place_break_drops` | The block has no loot table, so it drops nothing when broken (feature spec 15.9). | agave_plant, belladonna, coke_cake, cut_poppy, jimsonweed, juniper_wall_hanging_sign, tomatoes | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-2]` in `task-6-logs/REPORT.md`, Fabric 14, NeoForge 14. Plan 3 Task 1 (2026-12-04) renamed the block `ayahuasca_block` to `ayahuasca` (keys `ayahuasca/no_drops` and `ayahuasca/loot`). Plan 3 Task 10 (2026-12-05) restored the parked ayahuasca loot table, so both keys left the list. |
-| RC-3 | `every_block_place_break_drops` | A coffea planted from coffea cherries (age 0) drops nothing when broken. Its loot table drops cherries only at age 1 to 7, so the player loses the planted cherry. 256 breaks gave nothing. | coffea | Plan 3 | low | reproduces: known-gap lines tagged `[RC-3]` in `task-6-logs/REPORT.md`, Fabric 1, NeoForge 1. |
-| RC-4 | `every_block_place_break_drops` | The block needs the correct tool for drops, but no vanilla `mineable/*` tag names it. It drops nothing in survival with any tool. | mortar_pestle, psych_ore | Plan 3 | high | reproduces: known-gap lines tagged `[RC-4]` in `task-6-logs/REPORT.md`, Fabric 2, NeoForge 2. |
-| RC-5 | `every_item_obtainable` | `AgavePlantBlock` and `NightshadeBlock` harvest only with an item in tag `c:shears`. Neither loader nor the mod defines that tag (the convention tag is `c:tools/shear`), so shears do nothing: the simulated shears use on every age popped no leaf on both loaders. The crops also have no loot table (RC-2). | agave_leaf, belladonna_leaf, jimsonweed_leaf, tomato_leaf | Plan 3 | high | reproduces: known-gap lines tagged `[RC-5]` in `task-6-logs/REPORT.md`, Fabric 4, NeoForge 4. |
-| RC-7 | `every_item_obtainable` | Other sources that feature spec section 6 names do not exist yet. Plan 3 Task 10 added shears on a vanilla poppy, a glass bottle on a mature cut poppy (`opium_bottle_0` passes), shears on a mature San Pedro, the juniper hanging sign recipe and the dried shroom drying recipes. Still open: the `cut_poppy` block has no loot table, so no source gives the `cut_poppy` item (15.9); the ayahuasca vine drop (parked loot table); psych ore and `mushroom_cubensis` world generation (section 11, 15.15). | cut_poppy, ayahuasca_block, psych_ore, mushroom_cubensis | Plan 3 Task 13 | high | reproduces: known-gap lines tagged `[RC-7]` in `task-6-logs/REPORT.md`, Fabric 9, NeoForge 9. 2026-12-05 Plan 3 Task 10: opium_bottle_0, san_pedro_plant (shears cutting), juniper_hanging_sign, dried_brown_shrooms and dried_red_shrooms pass; mushroom_cubensis added until its worldgen. |
+| RC-7 | `every_item_obtainable` | Other sources that feature spec section 6 names do not exist yet. Plan 3 Task 10 added shears on a vanilla poppy, a glass bottle on a mature cut poppy (`opium_bottle_0` passes), shears on a mature San Pedro, the juniper hanging sign recipe and the dried shroom drying recipes. Still open: the ayahuasca vine drop (parked loot table); psych ore and `mushroom_cubensis` world generation (section 11, 15.15). | ayahuasca_block, psych_ore, mushroom_cubensis | Plan 3 Task 13 | high | reproduces: known-gap lines tagged `[RC-7]` in `task-6-logs/REPORT.md`, Fabric 9, NeoForge 9. 2026-12-05 Plan 3 Task 10: opium_bottle_0, san_pedro_plant (shears cutting), juniper_hanging_sign, dried_brown_shrooms and dried_red_shrooms pass; mushroom_cubensis added until its worldgen. 2026-12-05 Plan 3 Task 13: the `cut_poppy` block has a loot table that drops its item, so cut_poppy passes. |
 | RC-8 | `every_recipe_craftable` | The mash table recipe's ingredient is a `#c:` tag with no items, so the recipe can never be placed or made. | fluids/mash_table_with_banana, fluids/mash_table_with_corn, fluids/mash_table_with_pineapple, fluids/mash_table_with_rice | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-8]` in `task-6-logs/REPORT.md`, Fabric 4, NeoForge 4. |
 | RC-38 | `every_item_has_use` | `juniper_chest_boat` is a plain item. Feature spec section 6 gives it the use "boat", but no boat entity exists, so using it does nothing. `juniper_boat` passes only as an ingredient of `juniper_chest_boat`. | juniper_chest_boat | Plan 3 (no task names the juniper boat entity yet) | low | listed 2026-12-05 by Plan 3 Task 10. |
 | RC-39 | `every_item_obtainable` | Plan 3 Task 11 registers the prescription drugs `oxycodone`, `valium`, `xanax` and `steroids` (feature spec 5.2: not crafted). Their sources come later: Dr. Fleur trades in Plan 3 Task 14 and pharmacy loot in Plan 3 Task 13. `oxycodone` is already an input of `compound_compressor/perc_30`. | oxycodone, valium, xanax, steroids | Plan 3 Tasks 13, 14 | low | listed 2026-12-05 by Plan 3 Task 11. |
@@ -109,8 +111,9 @@ Known problems that these server tests cannot detect:
 
 - The Fabric keybind lang entries are missing. The keybinds are registered on the client only,
   so the server item test does not see them. The client playtests (Plan 1b Task 4 or 5) own this.
-- `san_pedro_plant`'s unreachable loot pools (15.2) show only as RC-7: the placement test checks
-  that drops are a subset of the table, not that every entry can drop.
+- Unreachable loot entries: the placement test checks that drops are a subset of the table, not
+  that every entry can drop. Plan 3 Task 13 rewrote the San Pedro table (15.2) and added the
+  GameTest `san_pedro_loot_has_no_duplicate_pools`.
 - First sources that the obtainability test cannot see, because it does not chain sources:
   `rye` comes only from `rye_crop` and `rye_seed` only from `rye`, and the `ayahuasca` brew needs
   `ayahuasca_block`, which comes only from the vine. Plan 3 Task 13 adds the first sources
@@ -149,11 +152,6 @@ NeoForge has 187 (137 and 254 with the registry gaps, after Task 3 fix round 1, 
 
 | Id | Class, test | Finding | Problem keys | Owner plan | Severity | Status (Task 6 run, 2026-12-04) |
 |---|---|---|---|---|---|---|
-| RC-2 | `CropTests`, `every_crop_grows_and_drops` | Same as RC-2 above: the crop has no loot table. | `agave_plant/loot`, `belladonna/loot`, `cut_poppy/loot`, `jimsonweed/loot`, `tomatoes/loot` | Plan 3 | medium | reproduces: counted in the [RC-2] line of the same RC id above. |
-| RC-7 | `CropTests`, `every_crop_grows_and_drops` | Same as RC-7 above: the San Pedro loot table drops the plant at age 1 to 3 only, but a grown San Pedro is age 15. 64 breaks gave only seeds. | `san_pedro_plant/produce` | Plan 3 Task 13 | high | reproduces: counted in the [RC-7] line of the same RC id above. |
-| RC-19 | `CropTests`, `every_crop_grows_and_drops` | The coca loot table drops coca leaves at age 1 to 3 only, but a grown coca is age 12. 64 breaks of each grown state gave 52 seeds and no leaves. | `coca/produce` | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-19]` in `task-6-logs/REPORT.md`, Fabric 1, NeoForge 1. |
-| RC-20 | `CropTests`, `every_crop_grows_and_drops` | A grown hop drops cones only. Its loot table is an `alternatives` entry: cones at age 11 to 15, else seeds. A vanilla crop drops seeds at its maximum age as well. | `hop/seed` | Plan 3 | low | reproduces: known-gap lines tagged `[RC-20]` in `task-6-logs/REPORT.md`, Fabric 1, NeoForge 1. |
-| RC-21 | `CropTests`, `bonemeal_advances_every_crop` | Bone meal does not grow morning glory. `VineStemBlock` extends `FlowerBlock` and is not a `BonemealableBlock`. | `morning_glory/bonemeal` | Plan 3 | low | reproduces: known-gap lines tagged `[RC-21]` in `task-6-logs/REPORT.md`, Fabric 1, NeoForge 1. |
 | RC-22 | `CommandTests`, `drug_set_add_lock_unlock` and `drug_commands_reject_bad_input` (NeoForge only) | `DrugCommand` passes the drug `Identifier` as a translatable component argument for `lock`, `unlock` and every unknown-drug message. NeoForge checks the arguments and throws `IllegalArgumentException` ("TranslatableContents' arguments must be either a Component, Number, Boolean, or a String. Was given orangesunshine:lsd for commands.drug.success.lock.self"). The command fails with "An unexpected error occurred". On Fabric the same message shows `orangesunshine:lsd`. | NeoForge: `<sender>/<drug>/lock/threw` and `/unlock/threw` for every drug type and both senders, `<sender>/unknown_drug/{set,add,lock,get}/threw`. A command gets the `/threw` key only when it throws with this exception text (`CommandTests.RC_22_EXCEPTION`). Any other exception is `<case>/threw_other`, which is never a known gap. | Plan 3 | high | reproduces: known-gap lines tagged `[RC-22]` in `task-6-logs/REPORT.md`, Fabric 0, NeoForge 128. Reproduces on NeoForge only, as the finding says (Fabric has no `threw` line). |
 | RC-23 | `CommandTests`, `drug_commands_reject_bad_input` (Fabric; on NeoForge RC-22 hides it) | `/drug` with an unknown drug sends its "not a valid drug type" message through `sendSuccess` and returns normally, so the result is a success (for example for `execute store success`). The `.other` message puts the target's name where the drug name belongs: "test-mock-player is not a valid drug type". | `<sender>/unknown_drug/{set,add,lock,get}/result` | Plan 3 | low | reproduces: known-gap lines tagged `[RC-23]` in `task-6-logs/REPORT.md`, Fabric 8, NeoForge 0. Reproduces on Fabric only: on NeoForge RC-22 throws first. |
 | RC-24 | `CommandTests`, `drug_set_add_lock_unlock` and `drug_commands_reject_bad_input` | `/drug` sends message keys that `en_us.json` does not have. `DrugCommand.sendFeedback` derives `commands.drug.<key>.changed`, but the file has `lock.all.changed` and `unlock.changed` only, so `lock.changed` and `unlock.all.changed` are missing. `lockDrugs` uses the key `none` for an unknown drug, so `fail.none.self` and `fail.none.other` are missing. On NeoForge only `unlock.all.changed` shows: RC-22 throws before the other keys. | `lang/commands.drug.lock.changed`, `lang/commands.drug.unlock.all.changed`, `lang/commands.drug.fail.none.self`, `lang/commands.drug.fail.none.other` | Plan 3 | low | reproduces: known-gap lines tagged `[RC-24]` in `task-6-logs/REPORT.md`, Fabric 4, NeoForge 1. NeoForge shows 1 line because RC-22 throws first. |

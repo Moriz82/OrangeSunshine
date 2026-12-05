@@ -609,4 +609,8 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void craftedSheetIsFull(GameTestHelper helper) {
     }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void sanPedroLootHasNoDuplicatePools(GameTestHelper helper) {
+    }
 }

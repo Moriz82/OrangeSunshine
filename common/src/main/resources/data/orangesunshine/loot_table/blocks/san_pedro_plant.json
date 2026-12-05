@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:san_pedro",
+          "name": "orangesunshine:san_pedro"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "orangesunshine:san_pedro_seeds",
           "functions": [
             {
               "function": "minecraft:apply_bonus",
@@ -25,7 +34,7 @@
           "condition": "minecraft:block_state_property",
           "block": "orangesunshine:san_pedro_plant",
           "properties": {
-            "age": "3"
+            "age": "15"
           }
         }
       ]
@@ -35,106 +44,15 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:san_pedro"
-        },
-        {
-          "type": "minecraft:item",
-          "name": "orangesunshine:san_pedro"
+          "name": "orangesunshine:san_pedro_plant"
         }
       ],
       "conditions": [
         {
-          "condition": "minecraft:block_state_property",
-          "block": "orangesunshine:san_pedro_plant",
-          "properties": {
-            "age": "1"
+          "condition": "minecraft:match_tool",
+          "predicate": {
+            "items": "minecraft:shears"
           }
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "orangesunshine:san_pedro"
-        },
-        {
-          "type": "minecraft:item",
-          "name": "orangesunshine:san_pedro"
-        },
-        {
-          "type": "minecraft:item",
-          "name": "orangesunshine:san_pedro"
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:block_state_property",
-          "block": "orangesunshine:san_pedro_plant",
-          "properties": {
-            "age": "2"
-          }
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "orangesunshine:san_pedro"
-        },
-        {
-          "type": "minecraft:item",
-          "name": "orangesunshine:san_pedro"
-        },
-        {
-          "type": "minecraft:item",
-          "name": "orangesunshine:san_pedro"
-        },
-        {
-          "type": "minecraft:item",
-          "name": "orangesunshine:san_pedro"
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:block_state_property",
-          "block": "orangesunshine:san_pedro_plant",
-          "properties": {
-            "age": "3"
-          }
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "entries": [
-        {
-          "type": "minecraft:alternatives",
-          "children": [
-            {
-              "type": "minecraft:item",
-              "name": "orangesunshine:san_pedro_seeds"
-            },
-            {
-              "type": "minecraft:item",
-              "name": "orangesunshine:san_pedro_seeds",
-              "conditions": [
-                {
-                  "condition": "minecraft:table_bonus",
-                  "enchantment": "minecraft:fortune",
-                  "chances": [
-                    0.25,
-                    0.33,
-                    0.5,
-                    1
-                  ]
-                }
-              ]
-            }
-          ]
         }
       ]
     }

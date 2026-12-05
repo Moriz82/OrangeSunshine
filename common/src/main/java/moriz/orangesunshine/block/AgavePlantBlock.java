@@ -2,13 +2,11 @@ package moriz.orangesunshine.block;
 
 import com.mojang.serialization.MapCodec;
 
+import moriz.orangesunshine.PSTags;
 import moriz.orangesunshine.item.PSItems;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.TagKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -17,7 +15,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -35,7 +32,6 @@ public class AgavePlantBlock extends SucculentPlantBlock {
     public static final MapCodec<AgavePlantBlock> CODEC = simpleCodec(AgavePlantBlock::new);
     public static final IntegerProperty AGE = BlockStateProperties.AGE_5;
     public static final int MAX_AGE = BlockStateProperties.MAX_AGE_5;
-    private static final TagKey<Item> SHEARS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "shears"));
 
     public static final VoxelShape[] SHAPES = {
             Block.box(6, 0, 6, 10, 4, 10),
@@ -95,7 +91,7 @@ public class AgavePlantBlock extends SucculentPlantBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         int age = state.getValue(getAgeProperty());
-        if (!stack.is(SHEARS) || age < 1) {
+        if (!stack.is(PSTags.Items.SHEAR_TOOLS) || age < 1) {
             return InteractionResult.PASS;
         }
 
@@ -135,6 +131,6 @@ public class AgavePlantBlock extends SucculentPlantBlock {
                 || stack.is(ItemTags.SWORDS)
                 || stack.is(ItemTags.AXES)
                 || stack.is(ItemTags.HOES)
-                || stack.is(SHEARS);
+                || stack.is(PSTags.Items.SHEAR_TOOLS);
     }
 }
