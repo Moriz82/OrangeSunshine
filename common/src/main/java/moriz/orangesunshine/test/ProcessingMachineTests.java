@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 
 import moriz.orangesunshine.OrangeSunshine;
@@ -23,6 +25,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,8 +36,9 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 
 /**
- * GameTests of the fridge, the compound extractor and the compound compressor (feature spec 8).
- * Most tests call the machine's ticker directly, so they do not wait for 1000 server ticks.
+ * GameTests of the fridge, the compound extractor, the compound compressor, the bunsen burner and
+ * the tray (feature spec 8). Most tests call the machine's ticker directly, so they do not wait
+ * for the recipe's server ticks.
  */
 final class ProcessingMachineTests {
     static final String FRIDGE = "fridge_processes_bark_solution";
@@ -47,16 +51,21 @@ final class ProcessingMachineTests {
     static final String MENUS = "processing_machine_menus_bind_to_block";
     static final String OLD_SAVE = "machine_without_block_entity_recovers";
     static final String RECIPE_CHANGE = "machine_restarts_on_recipe_change";
+    static final String BUNSEN_BURNER = "bunsen_burner_processes_one_recipe";
+    static final String TRAY = "tray_processes_one_recipe";
 
     private static final BlockPos MACHINE = new BlockPos(0, 1, 0);
     /** The recipes of the three machines take 1000 ticks (the original machines' constant). */
     private static final int TICKS = PSRecipes.MACHINE_TICKS;
+    /** The bunsen burner recipes take 400 ticks, the tray recipes 600 (feature spec 8). */
+    private static final int BUNSEN_BURNER_TICKS = 400;
+    private static final int TRAY_TICKS = 600;
     /** Ticks of the idle test: a machine that looked up a recipe every tick would mark the chunk in them. */
     private static final int IDLE_TICKS = 200;
 
     /**
-     * The feature spec 9.2 recipes of the three machines that Task 8 restores, by id path, with
-     * their type. Every one must load.
+     * The feature spec 9.2 recipes of the machines restored so far (Plan 3 Tasks 8 and 9), by id
+     * path, with their type. Every one must load.
      */
     private static final Map<String, RecipeType<MachineRecipe>> RESTORED = restored();
 
@@ -91,6 +100,8 @@ final class ProcessingMachineTests {
                 "lsd_bottle", "mda", "mdma", "orangesunshine_bottle", "pma", "two_cb")) {
             restored.put("compound_compressor/" + path, PSRecipes.COMPOUND_COMPRESSOR_TYPE);
         }
+        restored.put("bunsen_burner/shard_slurry", PSRecipes.BUNSEN_BURNER_TYPE);
+        restored.put("tray/crystal_meth", PSRecipes.TRAY_TYPE);
         return restored;
     }
 
@@ -117,6 +128,24 @@ final class ProcessingMachineTests {
         compressor.setItem(0, new ItemStack(PSItems.LYSERGIC_ACID));
         assertProcesses(helper, compressor, PSItems.LSD_BOTTLE);
         helper.assertValueEqual(1, compressor.getItem(4).getCount(), "diethylamine left in slot 4");
+        helper.succeed();
+    }
+
+    /** The bunsen burner (2 inputs) turns glassmelt base in its second slot into shard slurry in exactly 400 ticks. */
+    static void bunsenBurnerProcessesOneRecipe(GameTestHelper helper) {
+        ProcessingMachineBlockEntity burner = place(helper, PSBlocks.BUNSEN_BURNER);
+        helper.assertValueEqual(2, burner.getInputSlots(), "input slots of the bunsen burner");
+        burner.setItem(1, new ItemStack(PSItems.GLASSMELT_BASE));
+        assertProcesses(helper, burner, BUNSEN_BURNER_TICKS - 1, BUNSEN_BURNER_TICKS, PSItems.SHARD_SLURRY);
+        helper.succeed();
+    }
+
+    /** The tray (1 input) turns shard slurry into crystal meth in exactly 600 ticks. */
+    static void trayProcessesOneRecipe(GameTestHelper helper) {
+        ProcessingMachineBlockEntity tray = place(helper, PSBlocks.TRAY);
+        helper.assertValueEqual(1, tray.getInputSlots(), "input slots of the tray");
+        tray.setItem(0, new ItemStack(PSItems.SHARD_SLURRY));
+        assertProcesses(helper, tray, TRAY_TICKS - 1, TRAY_TICKS, PSItems.CRYSTAL_METH);
         helper.succeed();
     }
 
@@ -167,19 +196,48 @@ final class ProcessingMachineTests {
         helper.assertValueEqual(1, fridge.getProgress(), "progress one tick after the input changed to another recipe");
         helper.assertTrue(fridge.getItem(fridge.getOutputSlot()).isEmpty(),
                 "the fridge finished the new recipe with the old progress: " + fridge.getItem(fridge.getOutputSlot()));
-        assertProcesses(helper, fridge, TICKS - 2, PSItems.OPIUM_BOTTLE_2);
+        assertProcesses(helper, fridge, TICKS - 2, TICKS, PSItems.OPIUM_BOTTLE_2);
         helper.succeed();
     }
 
-    /** Breaking a machine mid-recipe drops its three input stacks, its output stack and the machine, nothing else. */
+    /**
+     * Breaking a machine mid-recipe drops every input stack, its output stack and the machine,
+     * nothing else: the compressor (9 inputs), the bunsen burner (2) and the tray (1).
+     */
     static void brokenMachineDropsContents(GameTestHelper helper) {
         ProcessingMachineBlockEntity compressor = place(helper, PSBlocks.COMPOUND_COMPRESSOR);
         compressor.setItem(0, new ItemStack(PSItems.DIETHYLAMINE, 2));
         compressor.setItem(4, new ItemStack(PSItems.LYSERGIC_ACID, 3));
         compressor.setItem(7, new ItemStack(PSItems.DIETHYLAMINE));
-        tick(helper, compressor, TICKS / 2);
-        helper.assertValueEqual(TICKS / 2, compressor.getProgress(), "progress before the compressor breaks");
-        compressor.setItem(compressor.getOutputSlot(), new ItemStack(PSItems.LSD_BOTTLE));
+        assertBreakDrops(helper, compressor, TICKS, new ItemStack(PSItems.LSD_BOTTLE), Map.of(
+                name(PSItems.DIETHYLAMINE), 3,
+                name(PSItems.LYSERGIC_ACID), 3));
+
+        ProcessingMachineBlockEntity burner = place(helper, PSBlocks.BUNSEN_BURNER);
+        burner.setItem(0, new ItemStack(PSItems.GLASSMELT_BASE, 2));
+        burner.setItem(1, new ItemStack(PSItems.GLASSMELT_BASE, 3));
+        assertBreakDrops(helper, burner, BUNSEN_BURNER_TICKS, new ItemStack(PSItems.SHARD_SLURRY), Map.of(
+                name(PSItems.GLASSMELT_BASE), 5));
+
+        ProcessingMachineBlockEntity tray = place(helper, PSBlocks.TRAY);
+        tray.setItem(0, new ItemStack(PSItems.SHARD_SLURRY, 3));
+        assertBreakDrops(helper, tray, TRAY_TICKS, new ItemStack(PSItems.CRYSTAL_METH), Map.of(
+                name(PSItems.SHARD_SLURRY), 3));
+        helper.succeed();
+    }
+
+    /**
+     * Runs the machine to half of its {@code recipeTicks}, puts {@code output} in its output slot,
+     * breaks it and expects exactly {@code inputs} (by item), the output and the machine's item.
+     */
+    private static void assertBreakDrops(GameTestHelper helper, ProcessingMachineBlockEntity machine, int recipeTicks,
+            ItemStack output, Map<String, Integer> inputs) {
+        Block block = machine.getBlockState().getBlock();
+        String outputName = name(output.getItem());
+        int outputCount = output.getCount();
+        tick(helper, machine, recipeTicks / 2);
+        helper.assertValueEqual(recipeTicks / 2, machine.getProgress(), "progress before the " + name(block.asItem()) + " breaks");
+        machine.setItem(machine.getOutputSlot(), output);
 
         // GameTestHelper.destroyBlock drops nothing of the block itself; a player's break drops it.
         helper.getLevel().destroyBlock(helper.absolutePos(MACHINE), true);
@@ -189,13 +247,10 @@ final class ProcessingMachineTests {
             drops.merge(name(entity.getItem().getItem()), entity.getItem().getCount(), Integer::sum);
             entity.discard();
         }
-        Map<String, Integer> expected = new TreeMap<>(Map.of(
-                name(PSItems.DIETHYLAMINE), 3,
-                name(PSItems.LYSERGIC_ACID), 3,
-                name(PSItems.LSD_BOTTLE), 1,
-                name(PSBlocks.COMPOUND_COMPRESSOR.asItem()), 1));
-        helper.assertValueEqual(expected, drops, "drops of the broken compressor");
-        helper.succeed();
+        Map<String, Integer> expected = new TreeMap<>(inputs);
+        expected.merge(outputName, outputCount, Integer::sum);
+        expected.merge(name(block.asItem()), 1, Integer::sum);
+        helper.assertValueEqual(expected, drops, "drops of the broken " + name(block.asItem()));
     }
 
     /**
@@ -218,12 +273,17 @@ final class ProcessingMachineTests {
         helper.succeed();
     }
 
-    /** The client menu of each machine binds to the clicked block and shows its 9 inputs and its output. */
+    /**
+     * The client menu of each machine binds to the clicked block and shows its inputs and its
+     * output, each in a place of its own.
+     */
     static void processingMachineMenusBindToBlock(GameTestHelper helper) {
         Map<Block, MenuType<ProcessingMachineMenu>> menus = Map.of(
                 PSBlocks.FRIDGE, PSScreenHandlers.FRIDGE,
                 PSBlocks.COMPOUND_EXTRACTOR, PSScreenHandlers.COMPOUND_EXTRACTOR,
-                PSBlocks.COMPOUND_COMPRESSOR, PSScreenHandlers.COMPOUND_COMPRESSOR);
+                PSBlocks.COMPOUND_COMPRESSOR, PSScreenHandlers.COMPOUND_COMPRESSOR,
+                PSBlocks.BUNSEN_BURNER, PSScreenHandlers.BUNSEN_BURNER,
+                PSBlocks.TRAY, PSScreenHandlers.TRAY);
         menus.forEach((block, type) -> {
             ProcessingMachineBlockEntity machine = place(helper, block);
             ProcessingMachineMenu menu = PSGameTests.clientMenu(helper, type, PSScreenHandlers.BlockPosData.STREAM_CODEC,
@@ -234,17 +294,29 @@ final class ProcessingMachineTests {
             helper.assertTrue(menu.getSlot(machine.getOutputSlot()).container == machine
                     && menu.getSlot(machine.getOutputSlot()).getContainerSlot() == machine.getOutputSlot(),
                     "the " + name + " menu shows the output slot after the inputs");
+            Set<String> places = new HashSet<>();
+            for (int slot = 0; slot < machine.getContainerSize(); slot++) {
+                Slot shown = menu.getSlot(slot);
+                helper.assertTrue(places.add(shown.x + "," + shown.y), "the " + name + " menu shows slot " + slot + " on another slot at " + shown.x + "," + shown.y);
+            }
         });
         helper.succeed();
     }
 
     /**
-     * A machine from a world saved before Task 8 has no block entity: the blocks had none. The
-     * first access creates it, and its ticker then runs on real server ticks.
+     * A machine from a world saved before Plan 3 Tasks 8 and 9 has no block entity: the blocks had
+     * none. The first access of the bunsen burner and the tray creates it, and the extractor's
+     * ticker then runs on real server ticks.
      */
     static void machineWithoutBlockEntityRecovers(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(MACHINE);
+        for (Block block : List.of(PSBlocks.BUNSEN_BURNER, PSBlocks.TRAY)) {
+            helper.setBlock(MACHINE, block);
+            level.removeBlockEntity(pos);
+            helper.assertTrue(level.getBlockEntity(pos) instanceof ProcessingMachineBlockEntity,
+                    "the " + name(block.asItem()) + " got no block entity on access, got " + level.getBlockEntity(pos));
+        }
         helper.setBlock(MACHINE, PSBlocks.COMPOUND_EXTRACTOR);
         level.removeBlockEntity(pos);
         helper.assertTrue(level.getChunkAt(pos).getBlockEntities().get(pos) == null, "the extractor has no block entity before the access");
@@ -259,18 +331,21 @@ final class ProcessingMachineTests {
 
     /** Runs the machine's ticker {@code TICKS - 1} times (no output), then once more (one output, inputs used). */
     private static void assertProcesses(GameTestHelper helper, ProcessingMachineBlockEntity machine, Item result) {
-        assertProcesses(helper, machine, TICKS - 1, result);
+        assertProcesses(helper, machine, TICKS - 1, TICKS, result);
     }
 
-    /** Runs the machine's ticker {@code before} times (no output), then once more (one output, inputs used). */
-    private static void assertProcesses(GameTestHelper helper, ProcessingMachineBlockEntity machine, int before, Item result) {
+    /**
+     * Runs the machine's ticker {@code before} times (no output), then once more (one output, inputs
+     * used). {@code total} is the recipe's ticks, for the messages.
+     */
+    private static void assertProcesses(GameTestHelper helper, ProcessingMachineBlockEntity machine, int before, int total, Item result) {
         String name = name(machine.getBlockState().getBlock().asItem());
         int output = machine.getOutputSlot();
         tick(helper, machine, before);
-        helper.assertTrue(machine.getItem(output).isEmpty(), "the " + name + " finished before " + TICKS + " ticks");
+        helper.assertTrue(machine.getItem(output).isEmpty(), "the " + name + " finished before " + total + " ticks");
         tick(helper, machine, 1);
         helper.assertTrue(machine.getItem(output).is(result) && machine.getItem(output).getCount() == 1,
-                "the " + name + " output after " + TICKS + " ticks is " + machine.getItem(output) + ", expected 1 " + name(result));
+                "the " + name + " output after " + total + " ticks is " + machine.getItem(output) + ", expected 1 " + name(result));
         for (int slot = 0; slot < machine.getInputSlots(); slot++) {
             ItemStack stack = machine.getItem(slot);
             helper.assertTrue(stack.isEmpty() || stack.is(PSItems.DIETHYLAMINE), "the " + name + " kept " + stack + " in slot " + slot);

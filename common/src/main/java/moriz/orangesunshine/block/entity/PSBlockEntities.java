@@ -31,6 +31,8 @@ public final class PSBlockEntities {
     public static BlockEntityType<FridgeBlockEntity> FRIDGE;
     public static BlockEntityType<CompoundExtractorBlockEntity> COMPOUND_EXTRACTOR;
     public static BlockEntityType<CompoundCompressorBlockEntity> COMPOUND_COMPRESSOR;
+    public static BlockEntityType<BunsenBurnerBlockEntity> BUNSEN_BURNER;
+    public static BlockEntityType<TrayBlockEntity> TRAY;
 
     private static <T extends BlockEntity> BlockEntityType<T> create(String id,
             BiFunction<BlockPos, BlockState, T> factory, Block... validBlocks) {
@@ -57,5 +59,7 @@ public final class PSBlockEntities {
         FRIDGE = create("fridge", FridgeBlockEntity::new, PSBlocks.FRIDGE);
         COMPOUND_EXTRACTOR = create("compound_extractor", CompoundExtractorBlockEntity::new, PSBlocks.COMPOUND_EXTRACTOR);
         COMPOUND_COMPRESSOR = create("compound_compressor", CompoundCompressorBlockEntity::new, PSBlocks.COMPOUND_COMPRESSOR);
+        BUNSEN_BURNER = create("bunsen_burner", BunsenBurnerBlockEntity::new, PSBlocks.BUNSEN_BURNER);
+        TRAY = create("tray", TrayBlockEntity::new, PSBlocks.TRAY);
     }
 }

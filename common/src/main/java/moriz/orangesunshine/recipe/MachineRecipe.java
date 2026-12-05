@@ -24,8 +24,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 /**
- * A recipe of the fridge, the compound extractor or the compound compressor (feature spec 8 and
- * 9.1): 1 to {@link #MAX_INGREDIENTS} ingredients in any input slot, one result, and the ticks it
+ * A recipe of the fridge, the compound extractor, the compound compressor, the bunsen burner or
+ * the tray (feature spec 8 and 9.1): 1 to {@link #MAX_INGREDIENTS} ingredients in any input slot, one result, and the ticks it
  * takes. The machine takes one item of each ingredient per result.
  */
 public class MachineRecipe implements Recipe<MachineInput> {

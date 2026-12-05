@@ -478,6 +478,10 @@ public interface PSItems {
             ItemUseAnimation.DRINK
     ));
     Item NIC = register("nic", new EdibleItem(new Item.Properties().setId(itemKey("nic")).food(EdibleItem.NON_FILLING_EDIBLE, Consumables.DEFAULT_DRINK)));
+    /** FS 6 meth chain: glassmelt_base (mixing table, Plan 3 Task 11) [bunsen burner] shard_slurry [tray] crystal_meth. Task 11 makes crystal_meth a dose item. */
+    Item GLASSMELT_BASE = register("glassmelt_base");
+    Item SHARD_SLURRY = register("shard_slurry");
+    Item CRYSTAL_METH = register("crystal_meth");
     //</editor-fold>
 
     //<editor-fold desc="PSYCH MATERIALS">

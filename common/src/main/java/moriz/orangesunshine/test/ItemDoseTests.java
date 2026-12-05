@@ -82,6 +82,8 @@ final class ItemDoseTests {
     static final Map<String, String> SOURCE_GAPS = new KnownGaps.Builder()
             .add("RC-34: peyote still places peyote_plant; Plan 3 Task 10 makes it edible when it restores peyote_seeds "
                     + "(feature spec judgment call 7)", "peyote/no_dose")
+            .add("RC-37: crystal_meth is a plain item until Plan 3 Task 11 makes it a dose item (the substance files already give it doses)",
+                    "crystal_meth/no_dose")
             .build();
 
     /** Ticks to let the breath of smoke end between two rips (at most 30, {@code BongItem}). */

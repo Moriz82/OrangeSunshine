@@ -40,6 +40,19 @@ public interface PSRecipes {
     RecipeSerializer<MachineRecipe> COMPOUND_COMPRESSOR = RecipeSerializer.register("orangesunshine:compound_compressor",
             new MachineRecipe.Serializer(COMPOUND_COMPRESSOR_TYPE, MACHINE_TICKS));
 
+    /** The ticks of a bunsen burner recipe that declares no {@code processingTime} (feature spec 8). */
+    int BUNSEN_BURNER_TICKS = 400;
+    /** The ticks of a tray recipe that declares no {@code processingTime} (feature spec 8). */
+    int TRAY_TICKS = 600;
+
+    RecipeType<MachineRecipe> BUNSEN_BURNER_TYPE = registerType("bunsen_burner");
+    RecipeSerializer<MachineRecipe> BUNSEN_BURNER = RecipeSerializer.register("orangesunshine:bunsen_burner",
+            new MachineRecipe.Serializer(BUNSEN_BURNER_TYPE, BUNSEN_BURNER_TICKS));
+
+    RecipeType<MachineRecipe> TRAY_TYPE = registerType("tray");
+    RecipeSerializer<MachineRecipe> TRAY = RecipeSerializer.register("orangesunshine:tray",
+            new MachineRecipe.Serializer(TRAY_TYPE, TRAY_TICKS));
+
     @SuppressWarnings("unchecked")
     static <T extends net.minecraft.world.item.crafting.Recipe<?>> RecipeType<T> registerType(String name) {
         return Registry.register(BuiltInRegistries.RECIPE_TYPE,

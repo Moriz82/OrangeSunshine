@@ -67,6 +67,8 @@ public interface PSScreenHandlers {
             processingMachineType(() -> PSBlockEntities.COMPOUND_EXTRACTOR));
     MenuType<ProcessingMachineMenu> COMPOUND_COMPRESSOR = register("compound_compressor",
             processingMachineType(() -> PSBlockEntities.COMPOUND_COMPRESSOR));
+    MenuType<ProcessingMachineMenu> BUNSEN_BURNER = register("bunsen_burner", processingMachineType(() -> PSBlockEntities.BUNSEN_BURNER));
+    MenuType<ProcessingMachineMenu> TRAY = register("tray", processingMachineType(() -> PSBlockEntities.TRAY));
 
     /** The menu type of a {@link ProcessingMachineBlockEntity} type. */
     static MenuType<ProcessingMachineMenu> processingMachine(BlockEntityType<?> type) {
@@ -78,6 +80,12 @@ public interface PSScreenHandlers {
         }
         if (type == PSBlockEntities.COMPOUND_COMPRESSOR) {
             return COMPOUND_COMPRESSOR;
+        }
+        if (type == PSBlockEntities.BUNSEN_BURNER) {
+            return BUNSEN_BURNER;
+        }
+        if (type == PSBlockEntities.TRAY) {
+            return TRAY;
         }
         throw new IllegalArgumentException("no processing machine menu for " + BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type));
     }

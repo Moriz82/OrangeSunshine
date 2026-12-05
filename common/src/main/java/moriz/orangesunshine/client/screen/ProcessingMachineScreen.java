@@ -10,8 +10,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * The screen of the fridge, the compound extractor and the compound compressor, on their L16
- * textures ({@code textures/gui/<machine>_gui.png}). The filled arrow at the right edge of the
+ * The screen of the five processing machines (fridge, compound extractor, compound compressor,
+ * bunsen burner, tray), on their L16 textures ({@code textures/gui/<machine>_gui.png}). The filled arrow at the right edge of the
  * texture grows over the empty arrow with the progress.
  */
 public class ProcessingMachineScreen extends AbstractContainerScreen<ProcessingMachineMenu> {

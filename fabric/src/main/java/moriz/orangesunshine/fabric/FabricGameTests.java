@@ -298,6 +298,14 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     public void machineRestartsOnRecipeChange(GameTestHelper helper) {
     }
 
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void bunsenBurnerProcessesOneRecipe(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void trayProcessesOneRecipe(GameTestHelper helper) {
+    }
+
     @GameTest(maxTicks = PSGameTests.MASH_TUB_MAX_TICKS)
     public void mashTubHopperKeepsExtraIngredient(GameTestHelper helper) {
     }

@@ -172,6 +172,12 @@ public final class RegistryCoverageTests {
                             "dried_brown_shrooms", "dried_red_shrooms")
                     .add("RC-35: perc_30 is registered early (Plan 3 Task 6); its presses, trades and loot come in Plan 3 Tasks 11, 13 and 14",
                             "perc_30")
+                    .add("RC-36: glassmelt_base has no source yet: its mixing table recipe needs psych_dust and sunshine_spirit (Plan 3 Task 11)",
+                            "glassmelt_base")
+                    .build(),
+            CONSUMABLES, new KnownGaps.Builder()
+                    .add("RC-37: crystal_meth is a plain item until Plan 3 Task 11 makes it a dose item (the substance files already give it doses)",
+                            "crystal_meth/refused")
                     .build(),
             RECIPES, new KnownGaps.Builder()
                     .add("RC-8: mash table recipe ingredient is an empty c: tag",

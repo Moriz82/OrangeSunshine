@@ -36,7 +36,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * A machine with input slots, one output slot and a {@link MachineRecipe} type: the fridge, the
- * compound extractor and the compound compressor (feature spec 8). Hoppers insert into the input
+ * compound extractor, the compound compressor, the bunsen burner and the tray (feature spec 8). Hoppers insert into the input
  * slots from the top and the sides and extract the output from below. The progress is saved. A
  * machine without a matching recipe does no work: its ticker returns early until its inventory
  * changes.

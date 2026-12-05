@@ -14,7 +14,8 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class TrayBlock extends Block {
+/** The tray: a flat block with a menu and a {@code TrayBlockEntity} (feature spec 8). It lies along the axis it was placed on. */
+public class TrayBlock extends ProcessingMachineBlock {
     public static final MapCodec<TrayBlock> CODEC = simpleCodec(TrayBlock::new);
 
     private static final VoxelShape X_SHAPE = ShapeUtil.createCenteredShape(9, 2, 6);
@@ -23,7 +24,7 @@ public class TrayBlock extends Block {
     private static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
     public TrayBlock(BlockBehaviour.Properties settings) {
-        super(settings.noOcclusion());
+        super(Machine.TRAY, settings.noOcclusion());
         registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.X));
     }
 

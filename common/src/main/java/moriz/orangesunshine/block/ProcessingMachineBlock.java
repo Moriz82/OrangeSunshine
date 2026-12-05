@@ -7,11 +7,13 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import moriz.orangesunshine.block.entity.BunsenBurnerBlockEntity;
 import moriz.orangesunshine.block.entity.CompoundCompressorBlockEntity;
 import moriz.orangesunshine.block.entity.CompoundExtractorBlockEntity;
 import moriz.orangesunshine.block.entity.FridgeBlockEntity;
 import moriz.orangesunshine.block.entity.PSBlockEntities;
 import moriz.orangesunshine.block.entity.ProcessingMachineBlockEntity;
+import moriz.orangesunshine.block.entity.TrayBlockEntity;
 import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.screen.PSScreenHandlers;
 import net.minecraft.core.BlockPos;
@@ -32,8 +34,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The block of a {@link ProcessingMachineBlockEntity}: the fridge, the compound extractor and
- * the compound compressor. A use opens the machine's menu, and breaking it drops its contents.
+ * The block of a {@link ProcessingMachineBlockEntity}: the fridge, the compound extractor, the
+ * compound compressor, and (as {@link BurnerBlock} and {@link TrayBlock}) the bunsen burner and
+ * the tray. A use opens the machine's menu, and breaking it drops its contents.
  */
 public class ProcessingMachineBlock extends BaseEntityBlock {
     public static final MapCodec<ProcessingMachineBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -85,11 +88,13 @@ public class ProcessingMachineBlock extends BaseEntityBlock {
         return level.isClientSide() ? null : createTickerHelper(type, machine.type.get(), ProcessingMachineBlockEntity::serverTick);
     }
 
-    /** The three machines, each with its block entity. */
+    /** The five machines, each with its block entity. */
     public enum Machine implements StringRepresentable {
         FRIDGE("fridge", FridgeBlockEntity::new, () -> PSBlockEntities.FRIDGE),
         COMPOUND_EXTRACTOR("compound_extractor", CompoundExtractorBlockEntity::new, () -> PSBlockEntities.COMPOUND_EXTRACTOR),
-        COMPOUND_COMPRESSOR("compound_compressor", CompoundCompressorBlockEntity::new, () -> PSBlockEntities.COMPOUND_COMPRESSOR);
+        COMPOUND_COMPRESSOR("compound_compressor", CompoundCompressorBlockEntity::new, () -> PSBlockEntities.COMPOUND_COMPRESSOR),
+        BUNSEN_BURNER("bunsen_burner", BunsenBurnerBlockEntity::new, () -> PSBlockEntities.BUNSEN_BURNER),
+        TRAY("tray", TrayBlockEntity::new, () -> PSBlockEntities.TRAY);
 
         public static final Codec<Machine> CODEC = StringRepresentable.fromEnum(Machine::values);
 

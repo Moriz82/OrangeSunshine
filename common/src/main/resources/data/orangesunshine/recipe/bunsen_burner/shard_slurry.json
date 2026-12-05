@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:bunsen_burner",
+  "ingredients": [
+    "orangesunshine:glassmelt_base"
+  ],
+  "result": {
+    "id": "orangesunshine:shard_slurry"
+  }
+}

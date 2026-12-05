@@ -1,0 +1,9 @@
+{
+  "type": "orangesunshine:tray",
+  "ingredients": [
+    "orangesunshine:shard_slurry"
+  ],
+  "result": {
+    "id": "orangesunshine:crystal_meth"
+  }
+}

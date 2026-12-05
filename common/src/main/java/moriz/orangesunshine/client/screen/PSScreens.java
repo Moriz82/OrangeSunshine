@@ -40,7 +40,9 @@ public interface PSScreens {
                 entry(PSScreenHandlers.MIXING_TABLE, MixingTableScreen::new),
                 entry(PSScreenHandlers.FRIDGE, ProcessingMachineScreen::new),
                 entry(PSScreenHandlers.COMPOUND_EXTRACTOR, ProcessingMachineScreen::new),
-                entry(PSScreenHandlers.COMPOUND_COMPRESSOR, ProcessingMachineScreen::new)
+                entry(PSScreenHandlers.COMPOUND_COMPRESSOR, ProcessingMachineScreen::new),
+                entry(PSScreenHandlers.BUNSEN_BURNER, ProcessingMachineScreen::new),
+                entry(PSScreenHandlers.TRAY, ProcessingMachineScreen::new)
         );
     }
 

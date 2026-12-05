@@ -202,10 +202,11 @@ public final class PSGameTests {
 
     /**
      * Recipe files in {@code data/orangesunshine/recipe}: 147 after the 1.21.11 data migration
-     * ({@code dev-tools/migrate_data_1_21_11.py} prints it), and 26 fridge, compound extractor and
-     * compound compressor recipes of Plan 3 Task 8. Every one of them must load.
+     * ({@code dev-tools/migrate_data_1_21_11.py} prints it), 26 fridge, compound extractor and
+     * compound compressor recipes of Plan 3 Task 8, and the bunsen burner and tray recipe of Plan 3
+     * Task 9. Every one of them must load.
      */
-    static final int EXPECTED_RECIPE_COUNT = 173;
+    static final int EXPECTED_RECIPE_COUNT = 175;
 
     /**
      * Mod blocks with a loot table key but no loot table file, mapped to the reason. Every other
@@ -325,6 +326,8 @@ public final class PSGameTests {
             new Entry(ProcessingMachineTests.OLD_SAVE, ProcessingMachineTests::machineWithoutBlockEntityRecovers,
                     PROCESSING_MACHINE_MAX_TICKS),
             new Entry(ProcessingMachineTests.RECIPE_CHANGE, ProcessingMachineTests::machineRestartsOnRecipeChange),
+            new Entry(ProcessingMachineTests.BUNSEN_BURNER, ProcessingMachineTests::bunsenBurnerProcessesOneRecipe),
+            new Entry(ProcessingMachineTests.TRAY, ProcessingMachineTests::trayProcessesOneRecipe),
             new Entry(MashTubTests.HOPPER_EXTRA, MashTubTests::mashTubHopperKeepsExtraIngredient, MASH_TUB_MAX_TICKS),
             new Entry(DryingTableTests.CONFIG_TIME, DryingTableTests::dryingTableTakesConfigTime, DRYING_MAX_TICKS),
             new Entry(DryingTableTests.ROOF, DryingTableTests::dryingTablePausesUnderRoof, DRYING_MAX_TICKS),
