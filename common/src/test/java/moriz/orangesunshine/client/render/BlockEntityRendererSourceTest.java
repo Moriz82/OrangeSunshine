@@ -20,21 +20,10 @@ class BlockEntityRendererSourceTest {
     private static final Path BLOCKS = Path.of("src/main/java/moriz/orangesunshine/client/render/blocks");
 
     /**
-     * Renderers that override {@code extractRenderState} without the base extraction, so they draw
-     * at the world origin, unlit. The list is exact: the test fails if an entry gets the base
-     * extraction or another renderer loses it.
-     */
-    private static final Set<String> WITHOUT_BASE_EXTRACTION = Set.of(
-            "DrinksBlockEntityRenderer.java",
-            "FlaskBlockEntityRenderer.java",
-            "MashTubBlockEntityRenderer.java",
-            "PeyoteBlockEntityRenderer.java",
-            "RiftJarBlockEntityRenderer.java");
-
-    /**
      * A renderer that overrides {@code extractRenderState} must call the default method or
      * {@code BlockEntityRenderState.extractBase}. They set the block position, light and break
      * progress of the render state. Without them the block draws at the world origin, unlit.
+     * Every block entity renderer of the mod is checked, with no exception (ruling P3-R25).
      */
     @Test
     void extractRenderStateKeepsTheBaseExtraction() throws IOException {
@@ -52,7 +41,7 @@ class BlockEntityRendererSourceTest {
                 without.add(file.getFileName().toString());
             }
         }
-        assertEquals(new TreeSet<>(WITHOUT_BASE_EXTRACTION), without, "renderers without the base extraction");
+        assertEquals(Set.of(), without, "renderers without the base extraction");
     }
 
     /**
@@ -64,5 +53,16 @@ class BlockEntityRendererSourceTest {
         String text = Files.readString(BLOCKS.resolve("BarrelModel.java"));
         assertTrue(text.contains("extends Model<BarrelRenderState>"), "BarrelModel is a Model<BarrelRenderState>");
         assertTrue(text.contains("public void setupAnim(BarrelRenderState state)"), "BarrelModel overrides setupAnim");
+    }
+
+    /**
+     * The rift jar model opens its cork and lifts its knot from the render state. It sets that
+     * pose in {@code setupAnim}, as the barrel model does (ruling P3-R25).
+     */
+    @Test
+    void riftJarModelPosesItselfInSetupAnim() throws IOException {
+        String text = Files.readString(BLOCKS.resolve("RiftJarModel.java"));
+        assertTrue(text.contains("extends Model<RiftJarRenderState>"), "RiftJarModel is a Model<RiftJarRenderState>");
+        assertTrue(text.contains("public void setupAnim(RiftJarRenderState state)"), "RiftJarModel overrides setupAnim");
     }
 }

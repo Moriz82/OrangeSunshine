@@ -34,6 +34,8 @@ public class DrinksBlockEntityRenderer implements BlockEntityRenderer<PlacedDrin
 
     @Override
     public void extractRenderState(PlacedDrinksBlock.Data entity, DrinksRenderState state, float tickDelta, Vec3 offset, CrumblingOverlay crumbling) {
+        // Position, light and break progress: without them the block draws at the world origin, unlit.
+        BlockEntityRenderer.super.extractRenderState(entity, state, tickDelta, offset, crumbling);
         state.drinks.clear();
         entity.forEachDrink((y, drink) -> {
             float height = PlacedDrinksModelProvider.INSTANCE.get(drink.stack().getItem()).orElse(PlacedDrinksModelProvider.DEFAULT).height();

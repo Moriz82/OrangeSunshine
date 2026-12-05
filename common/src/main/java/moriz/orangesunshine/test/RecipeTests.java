@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.fluid.CoffeeFluid;
 import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.fluid.container.MutableFluidContainer;
@@ -14,10 +15,13 @@ import moriz.orangesunshine.recipe.MachineInput;
 import moriz.orangesunshine.recipe.MixingTableRecipe;
 import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.recipe.SmeltingFluidRecipe;
+import moriz.orangesunshine.substance.SubstanceManager;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -38,6 +42,7 @@ final class RecipeTests {
     static final String FILL_OVERWRITE = "fill_does_not_replace_other_fluid";
     static final String COCAINE_FILL = "cocaine_fill_recipe_reachable";
     static final String MIXING = "mixing_needs_all_ingredients";
+    static final String COCAINE_POUR = "cocaine_cup_pours_into_syringe";
 
     private RecipeTests() {
     }
@@ -110,6 +115,41 @@ final class RecipeTests {
         assertFinds(helper, own, "fluids/holder_with_cocaine");
         assertFinds(helper, CraftingInput.of(3, 1, List.of(new ItemStack(PSItems.COCAINE_POWDER), new ItemStack(PSItems.SYRINGE),
                 new ItemStack(Items.WATER_BUCKET))), "cocaine_syringe");
+        helper.succeed();
+    }
+
+    /**
+     * Ruling P3-R26: the cup that {@code fluids/holder_with_cocaine} fills is a preparation vessel.
+     * The fill recipe makes a cup of the cocaine fluid, the {@code fluids/pour_drink} recipe pours
+     * that cup into an empty syringe, and the filled syringe injects a cocaine dose.
+     */
+    static void cocaineCupPoursIntoSyringe(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        RecipeManager recipes = level.getServer().getRecipeManager();
+        FillRecepticalRecipe fill = (FillRecepticalRecipe) recipe(helper, "fluids/holder_with_cocaine").value();
+        CraftingInput own = PSGameTests.ownGrid(fill).orElseThrow(() -> helper.assertionException("fluids/holder_with_cocaine has no own grid"));
+        assertFinds(helper, own, "fluids/holder_with_cocaine");
+        ItemStack cup = fill.assemble(own, level.registryAccess());
+        helper.assertTrue(!cup.is(PSItems.SYRINGE) && MutableFluidContainer.of(cup).getFluid() == PSFluids.COCAINE,
+                "fluids/holder_with_cocaine makes a cup of cocaine, got " + cup);
+
+        CraftingInput pour = CraftingInput.of(2, 1, List.of(cup.copy(), new ItemStack(PSItems.SYRINGE)));
+        assertFinds(helper, pour, "fluids/pour_drink");
+        ItemStack syringe = recipes.getRecipeFor(RecipeType.CRAFTING, pour, level).orElseThrow().value().assemble(pour, level.registryAccess());
+        helper.assertTrue(syringe.is(PSItems.SYRINGE), "pouring the cup into a syringe gives " + syringe + ", expected a syringe");
+        MutableFluidContainer held = MutableFluidContainer.of(syringe);
+        helper.assertTrue(held.getFluid() == PSFluids.COCAINE && held.getLevel() > 0,
+                "the poured syringe holds " + held.getLevel() + " of " + held.getFluid() + ", expected cocaine");
+
+        int cocaine = SubstanceManager.current().indexOf(OrangeSunshine.id("cocaine"));
+        try (RegistryCoverageTests.MockServerPlayer mock = RegistryCoverageTests.MockServerPlayer.join(helper)) {
+            ServerPlayer player = mock.player();
+            ItemDoseTests.reset(player);
+            player.setItemInHand(InteractionHand.MAIN_HAND, syringe);
+            helper.assertTrue(ItemDoseTests.useOnce(helper, player).consumesAction(), "the syringe of cocaine is injected");
+            float units = DrugProperties.of(player).getSubstances().effectiveUnits(cocaine);
+            helper.assertTrue(units > 0, "cocaine units after injecting the poured syringe: " + units);
+        }
         helper.succeed();
     }
 

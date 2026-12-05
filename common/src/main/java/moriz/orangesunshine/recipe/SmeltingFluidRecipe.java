@@ -22,17 +22,18 @@ import net.minecraft.world.level.Level;
  * Recipe that alters a container's fluid when cooked in a furnace. The {@code item} ingredient is
  * optional: without it the recipe matches any container that holds the fluid (feature spec 15.5).
  *
+ * Example, {@code fluids/hot_coffee}. A {@code result} without its own {@code result} stack keeps the container item:
+ *
  *  {
- *    "type": "orangesunshine:smelting_fluid",
+ *    "type": "orangesunshine:smelting_receptical",
  *    "cookingtime": 200,
  *    "experience": 0.2,
  *    "input": {
  *      "fluid": "orangesunshine:coffee"
  *    },
  *    "result": {
- *      "item": "minecraft:empty", <empty to keep as the same>
  *      "attributes": {
- *        "temperature": {
+ *        "warmth": {
  *          "type": "add",
  *          "value": 1
  *        }

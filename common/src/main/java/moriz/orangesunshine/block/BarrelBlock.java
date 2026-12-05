@@ -103,7 +103,14 @@ public class BarrelBlock extends BlockWithFluid<BarrelBlockEntity> {
 
     @Override
     protected InteractionResult onInteract(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BarrelBlockEntity blockEntity) {
-        if (!state.getValue(TAPPED) || state.getValue(FACING).getAxis() == Direction.Axis.Y) {
+        if (state.getValue(FACING).getAxis() == Direction.Axis.Y) {
+            // A vertical barrel from an older world turns sideways, toward the player, as placement does (P3-R27).
+            state = state.setValue(FACING, player.getDirection().getOpposite());
+            if (!world.isClientSide()) {
+                world.setBlockAndUpdate(pos, state);
+            }
+        }
+        if (!state.getValue(TAPPED)) {
             return InteractionResult.FAIL;
         }
 

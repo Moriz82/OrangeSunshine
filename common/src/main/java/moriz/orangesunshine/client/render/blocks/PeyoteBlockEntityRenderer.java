@@ -46,6 +46,8 @@ public class PeyoteBlockEntityRenderer implements BlockEntityRenderer<PeyoteBloc
 
     @Override
     public void extractRenderState(PeyoteBlockEntity entity, PeyoteRenderState state, float tickDelta, Vec3 offset, CrumblingOverlay crumbling) {
+        // Position, light and break progress: without them the block draws at the world origin, unlit.
+        BlockEntityRenderer.super.extractRenderState(entity, state, tickDelta, offset, crumbling);
         state.age = entity.getBlockState().getValue(PeyoteBlock.AGE) % 4;
         state.seed = entity.getBlockState().getSeed(entity.getBlockPos());
         state.offset = entity.getBlockState().getOffset(entity.getBlockPos());

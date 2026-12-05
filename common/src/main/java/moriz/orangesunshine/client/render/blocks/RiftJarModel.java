@@ -20,7 +20,7 @@ import net.minecraft.util.Mth;
 /**
  * Migrated to 1.21.11 Mojmap
  */
-public class RiftJarModel extends Model {
+public class RiftJarModel extends Model<RiftJarRenderState> {
     private final ModelPart tree;
 
     private final ModelPart cork;
@@ -54,6 +54,16 @@ public class RiftJarModel extends Model {
             .addBox(-4, 7, -4, 8, 2, 8, dilation), PartPose.ZERO);
 
         return LayerDefinition.create(data, 64, 32);
+    }
+
+    /**
+     * The renderer calls this when it draws the jar, after {@link #resetPose}: a pose set
+     * earlier, when the jar was submitted, would be lost.
+     */
+    @Override
+    public void setupAnim(RiftJarRenderState state) {
+        super.setupAnim(state);
+        setAngles(state);
     }
 
     public void setAngles(RiftJarRenderState state) {

@@ -54,6 +54,8 @@ public class RiftJarBlockEntityRenderer implements BlockEntityRenderer<RiftJarBl
 
     @Override
     public void extractRenderState(RiftJarBlockEntity entity, RiftJarRenderState state, float tickDelta, Vec3 offset, CrumblingOverlay crumbling) {
+        // Position, light and break progress: without them the block draws at the world origin, unlit.
+        BlockEntityRenderer.super.extractRenderState(entity, state, tickDelta, offset, crumbling);
         state.facing = entity.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         state.fractionOpen = entity.fractionOpen;
         state.fractionHandleUp = entity.fractionHandleUp;
@@ -72,7 +74,7 @@ public class RiftJarBlockEntityRenderer implements BlockEntityRenderer<RiftJarBl
         matrices.pushPose();
         matrices.mulPose(Axis.YP.rotationDegrees(90 - state.facing.toYRot()));
 
-        model.setAngles(state);
+        // The model poses itself from the state when it renders (RiftJarModel.setupAnim).
         matrices.translate(0, 1.001F, 0);
         matrices.mulPose(Axis.XP.rotationDegrees(180));
 

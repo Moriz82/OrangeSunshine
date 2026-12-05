@@ -29,6 +29,8 @@ public class FlaskBlockEntityRenderer<T extends FlaskBlockEntity> implements Blo
 
     @Override
     public void extractRenderState(T entity, FlaskRenderState state, float tickDelta, Vec3 offset, CrumblingOverlay crumbling) {
+        // Position, light and break progress: without them the block draws at the world origin, unlit.
+        BlockEntityRenderer.super.extractRenderState(entity, state, tickDelta, offset, crumbling);
         Resovoir tank = entity.getTank(Direction.UP);
         SimpleFluid fluid = tank.getFluidType();
         state.fluidColor = fluid.getColor(tank.getStack());

@@ -5,6 +5,7 @@ import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.entity.drug.influence.DrugInfluence;
 import moriz.orangesunshine.fluid.alcohol.FluidAppearance;
 import moriz.orangesunshine.fluid.container.FluidContainer;
+import moriz.orangesunshine.item.DrinkableItem;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.substance.DoseEngine;
 import moriz.orangesunshine.substance.DoseLookup;
@@ -169,9 +170,15 @@ public class DrugFluid extends SimpleFluid implements ConsumableFluid, Combustab
         return Mth.clamp(alcohol, 0.0f, 1.0f);
     }
 
+    /**
+     * An injectable fluid goes only into an injecting container (a syringe), so a cup that a fill
+     * recipe filled can be poured into an empty syringe (ruling P3-R26). Other fluids go into any
+     * container but the wooden mug.
+     */
     @Override
     public boolean isSuitableContainer(FluidContainer container) {
-        return container != PSItems.WOODEN_MUG && !settings.injectable;
+        return container != PSItems.WOODEN_MUG && (!settings.injectable
+                || container instanceof DrinkableItem drinkable && drinkable.getConsumptionType() == ConsumptionType.INJECT);
     }
 
     public static class Settings extends SimpleFluid.Settings {

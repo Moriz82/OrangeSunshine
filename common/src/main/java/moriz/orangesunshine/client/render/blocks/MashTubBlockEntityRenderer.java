@@ -24,6 +24,8 @@ public class MashTubBlockEntityRenderer implements BlockEntityRenderer<MashTubBl
 
     @Override
     public void extractRenderState(MashTubBlockEntity entity, MashTubRenderState state, float tickDelta, Vec3 offset, CrumblingOverlay crumbling) {
+        // Position, light and break progress: without them the block draws at the world origin, unlit.
+        BlockEntityRenderer.super.extractRenderState(entity, state, tickDelta, offset, crumbling);
         var tank = entity.getTank(Direction.UP);
         state.fluidColor = tank.getFluidType().getColor(tank.getStack());
         int cap = tank.getCapacity();

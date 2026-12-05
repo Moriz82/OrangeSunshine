@@ -185,10 +185,6 @@ public final class RegistryCoverageTests {
                     .add("RC-8: mash table recipe ingredient is an empty c: tag",
                             "fluids/mash_table_with_banana/placement", "fluids/mash_table_with_corn/placement",
                             "fluids/mash_table_with_pineapple/placement", "fluids/mash_table_with_rice/placement")
-                    .build(),
-            CONSUMABLES, new KnownGaps.Builder()
-                    .add("RC-9: the cocaine fluid is injectable only, so the cups that fluids/holder_with_cocaine fills have no consumer",
-                            "cocaine/no_consumer")
                     .build());
 
     /**

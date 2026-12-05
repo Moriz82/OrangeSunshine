@@ -263,6 +263,10 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void verticalBarrelTurnsSidewaysOnUse(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void fluidOnlyRecipeLoadsAndMatches(GameTestHelper helper) {
     }
 
@@ -276,6 +280,10 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void mixingNeedsAllIngredients(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void cocaineCupPoursIntoSyringe(GameTestHelper helper) {
     }
 
     @GameTest(maxTicks = PSGameTests.CROP_MAX_TICKS)

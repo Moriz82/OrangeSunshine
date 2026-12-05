@@ -19,22 +19,25 @@ art batches). Plan 4 is render (drug visuals, shaders, overlays, screen effects)
 that needs new textures or models. Plan 6 is compat (Sodium, Iris, JEI, Jade, Create, other mods).
 "Owner decision, then Plan N" means the fix depends on a design choice that the owner has not made yet.
 
-Count of the 33 findings (RC-1 to RC-34 without RC-13 and RC-25, and the village house templates). A finding with an open
+Count of the 32 findings (RC-1 to RC-34 without RC-9, RC-13 and RC-25, and the village house templates). A finding with an open
 owner decision counts under the plan that acts on it.
 
 | Owner plan | high | medium | low | Total | Findings |
 |---|---|---|---|---|---|
-| Plan 3 | 6 | 13 | 10 | 29 | RC-1 to RC-12, RC-14 to RC-24, RC-26, RC-27, RC-30, RC-32, RC-34, village house templates |
+| Plan 3 | 5 | 13 | 10 | 28 | RC-1 to RC-8, RC-10 to RC-12, RC-14 to RC-24, RC-26, RC-27, RC-30, RC-32, RC-34, village house templates |
 | Plan 4 | 0 | 1 | 2 | 3 | RC-28, RC-29, RC-33 |
 | Plan 5 | 0 | 0 | 0 | 0 | none yet |
 | Plan 6 | 0 | 0 | 1 | 1 | RC-31 |
-| Total | 6 | 14 | 13 | 33 | |
+| Total | 5 | 14 | 13 | 32 | |
 
 Owner decisions (2026-12-04): RC-25, a barrel always places facing sideways (Plan 3). Plan 3 Task 7
 (2026-12-05) built it, so RC-25 left the list. RC-29 and
 RC-33, the maximum-dose visuals are too strong: the world must stay visible (Plan 4). RC-1 is decided (2026-12-03): the bong and rig
 fill when water is added, like a water bottle, and the water runs out after x uses (Plan 3). Plan 3 Task 5
-(2026-12-05) built it, so the bong and rig left RC-1.
+(2026-12-05) built it, so the bong and rig left RC-1. Ruling P3-R26 (2026-12-05), RC-9: the cup that
+`fluids/holder_with_cocaine` fills is a preparation vessel. The player pours it into an empty syringe
+(`fluids/pour_drink`) and injects the syringe. Plan 3 Task 7 fix round 1 (2026-12-05) lets a syringe hold an
+injectable fluid, so `cocaine/no_consumer` passes and RC-9 left the list (the syringes were fixed in Plan 3 Task 5).
 Not counted: the Iris 1.10.8 crash on the NeoForge dev client (section below), which is a Plan 6
 fact about the dev profile and has no RC id.
 
@@ -81,7 +84,6 @@ example `coffea/no_drops`, so a known gap does not hide a new problem of another
 | RC-6 | `every_item_obtainable` | The compound compressor, compound extractor and fridge are not restored yet, so the items that feature spec section 6 obtains from them have no source. | compressor: ammonia, codeine, diethylamine, ergopeptine_crystals, ketamine_powder, lsd_bottle, mda, mdma, pma, two_cb. Extractor: ergopeptines, ergot_alkaloids, ergotamine, furosemide, mescaline, naloxone, nic, salvia_extract, weed_extract. Fridge: bark_solution_4, dmt, opium_bottle_1, opium_bottle_2, opium_bottle_3 | Plan 3 | high | reproduces: known-gap lines tagged `[RC-6]` in `task-6-logs/REPORT.md`, Fabric 24, NeoForge 24. Plan 3 Task 1 (2026-12-04) renamed the item `lsd25` to `lsd_bottle`. |
 | RC-7 | `every_item_obtainable` | Other sources that feature spec section 6 names do not exist yet: shears on a vanilla poppy and a glass bottle on a mature cut poppy (no code), shears on a mature San Pedro (feature spec 15.2: the loot table also never drops the plant), the ayahuasca vine drop (parked loot table), psych ore world generation (section 11, 15.15), the juniper hanging sign recipe, and the drying table recipes for dried shrooms (15.10). | cut_poppy, opium_bottle_0, san_pedro_plant, ayahuasca_block, psych_ore, juniper_hanging_sign, dried_brown_shrooms, dried_red_shrooms | Plan 3 | high | reproduces: known-gap lines tagged `[RC-7]` in `task-6-logs/REPORT.md`, Fabric 9, NeoForge 9. |
 | RC-8 | `every_recipe_craftable` | The mash table recipe's ingredient is a `#c:` tag with no items, so the recipe can never be placed or made. | fluids/mash_table_with_banana, fluids/mash_table_with_corn, fluids/mash_table_with_pineapple, fluids/mash_table_with_rice | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-8]` in `task-6-logs/REPORT.md`, Fabric 4, NeoForge 4. |
-| RC-9 | `every_consumable_applies_its_substance` | The crafted `cocaine_syringe` and `morphine_syringe` are empty injecting containers. The only drug fluids they can hold are drinkable ones, which injection refuses, so they apply no drug (feature spec 15.14). The cocaine fluid is injectable only, but its fill recipe `fluids/holder_with_cocaine` fills drink holders, so no survival container consumes it. The caffeine, bath salts and morning glory extract fill recipes work: their cases raise the drug on both loaders. | cocaine_syringe, morphine_syringe, fluid cocaine | Plan 3 | high | reproduces: known-gap lines tagged `[RC-9]` in `task-6-logs/REPORT.md`, Fabric 3, NeoForge 3. Plan 3 Task 5 (2026-12-05) fixed the syringes: each injects its own intravenous dose from the substance files and leaves an empty syringe. `cocaine/no_consumer` remains (1 gap). Plan 3 Task 7 (2026-12-05) fixed 15.1: the fill recipe takes `#orangesunshine:cocaine_recepticals` (the drink holders) and leaves out the syringe, so `cocaine_syringe` no longer shadows it. |
 | RC-35 | `every_item_obtainable` | Plan 3 Task 6 registers `perc_30` early, because its counterfeit-pill rules (feature spec 4.7) need the item. Its survival sources come later: the compound compressor presses (`compound_compressor/perc_30`, `compound_compressor/perc_30_laced`) in Plan 3 Task 11, the Dr. Fleur and dealer trades in Plan 3 Task 14, and pharmacy loot in Plan 3 Task 13. | perc_30 | Plan 3 Tasks 11, 13, 14 | low | listed 2026-12-05 by Plan 3 Task 6. |
 
 Intended exceptions are not gaps. `RegistryCoverageTests.SOURCES_OUTSIDE_SIMULATION` lists the
