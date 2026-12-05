@@ -22,11 +22,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import org.jetbrains.annotations.Nullable;
@@ -165,67 +168,94 @@ public class AlcoholicFluid extends DrugFluid implements Processable {
         return ItemStack.EMPTY;
     }
 
+    /**
+     * The stages the machines run, as {@link #getProcessingTime} and {@link #process} define them
+     * (RC-16, RC-17). A drink ferments in the mash tub first. The distillery and the barrel take
+     * it only when it is fully fermented, and the distillery only before it matures. A fully
+     * fermented drink turns into vinegar in the mash tub after {@code ticksUntilAcetification} and
+     * keeps its fermentation. The stages run between the drink types the variants declare.
+     */
     @Override
     public void getProcessStages(ProcessType type, ProcessStageConsumer consumer) {
+        PSConfig.Balancing.FluidProperties.TickInfo ticks = settings.tickInfo.get();
         if (type == ProcessType.DISTILL) {
-            generateRecipeConversions(settings.tickInfo.get().ticksPerDistillation, DISTILLATION,
-                    DrinkTypes.State::distillation,
-                    DrinkTypes.State::maturation,
-                    DrinkTypes.State::fermentation, consumer);
+            fermentedStages(ticks.ticksPerDistillation, DrinkTypes.State::distillation,
+                    DrinkTypes.State::maturation, from -> from.maturation() == 0, consumer);
         }
 
         if (type == ProcessType.MATURE) {
-            generateRecipeConversions(settings.tickInfo.get().ticksPerMaturation, MATURATION,
-                    DrinkTypes.State::maturation,
-                    DrinkTypes.State::distillation,
-                    DrinkTypes.State::fermentation, consumer);
+            fermentedStages(ticks.ticksPerMaturation, DrinkTypes.State::maturation,
+                    DrinkTypes.State::distillation, from -> true, consumer);
         }
 
         if (type == ProcessType.FERMENT) {
-            generateRecipeConversions(settings.tickInfo.get().ticksPerFermentation, FERMENTATION,
-                    DrinkTypes.State::fermentation,
+            generateRecipeConversions(DrinkTypes.State::fermentation,
                     DrinkTypes.State::distillation,
-                    DrinkTypes.State::maturation, consumer);
+                    DrinkTypes.State::maturation, (from, to, change) -> consumer.accept(ticks.ticksPerFermentation, change,
+                            stack -> List.of(from.apply(stack)), stack -> List.of(to.apply(stack))));
+            acetificationStages(ticks.ticksUntilAcetification, consumer);
         }
     }
 
-    private void generateRecipeConversions(int time, Attribute<Integer> attribute, Function<DrinkTypes.State, Integer> valueGetter,
+    /**
+     * The stages of a process that needs a fully fermented drink: each conversion between the
+     * declared drink types, from full fermentation, if the machine {@code accepts} its start.
+     */
+    private void fermentedStages(int time, Function<DrinkTypes.State, Integer> valueGetter,
+            Function<DrinkTypes.State, Integer> fixed, Predicate<DrinkTypes.State> accepts, ProcessStageConsumer consumer) {
+        Set<List<Integer>> emitted = new HashSet<>();
+        generateRecipeConversions(valueGetter, fixed, DrinkTypes.State::fermentation, (from, to, change) -> {
+            DrinkTypes.State start = fullyFermented(from);
+            DrinkTypes.State end = fullyFermented(to);
+            if (accepts.test(start) && emitted.add(List.of(start.distillation(), start.maturation(), end.distillation(), end.maturation()))) {
+                consumer.accept(time, change, stack -> List.of(start.apply(stack)), stack -> List.of(end.apply(stack)));
+            }
+        });
+    }
+
+    /** One step from full fermentation to vinegar for each distillation and maturation of the declared drink types. */
+    private void acetificationStages(int time, ProcessStageConsumer consumer) {
+        Set<List<Integer>> emitted = new HashSet<>();
+        settings.states.get().stream().filter(state -> !state.vinegar()).forEach(state -> {
+            DrinkTypes.State start = fullyFermented(state);
+            if (emitted.add(List.of(start.distillation(), start.maturation()))) {
+                DrinkTypes.State end = new DrinkTypes.State(start.distillation(), start.maturation(), start.fermentation(), true, start.entry());
+                consumer.accept(time, 1, stack -> List.of(start.apply(stack)), stack -> List.of(end.apply(stack)));
+            }
+        });
+    }
+
+    private static DrinkTypes.State fullyFermented(DrinkTypes.State state) {
+        return new DrinkTypes.State(state.distillation(), state.maturation(), FERMENTATION_STEPS, state.vinegar(), state.entry());
+    }
+
+    private interface Conversion {
+        void accept(DrinkTypes.State from, DrinkTypes.State to, int change);
+    }
+
+    /**
+     * Each pair of declared drink types (not vinegar) that differ only in {@code valueGetter},
+     * from the lower to the higher value.
+     */
+    private void generateRecipeConversions(Function<DrinkTypes.State, Integer> valueGetter,
             Function<DrinkTypes.State, Integer> fixA,
             Function<DrinkTypes.State, Integer> fixB,
-            ProcessStageConsumer consumer) {
+            Conversion consumer) {
         List<DrinkTypes.State> states = settings.states.get();
-
-        for (int i = 0; i < states.size(); i++) {
-            var state = states.get(i);
-
-            if (!state.vinegar()) {
-                states.stream()
-                        .filter(s -> {
-                            return fixA.apply(s) == fixA.apply(state)
-                                    && fixB.apply(s) == fixB.apply(state)
-                                    && !s.vinegar();
-                        })
-                        .forEach(s -> {
-                    int difference = valueGetter.apply(state) - valueGetter.apply(s);
-                    if (difference > 0) {
-                        consumer.accept(
-                            time,
-                            difference,
-                            stack -> List.of(s.apply(stack)),
-                            stack -> List.of(state.apply(stack))
-                        );
-                    }
-                });
-            } else if (attribute == FERMENTATION) {
-                states.stream().filter(s -> !s.vinegar()).forEach(s -> {
-                    consumer.accept(
-                        time,
-                        (FERMENTATION_STEPS + 1) - valueGetter.apply(s),
-                        stack -> List.of(s.apply(stack)),
-                        stack -> List.of(state.apply(stack))
-                    );
-                });
+        for (DrinkTypes.State state : states) {
+            if (state.vinegar()) {
+                continue;
             }
+            states.stream()
+                    .filter(s -> fixA.apply(s).equals(fixA.apply(state))
+                            && fixB.apply(s).equals(fixB.apply(state))
+                            && !s.vinegar())
+                    .forEach(s -> {
+                        int difference = valueGetter.apply(state) - valueGetter.apply(s);
+                        if (difference > 0) {
+                            consumer.accept(s, state, difference);
+                        }
+                    });
         }
     }
 

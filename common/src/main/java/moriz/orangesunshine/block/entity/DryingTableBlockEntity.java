@@ -27,6 +27,8 @@ public class DryingTableBlockEntity extends BlockEntityWithInventory {
     private float heatRatio;
     private float dryingProgress;
     private boolean isCooking;
+    /** The ticks the current recipe needs ({@link DryingRecipe#getCookingTime}); 0 until it is known. */
+    private int cookingTime;
 
     public final ContainerData propertyDelegate = new ContainerData() {
         @Override
@@ -92,8 +94,14 @@ public class DryingTableBlockEntity extends BlockEntityWithInventory {
             }
         }
 
+        if (isCooking && cookingTime <= 0) {
+            // A table saved before it stored the cooking time.
+            cookingTime = getRecipe().map(recipe -> Math.max(1, recipe.value().getCookingTime())).orElse(0);
+            isCooking = cookingTime > 0;
+        }
+
         if (isCooking) {
-            dryingProgress += 0.05F;
+            dryingProgress += 1F / cookingTime;
 
             int delta = (int)((1 - Mth.clamp(dryingProgress, 0, 1)) * 100);
             if (delta == 0 || level.getGameTime() % delta == 0) {
@@ -160,6 +168,7 @@ public class DryingTableBlockEntity extends BlockEntityWithInventory {
         output.putBoolean("cooking", isCooking);
         output.putFloat("heatRatio", heatRatio);
         output.putFloat("dryingProgress", dryingProgress);
+        output.putInt("cookingTime", cookingTime);
     }
 
     @Override
@@ -168,6 +177,7 @@ public class DryingTableBlockEntity extends BlockEntityWithInventory {
         isCooking = input.getBooleanOr("cooking", false);
         heatRatio = input.getFloatOr("heatRatio", 0);
         dryingProgress = input.getFloatOr("dryingProgress", 0);
+        cookingTime = input.getIntOr("cookingTime", 0);
     }
 
     @Override
@@ -178,16 +188,30 @@ public class DryingTableBlockEntity extends BlockEntityWithInventory {
     @Override
     public void onInventoryChanged() {
         if (level != null && !level.isClientSide()) {
-            isCooking = getRecipe().isPresent();
+            Optional<RecipeHolder<DryingRecipe>> recipe = getRecipe();
+            isCooking = recipe.isPresent();
+            cookingTime = recipe.map(holder -> Math.max(1, holder.value().getCookingTime())).orElse(0);
             dryingProgress = 0;
         }
 
         super.onInventoryChanged();
     }
 
+    /** Hoppers insert into the input slots from the top and the sides, and extract the output from below. */
     @Override
     public int[] getSlotsForFace(Direction direction) {
-        return direction == Direction.UP ? OUTPUT_SLOTS : INPUT_SLOTS;
+        return direction == Direction.DOWN ? OUTPUT_SLOTS : INPUT_SLOTS;
+    }
+
+    /** Each input slot holds one item; a hopper does not stack them ({@link #getMaxStackSize}). */
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction direction) {
+        return slot != OUTPUT_SLOT_INDEX && direction != Direction.DOWN && getItem(slot).isEmpty();
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction direction) {
+        return slot == OUTPUT_SLOT_INDEX && direction == Direction.DOWN;
     }
 
     public ItemStack getStack(int slot) {

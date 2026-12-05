@@ -58,7 +58,7 @@ public class SlurryFluid extends SimpleFluid implements Processable {
     @Override
     public ItemStack process(Resovoir tank, ProcessType type, @Nullable Resovoir complement) {
         if (type == ProcessType.FERMENT || type == ProcessType.MATURE) {
-            return new ItemStack(Items.DIRT, tank.getStack().getCount() / FLUID_PER_DIRT);
+            return new ItemStack(Items.DIRT, tank.getLevel() / FLUID_PER_DIRT);
         }
         return ItemStack.EMPTY;
     }

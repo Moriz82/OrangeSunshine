@@ -40,6 +40,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -48,10 +49,14 @@ import net.minecraft.world.phys.Vec3;
 public class MashTubBlockEntity extends FluidProcessingBlockEntity {
     /** Item id to count. Unknown ids are skipped on load. */
     private static final Codec<Map<String, Integer>> SUPPLIED_INGREDIENTS_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
+    /** The slot a hopper puts ingredients into: the input slot of the fluid containers. */
+    private static final int INGREDIENT_SLOT = 0;
 
     public ItemStack solidContents = ItemStack.EMPTY;
 
     private Optional<Stew> currentStew = Optional.empty();
+    /** A stew loaded from saved data. The first server tick looks up its recipe ({@link Stew#fromNbt}). */
+    private Optional<CompoundTag> savedStew = Optional.empty();
     private Optional<RecipeHolder<MashingRecipe>> expectedRecipe = Optional.empty();
     private final Object2IntMap<Item> suppliedIngredients = new Object2IntOpenHashMap<>();
 
@@ -76,7 +81,46 @@ public class MashTubBlockEntity extends FluidProcessingBlockEntity {
     @Override
     public void tick(ServerLevel world) {
         super.tick(world);
+        savedStew.ifPresent(this::resumeStew);
         currentStew = currentStew.filter(Stew::tick);
+    }
+
+    /** Resumes a saved stew (RC-15). A stew whose recipe no longer exists ends. */
+    private void resumeStew(CompoundTag saved) {
+        savedStew = Optional.empty();
+        Stew stew = new Stew(saved);
+        if (stew.recipe != null) {
+            expectedRecipe = Optional.of(stew.recipe);
+            currentStew = Optional.of(stew);
+        }
+    }
+
+    /**
+     * A hopper puts mash ingredients into the tub one at a time, like a player (RC-14). Fluid
+     * containers keep using the input slot.
+     */
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction direction) {
+        if (FluidContainer.of(stack, null) == null) {
+            return slot == INGREDIENT_SLOT && isValidIngredient(stack);
+        }
+        return super.canPlaceItemThroughFace(slot, stack, direction);
+    }
+
+    /** An ingredient that a hopper inserts goes into the mash, not into the slot. */
+    @Override
+    public void setItem(int slot, ItemStack stack) {
+        if (stack.isEmpty() || FluidContainer.of(stack, null) != null || !isValidIngredient(stack)) {
+            super.setItem(slot, stack);
+            return;
+        }
+        ItemStack rest = stack.copy();
+        while (!rest.isEmpty() && depositIngredient(rest).getResult() == InteractionResult.SUCCESS) {
+            // depositIngredient takes one item each time.
+        }
+        if (!rest.isEmpty() && getLevel() != null) {
+            Block.popResource(getLevel(), getBlockPos().above(), rest);
+        }
     }
 
     @Override
@@ -249,6 +293,7 @@ public class MashTubBlockEntity extends FluidProcessingBlockEntity {
         suppliedIngredients.forEach((item, count) ->
                 suppliedIngredientsById.put(BuiltInRegistries.ITEM.getKey(item).toString(), count));
         output.store("suppliedIngredients", SUPPLIED_INGREDIENTS_CODEC, suppliedIngredientsById);
+        currentStew.map(Stew::toNbt).or(() -> savedStew).ifPresent(stew -> output.store("stew", CompoundTag.CODEC, stew));
     }
 
     @Override
@@ -262,6 +307,8 @@ public class MashTubBlockEntity extends FluidProcessingBlockEntity {
                         .flatMap(BuiltInRegistries.ITEM::getOptional)
                         .filter(Objects::nonNull)
                         .ifPresent(item -> suppliedIngredients.put(item, count)));
+        currentStew = Optional.empty();
+        savedStew = input.read("stew", CompoundTag.CODEC);
     }
 
     private Stream<RecipeHolder<MashingRecipe>> getMashingRecipes() {
@@ -320,6 +367,11 @@ public class MashTubBlockEntity extends FluidProcessingBlockEntity {
             this.recipe = recipe;
             Level level = getLevel();
             stewTime = -(2 + (level == null ? 0 : level.getRandom().nextInt(4)));
+        }
+
+        /** A saved stew. Its recipe is null when the level has no recipe with the saved id. */
+        Stew(CompoundTag saved) {
+            fromNbt(saved);
         }
 
         public boolean tick() {

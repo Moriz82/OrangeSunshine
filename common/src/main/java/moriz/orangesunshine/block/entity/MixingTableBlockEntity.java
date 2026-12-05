@@ -5,11 +5,13 @@ import moriz.orangesunshine.recipe.MixingTableRecipe;
 import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.screen.MixingTableScreenHandler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -22,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -30,10 +33,12 @@ import net.minecraft.world.level.storage.ValueOutput;
  * {@link #OUTPUT_SLOT}. A recipe takes one item from every filled input slot.
  */
 public class MixingTableBlockEntity extends SyncedBlockEntity
-        implements MenuProvider, ImplementedInventory {
+        implements MenuProvider, ImplementedInventory, WorldlyContainer {
 
     public static final int INPUT_SLOTS = MixingTableRecipe.MAX_INGREDIENTS;
     public static final int OUTPUT_SLOT = INPUT_SLOTS;
+    private static final int[] INPUT_SLOT_INDICES = IntStream.range(0, INPUT_SLOTS).toArray();
+    private static final int[] OUTPUT_SLOT_INDICES = {OUTPUT_SLOT};
 
     private final NonNullList<ItemStack> inventory = NonNullList.withSize(INPUT_SLOTS + 1, ItemStack.EMPTY);
     protected final ContainerData propertyDelegate = new ContainerData() {
@@ -76,10 +81,26 @@ public class MixingTableBlockEntity extends SyncedBlockEntity
         return input().items().stream().filter(stack -> !stack.isEmpty()).findFirst().orElse(ItemStack.EMPTY);
     }
 
-    /** Only the player takes from the output slot: a hopper above fills the input slots. */
+    /** Only the machine fills the output slot. */
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return slot != OUTPUT_SLOT;
+    }
+
+    /** Hoppers insert into the input slots from the top and the sides, and extract the output from below. */
+    @Override
+    public int[] getSlotsForFace(Direction direction) {
+        return direction == Direction.DOWN ? OUTPUT_SLOT_INDICES : INPUT_SLOT_INDICES;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction direction) {
+        return slot != OUTPUT_SLOT && direction != Direction.DOWN;
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction direction) {
+        return slot == OUTPUT_SLOT && direction == Direction.DOWN;
     }
 
     @Override

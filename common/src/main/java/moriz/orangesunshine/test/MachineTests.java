@@ -26,7 +26,6 @@ import moriz.orangesunshine.block.entity.FluidProcessingBlockEntity;
 import moriz.orangesunshine.block.entity.MashTubBlockEntity;
 import moriz.orangesunshine.block.entity.MixingTableBlockEntity;
 import moriz.orangesunshine.block.entity.PSBlockEntities;
-import moriz.orangesunshine.fluid.AlcoholicFluid;
 import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.fluid.Processable;
 import moriz.orangesunshine.fluid.SimpleFluid;
@@ -92,9 +91,7 @@ import org.jetbrains.annotations.Nullable;
  * ({@code PSConfig} tick info), so the test skips ahead to {@link #FLUID_TICKS_LEFT} ticks before
  * the end of each step with {@link FluidProcessingBlockEntity#setTimeProcessed}. Before the first
  * skip it checks that the machine needs the time the stage declares ({@code /duration}). The
- * process itself (the tick that completes it and what it changes) runs unchanged. The alcohol fluids
- * declare MATURE stages that the barrel refuses (RC-16); each such stage also runs from full
- * fermentation ({@code /fermented}), so every barrel has a case that must pass.
+ * process itself (the tick that completes it and what it changes) runs unchanged.
  *
  * <p>The tests collect problems like {@link RegistryCoverageTests} and use the same exact
  * known-gap list ({@link KnownGaps}). Each check has its own key suffix, so a known gap of one
@@ -108,39 +105,8 @@ final class MachineTests {
 
     private static final String FINDINGS = "docs/playtest-findings.md, \"Machine, crop and command GameTests\"";
 
-    private static final String RC_18 = "RC-18: slurry never hardens into dirt (SlurryFluid.process makes 1 / 4000 = 0 dirt)";
-
     /** Problems each test knows about, mapped to their finding. The lists are exact ({@link KnownGaps#finish}). */
-    static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of(
-            PROCESS, new KnownGaps.Builder()
-                    .add("RC-10: the drying table ignores the recipe's cookingTime (done in 20 ticks)",
-                            "drying/drying_table/time")
-                    .add("RC-16: the distillery refuses every DISTILL stage that the alcohol fluids declare (fermentation below 2)",
-                            keys("distill/distillery/", "/stages", "agave", "apple", "banana", "corn", "honey", "juniper", "milk",
-                                    "pineapple", "potato", "red_grapes", "rice", "sugar_cane", "tomato", "wheat", "wheat_hop"))
-                    .add("RC-16: the barrel refuses every MATURE stage that the alcohol fluids declare (fermentation below 2)",
-                            keys("mature/acacia_barrel/", "/stages", "agave", "apple", "banana", "corn", "honey", "juniper", "milk",
-                                    "pineapple", "potato", "red_grapes", "rice", "sugar_cane", "wheat"))
-                    .add("RC-17: the declared acetification stage resets fermentation to 0, but the mash tub keeps 2",
-                            keys("ferment/mash_tub/", "/output", "apple", "corn", "honey", "juniper", "pineapple", "red_grapes", "rice",
-                                    "sugar_cane", "wheat_hop"))
-                    .add("RC-17: the declared acetification stage takes ticksPerFermentation, but the mash tub needs ticksUntilAcetification"
-                                    + " once fermentation is full",
-                            keys("ferment/mash_tub/", "/duration", "apple", "corn", "honey", "juniper", "pineapple", "red_grapes", "rice",
-                                    "sugar_cane"))
-                    .add(RC_18, "ferment/mash_tub/slurry/output", "mature/acacia_barrel/slurry/output")
-                    .build(),
-            HOPPER, new KnownGaps.Builder()
-                    .add("RC-11: a hopper above the drying table fills its output slot, so the inputs never dry",
-                            "drying/drying_table/hopper/delivery")
-                    .add("RC-12: a hopper below the machine pulls the unprocessed input",
-                            "mortar_pestle_recipe/mortar_pestle/hopper/delivery", "mixing/mixing_table/hopper/delivery")
-                    .add("RC-14: the mash tub refuses solid ingredients from a hopper", "mashing/mash_tub/hopper/delivery")
-                    .build(),
-            SAVE_LOAD, new KnownGaps.Builder()
-                    .add("RC-15: the mash tub does not save its stew, so a reload mid-stew never finishes it",
-                            "mashing/mash_tub/resume")
-                    .build());
+    static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of();
 
     /** The machine, on the test origin column. A hopper test puts one hopper above it and one below it. */
     private static final BlockPos MACHINE = new BlockPos(0, 2, 0);
@@ -331,15 +297,6 @@ final class MachineTests {
                             + " stages it declares (Processable.getProcessingTime returns UNCONVERTABLE); the first starts from "
                             + MutableFluidContainer.of(stages.get(0).input()).getAttributes() + " and ends at "
                             + MutableFluidContainer.of(stages.get(0).expected()).getAttributes());
-                    if (type == Processable.ProcessType.MATURE && fluid instanceof AlcoholicFluid) {
-                        FluidCase fermented = bestCase(name, blocks.get(0), type, stages.stream().map(MachineTests::fermented).toList());
-                        if (fermented.accepted()) {
-                            chosen.add(fermented);
-                        } else {
-                            problems.put(key + "/fermented/stages", "the fluid refuses all " + stages.size() + " " + type
-                                    + " stages it declares, also from full fermentation");
-                        }
-                    }
                 }
             });
             cases.addAll(chosen);
@@ -359,9 +316,9 @@ final class MachineTests {
                 .orElseThrow();
     }
 
-    /** {@code <type>/<block>/<fluid>[<variant>]}. */
+    /** {@code <type>/<block>/<fluid>}. */
     private static String caseKey(String type, Block block, Stage stage) {
-        return type + "/" + path(block) + "/" + stage.fluid().getId().getPath() + stage.variant();
+        return type + "/" + path(block) + "/" + stage.fluid().getId().getPath();
     }
 
     /**
@@ -436,23 +393,8 @@ final class MachineTests {
         return (c.accepted() ? 0 : 4) + (c.solidResult() ? 2 : 0) + (c.steps() == 1 ? 0 : 1);
     }
 
-    /**
-     * One step of a fluid process: its time, how many steps it changes, and the fluid before and
-     * after. {@code variant} is empty for a declared stage and is added to the case key otherwise.
-     */
-    private record Stage(SimpleFluid fluid, int time, int steps, ItemStack input, ItemStack expected, String variant) {
-    }
-
-    /**
-     * The stage from full fermentation ({@link AlcoholicFluid#FERMENTATION} at its maximum), key
-     * suffix {@code /fermented}. The alcohol fluids declare MATURE stages below full fermentation,
-     * which the barrel refuses (RC-16). The fermented stage gives every barrel a case that must pass.
-     */
-    private static Stage fermented(Stage stage) {
-        int[] full = {0};
-        AlcoholicFluid.FERMENTATION.forEachStep((from, to) -> full[0] = Math.max(full[0], to));
-        return new Stage(stage.fluid(), stage.time(), stage.steps(), AlcoholicFluid.FERMENTATION.set(stage.input().copy(), full[0]),
-                AlcoholicFluid.FERMENTATION.set(stage.expected().copy(), full[0]), "/fermented");
+    /** One step of a fluid process: its time, how many steps it changes, and the fluid before and after. */
+    private record Stage(SimpleFluid fluid, int time, int steps, ItemStack input, ItemStack expected) {
     }
 
     /** The stages of {@code type} that each fluid declares, applied to buckets of the fluid, by fluid id. */
@@ -470,7 +412,7 @@ final class MachineTests {
                 List<ItemStack> in = from.apply(filled(Items.BUCKET, fluid, null));
                 List<ItemStack> out = to.apply(filled(Items.BUCKET, fluid, null));
                 if (!in.isEmpty() && !out.isEmpty()) {
-                    stages.add(new Stage(fluid, time, Math.max(1, Math.abs(change)), in.get(0), out.get(0), ""));
+                    stages.add(new Stage(fluid, time, Math.max(1, Math.abs(change)), in.get(0), out.get(0)));
                 }
             });
             if (!stages.isEmpty()) {
@@ -561,6 +503,14 @@ final class MachineTests {
 
         /** The progress as the machine shows it, for the save test. */
         abstract String progress(GameTestHelper helper, BlockEntity machine);
+
+        /**
+         * True when a hopper run has nothing left to wait for once the bottom hopper holds the
+         * outputs. Item machines give their output last, so it is always true for them.
+         */
+        boolean hopperRunComplete(GameTestHelper helper, BlockEntity machine) {
+            return true;
+        }
     }
 
     /** A drying table: nine copies of the ingredient in slots 1 to 9, the result in slot 0. */
@@ -746,6 +696,12 @@ final class MachineTests {
             return missingOutput(helper, machine).isEmpty();
         }
 
+        /** The empty bucket comes out when the base fluid goes in, before the stew is done. */
+        @Override
+        boolean hopperRunComplete(GameTestHelper helper, BlockEntity machine) {
+            return missingOutput(helper, machine).isEmpty();
+        }
+
         /** The mash tub shows the supplied ingredients and the tank. The stew progress is private and not shown. */
         @Override
         String progress(GameTestHelper helper, BlockEntity machine) {
@@ -762,7 +718,7 @@ final class MachineTests {
         private boolean durationChecked;
 
         FluidCase(String key, Block block, Processable.ProcessType type, Stage stage) {
-            super(key, block, stage.fluid().getId() + " " + type + " stage" + (stage.variant().isEmpty() ? "" : " (" + stage.variant().substring(1) + ")"));
+            super(key, block, stage.fluid().getId() + " " + type + " stage");
             this.type = type;
             this.stage = stage;
         }
@@ -1046,7 +1002,7 @@ final class MachineTests {
             boolean delivered = top.isEmpty() && !(machine instanceof Container container
                     && stacks(container).stream().anyMatch(stack -> inputItems.contains(stack.getItem())));
             c.beforeTick(machine, delivered, problems);
-            boolean done = top.isEmpty() && holds(bottom, c.outputs());
+            boolean done = top.isEmpty() && holds(bottom, c.outputs()) && c.hopperRunComplete(helper, machine);
             if (!done && ticks < budget()) {
                 return false;
             }

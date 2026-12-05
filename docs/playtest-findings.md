@@ -19,16 +19,16 @@ art batches). Plan 4 is render (drug visuals, shaders, overlays, screen effects)
 that needs new textures or models. Plan 6 is compat (Sodium, Iris, JEI, Jade, Create, other mods).
 "Owner decision, then Plan N" means the fix depends on a design choice that the owner has not made yet.
 
-Count of the 32 findings (RC-1 to RC-34 without RC-9, RC-13 and RC-25, and the village house templates). A finding with an open
+Count of the 24 findings (RC-1 to RC-34 without RC-9 to RC-18 and RC-25, and the village house templates). A finding with an open
 owner decision counts under the plan that acts on it.
 
 | Owner plan | high | medium | low | Total | Findings |
 |---|---|---|---|---|---|
-| Plan 3 | 5 | 13 | 10 | 28 | RC-1 to RC-8, RC-10 to RC-12, RC-14 to RC-24, RC-26, RC-27, RC-30, RC-32, RC-34, village house templates |
+| Plan 3 | 5 | 7 | 8 | 20 | RC-1 to RC-8, RC-19 to RC-24, RC-26, RC-27, RC-30, RC-32, RC-34, village house templates |
 | Plan 4 | 0 | 1 | 2 | 3 | RC-28, RC-29, RC-33 |
 | Plan 5 | 0 | 0 | 0 | 0 | none yet |
 | Plan 6 | 0 | 0 | 1 | 1 | RC-31 |
-| Total | 5 | 14 | 13 | 32 | |
+| Total | 5 | 8 | 11 | 24 | |
 
 Owner decisions (2026-12-04): RC-25, a barrel always places facing sideways (Plan 3). Plan 3 Task 7
 (2026-12-05) built it, so RC-25 left the list. RC-29 and
@@ -38,6 +38,10 @@ fill when water is added, like a water bottle, and the water runs out after x us
 `fluids/holder_with_cocaine` fills is a preparation vessel. The player pours it into an empty syringe
 (`fluids/pour_drink`) and injects the syringe. Plan 3 Task 7 fix round 1 (2026-12-05) lets a syringe hold an
 injectable fluid, so `cocaine/no_consumer` passes and RC-9 left the list (the syringes were fixed in Plan 3 Task 5).
+Plan 3 Task 8 (2026-12-05) fixed the machine findings RC-10 to RC-12 and RC-14 to RC-18, so they left the list.
+For RC-16 and RC-17 the declared fluid stages now follow the machines and feature spec 5.1: a drink ferments
+in the mash tub first, then distills and matures. A fully fermented drink turns into vinegar after
+`ticksUntilAcetification` and keeps its fermentation.
 Not counted: the Iris 1.10.8 crash on the NeoForge dev client (section below), which is a Plan 6
 fact about the dev profile and has no RC id.
 
@@ -134,14 +138,6 @@ NeoForge has 187 (137 and 254 with the registry gaps, after Task 3 fix round 1, 
 
 | Id | Class, test | Finding | Problem keys | Owner plan | Severity | Status (Task 6 run, 2026-12-04) |
 |---|---|---|---|---|---|---|
-| RC-10 | `MachineTests`, `every_machine_processes_one_recipe` | The drying table ignores the recipe's `cookingTime`. Progress rises by 0.05 each tick, so every recipe is done after 20 ticks. `drying_table/brown_shrooms` (formerly `drying_table/brown_magic_mushrooms`) declares 100 ticks. | `drying/drying_table/time` | Plan 3 | low | reproduces: known-gap lines tagged `[RC-10]` in `task-6-logs/REPORT.md`, Fabric 2, NeoForge 2. Plan 3 Task 1 (2026-12-04) merged the iron drying table into the drying table (feature spec judgment call 3) and removed `drying/iron_drying_table/time`, so 1 remains. |
-| RC-11 | `MachineTests`, `machine_hopper_round_trip_conserves_items` | `DryingTableBlockEntity.getSlotsForFace` gives the output slot (0) for `UP` and the input slots for every other face. So a hopper above puts the inputs into the output slot, where the table never dries them, and the hopper below sees only the empty input slots. After 312 ticks the table held 9 brown mushrooms and no magic mushrooms. No item is lost (`/hopper/count` passes). | `drying/drying_table/hopper/delivery` | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-11]` in `task-6-logs/REPORT.md`, Fabric 2, NeoForge 2. Plan 3 Task 1 (2026-12-04) removed the iron drying table and `drying/iron_drying_table/hopper/delivery`, so 1 remains. |
-| RC-12 | `MachineTests`, `machine_hopper_round_trip_conserves_items` | The mortar and pestle and the mixing table are plain containers for a hopper. The hopper below pulls the input before the machine processes it (ergot and ergot powder came out unchanged). No item is lost (`/hopper/count` passes). | `mortar_pestle_recipe/mortar_pestle/hopper/delivery`, `mixing/mixing_table/hopper/delivery` | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-12]` in `task-6-logs/REPORT.md`, Fabric 2, NeoForge 2. |
-| RC-14 | `MachineTests`, `machine_hopper_round_trip_conserves_items` | The mash tub's hopper inventory accepts fluid containers only. A hopper above delivers the water bucket but keeps every agave leaf. No item is lost (`/hopper/count` passes). | `mashing/mash_tub/hopper/delivery` | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-14]` in `task-6-logs/REPORT.md`, Fabric 1, NeoForge 1. |
-| RC-15 | `MachineTests`, `machine_save_load_mid_process` | The mash tub does not save its stew. After a save and load at tick 15 of the stew, the tub made no agave in 345 ticks. The tub saves the count of the 7 supplied agave leaves, but only a new ingredient calls `checkIngredients`, which starts a stew. The saved solid contents survive (checked separately). | `mashing/mash_tub/resume` | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-15]` in `task-6-logs/REPORT.md`, Fabric 1, NeoForge 1. |
-| RC-16 | `MachineTests`, `every_machine_processes_one_recipe` | The DISTILL and MATURE stages that the alcohol fluids declare (`getProcessStages`, the stages a recipe viewer shows) start below fermentation 2. `AlcoholicFluid.getProcessingTime` refuses both processes below `FERMENTATION_STEPS` (2), so the distillery and the barrel refuse every declared stage. Morning glory extract distills correctly. The test cannot tell whether the stages or the check are wrong. The same MATURE stages from full fermentation pass (`/fermented` cases, see the test choices). | `distill/distillery/<fluid>/stages` (15 fluids), `mature/acacia_barrel/<fluid>/stages` (13 fluids) | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-16]` in `task-6-logs/REPORT.md`, Fabric 28, NeoForge 28. |
-| RC-17 | `MachineTests`, `every_machine_processes_one_recipe` | The declared FERMENT acetification stage of 9 alcohol fluids ends at fermentation 0 with vinegar. The mash tub makes vinegar but keeps fermentation 2. The stage also declares `ticksPerFermentation` for each step, but from full fermentation the mash tub needs `ticksUntilAcetification` (36000 ticks, not 48000) for 8 of them. | `ferment/mash_tub/<fluid>/output` for apple, corn, honey, juniper, pineapple, red_grapes, rice, sugar_cane, wheat_hop; `ferment/mash_tub/<fluid>/duration` for the same fluids except wheat_hop | Plan 3 | low | reproduces: known-gap lines tagged `[RC-17]` in `task-6-logs/REPORT.md`, Fabric 9, NeoForge 9. Plan 3 Task 7 (2026-12-05) added the step duration check (`/duration`), which found the 8 duration keys on both loaders. |
-| RC-18 | `MachineTests`, `every_machine_processes_one_recipe` | Slurry never hardens into dirt. `SlurryFluid.process` returns `new ItemStack(Items.DIRT, tank.getStack().getCount() / FLUID_PER_DIRT)`. `tank.getStack()` is one filled container item, so the count is 1 / 4000 = 0. The slurry stays and the timer starts again. `BarrelBlockEntity` also does not override `onProcessCompleted`, so a barrel would discard the dirt. | `ferment/mash_tub/slurry/output`, `mature/acacia_barrel/slurry/output` | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-18]` in `task-6-logs/REPORT.md`, Fabric 2, NeoForge 2. |
 | RC-2 | `CropTests`, `every_crop_grows_and_drops` | Same as RC-2 above: the crop has no loot table. | `agave_plant/loot`, `ayahuasca/loot`, `belladonna/loot`, `cut_poppy/loot`, `jimsonweed/loot`, `tomatoes/loot` | Plan 3 | medium | reproduces: counted in the [RC-2] line of the same RC id above. |
 | RC-7 | `CropTests`, `every_crop_grows_and_drops` | Same as RC-7 above: the San Pedro loot table drops the plant at age 1 to 3 only, but a grown San Pedro is age 15. 64 breaks gave only seeds. | `san_pedro_plant/produce` | Plan 3 | high | reproduces: counted in the [RC-7] line of the same RC id above. |
 | RC-19 | `CropTests`, `every_crop_grows_and_drops` | The coca loot table drops coca leaves at age 1 to 3 only, but a grown coca is age 12. 64 breaks of each grown state gave 52 seeds and no leaves. | `coca/produce` | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-19]` in `task-6-logs/REPORT.md`, Fabric 1, NeoForge 1. |
@@ -158,16 +154,15 @@ Intended exceptions and test choices:
 - Slurry needs `SlurryFluid.FLUID_PER_DIRT` (4000) of fluid before it processes, so every fluid case fills 4 buckets.
 - The distillery case faces east with a flask on its east side, which the distillery needs for output.
 - Each fluid case uses, for each fluid, the first declared stage that the fluid accepts. A fluid that refuses all its declared stages is the `/stages` problem.
-- An alcohol fluid that refuses all its declared MATURE stages (RC-16) also runs them from full fermentation, key `<case>/fermented`. The acacia barrel matures all 13 such fluids, and each other barrel matures the best ranked one (agave). If the barrel refuses those stages too, the key is `/fermented/stages`. So every barrel has a case that must pass in all three machine tests, and slurry (RC-18) runs in the acacia barrel only.
+- The first block of each fluid machine (the acacia barrel, the distillery, the mash tub) runs every fluid. Each other barrel runs the best ranked stage only.
 - Each check has its own key suffix, so a known gap of one check does not hide a new problem of another. A run that throws is `<case>/threw`, and a machine that disappears is `<case>/gone`.
-- The hopper test has two checks. `/hopper/delivery` needs the outputs in the bottom hopper and an empty top hopper. `/hopper/count` needs the hoppers, the machine and the dropped items around them to hold as many items as the outputs if the recipe ran, and as many as the inputs if it did not. Only `/hopper/delivery` has known gaps, so all 12 machine blocks must conserve items. A fluid case skips ahead only after every input is in the machine: a tank that has processed refuses fluid with other attributes, and in real time all buckets are in long before a step ends.
+- The hopper test has two checks. `/hopper/delivery` needs the outputs in the bottom hopper and an empty top hopper. `/hopper/count` needs the hoppers, the machine and the dropped items around them to hold as many items as the outputs if the recipe ran, and as many as the inputs if it did not. Neither check has known gaps, so every machine block must deliver and conserve items. A hopper run of the mash tub also waits for the stew: the empty bucket comes out before the stew is done. A fluid case skips ahead only after every input is in the machine: a tank that has processed refuses fluid with other attributes, and in real time all buckets are in long before a step ends.
 - The save test runs each case once without interruption first and records the slots, tanks, mash tub contents, the distillery's flask and the dropped items. A case without output in that run is `/reference`. The second run saves and loads mid-process and must end with exactly that record (`/final`), so a load that restores consumed inputs or doubles the output fails. A save whose progress equals that of a freshly placed machine is `/save`.
 - The mash tub save test saves at tick 15, before the stew finishes. `MashTubBlockEntity.solidContents` and `PlacedDrinksBlock.Data` each have their own save and load check, and both pass.
 - `/hallucinate` and `/vomit` pass on both loaders: each hallucination type sends one `MsgHallucinate`, and vomit sends a `MsgDrugProperties` with nausea.
 
 Known problems that these tests cannot detect:
 
-- An alcohol path from fermentation 2 through the distillery is not tested. The distillery runs the declared stages only (RC-16). The barrel runs them from full fermentation as well.
 - The real process durations of the fluid machines (see the skip-ahead above).
 
 ## Fabric client playtests (Plan 1b Task 4)

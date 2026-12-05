@@ -5,11 +5,13 @@ import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.screen.MortarPestleScreenHandler;
 import moriz.orangesunshine.screen.PSScreenHandlers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -27,10 +29,12 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class MortarPestleBlockEntity extends SyncedBlockEntity
-        implements MenuProvider, ImplementedInventory {
+        implements MenuProvider, ImplementedInventory, WorldlyContainer {
 
     private static final int INPUT_SLOT = 0;
     private static final int OUTPUT_SLOT = 1;
+    private static final int[] INPUT_SLOTS = {INPUT_SLOT};
+    private static final int[] OUTPUT_SLOTS = {OUTPUT_SLOT};
 
     private final NonNullList<ItemStack> inventory = NonNullList.withSize(2, ItemStack.EMPTY);
     protected final ContainerData propertyDelegate = new ContainerData() {
@@ -67,6 +71,28 @@ public class MortarPestleBlockEntity extends SyncedBlockEntity
 
     public ItemStack getRenderStack() {
         return getItem(OUTPUT_SLOT).isEmpty() ? getItem(INPUT_SLOT) : getItem(OUTPUT_SLOT);
+    }
+
+    /** Only the machine fills the output slot. */
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot != OUTPUT_SLOT;
+    }
+
+    /** Hoppers insert into the input slot from the top and the sides, and extract the output from below. */
+    @Override
+    public int[] getSlotsForFace(Direction direction) {
+        return direction == Direction.DOWN ? OUTPUT_SLOTS : INPUT_SLOTS;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction direction) {
+        return slot == INPUT_SLOT && direction != Direction.DOWN;
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction direction) {
+        return slot == OUTPUT_SLOT && direction == Direction.DOWN;
     }
 
     @Override

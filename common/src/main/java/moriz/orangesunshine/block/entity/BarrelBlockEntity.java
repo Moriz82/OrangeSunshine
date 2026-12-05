@@ -2,11 +2,15 @@ package moriz.orangesunshine.block.entity;
 
 import moriz.orangesunshine.fluid.FluidVolumes;
 import moriz.orangesunshine.fluid.Processable;
+import moriz.orangesunshine.fluid.container.Resovoir;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -20,6 +24,16 @@ public class BarrelBlockEntity extends FluidProcessingBlockEntity {
 
     public BarrelBlockEntity(BlockPos pos, BlockState state) {
         super(PSBlockEntities.BARREL, pos, state, FluidVolumes.BARREL, Processable.ProcessType.MATURE);
+    }
+
+    /** Slurry hardens into dirt like in the mash tub (RC-18). The barrel pops the dirt out of its top. */
+    @Override
+    protected void onProcessCompleted(ServerLevel level, Resovoir tank, ItemStack solids) {
+        if (!solids.isEmpty()) {
+            tank.clearContent();
+            Block.popResourceFromFace(level, getBlockPos(), Direction.UP, solids);
+        }
+        super.onProcessCompleted(level, tank, solids);
     }
 
     @Override
