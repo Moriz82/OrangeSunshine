@@ -45,6 +45,7 @@
     {"effect": "orangesunshine:cognitive/psychosis", "start": "strong"},
     {"effect": "orangesunshine:cognitive/wakefulness", "start": "threshold"},
     {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light", "after_only": true},
-    {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light", "after_only": true}
+    {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light", "after_only": true},
+    {"effect": "orangesunshine:cognitive/compulsive_redosing", "start": "light"}
   ]
 }

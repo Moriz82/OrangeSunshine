@@ -1,0 +1,332 @@
+package moriz.orangesunshine.test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import com.mojang.authlib.GameProfile;
+
+import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.PSDamageTypes;
+import moriz.orangesunshine.config.SubstanceConfig;
+import moriz.orangesunshine.effect.Effects;
+import moriz.orangesunshine.effect.MutableEffectIntensities;
+import moriz.orangesunshine.entity.drug.DrugProperties;
+import moriz.orangesunshine.item.PSItems;
+import moriz.orangesunshine.substance.ConsequenceState;
+import moriz.orangesunshine.substance.ConsequenceState.Channel;
+import moriz.orangesunshine.substance.ConsequenceTicker;
+import moriz.orangesunshine.substance.DoseEngine;
+import moriz.orangesunshine.substance.DoseLookup;
+import moriz.orangesunshine.substance.Phase;
+import moriz.orangesunshine.substance.PotencyTier;
+import moriz.orangesunshine.substance.Route;
+import moriz.orangesunshine.substance.SubstanceManager;
+import moriz.orangesunshine.substance.SubstanceState;
+import moriz.orangesunshine.substance.effect.SubstanceServerSource;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * GameTests for what happens around a dose (Plan 3 Task 6): cross-tolerance, interactions,
+ * overdose, seizures, craving and the antidotes. The server does not tick the mock players'
+ * drug state, so each test runs the engine with {@link DoseEngine#tickPlayer} in a loop inside one
+ * game tick, as {@link EffectSourceTests} does. The consequence counters count engine ticks, so
+ * the loop stands for real server ticks. Tests that deal damage or add mob effects need a player
+ * with a connection ({@link RegistryCoverageTests.MockServerPlayer}).
+ */
+final class ConsequenceTests {
+    static final String CROSS_TOLERANCE = "cross_tolerance_reduces_mushrooms";
+    static final String DANGEROUS_PAIR = "dangerous_pair_deals_respiratory_damage";
+    static final String OPIOID_OVERDOSE = "opioid_overdose_line";
+    static final String PSYCHEDELICS = "classic_psychedelics_never_deal_overdose_damage";
+    static final String CRAVING = "drug_wear_off_shows_craving";
+    static final String SEIZURE = "seizure_triggers_at_heavy_flakka";
+    static final String NALOXONE = "naloxone_clears_opioids";
+    static final String FUROSEMIDE = "furosemide_flushes_stomach";
+
+    /** An upper bound for running a timeline to its end in an engine loop. */
+    private static final int MAX_ENGINE_TICKS = 200_000;
+    /** The vanilla client load timeout of a new connection (ServerGamePacketListenerImpl). */
+    private static final int CLIENT_LOAD_TICKS = 60;
+
+    private ConsequenceTests() {
+    }
+
+    private static int index(String path) {
+        return SubstanceManager.current().indexOf(OrangeSunshine.id(path));
+    }
+
+    /** One dose of {@code substance} at {@code tier} on its first route. */
+    private static void dose(ServerPlayer player, String substance, PotencyTier tier) {
+        int s = index(substance);
+        Route route = SubstanceManager.current().get(s).routes().get(0).route();
+        DoseEngine.applyDose(player, new DoseLookup(s, route, tier, List.of()));
+    }
+
+    private static SubstanceState state(ServerPlayer player) {
+        return DrugProperties.of(player).getSubstances();
+    }
+
+    private static ConsequenceState consequences(ServerPlayer player) {
+        return DrugProperties.of(player).getConsequences();
+    }
+
+    private static void engineTicks(ServerPlayer player, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            DoseEngine.tickPlayer(player);
+        }
+    }
+
+    /** Puts the dose at the last tick of its offset and runs the engine until the timeline ends. */
+    private static void wearOffAndFinish(GameTestHelper helper, ServerPlayer player, int s) {
+        SubstanceState state = state(player);
+        state.setPhaseForTest(s, Phase.OFFSET, state.phaseTicks(s)[3] - 1);
+        finish(helper, player, s);
+    }
+
+    /** Runs the engine until the timeline of {@code s} ends. */
+    private static void finish(GameTestHelper helper, ServerPlayer player, int s) {
+        SubstanceState state = state(player);
+        for (int i = 0; i < MAX_ENGINE_TICKS && state.phase(s) != Phase.NONE; i++) {
+            DoseEngine.tickPlayer(player);
+        }
+        helper.assertValueEqual(Phase.NONE, state.phase(s), "phase after the timeline end");
+    }
+
+    /** A joined mock player (it has a connection, so it can take damage and mob effects), reset. */
+    private static RegistryCoverageTests.MockServerPlayer joined(GameTestHelper helper) {
+        RegistryCoverageTests.MockServerPlayer mock = RegistryCoverageTests.MockServerPlayer.join(helper);
+        // The server waits for a new client to load; the player is invulnerable until then.
+        for (int i = 0; i < CLIENT_LOAD_TICKS && !mock.player().connection.hasClientLoaded(); i++) {
+            mock.player().connection.tickClientLoadTimeout();
+        }
+        ItemDoseTests.reset(mock.player());
+        return mock;
+    }
+
+    private static ServerPlayer player(GameTestHelper helper) {
+        ServerPlayer player = DoseTests.mockPlayer(helper);
+        ItemDoseTests.reset(player);
+        return player;
+    }
+
+    /** A mock player that records its action-bar messages. */
+    private static ServerPlayer recordingPlayer(GameTestHelper helper, List<Component> overlay) {
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-consequence"), false);
+        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
+            @Override
+            public void displayClientMessage(Component message, boolean actionBar) {
+                if (actionBar) {
+                    overlay.add(message);
+                }
+            }
+        };
+        ItemDoseTests.reset(player);
+        return player;
+    }
+
+    static long countKey(List<Component> messages, String key) {
+        return messages.stream()
+                .filter(message -> message.getContents() instanceof TranslatableContents translatable && translatable.getKey().equals(key))
+                .count();
+    }
+
+    private static MutableEffectIntensities serverFrame(ServerPlayer player) {
+        MutableEffectIntensities sink = new MutableEffectIntensities();
+        new SubstanceServerSource().write(player, sink);
+        return sink;
+    }
+
+    private static void assertLastDamage(GameTestHelper helper, ServerPlayer player, String what) {
+        helper.assertTrue(player.getHealth() < player.getMaxHealth(), what + ": health dropped, got " + player.getHealth());
+        DamageSource last = player.getLastDamageSource();
+        helper.assertTrue(last != null && last.is(PSDamageTypes.RESPIRATORY_FAILURE),
+                what + ": last damage is respiratory_failure, got " + (last == null ? "none" : last.typeHolder().getRegisteredName()));
+    }
+
+    /** FS 4.4: a finished LSD dose gives psilocybin half its tolerance gain, so a common psilocybin dose is weaker. */
+    static void crossToleranceReducesMushrooms(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        SubstanceState state = state(player);
+        int lsd = index("lsd");
+        int psilocybin = index("psilocybin");
+        dose(player, "lsd", PotencyTier.COMMON);
+        wearOffAndFinish(helper, player, lsd);
+        long time = helper.getLevel().getGameTime();
+        helper.assertTrue(state.tolerance(lsd, time) > 0f, "lsd tolerance after the dose, got " + state.tolerance(lsd, time));
+        helper.assertTrue(state.tolerance(psilocybin, time) > 0f, "psilocybin cross-tolerance, got " + state.tolerance(psilocybin, time));
+        dose(player, "psilocybin", PotencyTier.COMMON);
+        helper.assertTrue(state.effectiveUnits(psilocybin) < PotencyTier.COMMON.units(),
+                "psilocybin effective units below 3, got " + state.effectiveUnits(psilocybin));
+        helper.succeed();
+    }
+
+    /** FS 4.5: alcohol and morphine at strong are a dangerous depressant pair, which deals respiratory_failure. */
+    static void dangerousPairDealsRespiratoryDamage(GameTestHelper helper) {
+        try (RegistryCoverageTests.MockServerPlayer mock = joined(helper)) {
+            ServerPlayer player = mock.player();
+            dose(player, "alcohol", PotencyTier.STRONG);
+            dose(player, "morphine", PotencyTier.STRONG);
+            engineTicks(player, ConsequenceTicker.DANGEROUS_DAMAGE_INTERVAL - 1);
+            helper.assertValueEqual(player.getMaxHealth(), player.getHealth(), "health before the first interval ends");
+            engineTicks(player, 1);
+            assertLastDamage(helper, player, "alcohol and morphine at strong");
+        }
+        helper.succeed();
+    }
+
+    /** FS 4.6: morphine overdoses at 15 effective units, not at 14. */
+    static void opioidOverdoseLine(GameTestHelper helper) {
+        try (RegistryCoverageTests.MockServerPlayer mock = joined(helper)) {
+            ServerPlayer player = mock.player();
+            dose(player, "morphine", PotencyTier.HEAVY);
+            dose(player, "morphine", PotencyTier.COMMON);
+            dose(player, "morphine", PotencyTier.LIGHT);
+            helper.assertValueEqual(14f, state(player).effectiveUnits(index("morphine")), "morphine units below the line");
+            engineTicks(player, ConsequenceTicker.OVERDOSE_DAMAGE_INTERVAL);
+            helper.assertValueEqual(player.getMaxHealth(), player.getHealth(), "health at 14 units");
+            helper.assertValueEqual(0f, consequences(player).value(Channel.RESPIRATORY), "respiratory depression at 14 units");
+
+            ItemDoseTests.reset(player);
+            dose(player, "morphine", PotencyTier.HEAVY);
+            dose(player, "morphine", PotencyTier.COMMON);
+            dose(player, "morphine", PotencyTier.LIGHT);
+            dose(player, "morphine", PotencyTier.THRESHOLD);
+            dose(player, "morphine", PotencyTier.THRESHOLD);
+            helper.assertValueEqual(15f, state(player).effectiveUnits(index("morphine")), "morphine units on the line");
+            engineTicks(player, ConsequenceTicker.OVERDOSE_DAMAGE_INTERVAL);
+            assertLastDamage(helper, player, "morphine at 15 units");
+            helper.assertValueEqual(1f, consequences(player).value(Channel.RESPIRATORY), "respiratory depression over the line");
+        }
+        helper.succeed();
+    }
+
+    /** FS judgment call 23 (R24): classic psychedelics have no overdose entry and deal no damage, even at the unit cap. */
+    static void classicPsychedelicsNeverDealOverdoseDamage(GameTestHelper helper) {
+        try (RegistryCoverageTests.MockServerPlayer mock = joined(helper)) {
+            ServerPlayer player = mock.player();
+            for (String name : List.of("lsd", "ald52", "psilocybin", "mescaline", "lsa", "dmt", "5_meo_dmt", "two_cb")) {
+                helper.assertTrue(SubstanceManager.current().get(index(name)).overdose().isEmpty(), name + " has no overdose entry");
+                ItemDoseTests.reset(player);
+                for (int i = 0; i < 3; i++) {
+                    dose(player, name, PotencyTier.HEAVY);
+                }
+                helper.assertValueEqual(SubstanceState.MAX_UNITS, state(player).effectiveUnits(index(name)), name + " units");
+                engineTicks(player, 200);
+                helper.assertValueEqual(player.getMaxHealth(), player.getHealth(), name + ": health after 200 ticks at the cap");
+            }
+        }
+        helper.succeed();
+    }
+
+    /** FS 4.10 compulsive redosing: cocaine wearing off shows the craving hint once and sets the HUD flag. LSD does not. */
+    static void drugWearOffShowsCraving(GameTestHelper helper) {
+        List<Component> overlay = new ArrayList<>();
+        ServerPlayer player = recordingPlayer(helper, overlay);
+        dose(player, "lsd", PotencyTier.COMMON);
+        wearOffAndFinish(helper, player, index("lsd"));
+        helper.assertValueEqual(0L, countKey(overlay, ConsequenceTicker.CRAVING_MESSAGE), "craving hints after lsd");
+        helper.assertFalse(consequences(player).isActive(Channel.CRAVING), "craving flag after lsd");
+
+        int cocaine = index("cocaine");
+        dose(player, "cocaine", PotencyTier.COMMON);
+        SubstanceState state = state(player);
+        state.setPhaseForTest(cocaine, Phase.OFFSET, state.phaseTicks(cocaine)[3] - 1);
+        DoseEngine.tickPlayer(player);
+        helper.assertValueEqual(1L, countKey(overlay, ConsequenceTicker.CRAVING_MESSAGE), "craving hints when cocaine wears off");
+        helper.assertTrue(consequences(player).isActive(Channel.CRAVING), "craving HUD flag when cocaine wears off");
+        finish(helper, player, cocaine);
+        helper.assertValueEqual(1L, countKey(overlay, ConsequenceTicker.CRAVING_MESSAGE), "craving hints at the timeline end");
+        helper.succeed();
+    }
+
+    /**
+     * FS judgment call 25: with the chance at 1, heavy flakka collapses the player for the collapse
+     * ticks, then leaves them dazed (slowness and nausea). No second seizure comes within the
+     * cooldown, and heavy LSD never triggers one.
+     */
+    static void seizureTriggersAtHeavyFlakka(GameTestHelper helper) {
+        SubstanceConfig config = OrangeSunshine.getConfig().balancing.substances;
+        float chance = config.seizure.chancePerSecond;
+        config.seizure.chancePerSecond = 1f;
+        try (RegistryCoverageTests.MockServerPlayer mock = joined(helper)) {
+            ServerPlayer player = mock.player();
+            ConsequenceState consequences = consequences(player);
+            dose(player, "flakka", PotencyTier.HEAVY);
+            engineTicks(player, 40);
+            helper.assertValueEqual(1f, serverFrame(player).get(Effects.SEIZURE), "physical/seizure after 40 ticks");
+            helper.assertValueEqual(player.getMaxHealth(), player.getHealth(), "a seizure deals no damage");
+
+            engineTicks(player, config.seizure.collapseTicks);
+            MutableEffectIntensities dazed = serverFrame(player);
+            helper.assertValueEqual(0f, dazed.get(Effects.SEIZURE), "physical/seizure after the collapse");
+            helper.assertTrue(player.hasEffect(MobEffects.SLOWNESS), "slowness after the collapse");
+            helper.assertTrue(dazed.get(Effects.NAUSEA) >= 0.6f, "nausea after the collapse, got " + dazed.get(Effects.NAUSEA));
+
+            for (int i = 0; i < 300; i++) {
+                DoseEngine.tickPlayer(player);
+                helper.assertValueEqual(0f, consequences.value(Channel.SEIZURE), "no second seizure inside the cooldown, tick " + i);
+            }
+
+            ItemDoseTests.reset(player);
+            dose(player, "lsd", PotencyTier.HEAVY);
+            for (int i = 0; i < 100; i++) {
+                DoseEngine.tickPlayer(player);
+                helper.assertValueEqual(0f, consequences(player).value(Channel.SEIZURE), "heavy lsd never triggers, tick " + i);
+            }
+        } finally {
+            config.seizure.chancePerSecond = chance;
+        }
+        helper.succeed();
+    }
+
+    /** FS 4.7: naloxone clears every opioid, keeps other substances, and starts the withdrawal. */
+    static void naloxoneClearsOpioids(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        SubstanceState state = state(player);
+        dose(player, "heroin", PotencyTier.COMMON);
+        dose(player, "morphine", PotencyTier.COMMON);
+        dose(player, "cocaine", PotencyTier.COMMON);
+        float heroinTolerance = state.tolerance(index("heroin"), helper.getLevel().getGameTime());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PSItems.NALOXONE));
+        ItemDoseTests.useOnce(helper, player);
+        helper.assertValueEqual(0f, state.units(index("heroin")), "heroin units after naloxone");
+        helper.assertValueEqual(0f, state.units(index("morphine")), "morphine units after naloxone");
+        helper.assertValueEqual(Phase.NONE, state.phase(index("heroin")), "heroin phase after naloxone");
+        helper.assertValueEqual(PotencyTier.COMMON.units(), state.units(index("cocaine")), "cocaine units after naloxone");
+        helper.assertValueEqual(heroinTolerance, state.tolerance(index("heroin"), helper.getLevel().getGameTime()), "naloxone keeps the tolerance");
+        helper.assertValueEqual(0.6f, consequences(player).value(Channel.WITHDRAWAL_NAUSEA), "withdrawal nausea");
+        helper.assertValueEqual(0.6f, consequences(player).value(Channel.WITHDRAWAL_ANXIETY), "withdrawal anxiety");
+        helper.assertTrue(serverFrame(player).get(Effects.NAUSEA) >= 0.6f, "nausea in the effect frame");
+        engineTicks(player, ConsequenceTicker.WITHDRAWAL_TICKS);
+        helper.assertValueEqual(0f, consequences(player).value(Channel.WITHDRAWAL_NAUSEA), "withdrawal ends");
+        helper.succeed();
+    }
+
+    /** FS 4.7: furosemide removes the oral dose still in its onset. An oral dose past its onset stays. */
+    static void furosemideFlushesStomach(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        SubstanceState state = state(player);
+        int psilocybin = index("psilocybin");
+        int caffeine = index("caffeine");
+        DoseEngine.applyDose(player, new DoseLookup(psilocybin, Route.ORAL, PotencyTier.COMMON, List.of()));
+        DoseEngine.applyDose(player, new DoseLookup(caffeine, Route.ORAL, PotencyTier.COMMON, List.of()));
+        state.setPhaseForTest(caffeine, Phase.COMEUP, 0);
+        helper.assertValueEqual(Phase.ONSET, state.phase(psilocybin), "psilocybin in its onset");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PSItems.FUROSEMIDE));
+        ItemDoseTests.useOnce(helper, player);
+        DoseEngine.tickPlayer(player);
+        helper.assertValueEqual(0f, state.units(psilocybin), "psilocybin units after furosemide");
+        helper.assertValueEqual(Phase.NONE, state.phase(psilocybin), "psilocybin phase after furosemide");
+        helper.assertValueEqual(PotencyTier.COMMON.units(), state.units(caffeine), "active caffeine stays");
+        helper.succeed();
+    }
+}

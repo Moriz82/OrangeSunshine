@@ -335,7 +335,16 @@ public final class PSGameTests {
             new Entry(EffectSourceTests.DEFAULTS, EffectSourceTests::sourcesReplaceLegacyDefaults),
             new Entry(EffectSourceTests.GAME_ONLY, EffectSourceTests::gameOnlyStatesWriteThroughLegacyMapping),
             new Entry(EffectSourceTests.PAYLOAD_KEEPS_BRIDGE, EffectSourceTests::payloadKeepsBridgedChannel),
-            new Entry(EffectSourceTests.BRIDGE_RELEASE, EffectSourceTests::bridgeZeroesReleasedChannel));
+            new Entry(EffectSourceTests.BRIDGE_RELEASE, EffectSourceTests::bridgeZeroesReleasedChannel),
+            new Entry(ConsequenceTests.CROSS_TOLERANCE, ConsequenceTests::crossToleranceReducesMushrooms),
+            new Entry(ConsequenceTests.DANGEROUS_PAIR, ConsequenceTests::dangerousPairDealsRespiratoryDamage),
+            new Entry(ConsequenceTests.OPIOID_OVERDOSE, ConsequenceTests::opioidOverdoseLine),
+            new Entry(ConsequenceTests.PSYCHEDELICS, ConsequenceTests::classicPsychedelicsNeverDealOverdoseDamage),
+            new Entry(ConsequenceTests.CRAVING, ConsequenceTests::drugWearOffShowsCraving),
+            new Entry(ConsequenceTests.SEIZURE, ConsequenceTests::seizureTriggersAtHeavyFlakka),
+            new Entry(ConsequenceTests.NALOXONE, ConsequenceTests::naloxoneClearsOpioids),
+            new Entry(ConsequenceTests.FUROSEMIDE, ConsequenceTests::furosemideFlushesStomach),
+            new Entry(CounterfeitTests.LACED_PERC_30, CounterfeitTests::lacedPerc30RevealsOnlyAfterUse));
 
     private PSGameTests() {
     }

@@ -34,6 +34,7 @@
     {"effect": "orangesunshine:physical/respiratory_depression", "start": "strong"},
     {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
     {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light"},
-    {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light"}
+    {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/compulsive_redosing", "start": "light"}
   ]
 }

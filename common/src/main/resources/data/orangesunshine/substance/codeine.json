@@ -31,6 +31,7 @@
     {"effect": "orangesunshine:physical/pupil_constriction", "start": "light"},
     {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light"},
     {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light"},
-    {"effect": "orangesunshine:cognitive/sleepiness", "start": "light"}
+    {"effect": "orangesunshine:cognitive/sleepiness", "start": "light"},
+    {"effect": "orangesunshine:cognitive/compulsive_redosing", "start": "light"}
   ]
 }

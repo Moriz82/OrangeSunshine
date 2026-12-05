@@ -212,6 +212,8 @@ public interface PSItems {
 
     Item NALOXONE = register("naloxone", new DrugClearItem(new Item.Properties().setId(itemKey("naloxone")).food(EdibleItem.NON_FILLING_EDIBLE), ItemUseAnimation.BOW, 1));
     Item FUROSEMIDE = register("furosemide", new DrugClearItem(new Item.Properties().setId(itemKey("furosemide")).food(EdibleItem.NON_FILLING_EDIBLE), ItemUseAnimation.BOW, 1));
+    /** FS 6 {@code perc_30}: an oxycodone pill that may be counterfeit (FS 4.7). Its recipes and trades come in Plan 3 Tasks 11 and 14. */
+    Item PERC_30 = register("perc_30", new PillItem(new Item.Properties().setId(itemKey("perc_30")).food(EdibleItem.NON_FILLING_EDIBLE)));
 
     //</editor-fold>
 

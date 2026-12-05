@@ -1,11 +1,18 @@
 package moriz.orangesunshine.item;
 
+import java.util.Locale;
+
+import com.mojang.serialization.Codec;
+
+import io.netty.buffer.ByteBuf;
 import moriz.orangesunshine.OrangeSunshine;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.StringRepresentable;
 
 /**
  * The mod's item data components. Item stacks inside a component encode with the registry
@@ -28,6 +35,41 @@ public interface PSDataComponents {
                     .persistent(ExtraCodecs.POSITIVE_INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
                     .build());
+
+    /**
+     * FS 4.7 and judgment call 19: the hidden contents of a PERC-30. A pill without the component is
+     * genuine. {@code unknown} (dealer pills) rolls {@code counterfeitLaceChance} at use, and
+     * {@code fentanyl} (pressed with fentanyl powder) is always laced. The tooltip never shows it.
+     */
+    DataComponentType<PillContents> PILL_CONTENTS = register("pill_contents",
+            DataComponentType.<PillContents>builder()
+                    .persistent(PillContents.CODEC)
+                    .networkSynchronized(PillContents.STREAM_CODEC)
+                    .build());
+
+    /** FS 4.7: set on the rest of a stack after a laced use, so its tooltip shows the contents. */
+    DataComponentType<Boolean> PILL_CONTENTS_KNOWN = register("pill_contents_known",
+            DataComponentType.<Boolean>builder()
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL)
+                    .build());
+
+    /** The contents of a PERC-30 ({@link #PILL_CONTENTS}). */
+    enum PillContents implements StringRepresentable {
+        GENUINE,
+        UNKNOWN,
+        FENTANYL;
+
+        public static final Codec<PillContents> CODEC = StringRepresentable.fromEnum(PillContents::values);
+        public static final StreamCodec<ByteBuf, PillContents> STREAM_CODEC = ByteBufCodecs.idMapper(i -> values()[i], PillContents::ordinal);
+
+        private final String name = name().toLowerCase(Locale.ROOT);
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+    }
 
     static <T> DataComponentType<T> register(String name, DataComponentType<T> type) {
         return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, OrangeSunshine.id(name), type);

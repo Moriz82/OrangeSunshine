@@ -203,7 +203,10 @@ class SubstanceStateTest {
         assertEquals(3f, s.effectiveUnits(0));
     }
 
-    /** FS 3.1: a dose in the after-effects starts a new timeline with the units of that dose. */
+    /**
+     * FS 3.1: a dose in the after-effects starts a new timeline with the units of that dose. The
+     * heavy dose wore off before (FS 3.3), so the new dose meets its tolerance.
+     */
     @Test
     void afterRedoseStartsNewTimeline() {
         var s = stateWithCannabis();
@@ -212,7 +215,8 @@ class SubstanceStateTest {
         s.dose(0, SMOKED, LIGHT, 30);
         assertEquals(Phase.ONSET, s.phase(0));
         assertEquals(0, s.ticksInPhase(0));
-        assertEquals(LIGHT, s.tier(0).orElseThrow());
+        assertEquals(LIGHT.units(), s.units(0));
+        assertTrue(s.effectiveUnits(0) < LIGHT.units(), "tolerance from the worn-off heavy dose");
     }
 
     @Test
@@ -499,5 +503,51 @@ class SubstanceStateTest {
             s.tick(CANNABIS, CONFIG);
             s.tier(0);
         }, 20_000, 100_000);
+    }
+
+    /** FS 3.3: a dose that wears off (leaves the offset) adds {@code gain x units / 3} once, and reports it for one tick. */
+    @Test
+    void wornOffDoseAddsTolerance() {
+        SubstanceIndex index = SubstanceIndex.of(List.of(TestSubstances.substance("x", "", "")));
+        SubstanceState s = TestSubstances.sober(index);
+        s.dose(0, ORAL, COMMON, SubstanceState.MAX_UNITS);
+        s.setPhaseForTest(0, Phase.OFFSET, TestSubstances.TICKS[3] - 1);
+        s.tick(index, CONFIG);
+        assertEquals(Phase.AFTER, s.phase(0));
+        assertTrue(s.woreOff(0));
+        assertEquals(0.1f, s.tolerance(0, 0L), 1e-6f, "gain 0.1 x 3 units / 3");
+        s.tick(index, CONFIG);
+        assertFalse(s.woreOff(0));
+        assertEquals(0.1f, s.tolerance(0, 0L), 1e-6f, "the after-effects add nothing");
+    }
+
+    /** Furosemide (FS 4.7): an oral dose still in its onset is cleared; other routes and later phases stay. */
+    @Test
+    void clearPendingOralDoses() {
+        SubstanceIndex index = SubstanceIndex.of(List.of(TestSubstances.substance("a", "", ""), TestSubstances.substance("b", "", ""),
+                TestSubstances.substance("c", "", "")));
+        SubstanceState s = TestSubstances.sober(index);
+        s.dose(0, ORAL, COMMON, SubstanceState.MAX_UNITS);
+        s.dose(1, ORAL, COMMON, SubstanceState.MAX_UNITS);
+        s.setPhaseForTest(1, Phase.COMEUP, 0);
+        s.dose(2, SMOKED, COMMON, SubstanceState.MAX_UNITS);
+        assertTrue(s.clearPendingOral());
+        assertEquals(Phase.NONE, s.phase(0));
+        assertEquals(0f, s.units(0));
+        assertEquals(Phase.COMEUP, s.phase(1));
+        assertEquals(Phase.ONSET, s.phase(2));
+        assertFalse(s.clearPendingOral(), "nothing left to clear");
+    }
+
+    @Test
+    void clearDoseKeepsTolerance() {
+        var s = stateWithCannabis();
+        s.setTolerance(0, 0.2f, 0L);
+        s.dose(0, SMOKED, LIGHT, SubstanceState.MAX_UNITS);
+        assertTrue(s.clearDose(0));
+        assertEquals(Phase.NONE, s.phase(0));
+        assertEquals(0f, s.units(0));
+        assertEquals(0.2f, s.tolerance(0, 0L));
+        assertFalse(s.clearDose(0));
     }
 }

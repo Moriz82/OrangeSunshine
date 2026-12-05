@@ -14,6 +14,7 @@ import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.substance.DoseEngine;
 import moriz.orangesunshine.substance.LegacyDrugBridge;
 import moriz.orangesunshine.substance.PotencyTier;
+import moriz.orangesunshine.substance.ConsequenceState;
 import moriz.orangesunshine.substance.SubstanceIndex;
 import moriz.orangesunshine.substance.SubstanceManager;
 import moriz.orangesunshine.substance.SubstanceState;
@@ -59,10 +60,13 @@ public class DrugProperties implements NbtSerialisable {
     public static final Identifier DRUG_EFFECT_ID = OrangeSunshine.id("drug_effect");
     /** The key of the {@link SubstanceState} in the saved and sent drug state. */
     private static final String SUBSTANCES_KEY = "substances";
+    /** The key of the {@link ConsequenceState} in the saved and sent drug state. */
+    private static final String CONSEQUENCES_KEY = "consequences";
 
     private final Map<DrugType, Drug> drugs = DrugType.REGISTRY.stream().collect(Collectors.toMap(Function.identity(), DrugType::create));
     private final List<DrugInfluence> influences = new ArrayList<>();
     private final SubstanceState substances = new SubstanceState();
+    private final ConsequenceState consequences = new ConsequenceState();
     /** Client side: drives the old drugs from {@link #substances} until Plan 4 removes the old shaders. */
     private final LegacyDrugBridge legacyBridge = new LegacyDrugBridge();
 
@@ -186,6 +190,11 @@ public class DrugProperties implements NbtSerialisable {
     public SubstanceState getSubstances() {
         substances.resize(substanceIndex());
         return substances;
+    }
+
+    /** The consequences around the player's doses (Plan 3 Task 6). The drug state payload carries them. */
+    public ConsequenceState getConsequences() {
+        return consequences;
     }
 
     private SubstanceIndex substanceIndex() {
@@ -321,6 +330,7 @@ public class DrugProperties implements NbtSerialisable {
             if (state.isActive()) {
                 state.tick(SubstanceManager.client(), SubstanceManager.clientTiming());
             }
+            consequences.tick();
             applyLegacyBridge();
         }
     }
@@ -403,6 +413,7 @@ public class DrugProperties implements NbtSerialisable {
             substances.fromNbt(new CompoundTag(), index);
             migrateLegacyDrugs(drugData, index);
         }
+        consequences.fromNbt(tagCompound.getCompoundOrEmpty(CONSEQUENCES_KEY));
         dirty = false;
     }
 
@@ -449,6 +460,9 @@ public class DrugProperties implements NbtSerialisable {
         CompoundTag substanceTag = new CompoundTag();
         substances.toNbt(substanceTag);
         compound.put(SUBSTANCES_KEY, substanceTag);
+        CompoundTag consequenceTag = new CompoundTag();
+        consequences.toNbt(consequenceTag);
+        compound.put(CONSEQUENCES_KEY, consequenceTag);
     }
 
     /**
@@ -459,6 +473,7 @@ public class DrugProperties implements NbtSerialisable {
      */
     public void copyFrom(DrugProperties old, boolean alive) {
         substances.copyFrom(old.substances);
+        consequences.copyFrom(old.consequences);
         if (alive) {
             influences.clear();
             influences.addAll(old.influences);
@@ -469,6 +484,7 @@ public class DrugProperties implements NbtSerialisable {
             dirty = true;
         } else {
             substances.clearDoses();
+            consequences.clearEffects();
         }
     }
 

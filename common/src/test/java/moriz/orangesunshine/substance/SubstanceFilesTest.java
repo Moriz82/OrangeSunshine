@@ -201,6 +201,44 @@ class SubstanceFilesTest {
         assertEquals(Set.of("25b_nbome", "methamphetamine", "flakka", "mdma", "mda", "pma", "atropine"), listing);
     }
 
+    /** FS 4.9 and 4.10: the 19 substances whose wiki list has compulsive redosing carry it, so their doses leave a craving. */
+    @Test
+    void cravingSubstancesListCompulsiveRedosing() {
+        Set<String> listing = new HashSet<>();
+        decodeAll().forEach((name, substance) -> {
+            if (ConsequenceTicker.listsCraving(substance)) {
+                listing.add(name);
+            }
+        });
+        assertEquals(Set.of("nicotine", "cocaine", "opium", "morphine", "codeine", "heroin", "oxycodone", "fentanyl", "alcohol",
+                "diazepam", "alprazolam", "caffeine", "methamphetamine", "flakka", "bath_salts", "mdma", "mda", "ketamine", "pcp"), listing);
+    }
+
+    /**
+     * FS 4.6 and 4.10: strong-tier vomiting comes from each substance's own nausea entry reaching
+     * 0.8 inside the strong band (Plan 4 vomit trigger), so every nausea entry starts by strong and
+     * has a weight of at least 0.8.
+     */
+    @Test
+    void nauseaEntriesReachTheVomitLevelAtStrong() {
+        decodeAll().forEach((name, substance) -> substance.effects().stream()
+                .filter(entry -> entry.effect().equals(id("physical/nausea")))
+                .forEach(entry -> {
+                    assertTrue(entry.start().compareTo(PotencyTier.STRONG) <= 0, name + " nausea starts by strong");
+                    assertTrue(entry.weight() >= 0.8f, name + " nausea weight reaches 0.8");
+                }));
+    }
+
+    /** FS 4.6, ruling R24: classic psychedelics have no overdose entry. */
+    @Test
+    void classicPsychedelicsHaveNoOverdose() {
+        Map<String, Substance> all = decodeAll();
+        for (String name : List.of("lsd", "ald52", "psilocybin", "mescaline", "lsa", "dmt", "5_meo_dmt", "two_cb")) {
+            assertTrue(all.get(name).overdose().isEmpty(), name);
+        }
+        assertTrue(all.get("25b_nbome").overdose().isPresent(), "25B-NBOMe keeps its damage overdose");
+    }
+
     /**
      * Ruling P3-R12 ({@code docs/effect-library.md}, row {@code visual/machinescapes}): every substance
      * that lists machinescapes has the mechanical geometry style, and no other substance has a style.

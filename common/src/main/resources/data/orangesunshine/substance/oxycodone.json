@@ -31,6 +31,7 @@
     {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
     {"effect": "orangesunshine:physical/increased_perspiration", "start": "light"},
     {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light"},
-    {"effect": "orangesunshine:cognitive/increased_music_appreciation", "start": "light"}
+    {"effect": "orangesunshine:cognitive/increased_music_appreciation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/compulsive_redosing", "start": "light"}
   ]
 }

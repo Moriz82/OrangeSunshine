@@ -62,6 +62,7 @@
     {"effect": "orangesunshine:cognitive/thought_acceleration", "start": "light"},
     {"effect": "orangesunshine:cognitive/time_distortion", "start": "light"},
     {"effect": "orangesunshine:cognitive/wakefulness", "start": "threshold"},
-    {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light", "after_only": true}
+    {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light", "after_only": true},
+    {"effect": "orangesunshine:cognitive/compulsive_redosing", "start": "light"}
   ]
 }

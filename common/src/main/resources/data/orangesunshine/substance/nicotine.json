@@ -30,6 +30,7 @@
     {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light"},
     {"effect": "orangesunshine:cognitive/increased_music_appreciation", "start": "light"},
     {"effect": "orangesunshine:cognitive/thought_acceleration", "start": "light"},
-    {"effect": "orangesunshine:cognitive/wakefulness", "start": "threshold"}
+    {"effect": "orangesunshine:cognitive/wakefulness", "start": "threshold"},
+    {"effect": "orangesunshine:cognitive/compulsive_redosing", "start": "light"}
   ]
 }

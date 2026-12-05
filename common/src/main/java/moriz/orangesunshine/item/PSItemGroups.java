@@ -61,6 +61,7 @@ public interface PSItemGroups {
                 entries.accept(PSItems.JOLLY_RANCHER);
                 entries.accept(PSItems.NALOXONE);
                 entries.accept(PSItems.FUROSEMIDE);
+                entries.accept(PSItems.PERC_30);
 
                 entries.accept(PSItems.BONG);
                 entries.accept(PSItems.SYRINGE);

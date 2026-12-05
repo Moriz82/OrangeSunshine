@@ -108,6 +108,16 @@ public class Stomach implements NbtSerialisable {
         properties.markDirty();
     }
 
+    /**
+     * FS 4.7 furosemide: removes the oral doses still waiting in the stomach (an oral dose in its
+     * onset), so they never start. Active doses stay.
+     */
+    public void flushPending() {
+        if (properties.getSubstances().clearPendingOral()) {
+            properties.markDirty();
+        }
+    }
+
     private void playBarfNoise() {
         RandomSource random = entity.getRandom();
         float pitch = 0.5F + (random.nextFloat() - random.nextFloat()) * 0.25F;

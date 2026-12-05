@@ -178,6 +178,8 @@ public final class RegistryCoverageTests {
                     .add("RC-7: juniper hanging sign has no recipe (feature spec section 6: recipe new)", "juniper_hanging_sign")
                     .add("RC-7: drying table recipes for dried shrooms are missing (feature spec 15.10)",
                             "dried_brown_shrooms", "dried_red_shrooms")
+                    .add("RC-35: perc_30 is registered early (Plan 3 Task 6); its presses, trades and loot come in Plan 3 Tasks 11, 13 and 14",
+                            "perc_30")
                     .build(),
             RECIPES, new KnownGaps.Builder()
                     .add("RC-8: mash table recipe ingredient is an empty c: tag",

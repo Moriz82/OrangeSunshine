@@ -59,6 +59,7 @@
     {"effect": "orangesunshine:cognitive/anxiety", "start": "light", "after_only": true},
     {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light", "after_only": true},
     {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light", "after_only": true},
-    {"effect": "orangesunshine:cognitive/thought_disorganization", "start": "light", "after_only": true}
+    {"effect": "orangesunshine:cognitive/thought_disorganization", "start": "light", "after_only": true},
+    {"effect": "orangesunshine:cognitive/compulsive_redosing", "start": "light"}
   ]
 }

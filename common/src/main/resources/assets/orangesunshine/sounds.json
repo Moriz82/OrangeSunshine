@@ -11,6 +11,16 @@
       "orangesunshine:breath"
     ]
   },
+  "entity.player.cough": {
+    "category": "player",
+    "subtitle": "subtitle.orangesunshine.player_coughs",
+    "sounds": [
+      {
+        "name": "orangesunshine:joint_exhale",
+        "pitch": 0.6
+      }
+    ]
+  },
   "entity.player.bong_hit": {
     "category": "player",
     "sounds": [

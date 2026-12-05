@@ -1,5 +1,13 @@
 package moriz.orangesunshine.substance;
 
+import java.io.IOException;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 
@@ -13,7 +21,28 @@ public final class TestSubstances {
      */
     public static final int[] TICKS = {100, 100, 1000, 1000, 1000};
 
+    /** The shipped substance files. The working directory of the test task is {@code common/}. */
+    private static final Path FILES = Path.of("src/main/resources/data/orangesunshine/substance");
+
     private TestSubstances() {
+    }
+
+    /** The shipped substance file {@code <path>.json}, decoded and given its file id as the reload listener does. */
+    public static Substance file(String path) {
+        try (Reader reader = Files.newBufferedReader(FILES.resolve(path + ".json"))) {
+            return Substance.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(reader)).getOrThrow().withId(id(path));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** An index of the shipped substance files {@code paths}. */
+    public static SubstanceIndex files(String... paths) {
+        List<Substance> substances = new ArrayList<>(paths.length);
+        for (String path : paths) {
+            substances.add(file(path));
+        }
+        return SubstanceIndex.of(substances);
     }
 
     public static Identifier id(String path) {

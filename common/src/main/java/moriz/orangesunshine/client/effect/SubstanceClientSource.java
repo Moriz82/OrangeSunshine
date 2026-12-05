@@ -17,8 +17,8 @@ import net.minecraft.client.player.LocalPlayer;
 
 /**
  * The Plan 3 client source: the effect intensities of a player's synced {@link SubstanceState}
- * ({@link EffectEvaluator} at the frame's partial tick) and the FS 4.8 game-only states
- * ({@link GameOnlyEffects}). It serves the local player and remote players (Plan 4 Task 14). The
+ * ({@link EffectEvaluator} at the frame's partial tick), the FS 4.8 game-only states
+ * ({@link GameOnlyEffects}) and the synced consequence channels ({@code ConsequenceState}). It serves the local player and remote players (Plan 4 Task 14). The
  * client initialization installs it with {@code ClientEffectSources.set}.
  *
  * <p>For the local player the game-only states are mapped once per client tick ({@link #tick}) into
@@ -57,9 +57,9 @@ public final class SubstanceClientSource implements ClientEffectSource {
     public boolean isActive(AbstractClientPlayer player) {
         DrugProperties properties = DrugProperties.of(player);
         if (player == local) {
-            return isActiveLocal(properties.getSubstances());
+            return isActiveLocal(properties.getSubstances()) || properties.getConsequences().hasEffects();
         }
-        return properties.getSubstances().hasDose() || GameOnlyEffects.isActive(properties);
+        return properties.getSubstances().hasDose() || GameOnlyEffects.isActive(properties) || properties.getConsequences().hasEffects();
     }
 
     @Override
@@ -67,10 +67,11 @@ public final class SubstanceClientSource implements ClientEffectSource {
         DrugProperties properties = DrugProperties.of(player);
         if (player == local) {
             writeLocal(properties.getSubstances(), SubstanceManager.client(), partialTick, sink);
-            return;
+        } else {
+            GameOnlyEffects.write(properties, new LegacyInputs(), sink);
+            EffectEvaluator.evaluate(properties.getSubstances(), SubstanceManager.client(), partialTick, sink);
         }
-        GameOnlyEffects.write(properties, new LegacyInputs(), sink);
-        EffectEvaluator.evaluate(properties.getSubstances(), SubstanceManager.client(), partialTick, sink);
+        properties.getConsequences().write(sink);
     }
 
     /** The local player's activity from its state and the game-only snapshots. Does not allocate. */

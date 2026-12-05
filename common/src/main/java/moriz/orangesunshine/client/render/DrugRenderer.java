@@ -226,6 +226,8 @@ public class DrugRenderer {
 
         // Post chains touch minecraft:main — must run from GameRenderer only (see MixinGameRenderer).
 
+        CravingHud.render(context, width, height);
+
         DebugOverlay.render(context, tickDelta);
     }
 

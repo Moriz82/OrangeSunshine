@@ -32,6 +32,7 @@
     {"effect": "orangesunshine:physical/pupil_constriction", "start": "light"},
     {"effect": "orangesunshine:physical/increased_perspiration", "start": "light"},
     {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
-    {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light"}
+    {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/compulsive_redosing", "start": "light"}
   ]
 }

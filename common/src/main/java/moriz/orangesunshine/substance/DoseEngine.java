@@ -5,6 +5,7 @@ import java.util.Optional;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.entity.drug.DrugProperties;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -16,6 +17,10 @@ import net.minecraft.world.item.ItemStack;
  * end of the server tick (FS 3.4).
  */
 public final class DoseEngine {
+    /** Judgment call 20: the smoked substances that count for the smoker's cough. */
+    private static final Identifier NICOTINE = OrangeSunshine.id("nicotine");
+    private static final Identifier CANNABIS = OrangeSunshine.id("cannabis");
+
     private DoseEngine() {
     }
 
@@ -35,13 +40,27 @@ public final class DoseEngine {
     public static void applyDose(ServerPlayer player, DoseLookup dose) {
         DrugProperties properties = DrugProperties.of(player);
         SubstanceState state = properties.getSubstances();
-        state.decayTolerance(player.level().getGameTime(), config().clampedTimeScale());
+        long gameTime = player.level().getGameTime();
+        state.decayTolerance(gameTime, config().clampedTimeScale());
         boolean changed = state.dose(dose.substance(), dose.route(), dose.tier(), SubstanceState.MAX_UNITS);
+        recordSmoked(properties, dose.substance(), dose.route(), dose.tier(), gameTime);
         for (SecondaryLookup also : dose.also()) {
             changed |= state.dose(also.substance(), also.route(), also.tier(), SubstanceState.MAX_UNITS);
+            recordSmoked(properties, also.substance(), also.route(), also.tier(), gameTime);
         }
         if (changed) {
             properties.markDirty();
+        }
+    }
+
+    /** Judgment call 20: smoked nicotine and cannabis count toward the smoker's cough. */
+    private static void recordSmoked(DrugProperties properties, int substance, Route route, PotencyTier tier, long gameTime) {
+        if (route != Route.SMOKED) {
+            return;
+        }
+        Identifier id = SubstanceManager.current().get(substance).id();
+        if (id.equals(NICOTINE) || id.equals(CANNABIS)) {
+            properties.getConsequences().recordSmoked(tier.units(), gameTime);
         }
     }
 
@@ -61,20 +80,35 @@ public final class DoseEngine {
     }
 
     /**
-     * One server tick of the player's substances. Does nothing while no substance is active (FS 3.4).
-     * Otherwise the tolerance decays to the current game time, the timelines advance, and the drug
-     * state is marked dirty when a tier or phase changed.
+     * One server tick of the player's substances and their consequences. Does nothing while no
+     * substance is active and no consequence runs (FS 3.4). Otherwise the tolerance decays to the
+     * current game time, the timelines advance, and the drug state is marked dirty when a tier or
+     * phase changed. Then the consequence channels count down, {@link ConsequenceTicker} applies the
+     * interactions, overdose, craving and smoker's cough, and {@link SeizureTrigger} rolls.
      */
     public static void tickPlayer(ServerPlayer player) {
         DrugProperties properties = DrugProperties.of(player);
         SubstanceState state = properties.getSubstances();
-        if (!state.isActive()) {
+        ConsequenceState consequences = properties.getConsequences();
+        SubstanceConfig config = config();
+        long gameTime = player.level().getGameTime();
+        boolean active = state.isActive();
+        if (!active && !consequences.hasEffects() && !ConsequenceTicker.coughs(consequences, gameTime, config)) {
             return;
         }
-        SubstanceConfig config = config();
-        state.decayTolerance(player.level().getGameTime(), config.clampedTimeScale());
-        if (state.tick(SubstanceManager.current(), config)) {
+        SubstanceIndex index = SubstanceManager.current();
+        if (active) {
+            state.decayTolerance(gameTime, config.clampedTimeScale());
+            if (state.tick(index, config)) {
+                properties.markDirty();
+            }
+        } else {
+            state.clearWornOff();
+        }
+        if (consequences.tick()) {
             properties.markDirty();
         }
+        ConsequenceTicker.tick(player, state, index, config);
+        SeizureTrigger.tick(player, state, index, config);
     }
 }

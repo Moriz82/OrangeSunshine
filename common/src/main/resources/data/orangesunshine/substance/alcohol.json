@@ -95,6 +95,7 @@
     {"effect": "orangesunshine:cognitive/sleepiness", "start": "light"},
     {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light"},
     {"effect": "orangesunshine:cognitive/thought_disorganization", "start": "light"},
-    {"effect": "orangesunshine:cognitive/anxiety", "start": "light", "after_only": true}
+    {"effect": "orangesunshine:cognitive/anxiety", "start": "light", "after_only": true},
+    {"effect": "orangesunshine:cognitive/compulsive_redosing", "start": "light"}
   ]
 }

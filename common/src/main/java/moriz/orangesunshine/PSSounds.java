@@ -9,6 +9,8 @@ public interface PSSounds {
 
     SoundEvent ENTITY_PLAYER_HEARTBEAT = register("entity.player.heartbeat");
     SoundEvent ENTITY_PLAYER_BREATH = register("entity.player.breath");
+    /** Judgment call 20: the smoker's cough. */
+    SoundEvent ENTITY_PLAYER_COUGH = register("entity.player.cough");
 
     SoundEvent BONG_HIT = register("entity.player.bong_hit");
     SoundEvent JOINT_INHALE = register("entity.player.joint_inhale");

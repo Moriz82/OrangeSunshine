@@ -212,6 +212,7 @@
   "item.orangesunshine.blotter": "Blotter Paper",
   "item.orangesunshine.rolling_paper": "Rolling Paper",
   "item.orangesunshine.naloxone": "Narcan (naloxone)",
+  "item.orangesunshine.perc_30": "PERC-30",
 
   "item.orangesunshine.eth_hcl": "Ethanol HCL Solution",
 
@@ -591,11 +592,15 @@
   "subtitle.orangesunshine.rift_jar_open": "Rift Jar Opens",
   "subtitle.orangesunshine.rift_jar_close": "Rift Jar Closes",
   "subtitle.orangesunshine.rift_jar_toggles": "Rift Jar Toggles",
+  "subtitle.orangesunshine.player_coughs": "Player coughs",
   "tooltip.orangesunshine.potency": "Potency: %s",
   "tooltip.orangesunshine.potency.threshold": "Threshold",
   "tooltip.orangesunshine.potency.light": "Light",
   "tooltip.orangesunshine.potency.common": "Common",
   "tooltip.orangesunshine.potency.strong": "Strong",
   "tooltip.orangesunshine.potency.heavy": "Heavy",
-  "tooltip.orangesunshine.device_hint": "Hold something to smoke in your off hand"
+  "tooltip.orangesunshine.device_hint": "Hold something to smoke in your off hand",
+  "tooltip.orangesunshine.pill_contents.fentanyl": "Contents: fentanyl",
+  "message.orangesunshine.perc_30_laced": "That PERC-30 was not what it seemed",
+  "message.orangesunshine.craving": "You feel a craving"
 }

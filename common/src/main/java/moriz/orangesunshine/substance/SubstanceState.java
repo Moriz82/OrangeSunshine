@@ -1,5 +1,6 @@
 package moriz.orangesunshine.substance;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -32,6 +33,9 @@ import net.minecraft.resources.Identifier;
  *   <li><b>Lazy tolerance (FS 3.4).</b> Tolerance values hold at {@code toleranceTime}.
  *       {@link #decayTolerance} brings them to a game time; the owner calls it when the player is
  *       dosed, ticked or saved. Only an active state ({@link #isActive}) ticks.</li>
+ *   <li><b>Wearing off (FS 3.3, 4.10).</b> A dose wears off when it leaves the offset. It then adds
+ *       its tolerance gain once ({@link ToleranceModel#applyCompletedDose}, cross-tolerance included),
+ *       and {@link #woreOff} reports it until the next tick.</li>
  *   <li><b>Dormant entries.</b> A saved entry whose id the index does not know is kept as it was
  *       saved and written back unchanged. It comes back when the index knows the id again
  *       ({@link #resize}).</li>
@@ -65,6 +69,7 @@ public final class SubstanceState {
     private static final Route[] ROUTES = Route.values();
     private static final byte NO_PHASE = (byte) Phase.NONE.ordinal();
     private static final int LAST_PHASE = Phase.AFTER.ordinal();
+    private static final int OFFSET = Phase.OFFSET.ordinal();
 
     private SubstanceIndex index = SubstanceIndex.EMPTY;
     private float[] units = new float[0];
@@ -72,6 +77,9 @@ public final class SubstanceState {
     private int[] ticksInPhase = new int[0];
     private byte[] route = new byte[0];
     private float[] tolerance = new float[0];
+    /** The dose wore off in the last tick ({@link #woreOff}). */
+    private boolean[] wornOff = new boolean[0];
+    private boolean anyWornOff;
     /** The game time that {@link #tolerance} values hold at. */
     private long toleranceTime;
     /** The time scale of the last decay or tick. {@link #tolerance(int, long)} decays with it, and {@link #phaseTicks} uses it. */
@@ -160,6 +168,7 @@ public final class SubstanceState {
      */
     public boolean tick(SubstanceIndex idx, SubstanceConfig cfg) {
         resize(idx);
+        clearWornOff();
         timeScale = cfg.clampedTimeScale();
         minActiveTicks = cfg.minActiveTicks;
         int[][] ticks = timelineTicks(timeScale, minActiveTicks);
@@ -177,6 +186,9 @@ public final class SubstanceState {
             }
             if (next != current) {
                 phaseChanged = true;
+                if (current <= OFFSET && (next == NO_PHASE || next > OFFSET)) {
+                    wearOff(s);
+                }
             }
             if (next == NO_PHASE) {
                 units[s] = 0f;
@@ -195,6 +207,29 @@ public final class SubstanceState {
             }
         }
         return changed;
+    }
+
+    /** FS 3.3: the dose of {@code s} wore off. Its units add their tolerance gain, cross-tolerance included. */
+    private void wearOff(int s) {
+        ToleranceModel.applyCompletedDose(tolerance, index, s, units[s]);
+        wornOff[s] = true;
+        anyWornOff = true;
+    }
+
+    /**
+     * True when the dose of {@code s} wore off (left its offset) in the last {@link #tick}. The
+     * flags clear at the start of the next tick and with {@link #clearWornOff}.
+     */
+    public boolean woreOff(int s) {
+        return wornOff[s];
+    }
+
+    /** Clears the {@link #woreOff} flags, for an owner that skips {@link #tick} while the state is inactive. Does not allocate. */
+    public void clearWornOff() {
+        if (anyWornOff) {
+            Arrays.fill(wornOff, false);
+            anyWornOff = false;
+        }
     }
 
     /** Records that the full state went out, so {@link #tick} reports only later changes. */
@@ -264,6 +299,45 @@ public final class SubstanceState {
         return units[s] * (1f - tolerance[s]);
     }
 
+    /** The accumulated units of {@code s}, 0 with no dose. */
+    public float units(int s) {
+        return units[s];
+    }
+
+    /**
+     * Clears the dose of {@code s} and keeps its tolerance (FS 4.7 naloxone). No tolerance gain:
+     * the dose did not wear off.
+     *
+     * @return true when {@code s} was dosed
+     */
+    public boolean clearDose(int s) {
+        if (phase[s] == NO_PHASE) {
+            return false;
+        }
+        units[s] = 0f;
+        phase[s] = NO_PHASE;
+        ticksInPhase[s] = 0;
+        route[s] = 0;
+        phaseChanged = true;
+        return true;
+    }
+
+    /**
+     * FS 4.7 furosemide: clears every oral dose still in its onset, the doses waiting in the stomach.
+     * Doses past the onset and doses by other routes stay.
+     *
+     * @return true when a dose was cleared
+     */
+    public boolean clearPendingOral() {
+        boolean cleared = false;
+        for (int s = 0; s < phase.length; s++) {
+            if (phase[s] == Phase.ONSET.ordinal() && route[s] == Route.ORAL.ordinal()) {
+                cleared |= clearDose(s);
+            }
+        }
+        return cleared;
+    }
+
     /** The tolerance at {@code gameTime}. Reading does not apply the decay; {@link #decayTolerance} does. */
     public float tolerance(int s, long gameTime) {
         return decayed(s, tolerance[s], gameTime - toleranceTime);
@@ -301,8 +375,8 @@ public final class SubstanceState {
         if (!(halfLifeDays > 0f)) {
             return value;
         }
-        double result = value * Math.pow(0.5, elapsed / (halfLifeDays * (double) TICKS_PER_DAY * timeScale));
-        return Math.abs(result) < TOLERANCE_EPSILON ? 0f : (float) result;
+        float result = ToleranceModel.decay(value, halfLifeDays * (double) TICKS_PER_DAY * timeScale, elapsed);
+        return Math.abs(result) < TOLERANCE_EPSILON ? 0f : result;
     }
 
     /** Clears every dose and keeps the tolerance (death, FS 13 {@code /drug clear}). Dormant entries lose their doses too. */
@@ -337,6 +411,8 @@ public final class SubstanceState {
         ticksInPhase = other.ticksInPhase.clone();
         route = other.route.clone();
         tolerance = other.tolerance.clone();
+        wornOff = other.wornOff.clone();
+        anyWornOff = other.anyWornOff;
         toleranceTime = other.toleranceTime;
         timeScale = other.timeScale;
         minActiveTicks = other.minActiveTicks;
@@ -384,6 +460,8 @@ public final class SubstanceState {
         ticksInPhase = new int[size];
         route = new byte[size];
         tolerance = new float[size];
+        wornOff = new boolean[size];
+        anyWornOff = false;
         reportedTier = new byte[size];
         dormant.clear();
         toleranceTime = tag.getLongOr(TOLERANCE_TIME, 0L);
