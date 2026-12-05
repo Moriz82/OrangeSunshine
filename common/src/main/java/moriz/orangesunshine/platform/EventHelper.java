@@ -30,6 +30,15 @@ public interface EventHelper {
 
     void onServerTickEnd(Consumer<MinecraftServer> callback);
 
+    /**
+     * Runs for each player that needs the server's data pack contents: once for a joining player
+     * (in {@code PlayerList.placeNewPlayer}, before the vanilla recipes are sent) and once for every
+     * online player after a successful data pack reload. The server's reload listeners have applied
+     * the new data by then. Fabric uses {@code ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS},
+     * NeoForge {@code OnDatapackSyncEvent}.
+     */
+    void onDatapackSync(Consumer<ServerPlayer> callback);
+
     @FunctionalInterface
     interface PlayerCopyCallback {
         void onCopy(ServerPlayer oldPlayer, ServerPlayer newPlayer, boolean alive);

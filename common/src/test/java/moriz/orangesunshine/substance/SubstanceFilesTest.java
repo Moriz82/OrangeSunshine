@@ -1,0 +1,201 @@
+package moriz.orangesunshine.substance;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Test;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+
+import moriz.orangesunshine.effect.EffectKey;
+import moriz.orangesunshine.effect.Effects;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Checks the shipped substance files ({@code data/orangesunshine/substance}) without Minecraft.
+ * The working directory of the test task is {@code common/}.
+ */
+class SubstanceFilesTest {
+    private static final Path DIR = Path.of("src/main/resources/data/orangesunshine/substance");
+    private static final Pattern EFFECT_ID = Pattern.compile("^orangesunshine:(visual|auditory|physical|cognitive)/[a-z0-9_]+$");
+
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath("orangesunshine", path);
+    }
+
+    /** Every file decoded with {@link Substance#CODEC} and given its file id, as the reload listener does. */
+    private static Map<String, Substance> decodeAll() {
+        Map<String, Substance> substances = new LinkedHashMap<>();
+        List<String> errors = new ArrayList<>();
+        try (Stream<Path> files = Files.list(DIR)) {
+            for (Path file : files.sorted().toList()) {
+                String name = file.getFileName().toString();
+                assertTrue(name.endsWith(".json"), name);
+                String path = name.substring(0, name.length() - ".json".length());
+                JsonElement json;
+                try (Reader reader = Files.newBufferedReader(file)) {
+                    json = JsonParser.parseReader(reader);
+                }
+                DataResult<Substance> result = Substance.CODEC.parse(JsonOps.INSTANCE, json);
+                result.ifError(error -> errors.add(name + ": " + error.message()));
+                result.ifSuccess(substance -> substances.put(path, substance.withId(id(path))));
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        assertEquals(List.of(), errors);
+        return substances;
+    }
+
+    @Test
+    void every36SubstanceFileParses() {
+        assertEquals(36, decodeAll().size());
+    }
+
+    @Test
+    void everyEffectIdIsWellFormed() {
+        decodeAll().forEach((name, substance) -> {
+            for (EffectEntry entry : substance.effects()) {
+                assertTrue(EFFECT_ID.matcher(entry.effect().toString()).matches(), name + ": " + entry.effect());
+            }
+        });
+    }
+
+    @Test
+    void everyEffectIdIsKnownToTheLibrary() {
+        List<String> unknown = new ArrayList<>();
+        decodeAll().forEach((name, substance) -> substance.effects().stream()
+                .filter(entry -> !Effects.isKnown(entry.effect()))
+                .forEach(entry -> unknown.add(name + ": " + entry.effect())));
+        assertEquals(List.of(), unknown);
+    }
+
+    /** The index keeps the first claim of an item, device pair or fluid, so the shipped data must not repeat one. */
+    @Test
+    void noTwoSourcesClaimTheSameUse() {
+        Map<String, String> owners = new HashMap<>();
+        List<String> duplicates = new ArrayList<>();
+        decodeAll().forEach((name, substance) -> {
+            for (SubstanceRoute route : substance.routes()) {
+                for (DoseSource source : route.sources()) {
+                    String key = source.item() + " via " + source.via() + " fluid " + source.fluid();
+                    String previous = owners.putIfAbsent(key, name);
+                    if (previous != null) {
+                        duplicates.add(key + ": " + previous + " and " + name);
+                    }
+                }
+            }
+        });
+        assertEquals(List.of(), duplicates);
+    }
+
+    /** Every interaction names a substance file or a group that some substance belongs to. */
+    @Test
+    void everyInteractionTargetExists() {
+        Map<String, Substance> substances = decodeAll();
+        Set<String> groups = new HashSet<>();
+        substances.values().forEach(substance -> groups.addAll(substance.groups()));
+        substances.forEach((name, substance) -> {
+            for (InteractionSpec interaction : substance.interactions()) {
+                String with = interaction.with();
+                boolean known = with.startsWith("#") ? groups.contains(with.substring(1)) : substances.containsKey(with);
+                if (!known) {
+                    fail(name + " interacts with unknown " + with);
+                }
+            }
+        });
+    }
+
+    @Test
+    void indexIsSortedAndResolvesAliasesFluidsAndEffectKeys() {
+        SubstanceIndex index = SubstanceIndex.of(decodeAll().values());
+        assertEquals(36, index.size());
+        assertEquals(id("25b_nbome"), index.get(0).id());
+        for (int i = 1; i < index.size(); i++) {
+            assertTrue(index.get(i - 1).id().compareTo(index.get(i).id()) < 0, "sorted at " + i);
+        }
+        int cocaine = index.indexOf(id("cocaine"));
+        assertTrue(cocaine >= 0);
+        assertEquals(cocaine, index.indexOf(id("coccaine")));
+        assertEquals(index.indexOf(id("5_meo_dmt")), index.indexOf(id("dmt_5_meo")));
+        assertEquals(-1, index.indexOf(id("nutmeg")));
+        assertEquals(Optional.of(new DoseLookup(index.indexOf(id("caffeine")), Route.ORAL, PotencyTier.LIGHT)),
+                index.forFluid(id("coffee")));
+        assertEquals(Optional.empty(), index.forFluid(id("slurry")));
+
+        int lsd = index.indexOf(id("lsd"));
+        List<EffectEntry> entries = index.get(lsd).effects();
+        assertEquals(entries.size(), index.effectKeys(lsd).length);
+        for (int i = 0; i < entries.size(); i++) {
+            Identifier effect = entries.get(i).effect();
+            assertSame(Effects.resolve(effect).orElse(null), index.effectKeys(lsd)[i], effect.toString());
+        }
+        int geometry = position(entries, "visual/geometry");
+        assertSame(Effects.GEOMETRY, index.effectKeys(lsd)[geometry]);
+        assertEquals(PotencyTier.THRESHOLD, entries.get(geometry).start(), "FS 4.9 override: LSD geometry starts at threshold");
+        assertSame(Effects.GEOMETRY, index.effectKeys(lsd)[position(entries, "visual/machinescapes")], "alias writes to its target");
+    }
+
+    /** FS 4.9 and judgment call 25: only the seven trigger substances list physical/seizure, at heavy (R24). */
+    @Test
+    void onlyTheSevenTriggerSubstancesListSeizure() {
+        Set<String> listing = new HashSet<>();
+        decodeAll().forEach((name, substance) -> substance.effects().stream()
+                .filter(entry -> entry.effect().equals(id("physical/seizure")))
+                .forEach(entry -> {
+                    assertEquals(PotencyTier.HEAVY, entry.start(), name);
+                    listing.add(name);
+                }));
+        assertEquals(Set.of("25b_nbome", "methamphetamine", "flakka", "mdma", "mda", "pma", "atropine"), listing);
+    }
+
+    /** An omitted id and an id the library does not know are legal in a data pack and resolve to no key. */
+    @Test
+    void omittedAndUnknownEffectIdsResolveToNoKey() {
+        JsonElement json = JsonParser.parseString("""
+                {"routes": [{"route": "oral", "timeline": {"onset": 1, "comeup": 1, "peak": 1, "offset": 1, "after": 0}}],
+                 "tolerance": {"half_life_days": 0, "baseline_days": 0, "gain": 0},
+                 "effects": [{"effect": "orangesunshine:cognitive/cognitive_euphoria", "start": "light"},
+                             {"effect": "orangesunshine:visual/not_in_the_library", "start": "light"},
+                             {"effect": "orangesunshine:visual/tracers", "start": "common", "weight": 0.5, "after_only": true}]}
+                """);
+        Substance substance = Substance.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().withId(id("test"));
+        SubstanceIndex index = SubstanceIndex.of(List.of(substance));
+        EffectKey[] keys = index.effectKeys(0);
+        assertNull(keys[0]);
+        assertNull(keys[1]);
+        assertSame(Effects.TRACERS, keys[2]);
+        assertEquals(new EffectEntry(id("visual/tracers"), 0.5f, PotencyTier.COMMON, true), substance.effects().get(2));
+    }
+
+    private static int position(List<EffectEntry> entries, String effect) {
+        for (int i = 0; i < entries.size(); i++) {
+            if (entries.get(i).effect().equals(id(effect))) {
+                return i;
+            }
+        }
+        throw new AssertionError(effect + " not listed");
+    }
+}

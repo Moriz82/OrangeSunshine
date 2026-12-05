@@ -1,0 +1,66 @@
+{
+  "wiki_page": "Cannabis",
+  "aliases": ["weed"],
+  "routes": [
+    {"route": "smoked", "timeline": {"onset": 5, "comeup": 7.5, "peak": 30, "offset": 210, "after": 112.5},
+      "sources": [
+        {"item": "orangesunshine:weed_joint", "tier": "light"},
+        {"item": "orangesunshine:dried_weed_bud", "via": "orangesunshine:bong", "tier": "light"},
+        {"item": "orangesunshine:dried_weed_bud", "via": "orangesunshine:smoking_pipe", "tier": "light"},
+        {"item": "orangesunshine:weed_extract", "via": "orangesunshine:rig", "tier": "strong"},
+        {"item": "orangesunshine:cake_bar", "tier": "common"},
+        {"item": "orangesunshine:dried_weed_leaf", "via": "orangesunshine:bong", "tier": "threshold"},
+        {"item": "orangesunshine:dried_weed_leaf", "via": "orangesunshine:smoking_pipe", "tier": "threshold"}
+      ]},
+    {"route": "oral", "timeline": {"onset": 40, "comeup": 45, "peak": 90, "offset": 300, "after": 540},
+      "sources": [
+        {"item": "orangesunshine:weed_extract", "tier": "strong"},
+        {"item": "orangesunshine:hash_muffin", "tier": "common"},
+        {"fluid": "orangesunshine:cannabis_tea", "tier": "light"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 10.5, "baseline_days": 17.5, "gain": 0.1, "group": "cannabinoid"},
+  "interactions": [
+    {"with": "alcohol", "level": "caution"},
+    {"with": "25b_nbome", "level": "caution"},
+    {"with": "#psychedelic", "level": "caution"}
+  ],
+  "effects": [
+    {"effect": "orangesunshine:visual/colour_enhancement", "start": "threshold"},
+    {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "light"},
+    {"effect": "orangesunshine:visual/brightness_alteration", "start": "light"},
+    {"effect": "orangesunshine:visual/pattern_recognition_enhancement", "start": "light"},
+    {"effect": "orangesunshine:visual/tracers", "start": "common"},
+    {"effect": "orangesunshine:visual/geometry", "start": "heavy"},
+    {"effect": "orangesunshine:visual/internal_hallucination", "start": "heavy"},
+    {"effect": "orangesunshine:visual/peripheral_information_misinterpretation", "start": "common"},
+    {"effect": "orangesunshine:visual/visual_disconnection", "start": "heavy"},
+    {"effect": "orangesunshine:auditory/auditory_enhancement", "start": "light"},
+    {"effect": "orangesunshine:auditory/auditory_distortion", "start": "light"},
+    {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/appetite_enhancement", "start": "threshold"},
+    {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
+    {"effect": "orangesunshine:physical/changes_in_felt_gravity", "start": "light"},
+    {"effect": "orangesunshine:physical/increased_heart_rate", "start": "threshold"},
+    {"effect": "orangesunshine:physical/dizziness", "start": "light"},
+    {"effect": "orangesunshine:physical/increased_perspiration", "start": "light"},
+    {"effect": "orangesunshine:physical/motor_control_loss", "start": "common"},
+    {"effect": "orangesunshine:physical/muscle_spasms", "start": "light"},
+    {"effect": "orangesunshine:physical/nausea", "start": "common"},
+    {"effect": "orangesunshine:physical/pain_relief", "start": "threshold"},
+    {"effect": "orangesunshine:physical/perception_of_bodily_lightness", "start": "light"},
+    {"effect": "orangesunshine:physical/perception_of_bodily_heaviness", "start": "light"},
+    {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},
+    {"effect": "orangesunshine:cognitive/synaesthesia", "start": "light"},
+    {"effect": "orangesunshine:cognitive/anxiety", "start": "light"},
+    {"effect": "orangesunshine:cognitive/delusion", "start": "light"},
+    {"effect": "orangesunshine:cognitive/feelings_of_impending_doom", "start": "light"},
+    {"effect": "orangesunshine:cognitive/increased_music_appreciation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/memory_suppression", "start": "common"},
+    {"effect": "orangesunshine:cognitive/paranoia", "start": "light"},
+    {"effect": "orangesunshine:cognitive/psychosis", "start": "heavy"},
+    {"effect": "orangesunshine:cognitive/sleepiness", "start": "light"},
+    {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light"},
+    {"effect": "orangesunshine:cognitive/time_distortion", "start": "light"}
+  ]
+}

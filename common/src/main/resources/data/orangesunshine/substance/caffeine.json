@@ -1,0 +1,34 @@
+{
+  "wiki_page": "Caffeine",
+  "routes": [
+    {"route": "oral", "timeline": {"onset": 7.5, "comeup": 37.5, "peak": 75, "offset": 95, "after": 270},
+      "sources": [
+        {"fluid": "orangesunshine:coffee", "tier": "light"},
+        {"fluid": "orangesunshine:caffeine", "tier": "common"},
+        {"item": "orangesunshine:coffee_beans", "tier": "threshold"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 5, "baseline_days": 10.5, "gain": 0.1},
+  "interactions": [
+    {"with": "pcp", "level": "caution"},
+    {"with": "25b_nbome", "level": "caution"},
+    {"with": "mdma", "level": "caution"},
+    {"with": "cocaine", "level": "caution"}
+  ],
+  "overdose": {"line_units": 15, "damage": "orangesunshine:heart_attack"},
+  "effects": [
+    {"effect": "orangesunshine:physical/stimulation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},
+    {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
+    {"effect": "orangesunshine:physical/dizziness", "start": "light"},
+    {"effect": "orangesunshine:physical/increased_heart_rate", "start": "threshold"},
+    {"effect": "orangesunshine:physical/increased_perspiration", "start": "light"},
+    {"effect": "orangesunshine:physical/nausea", "start": "common"},
+    {"effect": "orangesunshine:physical/stamina_enhancement", "start": "light"},
+    {"effect": "orangesunshine:cognitive/anxiety", "start": "light"},
+    {"effect": "orangesunshine:cognitive/increased_music_appreciation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/thought_acceleration", "start": "light"},
+    {"effect": "orangesunshine:cognitive/wakefulness", "start": "threshold"},
+    {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light", "after_only": true}
+  ]
+}

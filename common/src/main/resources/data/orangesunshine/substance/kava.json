@@ -1,0 +1,31 @@
+{
+  "wiki_page": "Kava",
+  "groups": ["depressant"],
+  "routes": [
+    {"route": "oral", "timeline": {"onset": 20, "comeup": 20, "peak": 90, "offset": 90, "after": 120},
+      "sources": [
+        {"fluid": "orangesunshine:kava", "tier": "light"},
+        {"item": "orangesunshine:kava_root", "tier": "light"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 7, "baseline_days": 7, "gain": -0.05, "group": "gabaergic_depressant"},
+  "interactions": [
+    {"with": "alcohol", "level": "unsafe"},
+    {"with": "#opioid", "level": "unsafe"},
+    {"with": "#benzodiazepine", "level": "unsafe"}
+  ],
+  "effects": [
+    {"effect": "orangesunshine:visual/colour_enhancement", "start": "threshold"},
+    {"effect": "orangesunshine:visual/vibrating_vision", "start": "light"},
+    {"effect": "orangesunshine:visual/after_images", "start": "common"},
+    {"effect": "orangesunshine:visual/visual_haze", "start": "light"},
+    {"effect": "orangesunshine:physical/motor_control_loss", "start": "common"},
+    {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/pain_relief", "start": "threshold"},
+    {"effect": "orangesunshine:physical/perception_of_bodily_heaviness", "start": "light"},
+    {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},
+    {"effect": "orangesunshine:physical/dizziness", "start": "light"},
+    {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/increased_music_appreciation", "start": "light"}
+  ]
+}

@@ -18,8 +18,10 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.player.Inventory;
@@ -35,7 +37,9 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.jarcontents.JarContents;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 
 public final class NeoForgePlatformHelper implements PlatformHelper {
@@ -91,6 +95,12 @@ public final class NeoForgePlatformHelper implements PlatformHelper {
         } catch (IOException e) {
             throw new UncheckedIOException("cannot open mod resource " + path, e);
         }
+    }
+
+    /** NeoForge rebuilds the listener list on every reload, so the listener is added in each event. */
+    @Override
+    public void registerServerReloadListener(Identifier id, PreparableReloadListener listener) {
+        NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) -> event.addListener(id, listener));
     }
 
     @Override

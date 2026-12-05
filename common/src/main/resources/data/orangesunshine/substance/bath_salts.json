@@ -1,0 +1,48 @@
+{
+  "wiki_page": "MDPV",
+  "groups": ["stimulant"],
+  "routes": [
+    {"route": "insufflated", "timeline": {"onset": 22.5, "comeup": 0, "peak": 150, "offset": 75, "after": 1500},
+      "sources": [
+        {"item": "orangesunshine:obsidian_dust", "tier": "common"}
+      ]},
+    {"route": "oral", "timeline": {"onset": 22.5, "comeup": 0, "peak": 150, "offset": 75, "after": 1500},
+      "sources": [
+        {"fluid": "orangesunshine:bath_salts", "tier": "common"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 5, "baseline_days": 10.5, "gain": 0.15, "group": "dopaminergic_stimulant"},
+  "interactions": [
+    {"with": "#opioid", "level": "caution"},
+    {"with": "diazepam", "level": "dangerous"},
+    {"with": "alprazolam", "level": "caution"},
+    {"with": "ketamine", "level": "caution"},
+    {"with": "flakka", "level": "unsafe"},
+    {"with": "#stimulant", "level": "unsafe"},
+    {"with": "#maoi", "level": "dangerous"},
+    {"with": "#psychedelic", "level": "caution"},
+    {"with": "ayahuasca", "level": "dangerous"}
+  ],
+  "overdose": {"line_units": 15, "damage": "orangesunshine:heart_attack"},
+  "effects": [
+    {"effect": "orangesunshine:auditory/auditory_distortion", "start": "light"},
+    {"effect": "orangesunshine:auditory/auditory_hallucinations", "start": "common"},
+    {"effect": "orangesunshine:physical/stimulation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/stamina_enhancement", "start": "light"},
+    {"effect": "orangesunshine:physical/increased_heart_rate", "start": "threshold"},
+    {"effect": "orangesunshine:physical/muscle_contractions", "start": "light"},
+    {"effect": "orangesunshine:physical/muscle_spasms", "start": "light"},
+    {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
+    {"effect": "orangesunshine:physical/nausea", "start": "common"},
+    {"effect": "orangesunshine:cognitive/anxiety", "start": "light"},
+    {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light", "after_only": true},
+    {"effect": "orangesunshine:cognitive/wakefulness", "start": "threshold"},
+    {"effect": "orangesunshine:cognitive/confusion", "start": "light"},
+    {"effect": "orangesunshine:cognitive/delusion", "start": "light"},
+    {"effect": "orangesunshine:cognitive/paranoia", "start": "light"},
+    {"effect": "orangesunshine:cognitive/psychosis", "start": "strong"},
+    {"effect": "orangesunshine:cognitive/time_distortion", "start": "light"},
+    {"effect": "orangesunshine:cognitive/thought_acceleration", "start": "light"},
+    {"effect": "orangesunshine:cognitive/thought_disorganization", "start": "light"}
+  ]
+}

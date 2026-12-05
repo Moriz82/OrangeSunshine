@@ -1,0 +1,35 @@
+{
+  "wiki_page": "Nicotine",
+  "aliases": ["tobacco", "nic"],
+  "routes": [
+    {"route": "smoked", "timeline": {"onset": 0.2, "comeup": 0.1, "peak": 3.5, "offset": 30, "after": 0},
+      "sources": [
+        {"item": "orangesunshine:cigarette", "tier": "light"},
+        {"item": "orangesunshine:cigar", "tier": "common"},
+        {"item": "orangesunshine:dried_tobacco", "via": "orangesunshine:bong", "tier": "light"},
+        {"item": "orangesunshine:dried_tobacco", "via": "orangesunshine:smoking_pipe", "tier": "light"},
+        {"item": "orangesunshine:sourin_air", "tier": "light"}
+      ]},
+    {"route": "oral", "timeline": {"onset": 30, "comeup": 75, "peak": 75, "offset": 180, "after": 180},
+      "sources": [
+        {"item": "orangesunshine:nic", "tier": "common"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 5, "baseline_days": 10.5, "gain": 0.15},
+  "effects": [
+    {"effect": "orangesunshine:physical/stimulation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/dizziness", "start": "light"},
+    {"effect": "orangesunshine:physical/increased_heart_rate", "start": "threshold"},
+    {"effect": "orangesunshine:physical/increased_perspiration", "start": "light"},
+    {"effect": "orangesunshine:physical/nausea", "start": "common"},
+    {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},
+    {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
+    {"effect": "orangesunshine:physical/pupil_constriction", "start": "light"},
+    {"effect": "orangesunshine:cognitive/anxiety", "start": "light"},
+    {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/increased_music_appreciation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/thought_acceleration", "start": "light"},
+    {"effect": "orangesunshine:cognitive/wakefulness", "start": "threshold"}
+  ]
+}

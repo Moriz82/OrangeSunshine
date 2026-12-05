@@ -10,6 +10,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
@@ -50,6 +51,12 @@ public final class NeoForgeEventHelper implements EventHelper {
     @Override
     public void onServerTickEnd(Consumer<MinecraftServer> callback) {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> callback.accept(event.getServer()));
+    }
+
+    /** {@link OnDatapackSyncEvent#getRelevantPlayers()} gives the joining player, or every player after a reload. */
+    @Override
+    public void onDatapackSync(Consumer<ServerPlayer> callback) {
+        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> event.getRelevantPlayers().forEach(callback));
     }
 
     private static void acceptServerPlayer(Player player, Consumer<ServerPlayer> callback) {

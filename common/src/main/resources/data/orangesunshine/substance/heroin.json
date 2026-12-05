@@ -1,0 +1,38 @@
+{
+  "wiki_page": "Heroin",
+  "groups": ["opioid", "depressant"],
+  "routes": [
+    {"route": "smoked", "timeline": {"onset": 0.1, "comeup": 0.1, "peak": 22.5, "offset": 22.5, "after": 20},
+      "sources": [
+        {"item": "orangesunshine:black_tar", "via": "orangesunshine:smoking_pipe", "tier": "strong"},
+        {"item": "orangesunshine:black_tar", "via": "orangesunshine:bong", "tier": "strong"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 5, "baseline_days": 10.5, "gain": 0.1, "group": "opioid"},
+  "interactions": [
+    {"with": "alcohol", "level": "dangerous"},
+    {"with": "kava", "level": "unsafe"},
+    {"with": "#benzodiazepine", "level": "dangerous"},
+    {"with": "ketamine", "level": "dangerous"},
+    {"with": "cocaine", "level": "dangerous"},
+    {"with": "#stimulant", "level": "caution"},
+    {"with": "pcp", "level": "caution"},
+    {"with": "#maoi", "level": "caution"}
+  ],
+  "overdose": {"line_units": 15, "damage": "orangesunshine:respiratory_failure"},
+  "effects": [
+    {"effect": "orangesunshine:visual/double_vision", "start": "common"},
+    {"effect": "orangesunshine:visual/internal_hallucination", "start": "light"},
+    {"effect": "orangesunshine:auditory/auditory_suppression", "start": "light"},
+    {"effect": "orangesunshine:auditory/auditory_distortion", "start": "light"},
+    {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},
+    {"effect": "orangesunshine:physical/pain_relief", "start": "threshold"},
+    {"effect": "orangesunshine:physical/respiratory_depression", "start": "strong"},
+    {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
+    {"effect": "orangesunshine:physical/increased_perspiration", "start": "light"},
+    {"effect": "orangesunshine:physical/nausea", "start": "common"},
+    {"effect": "orangesunshine:physical/pupil_constriction", "start": "light"},
+    {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light"}
+  ]
+}

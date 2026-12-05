@@ -10,8 +10,10 @@ import moriz.orangesunshine.fluid.physical.PhysicalFluid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.player.Inventory;
@@ -38,6 +40,13 @@ public interface PlatformHelper {
      * assets, so GameTests read the client assets through this. The caller closes the stream.
      */
     Optional<InputStream> openModResource(String path);
+
+    /**
+     * Adds a server data reload listener under {@code id}. It runs on every data pack load and
+     * reload, after the vanilla listeners. Call it during mod initialization. Fabric registers it
+     * with {@code ResourceLoader}, NeoForge adds it in each {@code AddServerReloadListenersEvent}.
+     */
+    void registerServerReloadListener(Identifier id, PreparableReloadListener listener);
 
     /**
      * Creates a menu type with no required features.

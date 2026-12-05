@@ -1,0 +1,59 @@
+{
+  "wiki_page": "Methamphetamine",
+  "groups": ["stimulant"],
+  "routes": [
+    {"route": "smoked", "timeline": {"onset": 0.1, "comeup": 0.1, "peak": 120, "offset": 120, "after": 780},
+      "sources": [
+        {"item": "orangesunshine:crystal_meth", "via": "orangesunshine:smoking_pipe", "tier": "strong"},
+        {"item": "orangesunshine:crystal_meth", "via": "orangesunshine:bong", "tier": "strong"}
+      ]},
+    {"route": "insufflated", "timeline": {"onset": 4, "comeup": 4, "peak": 135, "offset": 180, "after": 900},
+      "sources": [
+        {"item": "orangesunshine:crystal_meth", "tier": "common"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 5, "baseline_days": 10.5, "gain": 0.15, "group": "dopaminergic_stimulant"},
+  "interactions": [
+    {"with": "alcohol", "level": "caution"},
+    {"with": "#opioid", "level": "caution"},
+    {"with": "diazepam", "level": "dangerous"},
+    {"with": "alprazolam", "level": "caution"},
+    {"with": "ketamine", "level": "caution"},
+    {"with": "cocaine", "level": "dangerous"},
+    {"with": "flakka", "level": "unsafe"},
+    {"with": "bath_salts", "level": "unsafe"},
+    {"with": "#stimulant", "level": "caution"},
+    {"with": "#maoi", "level": "dangerous"},
+    {"with": "5_meo_dmt", "level": "unsafe"},
+    {"with": "pcp", "level": "unsafe"},
+    {"with": "25b_nbome", "level": "unsafe"},
+    {"with": "#psychedelic", "level": "caution"},
+    {"with": "ayahuasca", "level": "dangerous"}
+  ],
+  "overdose": {"line_units": 15, "damage": "orangesunshine:heart_attack"},
+  "effects": [
+    {"effect": "orangesunshine:visual/vibrating_vision", "start": "light"},
+    {"effect": "orangesunshine:visual/double_vision", "start": "common"},
+    {"effect": "orangesunshine:visual/visual_drifting", "start": "light"},
+    {"effect": "orangesunshine:visual/brightness_alteration", "start": "light"},
+    {"effect": "orangesunshine:visual/transformations", "start": "common"},
+    {"effect": "orangesunshine:physical/stimulation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},
+    {"effect": "orangesunshine:physical/increased_heart_rate", "start": "threshold"},
+    {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
+    {"effect": "orangesunshine:physical/increased_bodily_temperature", "start": "light"},
+    {"effect": "orangesunshine:physical/increased_perspiration", "start": "light"},
+    {"effect": "orangesunshine:physical/muscle_contractions", "start": "light"},
+    {"effect": "orangesunshine:physical/muscle_spasms", "start": "light"},
+    {"effect": "orangesunshine:physical/stamina_enhancement", "start": "light"},
+    {"effect": "orangesunshine:physical/pupil_dilation", "start": "light"},
+    {"effect": "orangesunshine:physical/seizure", "start": "heavy"},
+    {"effect": "orangesunshine:cognitive/increased_music_appreciation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/thought_acceleration", "start": "light"},
+    {"effect": "orangesunshine:cognitive/time_distortion", "start": "light"},
+    {"effect": "orangesunshine:cognitive/wakefulness", "start": "threshold"},
+    {"effect": "orangesunshine:cognitive/anxiety", "start": "light", "after_only": true},
+    {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light", "after_only": true},
+    {"effect": "orangesunshine:cognitive/psychosis", "start": "strong", "after_only": true}
+  ]
+}

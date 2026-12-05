@@ -1,0 +1,39 @@
+{
+  "wiki_page": "Alprazolam",
+  "groups": ["benzodiazepine", "depressant"],
+  "routes": [
+    {"route": "oral", "timeline": {"onset": 22.5, "comeup": 70, "peak": 90, "offset": 180, "after": 900},
+      "sources": [
+        {"item": "orangesunshine:xanax", "tier": "common"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 5, "baseline_days": 10.5, "gain": 0.1, "group": "benzodiazepine", "receives_from": ["gabaergic_depressant"]},
+  "interactions": [
+    {"with": "alcohol", "level": "dangerous"},
+    {"with": "kava", "level": "unsafe"},
+    {"with": "#opioid", "level": "dangerous"},
+    {"with": "ketamine", "level": "dangerous"},
+    {"with": "pcp", "level": "dangerous"},
+    {"with": "#stimulant", "level": "caution"}
+  ],
+  "overdose": {"line_units": 18, "damage": "orangesunshine:respiratory_failure"},
+  "effects": [
+    {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "light"},
+    {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/perception_of_bodily_heaviness", "start": "light"},
+    {"effect": "orangesunshine:physical/appetite_enhancement", "start": "threshold"},
+    {"effect": "orangesunshine:physical/motor_control_loss", "start": "common"},
+    {"effect": "orangesunshine:physical/respiratory_depression", "start": "strong"},
+    {"effect": "orangesunshine:physical/dizziness", "start": "light"},
+    {"effect": "orangesunshine:cognitive/confusion", "start": "light"},
+    {"effect": "orangesunshine:cognitive/delusion", "start": "light"},
+    {"effect": "orangesunshine:cognitive/language_suppression", "start": "light"},
+    {"effect": "orangesunshine:cognitive/memory_suppression", "start": "common"},
+    {"effect": "orangesunshine:cognitive/amnesia", "start": "strong"},
+    {"effect": "orangesunshine:cognitive/sleepiness", "start": "light"},
+    {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light"},
+    {"effect": "orangesunshine:cognitive/anxiety", "start": "light", "after_only": true},
+    {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light", "after_only": true},
+    {"effect": "orangesunshine:cognitive/thought_disorganization", "start": "light", "after_only": true}
+  ]
+}

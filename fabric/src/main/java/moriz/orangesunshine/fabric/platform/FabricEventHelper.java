@@ -46,4 +46,9 @@ public final class FabricEventHelper implements EventHelper {
     public void onServerTickEnd(Consumer<MinecraftServer> callback) {
         ServerTickEvents.END_SERVER_TICK.register(callback::accept);
     }
+
+    @Override
+    public void onDatapackSync(Consumer<ServerPlayer> callback) {
+        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> callback.accept(player));
+    }
 }

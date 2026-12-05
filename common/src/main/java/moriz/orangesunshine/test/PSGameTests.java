@@ -297,7 +297,13 @@ public final class PSGameTests {
             new Entry(CropTests.BONEMEAL, CropTests::bonemealAdvancesEveryCrop, CROP_MAX_TICKS),
             new Entry(CommandTests.SET_ADD_LOCK, CommandTests::drugSetAddLockUnlock),
             new Entry(CommandTests.BAD_INPUT, CommandTests::drugCommandsRejectBadInput),
-            new Entry(CommandTests.HALLUCINATE_VOMIT, CommandTests::hallucinateAndVomit));
+            new Entry(CommandTests.HALLUCINATE_VOMIT, CommandTests::hallucinateAndVomit),
+            new Entry(SubstanceTests.LOADED, SubstanceTests::substancesLoaded),
+            new Entry(SubstanceTests.BLOTTER, SubstanceTests::blotterLooksUpLsdCommon),
+            new Entry(SubstanceTests.BONG, SubstanceTests::bongLooksUpOffHand),
+            new Entry(SubstanceTests.MALFORMED, SubstanceTests::malformedSubstanceFileIsSkipped),
+            new Entry(SubstanceTests.PAYLOAD, SubstanceTests::definitionsPayloadRoundTrip),
+            new Entry(SubstanceTests.SENT_ON_JOIN, SubstanceTests::definitionsSentOnJoin));
 
     private PSGameTests() {
     }

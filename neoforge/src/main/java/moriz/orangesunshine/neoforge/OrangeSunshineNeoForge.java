@@ -17,6 +17,7 @@ import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.registry.PSAliases;
 import moriz.orangesunshine.screen.PSScreenHandlers;
+import moriz.orangesunshine.substance.SubstanceManager;
 import moriz.orangesunshine.world.gen.PSWorldGen;
 import moriz.orangesunshine.PSSounds;
 import net.neoforged.bus.api.IEventBus;
@@ -40,6 +41,7 @@ public final class OrangeSunshineNeoForge {
         OrangeSunshine.LOGGER.info("Initializing Orange Sunshine on NeoForge");
         PSTags.bootstrap();
         Channel.bootstrap();
+        SubstanceManager.bootstrap();
         DrugProperties.bootstrap();
         PSCriteria.bootstrap();
         PSWorldGen.bootstrap();

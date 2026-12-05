@@ -1,0 +1,37 @@
+{
+  "wiki_page": "Fentanyl",
+  "groups": ["opioid", "depressant"],
+  "routes": [
+    {"route": "insufflated", "timeline": {"onset": 22.5, "comeup": 0, "peak": 63.8, "offset": 63.8, "after": 0},
+      "sources": [
+        {"item": "orangesunshine:fentanyl_powder", "tier": "heavy"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 5, "baseline_days": 10.5, "gain": 0.1, "group": "opioid"},
+  "interactions": [
+    {"with": "alcohol", "level": "dangerous"},
+    {"with": "kava", "level": "unsafe"},
+    {"with": "#benzodiazepine", "level": "dangerous"},
+    {"with": "ketamine", "level": "dangerous"},
+    {"with": "cocaine", "level": "dangerous"},
+    {"with": "#stimulant", "level": "caution"},
+    {"with": "pcp", "level": "caution"},
+    {"with": "#maoi", "level": "caution"},
+    {"with": "ayahuasca", "level": "dangerous"},
+    {"with": "mdma", "level": "dangerous"},
+    {"with": "mda", "level": "dangerous"},
+    {"with": "pma", "level": "dangerous"}
+  ],
+  "overdose": {"line_units": 12, "damage": "orangesunshine:respiratory_failure"},
+  "effects": [
+    {"effect": "orangesunshine:visual/double_vision", "start": "common"},
+    {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/pain_relief", "start": "threshold"},
+    {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},
+    {"effect": "orangesunshine:physical/respiratory_depression", "start": "strong"},
+    {"effect": "orangesunshine:physical/pupil_constriction", "start": "light"},
+    {"effect": "orangesunshine:physical/increased_perspiration", "start": "light"},
+    {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
+    {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light"}
+  ]
+}

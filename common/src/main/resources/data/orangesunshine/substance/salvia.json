@@ -1,0 +1,44 @@
+{
+  "wiki_page": "Salvinorin A",
+  "routes": [
+    {"route": "smoked", "timeline": {"onset": 0.6, "comeup": 0, "peak": 25.9, "offset": 25.9, "after": 37.5},
+      "sources": [
+        {"item": "orangesunshine:dried_salvia", "via": "orangesunshine:smoking_pipe", "tier": "common"},
+        {"item": "orangesunshine:dried_salvia", "via": "orangesunshine:bong", "tier": "common"},
+        {"item": "orangesunshine:salvia_extract", "tier": "strong"}
+      ]},
+    {"route": "sublingual", "timeline": {"onset": 15, "comeup": 0, "peak": 22.5, "offset": 22.5, "after": 75},
+      "sources": [
+        {"item": "orangesunshine:salvia_leaves", "tier": "light"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 0, "baseline_days": 0, "gain": 0},
+  "effects": [
+    {"effect": "orangesunshine:visual/depth_perception_distortions", "start": "light"},
+    {"effect": "orangesunshine:visual/visual_drifting", "start": "light"},
+    {"effect": "orangesunshine:visual/perspective_distortions", "start": "light"},
+    {"effect": "orangesunshine:visual/environmental_cubism", "start": "common"},
+    {"effect": "orangesunshine:visual/scenery_slicing", "start": "common"},
+    {"effect": "orangesunshine:visual/visual_disconnection", "start": "strong"},
+    {"effect": "orangesunshine:visual/machinescapes", "start": "heavy"},
+    {"effect": "orangesunshine:visual/transformations", "start": "common"},
+    {"effect": "orangesunshine:visual/internal_hallucination", "start": "light"},
+    {"effect": "orangesunshine:auditory/auditory_distortion", "start": "light"},
+    {"effect": "orangesunshine:auditory/auditory_hallucinations", "start": "common"},
+    {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/changes_in_felt_gravity", "start": "light"},
+    {"effect": "orangesunshine:physical/motor_control_loss", "start": "common"},
+    {"effect": "orangesunshine:physical/pain_relief", "start": "threshold"},
+    {"effect": "orangesunshine:cognitive/synaesthesia", "start": "light"},
+    {"effect": "orangesunshine:cognitive/anxiety", "start": "light"},
+    {"effect": "orangesunshine:cognitive/amnesia", "start": "strong"},
+    {"effect": "orangesunshine:cognitive/confusion", "start": "light"},
+    {"effect": "orangesunshine:cognitive/delusion", "start": "light"},
+    {"effect": "orangesunshine:cognitive/feelings_of_impending_doom", "start": "light"},
+    {"effect": "orangesunshine:cognitive/increased_music_appreciation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/language_suppression", "start": "light"},
+    {"effect": "orangesunshine:cognitive/memory_suppression", "start": "common"},
+    {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light"},
+    {"effect": "orangesunshine:cognitive/time_distortion", "start": "light"}
+  ]
+}

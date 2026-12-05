@@ -8,15 +8,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
 /**
- * Server-to-client payloads ({@link MsgDrugProperties}, {@link MsgHallucinate}), sent through
- * {@link Services#network()}.
+ * Server-to-client payloads ({@link MsgDrugProperties}, {@link MsgHallucinate},
+ * {@link MsgSubstanceDefinitions}), sent through {@link Services#network()}.
  */
 public final class Channel {
     private Channel() {
     }
 
     /**
-     * Registers both payloads. Runs once during mod initialization on both sides.
+     * Registers the payloads. Runs once during mod initialization on both sides.
      *
      * <p>The client handlers are lambdas, not method references: a method reference resolves
      * {@link ClientPayloadHandlers} when this method runs, and the dedicated server must not load
@@ -28,6 +28,8 @@ public final class Channel {
                 message -> ClientPayloadHandlers.onDrugProperties(message));
         network.registerClientbound(MsgHallucinate.TYPE, MsgHallucinate.STREAM_CODEC,
                 message -> ClientPayloadHandlers.onHallucinate(message));
+        network.registerClientbound(MsgSubstanceDefinitions.TYPE, MsgSubstanceDefinitions.STREAM_CODEC,
+                message -> ClientPayloadHandlers.onSubstanceDefinitions(message));
     }
 
     public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {

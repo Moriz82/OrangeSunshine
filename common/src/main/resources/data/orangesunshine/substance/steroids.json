@@ -1,0 +1,13 @@
+{
+  "routes": [
+    {"route": "oral", "timeline": {"onset": 30, "comeup": 30, "peak": 240, "offset": 120, "after": 0},
+      "sources": [
+        {"item": "orangesunshine:steroids", "tier": "common"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 0, "baseline_days": 0, "gain": 0},
+  "effects": [
+    {"effect": "orangesunshine:physical/strength_enhancement", "start": "light"},
+    {"effect": "orangesunshine:physical/appetite_enhancement", "start": "threshold"}
+  ]
+}

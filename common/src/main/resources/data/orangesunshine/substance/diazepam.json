@@ -1,0 +1,37 @@
+{
+  "wiki_page": "Diazepam",
+  "groups": ["benzodiazepine", "depressant"],
+  "routes": [
+    {"route": "oral", "timeline": {"onset": 30, "comeup": 0, "peak": 75, "offset": 255, "after": 1440},
+      "sources": [
+        {"item": "orangesunshine:valium", "tier": "common"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 5, "baseline_days": 10.5, "gain": 0.1, "group": "benzodiazepine", "receives_from": ["gabaergic_depressant"]},
+  "interactions": [
+    {"with": "alcohol", "level": "dangerous"},
+    {"with": "kava", "level": "unsafe"},
+    {"with": "#opioid", "level": "dangerous"},
+    {"with": "ketamine", "level": "dangerous"},
+    {"with": "pcp", "level": "dangerous"},
+    {"with": "#stimulant", "level": "dangerous"}
+  ],
+  "overdose": {"line_units": 18, "damage": "orangesunshine:respiratory_failure"},
+  "effects": [
+    {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "light"},
+    {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/motor_control_loss", "start": "common"},
+    {"effect": "orangesunshine:physical/respiratory_depression", "start": "strong"},
+    {"effect": "orangesunshine:physical/dizziness", "start": "light"},
+    {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},
+    {"effect": "orangesunshine:cognitive/delusion", "start": "light"},
+    {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light"},
+    {"effect": "orangesunshine:cognitive/amnesia", "start": "strong"},
+    {"effect": "orangesunshine:cognitive/memory_suppression", "start": "common"},
+    {"effect": "orangesunshine:cognitive/language_suppression", "start": "light"},
+    {"effect": "orangesunshine:cognitive/anxiety", "start": "light", "after_only": true},
+    {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light", "after_only": true},
+    {"effect": "orangesunshine:cognitive/sleepiness", "start": "light", "after_only": true},
+    {"effect": "orangesunshine:cognitive/thought_disorganization", "start": "light", "after_only": true}
+  ]
+}

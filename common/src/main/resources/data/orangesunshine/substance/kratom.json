@@ -1,0 +1,43 @@
+{
+  "wiki_page": "Kratom",
+  "groups": ["opioid", "depressant"],
+  "routes": [
+    {"route": "oral", "timeline": {"onset": 30, "comeup": 0, "peak": 120, "offset": 180, "after": 0},
+      "sources": [
+        {"item": "orangesunshine:kratom_powder", "tier": "common"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 5, "baseline_days": 10.5, "gain": 0.1, "group": "opioid"},
+  "interactions": [
+    {"with": "alcohol", "level": "dangerous"},
+    {"with": "kava", "level": "unsafe"},
+    {"with": "#benzodiazepine", "level": "dangerous"},
+    {"with": "ketamine", "level": "dangerous"},
+    {"with": "cocaine", "level": "dangerous"},
+    {"with": "#stimulant", "level": "caution"},
+    {"with": "pcp", "level": "caution"},
+    {"with": "#maoi", "level": "caution"}
+  ],
+  "overdose": {"line_units": 15, "damage": "orangesunshine:respiratory_failure"},
+  "effects": [
+    {"effect": "orangesunshine:visual/visual_disconnection", "start": "strong"},
+    {"effect": "orangesunshine:visual/double_vision", "start": "common"},
+    {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "light"},
+    {"effect": "orangesunshine:visual/internal_hallucination", "start": "light"},
+    {"effect": "orangesunshine:physical/stimulation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},
+    {"effect": "orangesunshine:physical/pain_relief", "start": "threshold"},
+    {"effect": "orangesunshine:physical/nausea", "start": "common"},
+    {"effect": "orangesunshine:physical/increased_perspiration", "start": "light"},
+    {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
+    {"effect": "orangesunshine:physical/dizziness", "start": "light"},
+    {"effect": "orangesunshine:physical/pupil_constriction", "start": "light"},
+    {"effect": "orangesunshine:cognitive/dream_potentiation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/increased_music_appreciation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/sleepiness", "start": "light"},
+    {"effect": "orangesunshine:cognitive/thought_acceleration", "start": "light"},
+    {"effect": "orangesunshine:cognitive/thought_deceleration", "start": "light"},
+    {"effect": "orangesunshine:cognitive/time_distortion", "start": "light"}
+  ]
+}

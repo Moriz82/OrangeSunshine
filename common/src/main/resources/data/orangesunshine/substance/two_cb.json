@@ -1,0 +1,58 @@
+{
+  "wiki_page": "2C-B",
+  "groups": ["psychedelic"],
+  "routes": [
+    {"route": "oral", "timeline": {"onset": 30, "comeup": 75, "peak": 75, "offset": 180, "after": 180},
+      "sources": [
+        {"item": "orangesunshine:two_cb", "tier": "common"}
+      ]}
+  ],
+  "tolerance": {"half_life_days": 3, "baseline_days": 7, "gain": 0.15, "group": "serotonergic_psychedelic_receive_only", "receives_from": ["serotonergic_psychedelic"]},
+  "interactions": [
+    {"with": "#stimulant", "level": "caution"},
+    {"with": "cannabis", "level": "caution"}
+  ],
+  "effects": [
+    {"effect": "orangesunshine:visual/colour_enhancement", "start": "threshold"},
+    {"effect": "orangesunshine:visual/magnification", "start": "light"},
+    {"effect": "orangesunshine:visual/pattern_recognition_enhancement", "start": "light"},
+    {"effect": "orangesunshine:visual/visual_acuity_enhancement", "start": "light"},
+    {"effect": "orangesunshine:visual/visual_drifting", "start": "light"},
+    {"effect": "orangesunshine:visual/after_images", "start": "common"},
+    {"effect": "orangesunshine:visual/colour_shifting", "start": "light"},
+    {"effect": "orangesunshine:visual/depth_perception_distortions", "start": "light"},
+    {"effect": "orangesunshine:visual/recursion", "start": "strong"},
+    {"effect": "orangesunshine:visual/scenery_slicing", "start": "common"},
+    {"effect": "orangesunshine:visual/symmetrical_texture_repetition", "start": "light"},
+    {"effect": "orangesunshine:visual/tracers", "start": "common"},
+    {"effect": "orangesunshine:visual/geometry", "start": "light"},
+    {"effect": "orangesunshine:visual/transformations", "start": "common"},
+    {"effect": "orangesunshine:visual/machinescapes", "start": "heavy"},
+    {"effect": "orangesunshine:visual/internal_hallucination", "start": "light"},
+    {"effect": "orangesunshine:visual/autonomous_entities", "start": "strong"},
+    {"effect": "orangesunshine:visual/settings_sceneries_and_landscapes", "start": "strong"},
+    {"effect": "orangesunshine:visual/perspective_hallucinations", "start": "strong"},
+    {"effect": "orangesunshine:visual/peripheral_information_misinterpretation", "start": "common"},
+    {"effect": "orangesunshine:visual/scenarios_and_plots", "start": "light"},
+    {"effect": "orangesunshine:auditory/auditory_enhancement", "start": "light"},
+    {"effect": "orangesunshine:auditory/auditory_distortion", "start": "light"},
+    {"effect": "orangesunshine:auditory/auditory_hallucinations", "start": "common"},
+    {"effect": "orangesunshine:physical/stimulation", "start": "threshold"},
+    {"effect": "orangesunshine:physical/nausea", "start": "common"},
+    {"effect": "orangesunshine:physical/appetite_suppression", "start": "threshold"},
+    {"effect": "orangesunshine:physical/increased_bodily_temperature", "start": "light"},
+    {"effect": "orangesunshine:physical/increased_heart_rate", "start": "threshold"},
+    {"effect": "orangesunshine:physical/increased_perspiration", "start": "light"},
+    {"effect": "orangesunshine:physical/pupil_dilation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/synaesthesia", "start": "light"},
+    {"effect": "orangesunshine:cognitive/anxiety", "start": "light"},
+    {"effect": "orangesunshine:cognitive/paranoia", "start": "light"},
+    {"effect": "orangesunshine:cognitive/delusion", "start": "light"},
+    {"effect": "orangesunshine:cognitive/increased_music_appreciation", "start": "light"},
+    {"effect": "orangesunshine:cognitive/memory_suppression", "start": "common"},
+    {"effect": "orangesunshine:cognitive/ego_death", "start": "heavy"},
+    {"effect": "orangesunshine:cognitive/thought_acceleration", "start": "light"},
+    {"effect": "orangesunshine:cognitive/time_distortion", "start": "light"},
+    {"effect": "orangesunshine:cognitive/wakefulness", "start": "threshold"}
+  ]
+}
