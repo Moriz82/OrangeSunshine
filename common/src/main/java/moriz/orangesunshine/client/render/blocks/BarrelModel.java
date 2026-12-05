@@ -16,7 +16,7 @@ import net.minecraft.util.Mth;
 /**
  * Migrated to 1.21.11 Mojmap with RenderState
  */
-public class BarrelModel extends Model {
+public class BarrelModel extends Model<BarrelRenderState> {
     private final ModelPart tree;
 
     private final ModelPart barrel;
@@ -60,6 +60,16 @@ public class BarrelModel extends Model {
         legs.addOrReplaceChild("crossbeam", CubeListBuilder.create().texOffs(94, 0).addBox(-1, 1, -5, 2, 1, 10, CubeDeformation.NONE), PartPose.ZERO);
         legs.addOrReplaceChild("front_legs", CubeListBuilder.create().texOffs(94, 12).addBox(-5, -2, -1, 10, 4, 2, CubeDeformation.NONE), PartPose.offsetAndRotation(0, 1.7332F, -5.7591F, -0.1487F, 0, 0));
         return LayerDefinition.create(modelData, 128, 64);
+    }
+
+    /**
+     * The renderer calls this when it draws the barrel, after {@link #resetPose}: a pose set
+     * earlier, when the barrel was submitted, would be lost.
+     */
+    @Override
+    public void setupAnim(BarrelRenderState state) {
+        super.setupAnim(state);
+        setRotationAngles(state);
     }
 
     public void setRotationAngles(BarrelRenderState state) {

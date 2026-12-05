@@ -4,6 +4,7 @@ import moriz.orangesunshine.block.BarrelBlock;
 import moriz.orangesunshine.block.entity.BarrelBlockEntity;
 import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.fluid.container.Resovoir;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -35,6 +36,8 @@ public class BarrelBlockEntityRenderer implements BlockEntityRenderer<BarrelBloc
 
     @Override
     public void extractRenderState(BarrelBlockEntity entity, BarrelRenderState state, float tickDelta, Vec3 offset, CrumblingOverlay crumbling) {
+        // Position, light and break progress: without them the barrel draws at the world origin, unlit.
+        BlockEntityRenderer.super.extractRenderState(entity, state, tickDelta, offset, crumbling);
         state.facing = entity.getBlockState().getValue(BarrelBlock.FACING);
         state.tapRotation = entity.tapRotation;
         BlockState blockState = entity.getBlockState();
@@ -60,17 +63,15 @@ public class BarrelBlockEntityRenderer implements BlockEntityRenderer<BarrelBloc
         matrices.translate(0.5F, 0, 0.5F);
         matrices.mulPose(Axis.YP.rotationDegrees(180 - state.facing.toYRot()));
 
-        model.setRotationAngles(state);
-        
+        // The model poses itself from the state when it renders (BarrelModel.setupAnim).
         collector.order(0).submitModel(model, state, matrices, model.renderType(state.texture), state.lightCoords, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, state.breakProgress);
 
         matrices.popPose();
     }
 
+    /** The texture of the barrel's wood: {@code textures/entity/barrel/<block id>.png}. */
     public static Identifier getBarrelTexture(BarrelBlockEntity barrel) {
-        BlockState state = barrel.getBlockState();
-        // BuiltInRegistries.BLOCK.getKey(state.getBlock())
-        // For now just return a constant to test compilation
-        return Identifier.fromNamespaceAndPath("orangesunshine", "textures/entity/barrel/oak_barrel.png");
+        return BuiltInRegistries.BLOCK.getKey(barrel.getBlockState().getBlock())
+                .withPath(path -> "textures/entity/barrel/" + path + ".png");
     }
 }
