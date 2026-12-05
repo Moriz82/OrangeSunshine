@@ -1,0 +1,52 @@
+package moriz.orangesunshine.substance;
+
+import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.config.SubstanceConfig;
+import moriz.orangesunshine.entity.drug.DrugProperties;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Server side of the dose model: applies doses to a player's {@link SubstanceState} and ticks it.
+ * The state sync follows from {@link SubstanceState#tick}: {@link DrugProperties} is marked dirty
+ * only when a tier or phase changed, and sends the state at the end of the server tick (FS 3.4).
+ */
+public final class DoseEngine {
+    private DoseEngine() {
+    }
+
+    private static SubstanceConfig config() {
+        return OrangeSunshine.getConfig().balancing.substances;
+    }
+
+    /**
+     * Applies {@code dose} (an index into {@link SubstanceManager#current()}) and each of its
+     * secondary doses ({@link DoseLookup#also()}, ruling P3-R9) as a normal dose of its substance on
+     * its resolved route. The tolerance decays to the current game time first (FS 3.4).
+     */
+    public static void applyDose(ServerPlayer player, DoseLookup dose) {
+        SubstanceState state = DrugProperties.of(player).getSubstances();
+        state.decayTolerance(player.level().getGameTime(), config().clampedTimeScale());
+        state.dose(dose.substance(), dose.route(), dose.tier(), SubstanceState.MAX_UNITS);
+        for (SecondaryLookup also : dose.also()) {
+            state.dose(also.substance(), also.route(), also.tier(), SubstanceState.MAX_UNITS);
+        }
+    }
+
+    /**
+     * One server tick of the player's substances. Does nothing while no substance is active (FS 3.4).
+     * Otherwise the tolerance decays to the current game time, the timelines advance, and the drug
+     * state is marked dirty when a tier or phase changed.
+     */
+    public static void tickPlayer(ServerPlayer player) {
+        DrugProperties properties = DrugProperties.of(player);
+        SubstanceState state = properties.getSubstances();
+        if (!state.isActive()) {
+            return;
+        }
+        SubstanceConfig config = config();
+        state.decayTolerance(player.level().getGameTime(), config.clampedTimeScale());
+        if (state.tick(SubstanceManager.current(), config)) {
+            properties.markDirty();
+        }
+    }
+}

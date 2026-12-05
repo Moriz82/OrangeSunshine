@@ -19,6 +19,7 @@ public class PSConfig {
         public Generation worldGeneration = new Generation();
         public FluidProperties fluidAttributes = new FluidProperties();
         public MessageDistortion messageDistortion = new MessageDistortion();
+        public SubstanceConfig substances = new SubstanceConfig();
 
         public static class MessageDistortion {
             public boolean incoming = true;

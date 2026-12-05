@@ -305,7 +305,13 @@ public final class PSGameTests {
             new Entry(SubstanceTests.PAYLOAD, SubstanceTests::definitionsPayloadRoundTrip),
             new Entry(SubstanceTests.SENT_ON_JOIN, SubstanceTests::definitionsSentOnJoin),
             new Entry(SubstanceTests.SOURIN_AIR, SubstanceTests::sourinAirAlsoDosesCaffeine),
-            new Entry(SubstanceTests.PEYOTE_JOINT, SubstanceTests::peyoteJointAlsoDosesNicotine));
+            new Entry(SubstanceTests.PEYOTE_JOINT, SubstanceTests::peyoteJointAlsoDosesNicotine),
+            new Entry(DoseTests.SYNC_ON_CHANGE, DoseTests::doseSyncsOnlyOnChange),
+            new Entry(DoseTests.RAPID_REDOSE, DoseTests::rapidRedoseSendsOnlyTierChanges),
+            new Entry(DoseTests.RESPAWN, DoseTests::respawnClearsDosesKeepsTolerance),
+            new Entry(DoseTests.LEGACY, DoseTests::legacyDrugStateMigrates),
+            new Entry(DoseTests.UNKNOWN_KEPT, DoseTests::unknownSubstanceInSavedStateIsKept),
+            new Entry(DoseTests.SECONDARY, DoseTests::applyDoseAlsoDosesSecondary));
 
     private PSGameTests() {
     }

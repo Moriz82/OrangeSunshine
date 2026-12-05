@@ -23,8 +23,10 @@ import net.minecraft.resources.Identifier;
  *       {@code psych_legs}: the 1.12.2 item registry ({@code ModItems}) has none of these ids.</li>
  *   <li>Entity {@code molotov_cocktail}: the entity is discarded. Minecraft drops an entity with an
  *       unknown type when it loads a chunk.</li>
- *   <li>The substance rows: Plan 3 Task 3 migrates them in the drug state codec. Until then only
- *       {@link #DRUG_TYPES} keeps the renamed R drug id {@code coccaine} loading.</li>
+ *   <li>The substance rows: the substance definitions list them as {@code aliases}, and the
+ *       substance state ({@code SubstanceState}, {@code DrugProperties}) resolves saved ids through
+ *       them. {@link #DRUG_TYPES} keeps the renamed R drug id {@code coccaine} loading in the legacy
+ *       drug map and drug influences.</li>
  * </ul>
  */
 public final class PSAliases {
@@ -79,9 +81,11 @@ public final class PSAliases {
             "shmoke_stackz", "shmokestackz");
 
     /**
-     * Interim drug type alias for saved drug state ({@code DrugProperties.fromNbt} and
-     * {@code DrugInfluence.fromNbt} look drug ids up in {@link DrugType#REGISTRY}). Plan 3 Task 3
-     * replaces it with the substance codec aliases of feature spec section 14.
+     * Interim drug type alias for the legacy drug map and drug influences in saved drug state
+     * ({@code DrugProperties.fromNbt} and {@code DrugInfluence.fromNbt} look drug ids up in
+     * {@link DrugType#REGISTRY}). The substance state migrates through the substance aliases of
+     * feature spec section 14 (Plan 3 Task 3). This alias goes when the legacy drug map and drug
+     * influences go.
      */
     public static final Map<String, String> DRUG_TYPES = Map.of(
             "coccaine", "cocaine");
@@ -95,7 +99,7 @@ public final class PSAliases {
         register(helper, BuiltInRegistries.BLOCK, BLOCKS);
         register(helper, BuiltInRegistries.ENTITY_TYPE, ENTITY_TYPES);
         register(helper, BuiltInRegistries.VILLAGER_PROFESSION, VILLAGER_PROFESSIONS);
-        // Interim: Plan 3 Task 3 replaces this alias.
+        // Interim: kept while the legacy drug map and drug influences load drug type ids.
         register(helper, DrugType.REGISTRY, DRUG_TYPES);
     }
 

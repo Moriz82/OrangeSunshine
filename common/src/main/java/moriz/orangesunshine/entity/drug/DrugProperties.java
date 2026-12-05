@@ -11,6 +11,11 @@ import moriz.orangesunshine.mixin.MixinLivingEntity;
 import moriz.orangesunshine.network.Channel;
 import moriz.orangesunshine.network.MsgDrugProperties;
 import moriz.orangesunshine.platform.Services;
+import moriz.orangesunshine.substance.DoseEngine;
+import moriz.orangesunshine.substance.PotencyTier;
+import moriz.orangesunshine.substance.SubstanceIndex;
+import moriz.orangesunshine.substance.SubstanceManager;
+import moriz.orangesunshine.substance.SubstanceState;
 import moriz.orangesunshine.util.NbtSerialisable;
 import moriz.orangesunshine.PSDamageTypes;
 import moriz.orangesunshine.PSSounds;
@@ -51,9 +56,12 @@ import org.joml.Vector3f;
 
 public class DrugProperties implements NbtSerialisable {
     public static final Identifier DRUG_EFFECT_ID = OrangeSunshine.id("drug_effect");
+    /** The key of the {@link SubstanceState} in the saved and sent drug state. */
+    private static final String SUBSTANCES_KEY = "substances";
 
     private final Map<DrugType, Drug> drugs = DrugType.REGISTRY.stream().collect(Collectors.toMap(Function.identity(), DrugType::create));
     private final List<DrugInfluence> influences = new ArrayList<>();
+    private final SubstanceState substances = new SubstanceState();
 
     private boolean dirty;
 
@@ -167,6 +175,20 @@ public class DrugProperties implements NbtSerialisable {
         markDirty();
     }
 
+    /**
+     * The player's substance state, sized to the substances of this side ({@link SubstanceManager#current()}
+     * on the server, {@link SubstanceManager#client()} on the client). Doses go through
+     * {@link DoseEngine#applyDose}.
+     */
+    public SubstanceState getSubstances() {
+        substances.resize(substanceIndex());
+        return substances;
+    }
+
+    private SubstanceIndex substanceIndex() {
+        return entity.level().isClientSide() ? SubstanceManager.client() : SubstanceManager.current();
+    }
+
     public Collection<Drug> getAllDrugs() {
         return drugs.values();
     }
@@ -207,6 +229,7 @@ public class DrugProperties implements NbtSerialisable {
         }
 
         drugs.values().forEach(drug -> drug.update(this));
+        tickSubstances();
 
         stomach.onTick();
         soundManager.update();
@@ -283,6 +306,21 @@ public class DrugProperties implements NbtSerialisable {
     }
 
     /**
+     * Ticks the substances. The server ticks them through {@link DoseEngine#tickPlayer}. The client
+     * advances its copy between payloads, so its timeline curve moves every tick (FS 3.4).
+     */
+    private void tickSubstances() {
+        if (entity instanceof ServerPlayer player) {
+            DoseEngine.tickPlayer(player);
+        } else if (entity.level().isClientSide()) {
+            SubstanceState state = getSubstances();
+            if (state.isActive()) {
+                state.tick(SubstanceManager.client(), OrangeSunshine.getConfig().balancing.substances);
+            }
+        }
+    }
+
+    /**
      * Registers the drug state sync. A player receives the full state when they join, respawn or
      * change dimension. After that, the state is sent only when it changed (the dirty flag), at
      * the end of the server tick. The state follows the player into the new player object when
@@ -317,6 +355,7 @@ public class DrugProperties implements NbtSerialisable {
                 }
             });
             Channel.sendToTracking(serverPlayer, new MsgDrugProperties(this));
+            substances.markSent();
         }
     }
 
@@ -337,7 +376,37 @@ public class DrugProperties implements NbtSerialisable {
             }
         }
         stomach.fromNbt(tagCompound.getCompoundOrEmpty("stomach"));
+        SubstanceIndex index = substanceIndex();
+        if (tagCompound.contains(SUBSTANCES_KEY)) {
+            substances.fromNbt(tagCompound.getCompoundOrEmpty(SUBSTANCES_KEY), index);
+        } else {
+            substances.fromNbt(new CompoundTag(), index);
+            migrateLegacyDrugs(drugData, index);
+        }
         dirty = false;
+    }
+
+    /**
+     * An R or L16 save has the drug map {@code Drugs} and no substance state (Review Focus 1). Each
+     * active drug becomes one common dose of its substance on the substance's first route. Its id
+     * resolves through the FS 14 substance aliases ({@code coccaine} is cocaine), and ids that name
+     * one substance dose it once. Inactive drugs and drugs with no substance (game-only states) dose
+     * nothing.
+     */
+    private void migrateLegacyDrugs(CompoundTag drugData, SubstanceIndex index) {
+        boolean[] migrated = new boolean[index.size()];
+        for (String key : drugData.keySet()) {
+            Identifier id = Identifier.tryParse(key);
+            int substance = id == null ? -1 : index.indexOf(id);
+            if (substance < 0 || migrated[substance]) {
+                continue;
+            }
+            CompoundTag drug = drugData.getCompoundOrEmpty(key);
+            if (Math.max(drug.getDoubleOr("effect", 0), drug.getDoubleOr("effectActive", 0)) > Mth.EPSILON) {
+                migrated[substance] = true;
+                substances.dose(substance, index.get(substance).routes().get(0).route(), PotencyTier.COMMON, SubstanceState.MAX_UNITS);
+            }
+        }
     }
 
     @Override
@@ -354,9 +423,21 @@ public class DrugProperties implements NbtSerialisable {
         }
         compound.put("drugInfluences", influenceTagList);
         compound.put("stomach", stomach.toNbt());
+
+        // FS 3.4: the tolerance decay applies when the state is saved or sent.
+        substances.decayTolerance(entity.level().getGameTime(), OrangeSunshine.getConfig().balancing.substances.clampedTimeScale());
+        CompoundTag substanceTag = new CompoundTag();
+        substances.toNbt(substanceTag);
+        compound.put(SUBSTANCES_KEY, substanceTag);
     }
 
+    /**
+     * Copies the state of the old player object. Leaving the End ({@code alive}) keeps everything.
+     * Death clears the doses, keeps the substance tolerance (Review Focus 3) and sends the new state
+     * at once.
+     */
     public void copyFrom(DrugProperties old, boolean alive) {
+        substances.copyFrom(old.substances);
         if (alive) {
             influences.clear();
             influences.addAll(old.influences);
@@ -365,6 +446,9 @@ public class DrugProperties implements NbtSerialisable {
             timeBreathingSmoke = old.timeBreathingSmoke;
             breathSmokeColor = old.breathSmokeColor;
             dirty = true;
+        } else {
+            substances.clearDoses();
+            sendCapabilities();
         }
     }
 
