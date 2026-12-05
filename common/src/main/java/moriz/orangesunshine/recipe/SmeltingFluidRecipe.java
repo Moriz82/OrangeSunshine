@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -13,13 +12,15 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 
 /**
- * Recipe that alters a container's fluid when cooked in a furnace.
+ * Recipe that alters a container's fluid when cooked in a furnace. The {@code item} ingredient is
+ * optional: without it the recipe matches any container that holds the fluid (feature spec 15.5).
  *
  *  {
  *    "type": "orangesunshine:smelting_fluid",
@@ -41,6 +42,7 @@ import net.minecraft.world.level.Level;
  */
 public class SmeltingFluidRecipe extends SmeltingRecipe {
     private final FluidIngredient fluid;
+    private final Optional<Ingredient> item;
     private final FluidModifyingResult result;
 
     private WeakReference<ItemStack> lastQueriedStack = new WeakReference<>(null);
@@ -49,18 +51,15 @@ public class SmeltingFluidRecipe extends SmeltingRecipe {
             String group,
             CookingBookCategory category,
             FluidIngredient fluid,
-            Ingredient inputStack,
+            Optional<Ingredient> item,
             FluidModifyingResult result,
             float experience,
             int cookingTime
     ) {
-        super(group, category, inputStack, result.result(), experience, cookingTime);
+        super(group, category, item.orElseGet(RecipeUtils::fluidContainers), result.result(), experience, cookingTime);
         this.fluid = fluid;
+        this.item = item;
         this.result = result;
-    }
-
-    private static Ingredient emptyIngredient() {
-        return Ingredient.of(Stream.of());
     }
 
     public String getGroup() {
@@ -73,6 +72,11 @@ public class SmeltingFluidRecipe extends SmeltingRecipe {
 
     public FluidIngredient getFluid() {
         return fluid;
+    }
+
+    /** The declared item ingredient, empty for a recipe that matches by the fluid alone. */
+    public Optional<Ingredient> getItem() {
+        return item;
     }
 
     public FluidModifyingResult getResult() {
@@ -102,11 +106,26 @@ public class SmeltingFluidRecipe extends SmeltingRecipe {
         return (RecipeSerializer<SmeltingRecipe>)(RecipeSerializer<?>)PSRecipes.SMELTING_RECEPTICAL;
     }
 
+    /**
+     * A recipe without an item ingredient is not placeable: the furnace input set would get every
+     * fluid container, so a shift-click would move a lava bucket into the input slot, not the fuel slot.
+     */
+    @Override
+    public PlacementInfo placementInfo() {
+        return item.isPresent() ? super.placementInfo() : PlacementInfo.NOT_PLACEABLE;
+    }
+
+    /** A recipe without an item ingredient has no recipe book entry (its input is a fluid). */
+    @Override
+    public boolean isSpecial() {
+        return item.isEmpty();
+    }
+
     @Override
     public boolean matches(SingleRecipeInput inventory, Level level) {
         ItemStack stack = inventory.item();
         lastQueriedStack = new WeakReference<>(stack.copy());
-        return (input().isEmpty() || input().test(stack)) && fluid.test(stack);
+        return item.map(ingredient -> ingredient.test(stack)).orElse(true) && fluid.test(stack);
     }
 
     @Override
@@ -121,13 +140,11 @@ public class SmeltingFluidRecipe extends SmeltingRecipe {
                 com.mojang.serialization.Codec.STRING.optionalFieldOf("group", "").forGetter(SmeltingFluidRecipe::getGroup),
                 CookingBookCategory.CODEC.fieldOf("category").orElse(CookingBookCategory.MISC).forGetter(SmeltingFluidRecipe::getCategory),
                 FluidIngredient.CODEC.fieldOf("input").forGetter(SmeltingFluidRecipe::getFluid),
-                Ingredient.CODEC.optionalFieldOf("item").forGetter(recipe ->
-                        recipe.input().isEmpty() ? Optional.empty() : Optional.of(recipe.input())),
+                Ingredient.CODEC.optionalFieldOf("item").forGetter(SmeltingFluidRecipe::getItem),
                 FluidModifyingResult.CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
                 com.mojang.serialization.Codec.FLOAT.fieldOf("experience").forGetter(SmeltingFluidRecipe::getExperience),
                 com.mojang.serialization.Codec.INT.optionalFieldOf("cookingtime", 200).forGetter(SmeltingFluidRecipe::getCookingTime)
-        ).apply(instance, (group, category, fluid, item, result, experience, cookingTime) ->
-                new SmeltingFluidRecipe(group, category, fluid, item.orElseGet(SmeltingFluidRecipe::emptyIngredient), result, experience, cookingTime)));
+        ).apply(instance, SmeltingFluidRecipe::new));
 
         private static final StreamCodec<RegistryFriendlyByteBuf, SmeltingFluidRecipe> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8,
@@ -137,15 +154,14 @@ public class SmeltingFluidRecipe extends SmeltingRecipe {
                 FluidIngredient.STREAM_CODEC,
                 SmeltingFluidRecipe::getFluid,
                 Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC,
-                recipe -> recipe.input().isEmpty() ? Optional.empty() : Optional.of(recipe.input()),
+                SmeltingFluidRecipe::getItem,
                 ByteBufCodecs.fromCodecWithRegistriesTrusted(FluidModifyingResult.CODEC),
                 recipe -> recipe.result,
                 ByteBufCodecs.FLOAT,
                 SmeltingFluidRecipe::getExperience,
                 ByteBufCodecs.VAR_INT,
                 SmeltingFluidRecipe::getCookingTime,
-                (group, category, fluid, item, result, experience, cookingTime) ->
-                        new SmeltingFluidRecipe(group, category, fluid, item.orElseGet(SmeltingFluidRecipe::emptyIngredient), result, experience, cookingTime)
+                SmeltingFluidRecipe::new
         );
 
         @Override

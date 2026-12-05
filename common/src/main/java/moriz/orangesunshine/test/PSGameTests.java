@@ -52,6 +52,7 @@ import moriz.orangesunshine.recipe.FillRecepticalRecipe;
 import moriz.orangesunshine.recipe.FluidAwareShapelessRecipe;
 import moriz.orangesunshine.recipe.FluidIngredient;
 import moriz.orangesunshine.recipe.OptionalFluidIngredient;
+import moriz.orangesunshine.recipe.RecipeUtils;
 import moriz.orangesunshine.registry.PSAliases;
 import moriz.orangesunshine.screen.DryingTableScreenHandler;
 import moriz.orangesunshine.screen.FluidContraptionScreenHandler;
@@ -191,7 +192,7 @@ public final class PSGameTests {
      * Recipe files in {@code data/orangesunshine/recipe} after the 1.21.11 data migration
      * ({@code dev-tools/migrate_data_1_21_11.py} prints it). Every one of them must load.
      */
-    static final int EXPECTED_RECIPE_COUNT = 146;
+    static final int EXPECTED_RECIPE_COUNT = 147;
 
     /**
      * Mod blocks with a loot table key but no loot table file, mapped to the reason. Every other
@@ -220,14 +221,11 @@ public final class PSGameTests {
 
     /**
      * Crafting recipes whose own grid an earlier recipe also matches, mapped to that recipe, so
-     * the recipe manager returns the other one. The original data pack has
-     * {@code fluids/holder_with_cocaine} (fill recipe) and {@code cocaine_syringe} (vanilla
-     * shapeless) with the same three inputs: syringe, water bucket and cocaine powder. The data
-     * migration keeps both; Plan 3 decides which one stays. The list is exact, like
-     * {@link #CRAFTING_RECIPES_WITHOUT_OWN_GRID}.
+     * the recipe manager returns the other one. It is empty: {@code fluids/holder_with_cocaine}
+     * no longer takes the syringe that {@code cocaine_syringe} takes (feature spec 15.1). The
+     * list is exact, like {@link #CRAFTING_RECIPES_WITHOUT_OWN_GRID}.
      */
-    static final Map<String, String> SHADOWED_CRAFTING_RECIPES = Map.of(
-            "fluids/holder_with_cocaine", "cocaine_syringe");
+    static final Map<String, String> SHADOWED_CRAFTING_RECIPES = Map.of();
 
     /**
      * Mod fluids that {@code data/minecraft/tags/fluid/water.json} (from the original data pack)
@@ -303,6 +301,11 @@ public final class PSGameTests {
             new Entry(MachineTests.PROCESS, MachineTests::everyMachineProcessesOneRecipe, MACHINE_MAX_TICKS),
             new Entry(MachineTests.HOPPER, MachineTests::machineHopperRoundTripConservesItems, MACHINE_MAX_TICKS),
             new Entry(MachineTests.SAVE_LOAD, MachineTests::machineSaveLoadMidProcess, MACHINE_MAX_TICKS),
+            new Entry(MachineBlockTests.BARREL_LOOKING_DOWN, MachineBlockTests::barrelPlacedLookingDownFacesSideways),
+            new Entry(RecipeTests.FLUID_ONLY, RecipeTests::fluidOnlyRecipeLoadsAndMatches),
+            new Entry(RecipeTests.FILL_OVERWRITE, RecipeTests::fillDoesNotReplaceOtherFluid),
+            new Entry(RecipeTests.COCAINE_FILL, RecipeTests::cocaineFillRecipeReachable),
+            new Entry(RecipeTests.MIXING, RecipeTests::mixingNeedsAllIngredients),
             new Entry(CropTests.GROWS_AND_DROPS, CropTests::everyCropGrowsAndDrops, CROP_MAX_TICKS),
             new Entry(CropTests.BONEMEAL, CropTests::bonemealAdvancesEveryCrop, CROP_MAX_TICKS),
             new Entry(CommandTests.SET_ADD_LOCK, CommandTests::drugSetAddLockUnlock),
@@ -1391,14 +1394,11 @@ public final class PSGameTests {
     }
 
     private static ItemStack stackFor(OptionalFluidIngredient ingredient) {
-        if (ingredient.receptical().isEmpty()) {
-            return ItemStack.EMPTY;
-        }
         if (ingredient.fluid().isEmpty()) {
-            return new ItemStack(firstItem(ingredient.receptical().get()));
+            return ingredient.receptical().map(receptical -> new ItemStack(firstItem(receptical))).orElse(ItemStack.EMPTY);
         }
         FluidIngredient fluid = ingredient.fluid().get();
-        ItemStack container = new ItemStack(firstContainer(ingredient.receptical().get()));
+        ItemStack container = new ItemStack(firstContainer(ingredient.receptical().orElseGet(RecipeUtils::fluidContainers)));
         return FluidContainer.of(container).toMutable(container)
                 .withFluid(fluid.fluid())
                 .withLevel(Integer.MAX_VALUE)

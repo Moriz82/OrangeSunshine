@@ -23,7 +23,6 @@ fridge) and the missing items, then converts and restores these files.
 | orangesunshine/recipe/ergot_alkaloids.json | type orangesunshine:compound_extractor_crafting has no registered serializer |
 | orangesunshine/recipe/ergotamine_compound_extractor.json | type orangesunshine:compound_extractor_crafting has no registered serializer |
 | orangesunshine/recipe/furosemide_compound_extractor.json | type orangesunshine:compound_extractor_crafting has no registered serializer |
-| orangesunshine/recipe/hot_coffee.json | smelting_receptical without an item ingredient |
 | orangesunshine/recipe/ketamine_powder_compound_compressor.json | type orangesunshine:compound_compressor_crafting has no registered serializer |
 | orangesunshine/recipe/lsd_bottle_compound_compressor.json | type orangesunshine:compound_compressor_crafting has no registered serializer |
 | orangesunshine/recipe/mda_compound_compressor.json | type orangesunshine:compound_compressor_crafting has no registered serializer |

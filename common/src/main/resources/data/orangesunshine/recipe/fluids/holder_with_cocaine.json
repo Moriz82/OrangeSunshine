@@ -1,6 +1,6 @@
 {
   "type": "orangesunshine:fill_receptical",
-  "receptical": "#orangesunshine:drug_recepticals",
+  "receptical": "#orangesunshine:cocaine_recepticals",
   "ingredients": [
     "minecraft:water_bucket",
     "orangesunshine:cocaine_powder"

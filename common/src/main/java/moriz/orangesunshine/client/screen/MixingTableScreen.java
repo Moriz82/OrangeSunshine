@@ -1,6 +1,7 @@
 package moriz.orangesunshine.client.screen;
 
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.block.entity.MixingTableBlockEntity;
 import moriz.orangesunshine.screen.MixingTableScreenHandler;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -29,8 +30,24 @@ public class MixingTableScreen extends AbstractContainerScreen<MixingTableScreen
         int y = (height - imageHeight) / 2;
 
         context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
+        renderExtraInputSlots(context, x, y);
 
         renderProgressArrow(context, x, y);
+    }
+
+    /**
+     * The texture has the frame of one input slot, the middle one. The frames of the other input
+     * slots are copies of it.
+     */
+    private void renderExtraInputSlots(GuiGraphics context, int x, int y) {
+        int middle = MixingTableScreenHandler.INPUT_X + MixingTableScreenHandler.SLOT_SIZE - 1;
+        for (int slot = 0; slot < MixingTableBlockEntity.INPUT_SLOTS; slot++) {
+            int frameX = MixingTableScreenHandler.INPUT_X + slot * MixingTableScreenHandler.SLOT_SIZE - 1;
+            if (frameX != middle) {
+                context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + frameX, y + 10, middle, 10,
+                        MixingTableScreenHandler.SLOT_SIZE, MixingTableScreenHandler.SLOT_SIZE, 256, 256);
+            }
+        }
     }
 
     private void renderProgressArrow(GuiGraphics context, int x, int y) {

@@ -258,6 +258,26 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     public void machineSaveLoadMidProcess(GameTestHelper helper) {
     }
 
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void barrelPlacedLookingDownFacesSideways(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void fluidOnlyRecipeLoadsAndMatches(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void fillDoesNotReplaceOtherFluid(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void cocaineFillRecipeReachable(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void mixingNeedsAllIngredients(GameTestHelper helper) {
+    }
+
     @GameTest(maxTicks = PSGameTests.CROP_MAX_TICKS)
     public void everyCropGrowsAndDrops(GameTestHelper helper) {
     }

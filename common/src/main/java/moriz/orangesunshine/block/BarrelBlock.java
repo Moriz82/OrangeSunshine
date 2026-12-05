@@ -97,8 +97,8 @@ public class BarrelBlock extends BlockWithFluid<BarrelBlockEntity> {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        Direction side = ctx.getNearestLookingDirection().getOpposite();
-        return defaultBlockState().setValue(FACING, side.getAxis() == Direction.Axis.Y ? Direction.DOWN : side);
+        // Always sideways, toward the player, also when the player looks up or down (RC-25).
+        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
     @Override

@@ -10,6 +10,10 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class MixingTableScreenHandler extends AbstractContainerMenu {
+    /** The x of the first input slot. The input slots sit in a row, centred above the output slot at x 80. */
+    public static final int INPUT_X = 62;
+    public static final int SLOT_SIZE = 18;
+
     private final Container inventory;
     private final ContainerData propertyDelegate;
     public final MixingTableBlockEntity blockEntity;
@@ -17,14 +21,21 @@ public class MixingTableScreenHandler extends AbstractContainerMenu {
     /** Binds the menu to the inventory of the block entity, on the server and on the client. */
     public MixingTableScreenHandler(int syncId, Inventory playerInventory, MixingTableBlockEntity blockEntity, ContainerData arrayPropertyDelegate) {
         super(PSScreenHandlers.MIXING_TABLE, syncId);
-        checkContainerSize(blockEntity, 2);
+        checkContainerSize(blockEntity, MixingTableBlockEntity.OUTPUT_SLOT + 1);
         this.inventory = blockEntity;
         this.inventory.startOpen(playerInventory.player);
         this.propertyDelegate = arrayPropertyDelegate;
         this.blockEntity = blockEntity;
 
-        this.addSlot(new Slot(inventory, 0, 80, 11));
-        this.addSlot(new Slot(inventory, 1, 80, 59));
+        for (int slot = 0; slot < MixingTableBlockEntity.INPUT_SLOTS; slot++) {
+            this.addSlot(new Slot(inventory, slot, INPUT_X + slot * SLOT_SIZE, 11));
+        }
+        this.addSlot(new Slot(inventory, MixingTableBlockEntity.OUTPUT_SLOT, 80, 59) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return false;
+            }
+        });
 
 
         addPlayerInventory(playerInventory);

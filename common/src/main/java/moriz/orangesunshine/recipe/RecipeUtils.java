@@ -12,6 +12,7 @@ import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import moriz.orangesunshine.fluid.container.FluidContainer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -28,6 +29,15 @@ public interface RecipeUtils {
      * bound yet.
      */
     Codec<List<Ingredient>> SHAPELESS_RECIPE_INGREDIENTS_CODEC = Ingredient.CODEC.listOf(1, 9);
+
+    /**
+     * Every item that holds fluids: the item side of an ingredient that declares only a fluid.
+     * An ingredient is never empty since 1.21.2, so such a recipe gives this one to vanilla and
+     * matches by the fluid. Build it when the recipe loads, after the items are registered.
+     */
+    static Ingredient fluidContainers() {
+        return Ingredient.of(BuiltInRegistries.ITEM.stream().filter(item -> FluidContainer.of(item, null) != null));
+    }
 
     static Stream<Map.Entry<FluidContainer, ItemStack>> recepticals(RecipeInput inventory) {
         return stacks(inventory).flatMap(RecipeUtils::receptical);

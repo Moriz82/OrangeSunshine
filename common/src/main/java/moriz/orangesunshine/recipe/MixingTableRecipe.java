@@ -14,13 +14,19 @@ import net.minecraft.world.item.crafting.RecipeBookCategories;
 import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class MixingTableRecipe implements Recipe<SingleRecipeInput> {
+/**
+ * A mixing table recipe: 1 to {@link #MAX_INGREDIENTS} ingredients, one item each, in any slot
+ * order. The input slots must hold exactly the ingredients: no ingredient missing and no other item.
+ */
+public class MixingTableRecipe implements Recipe<MachineInput> {
+    /** The mixing table has 3 input slots. */
+    public static final int MAX_INGREDIENTS = 3;
+
     private final ItemStack output;
     private final List<Ingredient> recipeItems;
 
@@ -30,12 +36,33 @@ public class MixingTableRecipe implements Recipe<SingleRecipeInput> {
     }
 
     @Override
-    public boolean matches(SingleRecipeInput input, Level level) {
-        return !level.isClientSide() && !recipeItems.isEmpty() && recipeItems.get(0).test(input.getItem(0));
+    public boolean matches(MachineInput input, Level level) {
+        if (level.isClientSide()) {
+            return false;
+        }
+        List<ItemStack> stacks = RecipeUtils.stacks(input).toList();
+        return stacks.size() == recipeItems.size() && matchesInAnyOrder(stacks, 0, new boolean[recipeItems.size()]);
+    }
+
+    /** True when the stacks from {@code index} on each match a different ingredient that {@code used} leaves free. */
+    private boolean matchesInAnyOrder(List<ItemStack> stacks, int index, boolean[] used) {
+        if (index == stacks.size()) {
+            return true;
+        }
+        for (int i = 0; i < recipeItems.size(); i++) {
+            if (!used[i] && recipeItems.get(i).test(stacks.get(index))) {
+                used[i] = true;
+                if (matchesInAnyOrder(stacks, index + 1, used)) {
+                    return true;
+                }
+                used[i] = false;
+            }
+        }
+        return false;
     }
 
     @Override
-    public ItemStack assemble(SingleRecipeInput input, net.minecraft.core.HolderLookup.Provider registries) {
+    public ItemStack assemble(MachineInput input, net.minecraft.core.HolderLookup.Provider registries) {
         return output.copy();
     }
 
@@ -71,7 +98,7 @@ public class MixingTableRecipe implements Recipe<SingleRecipeInput> {
         public static final Serializer INSTANCE = new Serializer();
 
         private static final MapCodec<MixingTableRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                validateAmount(Ingredient.CODEC, 9).fieldOf("ingredients").forGetter(MixingTableRecipe::getIngredients),
+                validateAmount(Ingredient.CODEC, MAX_INGREDIENTS).fieldOf("ingredients").forGetter(MixingTableRecipe::getIngredients),
                 ItemStack.STRICT_CODEC.fieldOf("output").forGetter(MixingTableRecipe::getResult)
         ).apply(instance, MixingTableRecipe::new));
 

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
+import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.fluid.container.FluidContainer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -94,12 +95,17 @@ public class FillRecepticalRecipe implements CraftingRecipe {
 
     /**
      * The fluid containers in the grid that the declared receptical ingredient accepts (any fluid
-     * container if the recipe declares none). Other ingredients can hold fluids too, such as the
-     * water bucket of most fill recipes, so they do not count as the receptical.
+     * container if the recipe declares none) and that are empty or hold the output fluid already:
+     * the recipe never replaces another fluid (feature spec 15.7). Other ingredients can hold
+     * fluids too, such as the water bucket of most fill recipes, so they do not count as the receptical.
      */
     private Stream<Map.Entry<FluidContainer, ItemStack>> recepticals(CraftingInput inventory) {
         return RecipeUtils.recepticals(inventory)
-                .filter(entry -> receptical.map(ingredient -> ingredient.test(entry.getValue())).orElse(true));
+                .filter(entry -> receptical.map(ingredient -> ingredient.test(entry.getValue())).orElse(true))
+                .filter(entry -> {
+                    SimpleFluid held = entry.getKey().getFluid(entry.getValue());
+                    return held.isEmpty() || held == output.fluid();
+                });
     }
 
     @Override

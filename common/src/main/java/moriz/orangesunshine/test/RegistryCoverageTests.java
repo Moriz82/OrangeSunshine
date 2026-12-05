@@ -187,7 +187,7 @@ public final class RegistryCoverageTests {
                             "fluids/mash_table_with_pineapple/placement", "fluids/mash_table_with_rice/placement")
                     .build(),
             CONSUMABLES, new KnownGaps.Builder()
-                    .add("RC-9: the only syringe fill recipe for cocaine is shadowed by cocaine_syringe (feature spec 15.1)",
+                    .add("RC-9: the cocaine fluid is injectable only, so the cups that fluids/holder_with_cocaine fills have no consumer",
                             "cocaine/no_consumer")
                     .build());
 

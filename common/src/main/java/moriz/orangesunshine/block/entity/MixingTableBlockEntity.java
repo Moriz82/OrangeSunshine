@@ -1,5 +1,6 @@
 package moriz.orangesunshine.block.entity;
 
+import moriz.orangesunshine.recipe.MachineInput;
 import moriz.orangesunshine.recipe.MixingTableRecipe;
 import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.screen.MixingTableScreenHandler;
@@ -16,7 +17,6 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -25,13 +25,17 @@ import java.util.Optional;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+/**
+ * The mixing table: {@link #INPUT_SLOTS} input slots (0 to 2) and the output slot
+ * {@link #OUTPUT_SLOT}. A recipe takes one item from every filled input slot.
+ */
 public class MixingTableBlockEntity extends SyncedBlockEntity
         implements MenuProvider, ImplementedInventory {
 
-    private static final int INPUT_SLOT = 0;
-    private static final int OUTPUT_SLOT = 1;
+    public static final int INPUT_SLOTS = MixingTableRecipe.MAX_INGREDIENTS;
+    public static final int OUTPUT_SLOT = INPUT_SLOTS;
 
-    private final NonNullList<ItemStack> inventory = NonNullList.withSize(2, ItemStack.EMPTY);
+    private final NonNullList<ItemStack> inventory = NonNullList.withSize(INPUT_SLOTS + 1, ItemStack.EMPTY);
     protected final ContainerData propertyDelegate = new ContainerData() {
         @Override
         public int get(int index) {
@@ -64,8 +68,18 @@ public class MixingTableBlockEntity extends SyncedBlockEntity
         super(PSBlockEntities.MIXING_TABLE_BLOCK_ENTITY, pos, state);
     }
 
+    /** The output, or else the first filled input slot. */
     public ItemStack getRenderStack() {
-        return getItem(OUTPUT_SLOT).isEmpty() ? getItem(INPUT_SLOT) : getItem(OUTPUT_SLOT);
+        if (!getItem(OUTPUT_SLOT).isEmpty()) {
+            return getItem(OUTPUT_SLOT);
+        }
+        return input().items().stream().filter(stack -> !stack.isEmpty()).findFirst().orElse(ItemStack.EMPTY);
+    }
+
+    /** Only the player takes from the output slot: a hopper above fills the input slots. */
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot != OUTPUT_SLOT;
     }
 
     @Override
@@ -146,8 +160,12 @@ public class MixingTableBlockEntity extends SyncedBlockEntity
             return;
         }
 
-        ItemStack result = recipe.get().value().assemble(new SingleRecipeInput(getItem(INPUT_SLOT)), level.registryAccess());
-        removeItem(INPUT_SLOT, 1);
+        ItemStack result = recipe.get().value().assemble(input(), level.registryAccess());
+        for (int slot = 0; slot < INPUT_SLOTS; slot++) {
+            if (!getItem(slot).isEmpty()) {
+                removeItem(slot, 1);
+            }
+        }
         setItem(OUTPUT_SLOT, result.copyWithCount(getItem(OUTPUT_SLOT).getCount() + result.getCount()));
     }
 
@@ -165,13 +183,16 @@ public class MixingTableBlockEntity extends SyncedBlockEntity
             return false;
         }
 
-        ItemStack result = recipe.get().value().assemble(new SingleRecipeInput(getItem(INPUT_SLOT)), level.registryAccess());
+        ItemStack result = recipe.get().value().assemble(input(), level.registryAccess());
         return canInsertAmountIntoOutputSlot(result) && canInsertItemIntoOutputSlot(result.getItem());
     }
 
     private Optional<RecipeHolder<MixingTableRecipe>> getCurrentRecipe(Level level) {
-        return level.getServer().getRecipeManager().getRecipeFor(PSRecipes.MIXING_TABLE_TYPE,
-                new SingleRecipeInput(getItem(INPUT_SLOT)), level);
+        return level.getServer().getRecipeManager().getRecipeFor(PSRecipes.MIXING_TABLE_TYPE, input(), level);
+    }
+
+    private MachineInput input() {
+        return new MachineInput(inventory.subList(0, INPUT_SLOTS));
     }
 
     private boolean canInsertItemIntoOutputSlot(Item item) {

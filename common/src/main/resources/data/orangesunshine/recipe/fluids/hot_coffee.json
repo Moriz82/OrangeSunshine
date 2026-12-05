@@ -7,9 +7,9 @@
   },
   "result": {
     "attributes": {
-      "temperature": {
-         "type": "add",
-         "value": 1
+      "warmth": {
+        "type": "add",
+        "value": 1
       }
     }
   }

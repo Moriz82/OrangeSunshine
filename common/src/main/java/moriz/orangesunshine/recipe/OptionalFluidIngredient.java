@@ -20,15 +20,15 @@ public record OptionalFluidIngredient(Optional<FluidIngredient> fluid, Optional<
     public static final OptionalFluidIngredient EMPTY = new OptionalFluidIngredient(Optional.empty(), Optional.empty());
 
     /**
-     * The object form: {"receptical": ingredient, "fluid": fluid ingredient}. A recipe slot needs a
-     * receptical (vanilla rejects an empty ingredient), so a missing one is a parse error.
+     * The object form: {"receptical": ingredient, "fluid": fluid ingredient}. Without a receptical
+     * the slot takes any container that holds the fluid. Without either, it is a parse error.
      */
     private static final Codec<OptionalFluidIngredient> OBJECT_CODEC = RecordCodecBuilder.<OptionalFluidIngredient>create(instance -> instance.group(
             FluidIngredient.CODEC.optionalFieldOf("fluid").forGetter(OptionalFluidIngredient::fluid),
             Ingredient.CODEC.optionalFieldOf("receptical").forGetter(OptionalFluidIngredient::receptical)
-    ).apply(instance, OptionalFluidIngredient::new)).validate(ingredient -> ingredient.receptical().isPresent()
-            ? DataResult.success(ingredient)
-            : DataResult.error(() -> "fluid ingredient without a receptical"));
+    ).apply(instance, OptionalFluidIngredient::new)).validate(ingredient -> ingredient.isEmpty()
+            ? DataResult.error(() -> "fluid ingredient without a fluid and a receptical")
+            : DataResult.success(ingredient));
 
     /**
      * A plain ingredient ({@code "minecraft:paper"}, {@code "#tag"} or a list of item ids), or the

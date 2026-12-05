@@ -24,6 +24,7 @@ import moriz.orangesunshine.block.entity.DryingTableBlockEntity;
 import moriz.orangesunshine.block.entity.FlaskBlockEntity;
 import moriz.orangesunshine.block.entity.FluidProcessingBlockEntity;
 import moriz.orangesunshine.block.entity.MashTubBlockEntity;
+import moriz.orangesunshine.block.entity.MixingTableBlockEntity;
 import moriz.orangesunshine.block.entity.PSBlockEntities;
 import moriz.orangesunshine.fluid.AlcoholicFluid;
 import moriz.orangesunshine.fluid.PSFluids;
@@ -114,8 +115,6 @@ final class MachineTests {
             PROCESS, new KnownGaps.Builder()
                     .add("RC-10: the drying table ignores the recipe's cookingTime (done in 20 ticks)",
                             "drying/drying_table/time")
-                    .add("RC-13: the mixing table has 1 input slot and ignores a recipe's other ingredients",
-                            "mixing/mixing_table/inputs")
                     .add("RC-16: the distillery refuses every DISTILL stage that the alcohol fluids declare (fermentation below 2)",
                             keys("distill/distillery/", "/stages", "agave", "apple", "banana", "corn", "honey", "juniper", "milk",
                                     "pineapple", "potato", "red_grapes", "rice", "sugar_cane", "tomato", "wheat", "wheat_hop"))
@@ -155,7 +154,7 @@ final class MachineTests {
     /** Ticks a hopper waits between two transfers ({@code HopperBlockEntity.MOVE_ITEM_SPEED}). */
     private static final int HOPPER_TICKS_PER_ITEM = 8;
     /** The mortar and pestle and the mixing table work for 72 ticks ({@code maxProgress}); their recipes declare no time. */
-    private static final int SINGLE_SLOT_TICKS = 72;
+    private static final int SLOT_MACHINE_TICKS = 72;
     /**
      * The mash tub stew steps every 30 ticks of game time and starts 2 to 5 steps below 0
      * ({@code MashTubBlockEntity.Stew}). A mashing recipe declares its stew time in steps.
@@ -414,8 +413,9 @@ final class MachineTests {
         String recipe = holder.id().identifier().toString();
         return switch (holder.value()) {
             case DryingRecipe drying -> new DryingCase(key, block, recipe, drying);
-            case MortarPestleRecipe mortar -> new SingleSlotCase(key, block, recipe, mortar.getIngredients(), mortar.getResult());
-            case MixingTableRecipe mixing -> new SingleSlotCase(key, block, recipe, mixing.getIngredients(), mixing.getResult());
+            case MortarPestleRecipe mortar -> new SlotCase(key, block, recipe, mortar.getIngredients(), mortar.getResult(), 1);
+            case MixingTableRecipe mixing -> new SlotCase(key, block, recipe, mixing.getIngredients(), mixing.getResult(),
+                    MixingTableBlockEntity.OUTPUT_SLOT);
             case MashingRecipe mashing -> new MashingCase(key, block, recipe, mashing);
             default -> throw new IllegalStateException("no case for recipe " + recipe + " (" + holder.value().getClass().getName() + ")");
         };
@@ -617,46 +617,54 @@ final class MachineTests {
         }
     }
 
-    /** A mortar and pestle or a mixing table: the input in slot 0, the result in slot 1. */
-    private static final class SingleSlotCase extends Case {
+    /**
+     * A mortar and pestle (1 input slot) or a mixing table (3 input slots): one item of each
+     * ingredient in the input slots from slot 0 on, the result in the slot after them.
+     */
+    private static final class SlotCase extends Case {
         private final List<Ingredient> ingredients;
         private final ItemStack result;
+        private final int outputSlot;
 
-        SingleSlotCase(String key, Block block, String recipe, List<Ingredient> ingredients, ItemStack result) {
+        SlotCase(String key, Block block, String recipe, List<Ingredient> ingredients, ItemStack result, int outputSlot) {
             super(key, block, recipe);
             this.ingredients = ingredients;
             this.result = result;
+            this.outputSlot = outputSlot;
         }
 
         @Override
         int recipeTicks() {
-            return SINGLE_SLOT_TICKS;
+            return SLOT_MACHINE_TICKS;
         }
 
         @Override
         int saveTick() {
-            return SINGLE_SLOT_TICKS / 2;
+            return SLOT_MACHINE_TICKS / 2;
         }
 
         @Override
         Optional<String> inputProblem() {
-            return ingredients.size() <= 1 ? Optional.empty() : Optional.of(recipe + " declares " + ingredients.size()
-                    + " ingredients, but the " + path(block) + " has 1 input slot and matches only the first");
+            return ingredients.size() <= outputSlot ? Optional.empty() : Optional.of(recipe + " declares " + ingredients.size()
+                    + " ingredients, but the " + path(block) + " has " + outputSlot + " input slots");
         }
 
         @Override
         List<ItemStack> inputs() {
-            return List.of(new ItemStack(PSGameTests.firstItem(ingredients.get(0))));
+            return ingredients.stream().limit(outputSlot).map(ingredient -> new ItemStack(PSGameTests.firstItem(ingredient))).toList();
         }
 
         @Override
         void insert(BlockEntity machine, Map<String, String> problems) {
-            ((Container) machine).setItem(0, inputs().get(0));
+            List<ItemStack> inputs = inputs();
+            for (int slot = 0; slot < inputs.size(); slot++) {
+                ((Container) machine).setItem(slot, inputs.get(slot));
+            }
         }
 
         @Override
         Optional<String> missingOutput(GameTestHelper helper, BlockEntity machine) {
-            return missingStack(((Container) machine).getItem(1), result, "slot 1", machine);
+            return missingStack(((Container) machine).getItem(outputSlot), result, "slot " + outputSlot, machine);
         }
 
         @Override

@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import moriz.orangesunshine.fluid.container.MutableFluidContainer;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -19,6 +18,10 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
 
+/**
+ * A shapeless recipe whose ingredients can require a fluid. An ingredient without a receptical
+ * matches any container that holds its fluid (feature spec 15.5).
+ */
 public class FluidAwareShapelessRecipe extends ShapelessRecipe {
     private final ItemStack output;
     private final NonNullList<OptionalFluidIngredient> ingredients;
@@ -31,7 +34,7 @@ public class FluidAwareShapelessRecipe extends ShapelessRecipe {
             List<OptionalFluidIngredient> input
     ) {
         super(group, category, output, input.stream()
-                .map(ingredient -> ingredient.receptical().orElseGet(FluidAwareShapelessRecipe::emptyIngredient))
+                .map(ingredient -> ingredient.receptical().orElseGet(RecipeUtils::fluidContainers))
                 .toList());
         this.output = output;
         this.ingredients = NonNullList.createWithCapacity(input.size());
@@ -39,10 +42,6 @@ public class FluidAwareShapelessRecipe extends ShapelessRecipe {
         this.fluidRestrictions = this.ingredients.stream()
                 .filter(ingredient -> ingredient.fluid().filter(fluid -> fluid.level() > 0).isPresent())
                 .toList();
-    }
-
-    private static Ingredient emptyIngredient() {
-        return Ingredient.of(Stream.of());
     }
 
     public String getGroup() {
