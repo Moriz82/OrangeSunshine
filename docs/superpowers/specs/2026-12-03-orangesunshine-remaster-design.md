@@ -65,12 +65,14 @@ Known defects in `1.21.11`:
 
   | MC | Loaders | Java |
   |---|---|---|
-  | 1.20.1 | Forge, Fabric | 17 |
-  | 1.21.1 | NeoForge, Fabric | 21 |
-  | 1.21.11 | NeoForge, Fabric | 21 |
-  | latest stable 26.x (26.3 today, 26.4 if final when that phase starts) | NeoForge, Fabric | 25 |
-  | 1.16.5 | Forge (legacy branch) | 8 |
-  | 1.12.2 | Forge (legacy branch) | 8 |
+  | 1.20.1 | Fabric, Forge, NeoForge (the Forge jar, tested on NeoForge 1.20.1) | 17 |
+  | 1.21.1 | Fabric, Forge, NeoForge | 21 |
+  | 1.21.11 | Fabric, Forge, NeoForge | 21 |
+  | latest stable 26.x (26.3 today, 26.4 if final when that phase starts) | Fabric, Forge, NeoForge | 25 |
+  | 1.16.5 | Forge, Fabric (legacy build, same branch) | 8 |
+  | 1.12.2 | Forge (legacy build, same branch; no official Fabric or NeoForge exists) | 8 |
+
+  Owner decision (2026-12-04): every loader that exists for a version: Fabric, Forge and NeoForge. A release is one jar per loader and version, holding only this mod and no bundled dependencies, with no sources jar. One project and one branch (`main-remastered`) hold every version.
 
 - **Full feature parity on every target, including both legacy branches.** That covers all Orange Sunshine content, all retained Psychedelicraft systems, all recipes, the refined art, and every applicable compat integration.
 - Restore the original Orange Sunshine identity. Its textures, items, machines, villagers, entities and effects are canonical. Retained Psychedelicraft systems (alcohol, brewing, barrels, distillery, effect engine, hallucinations, rift jar, and so on) stay but are restyled to the Orange Sunshine art style.

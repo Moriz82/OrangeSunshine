@@ -29,7 +29,7 @@
 
 - Mod ID `orangesunshine`. Package root `moriz.orangesunshine`. Minecraft `1.21.11`. Java `21`. Mojang mappings.
 - `common` must not import `net.fabricmc.*`, `net.neoforged.*`, `net.minecraftforge.*` or `com.sollace.*`. The build enforces this, because `common` has none of them on its classpath.
-- No Architectury plugins or Architectury API. No Forge module in this plan (Forge returns for 1.20.1 in Plan 7).
+- No Architectury plugins or Architectury API. Forge is a third loader on every version (owner 2026-12-04). Plan 1c adds the `forge` module on 1.21.11. A task that runs after Plan 1c implements each new platform hook on Fabric, Forge and NeoForge, and its verification command adds the Forge GameTest run.
 - License `GPL-3.0-only`. Authors: `Moriz, lolrow, TripleHeadedSheep`. Keep the upstream notices: Lukas Tenbrink (MIT, 2014 to 2022), Sollace (MIT).
 - **Storage rule:** run every Gradle command with `GRADLE_USER_HOME=/Volumes/SillyM.2/.gradle-home`. The repo lives at `/Volumes/SillyM.2/Projects/OrangeSunshine`. Nothing heavy goes on the internal disk.
 - Commit on branch `main-remastered` (one project and one branch for every version, owner 2026-12-04). The owner approved pushing this branch on 2026-12-04. **Never publish or upload a release** without explicit owner approval.
