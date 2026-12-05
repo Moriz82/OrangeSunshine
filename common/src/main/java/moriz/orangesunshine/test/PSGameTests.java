@@ -392,6 +392,8 @@ public final class PSGameTests {
             new Entry(RestoredContentTests.SAN_PEDRO, RestoredContentTests::shearsTakeSanPedroCutting),
             new Entry(RestoredContentTests.SAN_PEDRO_STACK, RestoredContentTests::sanPedroGrowsOnItself),
             new Entry(RestoredContentTests.PLANT_LOOT, RestoredContentTests::restoredPlantLoot),
+            new Entry(JuniperBoatTests.BOAT, JuniperBoatTests::juniperBoatPlacesOnWater),
+            new Entry(JuniperBoatTests.CHEST_BOAT, JuniperBoatTests::juniperChestBoatKeepsItsChest),
             new Entry(SyntheticChainTests.CHAINS, SyntheticChainTests::everySyntheticChainCompletes),
             new Entry(SyntheticChainTests.MIXING, SyntheticChainTests::glassmeltAndAngelWashDiffer),
             new Entry(SyntheticChainTests.PRESSED, SyntheticChainTests::pressedFentanylPillIsLaced),

@@ -38,6 +38,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -71,10 +72,7 @@ final class RestoredContentTests {
     private static final String FINDINGS = "docs/playtest-findings.md (Registry coverage GameTests)";
 
     /** Known gaps of {@link #EVERY_USE}, exact like the other {@link KnownGaps} lists. */
-    static final Map<String, String> USE_GAPS = new KnownGaps.Builder()
-            .add("RC-38: juniper_chest_boat is a plain item: no boat entity places it (feature spec section 6: boat)",
-                    "juniper_chest_boat/no_use")
-            .build();
+    static final Map<String, String> USE_GAPS = new KnownGaps.Builder().build();
 
     /**
      * Items whose only use is one the test does not simulate, with their use from the feature spec
@@ -269,7 +267,7 @@ final class RestoredContentTests {
     /**
      * Every item of the mod has a use (FS section 6, "Use"): a substance file or game-only state
      * doses it, a recipe consumes it, it places a block, it is a tool, weapon, armor or projectile,
-     * it is a printed blotter sheet that tears into tabs (FS 6.1), it is in {@link #MANUAL_USES}, or
+     * it is a boat, it is a printed blotter sheet that tears into tabs (FS 6.1), it is in {@link #MANUAL_USES}, or
      * a composter takes it.
      */
     static void everyItemHasAUse(GameTestHelper helper) {
@@ -297,6 +295,10 @@ final class RestoredContentTests {
                     || item instanceof ProjectileItem) {
                 uses.add("tool");
             }
+            if (item instanceof BoatItem) {
+                // FS 6: the juniper boats place a boat entity; JuniperBoatTests simulates it.
+                uses.add("boat");
+            }
             if (item instanceof BlotterSheetItem) {
                 // FS 6.1: sneak + use tears off a tab; BlotterSheetTests simulates it.
                 uses.add("tear");
@@ -311,7 +313,7 @@ final class RestoredContentTests {
                 uses.add("compost");
             }
             if (uses.isEmpty()) {
-                problems.put(id + "/no_use", "no dose, recipe, block, tool, manual use or compost chance uses it");
+                problems.put(id + "/no_use", "no dose, recipe, block, tool, boat, manual use or compost chance uses it");
             }
         }
         helper.setBlock(composter, Blocks.AIR);

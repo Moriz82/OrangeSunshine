@@ -8,6 +8,7 @@ import moriz.orangesunshine.chemistry.CompoundItem;
 import moriz.orangesunshine.chemistry.EdibleCompoundItem;
 import moriz.orangesunshine.chemistry.MatterState;
 import moriz.orangesunshine.chemistry.MixtureItem;
+import moriz.orangesunshine.entity.PSEntities;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.fluid.ConsumableFluid;
 import moriz.orangesunshine.fluid.FluidVolumes;
@@ -16,6 +17,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemUseAnimation;
@@ -374,8 +376,8 @@ public interface PSItems {
     Item JUNIPER_FENCE_GATE = register("juniper_fence_gate", PSBlocks.JUNIPER_FENCE_GATE);
     Item JUNIPER_BUTTON = register("juniper_button", PSBlocks.JUNIPER_BUTTON);
     Item JUNIPER_SLAB = register("juniper_slab", PSBlocks.JUNIPER_SLAB);
-    Item JUNIPER_BOAT = register("juniper_boat", new Item(new Item.Properties().setId(itemKey("juniper_boat")).stacksTo(1)));
-    Item JUNIPER_CHEST_BOAT = register("juniper_chest_boat", new Item(new Item.Properties().setId(itemKey("juniper_chest_boat")).stacksTo(1)));
+    Item JUNIPER_BOAT = register("juniper_boat", new BoatItem(PSEntities.JUNIPER_BOAT, new Item.Properties().setId(itemKey("juniper_boat")).stacksTo(1)));
+    Item JUNIPER_CHEST_BOAT = register("juniper_chest_boat", new BoatItem(PSEntities.JUNIPER_CHEST_BOAT, new Item.Properties().setId(itemKey("juniper_chest_boat")).stacksTo(1)));
     //</editor-fold>
 
     //<editor-fold desc="PROCESSING TABLES">

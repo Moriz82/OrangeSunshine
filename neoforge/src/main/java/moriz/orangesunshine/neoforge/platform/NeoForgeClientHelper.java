@@ -2,6 +2,7 @@ package moriz.orangesunshine.neoforge.platform;
 
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import com.mojang.serialization.MapCodec;
 
@@ -10,6 +11,8 @@ import moriz.orangesunshine.platform.ClientHelper;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -55,8 +58,10 @@ public final class NeoForgeClientHelper implements ClientHelper {
             new ReplayQueue<>("AddClientReloadListenersEvent");
     private static final ReplayQueue<EntityRenderersEvent.RegisterRenderers> RENDERERS =
             new ReplayQueue<>("EntityRenderersEvent.RegisterRenderers");
+    private static final ReplayQueue<EntityRenderersEvent.RegisterLayerDefinitions> LAYER_DEFINITIONS =
+            new ReplayQueue<>("EntityRenderersEvent.RegisterLayerDefinitions");
     private static final List<ReplayQueue<?>> QUEUES =
-            List.of(TINT_SOURCES, PARTICLE_PROVIDERS, MENU_SCREENS, RELOAD_LISTENERS, RENDERERS);
+            List.of(TINT_SOURCES, PARTICLE_PROVIDERS, MENU_SCREENS, RELOAD_LISTENERS, RENDERERS, LAYER_DEFINITIONS);
     private static Runnable pendingBootstrap;
 
     /**
@@ -73,6 +78,7 @@ public final class NeoForgeClientHelper implements ClientHelper {
         listen(modEventBus, RegisterMenuScreensEvent.class, MENU_SCREENS);
         listen(modEventBus, AddClientReloadListenersEvent.class, RELOAD_LISTENERS);
         listen(modEventBus, EntityRenderersEvent.RegisterRenderers.class, RENDERERS);
+        listen(modEventBus, EntityRenderersEvent.RegisterLayerDefinitions.class, LAYER_DEFINITIONS);
     }
 
     private static <E extends Event> void listen(IEventBus modEventBus, Class<E> type, ReplayQueue<E> queue) {
@@ -111,6 +117,11 @@ public final class NeoForgeClientHelper implements ClientHelper {
     @Override
     public <T extends Entity> void registerEntityRenderer(EntityType<? extends T> type, EntityRendererProvider<T> provider) {
         RENDERERS.add(event -> event.registerEntityRenderer(type, provider));
+    }
+
+    @Override
+    public void registerModelLayer(ModelLayerLocation layer, Supplier<LayerDefinition> definition) {
+        LAYER_DEFINITIONS.add(event -> event.registerLayerDefinition(layer, definition));
     }
 
     @Override

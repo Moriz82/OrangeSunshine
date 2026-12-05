@@ -62,6 +62,10 @@ table drops `ayahuasca_block`), `psych_ore` and `mushroom_cubensis` (feature spe
 It also closed RC-39: the new `orangesunshine:chests/pharmacy` table drops `oxycodone`, `perc_30`,
 `valium`, `xanax` and `steroids`, and both loaders inject it into the vanilla village temple,
 dungeon and mineshaft chests, together with the mod chest tables (feature spec 15.8).
+Plan 3 Task 13b (2026-12-05) closed RC-38, which this count never held: `juniper_boat` and
+`juniper_chest_boat` are boat items that place the new `orangesunshine:juniper_boat` and
+`orangesunshine:juniper_chest_boat` entities (ruling P3-R33), so `every_item_has_use` has no
+known gap left.
 Not counted: the Iris 1.10.8 crash on the NeoForge dev client (section below), which is a Plan 6
 fact about the dev profile and has no RC id.
 
@@ -102,7 +106,6 @@ example `coffea/no_drops`, so a known gap does not hide a new problem of another
 |---|---|---|---|---|---|---|
 | RC-1 | `every_item_has_model_texture_and_name` | Since 1.21.4 the game ignores the `overrides` list of an item model. These models name override models that their item definition (`assets/orangesunshine/items/<id>.json`) never selects, so the filled, growth and in-use sprites never show. Owner decision 2026-12-03 for the bong and rig: they show the filled sprite when water is added, like a water bottle, and the water runs out after x uses. Plan 3 builds this. | bong, bottle, glass_chalice, morning_glory_lattice, obsidian_dust, paper_bag, peyote_joint, rig, shot_glass, stone_cup, wine_grape_lattice, wooden_mug | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-1]` in `task-6-logs/REPORT.md`, Fabric 13, NeoForge 13. Plan 3 Task 1 (2026-12-04) removed the `molotov_cocktail` item and its key, so 12 remain. Plan 3 Task 5 (2026-12-05) fixed bong and rig: their item definitions select the filled or empty sprite by the `orangesunshine:water_charges` component, so 10 remain. |
 | RC-8 | `every_recipe_craftable` | The mash table recipe's ingredient is a `#c:` tag with no items, so the recipe can never be placed or made. | fluids/mash_table_with_banana, fluids/mash_table_with_corn, fluids/mash_table_with_pineapple, fluids/mash_table_with_rice | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-8]` in `task-6-logs/REPORT.md`, Fabric 4, NeoForge 4. |
-| RC-38 | `every_item_has_use` | `juniper_chest_boat` is a plain item. Feature spec section 6 gives it the use "boat", but no boat entity exists, so using it does nothing. `juniper_boat` passes only as an ingredient of `juniper_chest_boat`. | juniper_chest_boat | Plan 3 (no task names the juniper boat entity yet) | low | listed 2026-12-05 by Plan 3 Task 10. |
 
 Intended exceptions are not gaps. `RegistryCoverageTests.SOURCES_OUTSIDE_SIMULATION` lists the
 items whose only source the test does not simulate, each with its reason: vomit and bag_o_vomit

@@ -2,6 +2,7 @@ package moriz.orangesunshine.platform;
 
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import com.mojang.serialization.MapCodec;
 
@@ -9,6 +10,8 @@ import moriz.orangesunshine.client.screen.PSScreens;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -43,6 +46,9 @@ public interface ClientHelper {
             BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> provider);
 
     <T extends Entity> void registerEntityRenderer(EntityType<? extends T> type, EntityRendererProvider<T> provider);
+
+    /** Adds an entity model layer, so a renderer can bake it through {@code EntityRendererProvider.Context.bakeLayer}. */
+    void registerModelLayer(ModelLayerLocation layer, Supplier<LayerDefinition> definition);
 
     <T extends ParticleOptions> void registerParticleProvider(ParticleType<T> type, Function<SpriteSet, ParticleProvider<T>> factory);
 

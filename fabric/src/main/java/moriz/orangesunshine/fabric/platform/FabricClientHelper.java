@@ -1,6 +1,7 @@
 package moriz.orangesunshine.fabric.platform;
 
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import com.mojang.serialization.MapCodec;
 
@@ -10,11 +11,14 @@ import moriz.orangesunshine.platform.ClientHelper;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -51,6 +55,11 @@ public final class FabricClientHelper implements ClientHelper {
     @Override
     public <T extends Entity> void registerEntityRenderer(EntityType<? extends T> type, EntityRendererProvider<T> provider) {
         EntityRenderers.register(type, provider);
+    }
+
+    @Override
+    public void registerModelLayer(ModelLayerLocation layer, Supplier<LayerDefinition> definition) {
+        EntityModelLayerRegistry.registerModelLayer(layer, definition::get);
     }
 
     @Override
