@@ -15,7 +15,13 @@ public final class EffectFrameBuilder {
         out.frameIndex++;
         out.partialTick = in.partialTick;
         out.gameTime = in.gameTime;
-        out.timeSeconds = EffectClock.timeSeconds(in.gameTime, in.timePartialTick);
+        // Within one tick count, time never steps back. When a tick freeze ends, the time partial tick drops from 1
+        // to the residual while the count stays the same. A lower count is a reset and is taken as it is.
+        if (in.shaderTicks != out.timeTicks || in.timePartialTick > out.timePartial) {
+            out.timeTicks = in.shaderTicks;
+            out.timePartial = in.timePartialTick;
+        }
+        out.timeSeconds = EffectClock.timeSeconds(out.timeTicks, out.timePartial);
         out.width = in.width;
         out.height = in.height;
         out.flags = (in.eyesClosed ? EffectFrame.FLAG_EYES_CLOSED : 0) | (in.inWater ? EffectFrame.FLAG_IN_WATER : 0);

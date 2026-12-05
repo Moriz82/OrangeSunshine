@@ -28,6 +28,7 @@
       "client.AccessorPostPass",
       "client.MixinCamera",
       "client.MixinChatScreen",
+      "client.MixinClientLevel",
       "client.MixinEntityRenderDispatcher",
       "client.MixinGameRenderer",
       "client.MixinHeldItemRenderer",

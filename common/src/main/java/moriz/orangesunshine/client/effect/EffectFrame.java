@@ -21,6 +21,9 @@ public final class EffectFrame implements EffectIntensities {
     int height;
     int flags;
     long frameIndex;
+    /** The tick count and time partial tick behind {@link #timeSeconds}, kept so time never steps back. */
+    long timeTicks;
+    float timePartial;
 
     @Override
     public float get(EffectKey key) {
@@ -52,11 +55,15 @@ public final class EffectFrame implements EffectIntensities {
         return partialTick;
     }
 
-    /** Shader time in seconds from {@link EffectClock#timeSeconds}. */
+    /**
+     * Shader time in seconds from {@link EffectClock#timeSeconds} and the client-owned tick count. It never steps
+     * back, except at the {@link EffectClock#WRAP_TICKS} wrap.
+     */
     public float timeSeconds() {
         return timeSeconds;
     }
 
+    /** Raw level game time. Server time packets can move it back, so animations use {@link #timeSeconds()}. */
     public long gameTime() {
         return gameTime;
     }
