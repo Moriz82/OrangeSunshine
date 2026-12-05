@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "orangesunshine:item/bottle_on_ground_fluid",
+    "tints": [
+      {
+        "type": "orangesunshine:fluid"
+      }
+    ]
+  }
+}

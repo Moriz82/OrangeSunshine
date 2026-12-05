@@ -1,141 +1,151 @@
 package moriz.orangesunshine.client.render;
 
+import java.io.BufferedReader;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 
-public class PlacedDrinksModelProvider {
+import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.fluid.container.FluidContainer;
+import moriz.orangesunshine.platform.Services;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+/**
+ * The look of a drink placed on the ground (Lukas Tenbrink 2014, Sollace 2023).
+ *
+ * <p>Each placeable drink has two block-format models: {@code models/item/<id>_on_ground} (the
+ * vessel) and {@code models/item/<id>_on_ground_fluid} (its contents, tinted with the fluid's
+ * colour and scaled to the fill level). Item model definitions of the same names
+ * ({@code items/<id>_on_ground.json}) make the game bake them. The renderer draws them through a
+ * copy of the drink's stack whose {@code item_model} names that definition, with no display
+ * transform, so the model's own coordinates are block coordinates.
+ *
+ * <p>{@code assets/orangesunshine/placeable_drinks.json} gives the stacking height and the
+ * origin of the fluid scaling (in 1/16 block) of each drink.
+ */
+public final class PlacedDrinksModelProvider implements ResourceManagerReloadListener {
+    public static final Identifier ID = OrangeSunshine.id("placeable_drinks");
+    private static final Identifier CONFIG_LOCATION = OrangeSunshine.id("placeable_drinks.json");
+
     public static final PlacedDrinksModelProvider INSTANCE = new PlacedDrinksModelProvider();
 
-    public static final Entry DEFAULT = new Entry(
-            new ItemStack(Items.IRON_AXE),
-            new ItemTransform(ItemTransform.Type.FIXED, new Vector(0, 0, 0), new Vector(0, 0, 0), new Vector(1, 1, 1)),
-            0.8F
-    );
+    private volatile Map<Identifier, Entry> entries = Map.of();
 
-    private final Map<Item, Entry> entries = new HashMap<>();
-
-    public PlacedDrinksModelProvider addEntry(Item item, ItemStack stack, ItemTransform.Type type, Vector scale, Vector translation, Vector rotation) {
-        entries.put(item, new Entry(stack, new ItemTransform(type, translation, rotation, scale), 1F));
-        return this;
+    private PlacedDrinksModelProvider() {
     }
 
-    public PlacedDrinksModelProvider addEntry(Item item, ItemStack stack, ItemTransform context, float height) {
-        entries.put(item, new Entry(stack, context, height));
-        return this;
+    /** Adds the provider as a client reload listener through {@link Services#client()}. */
+    public static void register() {
+        Services.client().registerReloadListener(ID, INSTANCE);
+    }
+
+    @Override
+    public void onResourceManagerReload(ResourceManager manager) {
+        Map<Identifier, Entry> loaded = new HashMap<>();
+        manager.getResource(CONFIG_LOCATION).ifPresent(resource -> {
+            try (BufferedReader reader = resource.openAsReader()) {
+                JsonObject root = GsonHelper.convertToJsonObject(JsonParser.parseReader(reader), "root");
+                for (JsonElement element : GsonHelper.getAsJsonArray(root, "values")) {
+                    JsonObject value = GsonHelper.convertToJsonObject(element, "values[i]");
+                    Identifier id = Identifier.tryParse(GsonHelper.getAsString(value, "id"));
+                    if (id == null) {
+                        OrangeSunshine.LOGGER.warn("Invalid identifier in {}: {}", CONFIG_LOCATION, value);
+                        continue;
+                    }
+                    loaded.put(id, new Entry(GsonHelper.getAsFloat(value, "height"), GsonHelper.getAsFloat(value, "fluid_origin")));
+                }
+            } catch (IOException | RuntimeException e) {
+                OrangeSunshine.LOGGER.error("Could not load the client drinks file {}", CONFIG_LOCATION, e);
+            }
+        });
+        entries = Map.copyOf(loaded);
     }
 
     public Optional<Entry> get(Item item) {
-        return Optional.ofNullable(entries.get(item));
+        return Optional.ofNullable(entries.get(BuiltInRegistries.ITEM.getKey(item)));
     }
 
-    public static class Entry {
-        private final ItemStack stack;
-        private final ItemTransform context;
-        private final float height;
-
-        public Entry(ItemStack stack, ItemTransform context, float height) {
-            this.stack = stack;
-            this.context = context;
-            this.height = height;
-        }
-
-        public ItemStack getStack() {
-            return stack;
-        }
-
-        public ItemTransform getContext() {
-            return context;
-        }
-
-        public float height() {
-            return height;
-        }
+    /** The item model definition of the vessel of a placed drink. */
+    public static Identifier groundModel(Item item) {
+        return BuiltInRegistries.ITEM.getKey(item).withSuffix("_on_ground");
     }
 
-    public static class ItemTransform {
-        public enum Type {
-            GUI(ItemDisplayContext.GUI),
-            FIXED(ItemDisplayContext.FIXED),
-            GROUND(ItemDisplayContext.GROUND),
-            NONE(ItemDisplayContext.NONE),
-            THIRD_PERSON_LEFT_HAND(ItemDisplayContext.THIRD_PERSON_LEFT_HAND),
-            THIRD_PERSON_RIGHT_HAND(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND),
-            FIRST_PERSON_LEFT_HAND(ItemDisplayContext.FIRST_PERSON_LEFT_HAND),
-            FIRST_PERSON_RIGHT_HAND(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND),
-            FIXED_ITEM_FRAME(ItemDisplayContext.FIXED),
-            GUI_RARE(ItemDisplayContext.GUI);
-
-            private final ItemDisplayContext renderContext;
-
-            Type(ItemDisplayContext renderContext) {
-                this.renderContext = renderContext;
-            }
-
-            public ItemDisplayContext getDisplayContext() {
-                return renderContext;
-            }
-        }
-
-        private final Type type;
-        private final Vector translation;
-        private final Vector rotation;
-        private final Vector scale;
-
-        public ItemTransform(Type type, Vector translation, Vector rotation, Vector scale) {
-            this.type = type;
-            this.translation = translation;
-            this.rotation = rotation;
-            this.scale = scale;
-        }
-
-        public Type getType() {
-            return type;
-        }
-
-        public Vector getTranslation() {
-            return translation;
-        }
-
-        public Vector getRotation() {
-            return rotation;
-        }
-
-        public Vector getScale() {
-            return scale;
-        }
+    /** The item model definition of the contents of a placed drink. */
+    public static Identifier groundFluidModel(Item item) {
+        return BuiltInRegistries.ITEM.getKey(item).withSuffix("_on_ground_fluid");
     }
 
-    public record Vector(float x, float y, float z) {}
+    /**
+     * Resolves the vessel and, when the drink holds more than 1 % fluid, its contents.
+     *
+     * @return the fill level, 0 when the fluid layer is empty
+     */
+    public float extract(ItemModelResolver resolver, ItemStack stack, Level level, int seed,
+            ItemStackRenderState vessel, ItemStackRenderState fluid) {
+        resolver.updateForTopItem(vessel, withModel(stack, groundModel(stack.getItem())), ItemDisplayContext.NONE, level, null, seed);
+        float fill = FluidContainer.of(stack).getFillPercentage(stack);
+        if (fill > 0.01F) {
+            resolver.updateForTopItem(fluid, withModel(stack, groundFluidModel(stack.getItem())), ItemDisplayContext.NONE, level, null, seed);
+            return fill;
+        }
+        fluid.clear();
+        return 0;
+    }
 
-    public void submitDrink(ItemStack stack, PoseStack matrices, SubmitNodeCollector collector, int light, int overlay) {
-        get(stack.getItem()).ifPresent(entry -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.level == null) {
-                return;
-            }
-            ItemStackRenderState itemState = new ItemStackRenderState();
-            ItemSubmitHelper.updateForBlock(mc.getItemModelResolver(), itemState, entry.getStack(), entry.getContext().getType().getDisplayContext(), mc.level, stack.hashCode());
+    /**
+     * Submits a drink in block coordinates (0 to 1 on each axis of {@code matrices}). The fluid
+     * is scaled on Y around the drink's fluid origin, as the original renderer did.
+     */
+    public void submit(Item item, ItemStackRenderState vessel, ItemStackRenderState fluid, float fill,
+            PoseStack matrices, SubmitNodeCollector collector, int light, int overlay) {
+        // The item transform moves the model by -0.5 on each axis. Undo it: the models are drawn
+        // in block coordinates.
+        matrices.pushPose();
+        matrices.translate(0.5F, 0.5F, 0.5F);
+        vessel.submit(matrices, collector, light, overlay, 0);
+        matrices.popPose();
 
+        if (fill > 0 && !fluid.isEmpty()) {
+            float origin = get(item).orElse(Entry.DEFAULT).fluidOrigin() / 16F;
             matrices.pushPose();
-            matrices.translate(entry.getContext().getTranslation().x(), entry.getContext().getTranslation().y(), entry.getContext().getTranslation().z());
-            matrices.mulPose(Axis.XP.rotationDegrees(entry.getContext().getRotation().x()));
-            matrices.mulPose(Axis.YP.rotationDegrees(entry.getContext().getRotation().y()));
-            matrices.mulPose(Axis.ZP.rotationDegrees(entry.getContext().getRotation().z()));
-            matrices.scale(entry.getContext().getScale().x(), entry.getContext().getScale().y(), entry.getContext().getScale().z());
-
-            itemState.submit(matrices, collector, light, overlay, 0);
+            matrices.translate(0, origin, 0);
+            matrices.scale(1, fill, 1);
+            matrices.translate(0, -origin, 0);
+            matrices.translate(0.5F, 0.5F, 0.5F);
+            fluid.submit(matrices, collector, light, overlay, 0);
             matrices.popPose();
-        });
+        }
+    }
+
+    private static ItemStack withModel(ItemStack stack, Identifier model) {
+        ItemStack copy = stack.copy();
+        copy.set(DataComponents.ITEM_MODEL, model);
+        return copy;
+    }
+
+    /**
+     * @param height      the height a drink on top of this one starts at (blocks)
+     * @param fluidOrigin the height the fluid scales from (1/16 block)
+     */
+    public record Entry(float height, float fluidOrigin) {
+        public static final Entry DEFAULT = new Entry(0.5F, 0F);
     }
 }

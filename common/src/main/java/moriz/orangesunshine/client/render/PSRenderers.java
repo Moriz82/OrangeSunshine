@@ -49,6 +49,8 @@ public interface PSRenderers {
                 blockEntity(PSBlockEntities.MIXING_TABLE_BLOCK_ENTITY, MixingTableEntityRenderer::new),
                 blockEntity(PSBlockEntities.DRYING_TABLE, DryingTableBlockEntityRenderer::new),
                 blockEntity(PSBlockEntities.FLASK, FlaskBlockEntityRenderer::new),
+                // The distillery is a flask with a heater: the same renderer draws its fluid (original).
+                blockEntity(PSBlockEntities.DISTILLERY, FlaskBlockEntityRenderer::new),
                 blockEntity(PSBlockEntities.PEYOTE, PeyoteBlockEntityRenderer::new),
                 blockEntity(PSBlockEntities.RIFT_JAR, RiftJarBlockEntityRenderer::new),
                 blockEntity(PSBlockEntities.BOTTLE_RACK, BottleRackBlockEntityRenderer::new),

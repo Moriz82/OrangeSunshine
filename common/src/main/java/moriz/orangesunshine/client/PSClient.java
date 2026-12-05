@@ -9,6 +9,7 @@ import moriz.orangesunshine.client.item.PSItemTintSources;
 import moriz.orangesunshine.client.item.PSModelPredicates;
 import moriz.orangesunshine.client.particle.PSParticleFactories;
 import moriz.orangesunshine.client.render.EntityRendererCheck;
+import moriz.orangesunshine.client.render.PlacedDrinksModelProvider;
 import moriz.orangesunshine.client.render.PSRenderers;
 import moriz.orangesunshine.client.render.shader.PSShaders;
 import moriz.orangesunshine.client.render.shader.ShaderLoader;
@@ -48,6 +49,7 @@ public final class PSClient {
         ShaderLoader.register();
         OrangeSunshine.LOGGER.info("[OrangeSunshine] SHADERS_OK");
         EntityRendererCheck.register();
+        PlacedDrinksModelProvider.register();
         // FS 4.2: potency tier and device hint on every dose item.
         Services.client().addTooltipListener((stack, lines) -> {
             Player player = Minecraft.getInstance().player;

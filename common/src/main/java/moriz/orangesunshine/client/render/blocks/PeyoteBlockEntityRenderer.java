@@ -66,7 +66,10 @@ public class PeyoteBlockEntityRenderer implements BlockEntityRenderer<PeyoteBloc
         matrices.mulPose(Axis.XP.rotationDegrees(180));
 
         PeyoteModel model = models[state.age];
-        collector.order(0).submitModel(model, state, matrices, model.renderType(state.texture), state.lightCoords, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, state.breakProgress);
+        // Tint -1 (white), no sprite, outline 0: a non-zero outline colour draws the plant a
+        // second time as a flat white silhouette over the textured one.
+        collector.order(0).submitModel(model, state, matrices, model.renderType(state.texture), state.lightCoords,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, -1, null, 0, state.breakProgress);
 
         matrices.popPose();
     }

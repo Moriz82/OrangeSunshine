@@ -1,39 +1,31 @@
 package moriz.orangesunshine.client.render.bezier;
 
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 import org.joml.Vector3d;
-import com.mojang.blaze3d.systems.RenderSystem;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.resources.language.FormattedBidiReorder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.network.chat.*;
 import net.minecraft.util.FormattedCharSequence;
 import com.mojang.math.Axis;
+import net.minecraft.util.ARGB;
 
 public class BezierLabelRenderer {
     public static final BezierLabelRenderer INSTANCE = new BezierLabelRenderer();
-
-    private final Font font = Minecraft.getInstance().font;
 
     private float length;
     private int i;
 
     private final float scale = -1/12F;
 
-    private int activeIndex;
-    private int activeCodePoint;
-    private net.minecraft.network.chat.Style activeStyle;
-    private final FormattedCharSequence singleCharOrderedText = visitor -> {
-        return visitor.accept(activeIndex, activeStyle, activeCodePoint);
-    };
-
-    public void render(PoseStack matrices, MultiBufferSource vertices, int light, Bezier bezier, Style style, Component text) {
-
-
+    /**
+     * Submits one text node per character of {@code text} along {@code bezier}. The collector
+     * draws the nodes after this method returned, so each node gets its own one-character
+     * sequence and its own copy of the pose.
+     */
+    public void submit(PoseStack matrices, SubmitNodeCollector collector, int light, Bezier bezier, Style style, Component text) {
         length = text.getString().length();
         i = 0;
         Path path = bezier.getPath();
@@ -55,21 +47,15 @@ public class BezierLabelRenderer {
                     matrices.mulPose(Axis.YP.rotationDegrees((float)rotation.x + (style.inwards ? 0 : 180)));
                     matrices.mulPose(Axis.XP.rotationDegrees((float)rotation.y));
 
-                    activeIndex = charIndex;
-                    activeStyle = charStyle;
-                    activeCodePoint = character;
-
                     @Nullable TextColor color = charStyle.getColor();
-                    Matrix4f positionMatrix = matrices.last().pose();
-                    font.drawInBatch(singleCharOrderedText, 0, 0, color == null ? 0xFFFFFFFF : color.getValue(), false, positionMatrix, vertices, Font.DisplayMode.NORMAL, 0, light);
+                    collector.submitText(matrices, 0, 0, FormattedCharSequence.codepoint(character, charStyle), false,
+                            Font.DisplayMode.NORMAL, light, color == null ? 0xFFFFFFFF : ARGB.opaque(color.getValue()), 0, 0);
                     matrices.popPose();
                 }
             }
             i++;
             return true;
         });
-
-
     }
 
     public static class Style {

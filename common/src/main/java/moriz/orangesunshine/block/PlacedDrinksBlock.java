@@ -63,9 +63,13 @@ public class PlacedDrinksBlock extends BaseEntityBlock implements EntityBlock {
         return CODEC;
     }
 
+    /**
+     * The block entity renderer draws the drinks. The block model ({@code block/wooden_vat})
+     * gives only the break particles, as in the original (a {@code BlockWithEntity} drew no model).
+     */
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+        return RenderShape.INVISIBLE;
     }
 
     @Override
