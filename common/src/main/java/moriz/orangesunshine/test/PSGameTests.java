@@ -179,6 +179,13 @@ public final class PSGameTests {
      * recipe of 1000 ticks with a margin.
      */
     public static final int PROCESSING_MACHINE_MAX_TICKS = 1_200;
+    /**
+     * The limit of each {@link DryingTableTests} test: the roof test has four light waits of up to
+     * {@link DryingTableTests#LIGHT_WAIT_TICKS}, three checks of 100 ticks and a drying time of 1000 ticks.
+     */
+    public static final int DRYING_MAX_TICKS = 6_000;
+    /** The limit of the {@link MashTubTests} test: eight hopper moves, a stew of up to 6 steps of 30 ticks, and a settle time. */
+    public static final int MASH_TUB_MAX_TICKS = 600;
     /** The limit of each {@link CropTests} test: the wait for daylight, then one tick per crop. */
     public static final int CROP_MAX_TICKS = 400;
     /** The limit of the {@link ConsequenceTests} test that runs on real server ticks: one dangerous damage interval with a margin. */
@@ -317,6 +324,10 @@ public final class PSGameTests {
             new Entry(ProcessingMachineTests.MENUS, ProcessingMachineTests::processingMachineMenusBindToBlock),
             new Entry(ProcessingMachineTests.OLD_SAVE, ProcessingMachineTests::machineWithoutBlockEntityRecovers,
                     PROCESSING_MACHINE_MAX_TICKS),
+            new Entry(ProcessingMachineTests.RECIPE_CHANGE, ProcessingMachineTests::machineRestartsOnRecipeChange),
+            new Entry(MashTubTests.HOPPER_EXTRA, MashTubTests::mashTubHopperKeepsExtraIngredient, MASH_TUB_MAX_TICKS),
+            new Entry(DryingTableTests.CONFIG_TIME, DryingTableTests::dryingTableTakesConfigTime, DRYING_MAX_TICKS),
+            new Entry(DryingTableTests.ROOF, DryingTableTests::dryingTablePausesUnderRoof, DRYING_MAX_TICKS),
             new Entry(MachineBlockTests.BARREL_LOOKING_DOWN, MachineBlockTests::barrelPlacedLookingDownFacesSideways),
             new Entry(MachineBlockTests.VERTICAL_BARREL, MachineBlockTests::verticalBarrelTurnsSidewaysOnUse),
             new Entry(RecipeTests.FLUID_ONLY, RecipeTests::fluidOnlyRecipeLoadsAndMatches),

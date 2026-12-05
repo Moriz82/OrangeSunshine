@@ -295,6 +295,22 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void machineRestartsOnRecipeChange(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MASH_TUB_MAX_TICKS)
+    public void mashTubHopperKeepsExtraIngredient(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.DRYING_MAX_TICKS)
+    public void dryingTableTakesConfigTime(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.DRYING_MAX_TICKS)
+    public void dryingTablePausesUnderRoof(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void barrelPlacedLookingDownFacesSideways(GameTestHelper helper) {
     }
 

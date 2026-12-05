@@ -102,9 +102,25 @@ public class MashTubBlockEntity extends FluidProcessingBlockEntity {
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction direction) {
         if (FluidContainer.of(stack, null) == null) {
-            return slot == INGREDIENT_SLOT && isValidIngredient(stack);
+            return slot == INGREDIENT_SLOT && acceptsFromHopper(stack);
         }
         return super.canPlaceItemThroughFace(slot, stack, direction);
+    }
+
+    /**
+     * A hopper never ruins a batch. It inserts no ingredient while a stew runs, and no ingredient
+     * that would make the supplied ingredients stop matching every recipe of the pool fluid. A
+     * player who puts in a wrong or extra item still turns the tank into slurry.
+     */
+    private boolean acceptsFromHopper(ItemStack stack) {
+        if (currentStew.isPresent() || savedStew.isPresent() || !isValidIngredient(stack)) {
+            return false;
+        }
+        Object2IntMap<Item> supplied = new Object2IntOpenHashMap<>(suppliedIngredients);
+        supplied.mergeInt(stack.getItem(), stack.getCount(), Integer::sum);
+        return getMashingRecipes()
+                .filter(recipe -> recipe.value().getPoolFluid().test(getTank(Direction.UP)))
+                .anyMatch(recipe -> recipe.value().matchPartially(supplied).isMatch());
     }
 
     /** An ingredient that a hopper inserts goes into the mash, not into the slot. */

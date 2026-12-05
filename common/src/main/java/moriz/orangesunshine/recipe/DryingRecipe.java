@@ -5,11 +5,14 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.Collections;
+import java.util.Optional;
 
+import moriz.orangesunshine.OrangeSunshine;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CookingBookCategory;
@@ -22,15 +25,20 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
+/**
+ * A drying table recipe. It takes the config {@code dryingTableTickDuration} (feature spec 8,
+ * ruling P3-R29). A data pack can set {@code cookingTime} to override it for one recipe.
+ */
 public class DryingRecipe implements Recipe<CraftingInput> {
     private final String group;
     private final CookingBookCategory category;
     private final Ingredient ingredient;
     private final ItemStack result;
     private final float experience;
-    private final int cookingTime;
+    private final Optional<Integer> cookingTime;
 
-    public DryingRecipe(String group, CookingBookCategory category, Ingredient input, ItemStack output, float experience, int cookTime) {
+    public DryingRecipe(String group, CookingBookCategory category, Ingredient input, ItemStack output, float experience,
+            Optional<Integer> cookTime) {
         this.group = group;
         this.category = category;
         this.ingredient = input;
@@ -100,7 +108,13 @@ public class DryingRecipe implements Recipe<CraftingInput> {
         return experience;
     }
 
+    /** The ticks the recipe takes: its {@code cookingTime}, else the config {@code dryingTableTickDuration} as it is now. */
     public int getCookingTime() {
+        return cookingTime.orElseGet(() -> OrangeSunshine.getConfig().balancing.dryingTableTickDuration);
+    }
+
+    /** The recipe's own {@code cookingTime}, empty when the recipe takes the config time. */
+    public Optional<Integer> getCookingTimeOverride() {
         return cookingTime;
     }
 
@@ -125,14 +139,14 @@ public class DryingRecipe implements Recipe<CraftingInput> {
         private final MapCodec<DryingRecipe> codec;
         private final StreamCodec<RegistryFriendlyByteBuf, DryingRecipe> streamCodec;
 
-        public Serializer(int cookingTime) {
+        public Serializer() {
             codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Codec.STRING.optionalFieldOf("group", "").forGetter(DryingRecipe::group),
                     CookingBookCategory.CODEC.fieldOf("category").orElse(CookingBookCategory.MISC).forGetter(DryingRecipe::getCategory),
                     Ingredient.CODEC.fieldOf("ingredient").forGetter(DryingRecipe::getInput),
                     ItemStack.STRICT_CODEC.fieldOf("result").forGetter(DryingRecipe::getResult),
                     Codec.FLOAT.optionalFieldOf("experience", 0F).forGetter(DryingRecipe::getExperience),
-                    Codec.INT.optionalFieldOf("cookingTime", cookingTime).forGetter(DryingRecipe::getCookingTime)
+                    ExtraCodecs.POSITIVE_INT.optionalFieldOf("cookingTime").forGetter(DryingRecipe::getCookingTimeOverride)
             ).apply(instance, DryingRecipe::new));
 
             streamCodec = StreamCodec.composite(
@@ -146,8 +160,8 @@ public class DryingRecipe implements Recipe<CraftingInput> {
                     DryingRecipe::getResult,
                     ByteBufCodecs.FLOAT,
                     DryingRecipe::getExperience,
-                    ByteBufCodecs.VAR_INT,
-                    DryingRecipe::getCookingTime,
+                    ByteBufCodecs.optional(ByteBufCodecs.VAR_INT),
+                    DryingRecipe::getCookingTimeOverride,
                     DryingRecipe::new
             );
         }

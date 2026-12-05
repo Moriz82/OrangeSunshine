@@ -522,25 +522,31 @@ final class MachineTests {
         }
     }
 
-    /** A drying table: nine copies of the ingredient in slots 1 to 9, the result in slot 0. */
+    /**
+     * A drying table: nine copies of the ingredient in slots 1 to 9, the result in slot 0. A recipe
+     * without {@code cookingTime} takes the config time (16 minutes by default), so the case starts
+     * it with {@link DryingTableTests#TEST_TICKS} ({@link DryingTableTests#withDryingTime}).
+     */
     private static final class DryingCase extends Case {
         private final DryingRecipe recipeValue;
         private final Item input;
+        private final int ticks;
 
         DryingCase(String key, Block block, String recipe, DryingRecipe recipeValue) {
             super(key, block, recipe);
             this.recipeValue = recipeValue;
             this.input = PSGameTests.firstItem(recipeValue.getInput());
+            this.ticks = recipeValue.getCookingTimeOverride().orElse(DryingTableTests.TEST_TICKS);
         }
 
         @Override
         int recipeTicks() {
-            return recipeValue.getCookingTime();
+            return ticks;
         }
 
         @Override
         int declaredTicks() {
-            return recipeValue.getCookingTime();
+            return ticks;
         }
 
         @Override
@@ -555,8 +561,22 @@ final class MachineTests {
 
         @Override
         void insert(BlockEntity machine, Map<String, String> problems) {
-            for (int slot = 1; slot <= 9; slot++) {
-                ((Container) machine).setItem(slot, new ItemStack(input));
+            DryingTableTests.withDryingTime(ticks, () -> {
+                for (int slot = 1; slot <= 9; slot++) {
+                    ((Container) machine).setItem(slot, new ItemStack(input));
+                }
+            });
+        }
+
+        /**
+         * A hopper starts the recipe on a server tick, with the configured time. The case starts it
+         * again with its own time, before the table has dried for more than a tick.
+         */
+        @Override
+        void beforeTick(BlockEntity machine, boolean skipAhead, Map<String, String> problems) {
+            DryingTableBlockEntity table = (DryingTableBlockEntity) machine;
+            if (table.getCookingTime() > 0 && table.getCookingTime() != ticks) {
+                DryingTableTests.withDryingTime(ticks, table::onInventoryChanged);
             }
         }
 

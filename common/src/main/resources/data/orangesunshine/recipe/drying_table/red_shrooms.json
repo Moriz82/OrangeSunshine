@@ -1,6 +1,5 @@
 {
   "type": "orangesunshine:drying",
-  "cookingTime": 100,
   "experience": 0.2,
   "ingredient": "minecraft:red_mushroom",
   "result": {

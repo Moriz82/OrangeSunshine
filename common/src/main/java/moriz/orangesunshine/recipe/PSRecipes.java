@@ -18,7 +18,7 @@ public interface PSRecipes {
     RecipeSerializer<MashingRecipe> MASHING = RecipeSerializer.register("orangesunshine:mashing", new MashingRecipe.Serializer());
 
     RecipeType<DryingRecipe> DRYING_TYPE = registerType("drying");
-    RecipeSerializer<DryingRecipe> DRYING = RecipeSerializer.register("orangesunshine:drying", new DryingRecipe.Serializer(200));
+    RecipeSerializer<DryingRecipe> DRYING = RecipeSerializer.register("orangesunshine:drying", new DryingRecipe.Serializer());
 
     RecipeType<MortarPestleRecipe> MORTAR_PESTLE_TYPE = registerType("mortar_pestle_recipe");
     RecipeSerializer<MortarPestleRecipe> MORTAR_PESTLE = RecipeSerializer.register("orangesunshine:mortar_pestle_recipe", new MortarPestleRecipe.Serializer());

@@ -46,6 +46,7 @@ final class ProcessingMachineTests {
     static final String PARKED = "parked_machine_recipes_restored";
     static final String MENUS = "processing_machine_menus_bind_to_block";
     static final String OLD_SAVE = "machine_without_block_entity_recovers";
+    static final String RECIPE_CHANGE = "machine_restarts_on_recipe_change";
 
     private static final BlockPos MACHINE = new BlockPos(0, 1, 0);
     /** The recipes of the three machines take 1000 ticks (the original machines' constant). */
@@ -152,7 +153,25 @@ final class ProcessingMachineTests {
         helper.assertValueEqual(0, machine.getProgress(), "progress of " + name);
     }
 
-    /** Breaking a machine mid-recipe drops its three input stacks and the machine, nothing else. */
+    /**
+     * Progress belongs to one recipe. The fridge runs opium_bottle_1 to {@code TICKS - 1}, then the
+     * input changes to the input of opium_bottle_2: that recipe starts from 0 and needs all its ticks.
+     */
+    static void machineRestartsOnRecipeChange(GameTestHelper helper) {
+        ProcessingMachineBlockEntity fridge = place(helper, PSBlocks.FRIDGE);
+        fridge.setItem(0, new ItemStack(PSItems.OPIUM_BOTTLE_0));
+        tick(helper, fridge, TICKS - 1);
+        helper.assertValueEqual(TICKS - 1, fridge.getProgress(), "progress of opium_bottle_1");
+        fridge.setItem(0, new ItemStack(PSItems.OPIUM_BOTTLE_1));
+        tick(helper, fridge, 1);
+        helper.assertValueEqual(1, fridge.getProgress(), "progress one tick after the input changed to another recipe");
+        helper.assertTrue(fridge.getItem(fridge.getOutputSlot()).isEmpty(),
+                "the fridge finished the new recipe with the old progress: " + fridge.getItem(fridge.getOutputSlot()));
+        assertProcesses(helper, fridge, TICKS - 2, PSItems.OPIUM_BOTTLE_2);
+        helper.succeed();
+    }
+
+    /** Breaking a machine mid-recipe drops its three input stacks, its output stack and the machine, nothing else. */
     static void brokenMachineDropsContents(GameTestHelper helper) {
         ProcessingMachineBlockEntity compressor = place(helper, PSBlocks.COMPOUND_COMPRESSOR);
         compressor.setItem(0, new ItemStack(PSItems.DIETHYLAMINE, 2));
@@ -160,6 +179,7 @@ final class ProcessingMachineTests {
         compressor.setItem(7, new ItemStack(PSItems.DIETHYLAMINE));
         tick(helper, compressor, TICKS / 2);
         helper.assertValueEqual(TICKS / 2, compressor.getProgress(), "progress before the compressor breaks");
+        compressor.setItem(compressor.getOutputSlot(), new ItemStack(PSItems.LSD_BOTTLE));
 
         // GameTestHelper.destroyBlock drops nothing of the block itself; a player's break drops it.
         helper.getLevel().destroyBlock(helper.absolutePos(MACHINE), true);
@@ -172,6 +192,7 @@ final class ProcessingMachineTests {
         Map<String, Integer> expected = new TreeMap<>(Map.of(
                 name(PSItems.DIETHYLAMINE), 3,
                 name(PSItems.LYSERGIC_ACID), 3,
+                name(PSItems.LSD_BOTTLE), 1,
                 name(PSBlocks.COMPOUND_COMPRESSOR.asItem()), 1));
         helper.assertValueEqual(expected, drops, "drops of the broken compressor");
         helper.succeed();
@@ -238,9 +259,14 @@ final class ProcessingMachineTests {
 
     /** Runs the machine's ticker {@code TICKS - 1} times (no output), then once more (one output, inputs used). */
     private static void assertProcesses(GameTestHelper helper, ProcessingMachineBlockEntity machine, Item result) {
+        assertProcesses(helper, machine, TICKS - 1, result);
+    }
+
+    /** Runs the machine's ticker {@code before} times (no output), then once more (one output, inputs used). */
+    private static void assertProcesses(GameTestHelper helper, ProcessingMachineBlockEntity machine, int before, Item result) {
         String name = name(machine.getBlockState().getBlock().asItem());
         int output = machine.getOutputSlot();
-        tick(helper, machine, TICKS - 1);
+        tick(helper, machine, before);
         helper.assertTrue(machine.getItem(output).isEmpty(), "the " + name + " finished before " + TICKS + " ticks");
         tick(helper, machine, 1);
         helper.assertTrue(machine.getItem(output).is(result) && machine.getItem(output).getCount() == 1,

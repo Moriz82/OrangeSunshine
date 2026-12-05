@@ -18,6 +18,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+/**
+ * The drying table (feature spec 8, ruling P3-R29). Drying takes the recipe's time, which is the
+ * config {@code dryingTableTickDuration} unless the recipe sets {@code cookingTime}. The table
+ * reads it when the recipe starts. Drying advances only while the table sees the sky; under a
+ * roof it pauses and keeps its progress.
+ */
 public class DryingTableBlockEntity extends BlockEntityWithInventory {
     private static final int OUTPUT_SLOT_INDEX = 0;
     private static final int[] INPUT_SLOTS = new int[] {1, 2, 3, 4, 5, 6, 7, 8, 9};
@@ -25,7 +31,10 @@ public class DryingTableBlockEntity extends BlockEntityWithInventory {
 
     private int ticksAlive;
     private float heatRatio;
+    /** {@link #dryingTicks} / {@link #cookingTime}; the client gets it from the menu and the block update. */
     private float dryingProgress;
+    /** The ticks the current recipe has dried. */
+    private int dryingTicks;
     private boolean isCooking;
     /** The ticks the current recipe needs ({@link DryingRecipe#getCookingTime}); 0 until it is known. */
     private int cookingTime;
@@ -72,6 +81,16 @@ public class DryingTableBlockEntity extends BlockEntityWithInventory {
         return dryingProgress;
     }
 
+    /** The ticks the current recipe needs, 0 when the table dries nothing. */
+    public int getCookingTime() {
+        return isCooking ? cookingTime : 0;
+    }
+
+    private void setDryingTicks(int ticks) {
+        dryingTicks = ticks;
+        dryingProgress = cookingTime > 0 ? (float) ticks / cookingTime : 0;
+    }
+
     public void tick(ServerLevel level) {
         float oldProgress = dryingProgress;
         float oldHeat = heatRatio;
@@ -86,7 +105,7 @@ public class DryingTableBlockEntity extends BlockEntityWithInventory {
 
             if (level.getRainLevel(1) > 0
                     && level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos).getY() == pos.getY() + 1) {
-                dryingProgress = 0;
+                setDryingTicks(0);
             }
 
             if (!Mth.equal(oldHeat, heatRatio)) {
@@ -98,28 +117,31 @@ public class DryingTableBlockEntity extends BlockEntityWithInventory {
             // A table saved before it stored the cooking time.
             cookingTime = getRecipe().map(recipe -> Math.max(1, recipe.value().getCookingTime())).orElse(0);
             isCooking = cookingTime > 0;
+            setDryingTicks(Math.round(dryingProgress * cookingTime));
         }
 
         if (isCooking) {
-            dryingProgress += 1F / cookingTime;
+            if (level.canSeeSky(pos.above())) {
+                setDryingTicks(dryingTicks + 1);
 
-            int delta = (int)((1 - Mth.clamp(dryingProgress, 0, 1)) * 100);
-            if (delta == 0 || level.getGameTime() % delta == 0) {
-                for (int i = 0; i < 5; i++) {
-                    level.sendParticles(ParticleTypes.SMOKE,
-                            pos.getX() + level.getRandom().triangle(0.5F, 0.5F),
-                            pos.getY() + 0.6F,
-                            pos.getZ() + level.getRandom().triangle(0.5F, 0.5F),
-                            2, 0, 0, 0, 0);
+                int delta = (int)((1 - Mth.clamp(dryingProgress, 0, 1)) * 100);
+                if (delta == 0 || level.getGameTime() % delta == 0) {
+                    for (int i = 0; i < 5; i++) {
+                        level.sendParticles(ParticleTypes.SMOKE,
+                                pos.getX() + level.getRandom().triangle(0.5F, 0.5F),
+                                pos.getY() + 0.6F,
+                                pos.getZ() + level.getRandom().triangle(0.5F, 0.5F),
+                                2, 0, 0, 0, 0);
+                    }
                 }
             }
 
-            if (dryingProgress >= 1) {
+            if (dryingTicks >= cookingTime) {
                 endDryingProcess();
                 level.sendBlockUpdated(pos, getBlockState(), getBlockState(), 3);
             }
         } else {
-            dryingProgress = 0;
+            setDryingTicks(0);
         }
 
         if (!Mth.equal(oldProgress, dryingProgress) || !Mth.equal(oldHeat, heatRatio)) {
@@ -168,6 +190,7 @@ public class DryingTableBlockEntity extends BlockEntityWithInventory {
         output.putBoolean("cooking", isCooking);
         output.putFloat("heatRatio", heatRatio);
         output.putFloat("dryingProgress", dryingProgress);
+        output.putInt("dryingTicks", dryingTicks);
         output.putInt("cookingTime", cookingTime);
     }
 
@@ -178,6 +201,8 @@ public class DryingTableBlockEntity extends BlockEntityWithInventory {
         heatRatio = input.getFloatOr("heatRatio", 0);
         dryingProgress = input.getFloatOr("dryingProgress", 0);
         cookingTime = input.getIntOr("cookingTime", 0);
+        // A table saved before it stored the ticks keeps its progress.
+        dryingTicks = input.getIntOr("dryingTicks", Math.round(dryingProgress * cookingTime));
     }
 
     @Override
@@ -191,7 +216,7 @@ public class DryingTableBlockEntity extends BlockEntityWithInventory {
             Optional<RecipeHolder<DryingRecipe>> recipe = getRecipe();
             isCooking = recipe.isPresent();
             cookingTime = recipe.map(holder -> Math.max(1, holder.value().getCookingTime())).orElse(0);
-            dryingProgress = 0;
+            setDryingTicks(0);
         }
 
         super.onInventoryChanged();

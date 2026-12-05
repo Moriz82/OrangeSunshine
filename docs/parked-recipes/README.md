@@ -5,9 +5,10 @@ their original (pre-1.21) JSON. Their recipe type has no registered serializer, 
 name an item that is not registered, or they fail a 1.21 check (see the reason).
 
 Plan 3 Task 8 restored the fridge, the compound extractor and the compound compressor.
-It converted their 21 parked recipes to the new format, under the feature spec 9.2 ids
-in common/src/main/resources/data/orangesunshine/recipe/<machine>/, and deleted them
-here. The legacy ids became lsd25 -> lsd_bottle, ald52 -> orangesunshine_bottle
+It converted their 23 parked recipes (11 compound compressor, 10 compound extractor,
+2 fridge) to the new format, under the feature spec 9.2 ids in
+common/src/main/resources/data/orangesunshine/recipe/<machine>/, and deleted them here.
+The legacy ids became lsd25 -> lsd_bottle, ald52 -> orangesunshine_bottle
 (compound_compressor/orangesunshine_bottle), ergot -> ergorot_infected_wheat and
 dried_cannabis_buds -> dried_weed_bud. Task 8 also added the three L12 fridge recipes
 fridge/opium_bottle_1 to fridge/opium_bottle_3.

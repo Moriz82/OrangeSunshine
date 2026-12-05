@@ -39,6 +39,9 @@ fill when water is added, like a water bottle, and the water runs out after x us
 (`fluids/pour_drink`) and injects the syringe. Plan 3 Task 7 fix round 1 (2026-12-05) lets a syringe hold an
 injectable fluid, so `cocaine/no_consumer` passes and RC-9 left the list (the syringes were fixed in Plan 3 Task 5).
 Plan 3 Task 8 (2026-12-05) fixed the machine findings RC-10 to RC-12 and RC-14 to RC-18, so they left the list.
+Ruling P3-R29 (2026-12-05), RC-10: the drying table follows feature spec 8. Drying takes the config
+`dryingTableTickDuration` (16 minutes by default) and advances only while the table sees the sky. A recipe
+`cookingTime` stays an optional data-pack override, and the shipped drying recipes set none.
 It also restored the fridge, the compound extractor and the compound compressor with their 26 recipes, so RC-6 left the list.
 For RC-16 and RC-17 the declared fluid stages now follow the machines and feature spec 5.1: a drink ferments
 in the mash tub first, then distills and matures. A fully fermented drink turns into vinegar after

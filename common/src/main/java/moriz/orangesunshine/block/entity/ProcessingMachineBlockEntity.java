@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
+import org.jetbrains.annotations.Nullable;
 import moriz.orangesunshine.recipe.MachineInput;
 import moriz.orangesunshine.recipe.MachineRecipe;
 import moriz.orangesunshine.screen.ProcessingMachineMenu;
@@ -11,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -22,6 +24,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -47,6 +50,8 @@ public abstract class ProcessingMachineBlockEntity extends SyncedBlockEntity imp
 
     private int progress;
     private int processingTime;
+    /** The recipe the progress belongs to, or null when the machine runs none (also in a world saved before it was stored). */
+    private @Nullable ResourceKey<Recipe<?>> recipeId;
     /** True after a tick found no work. The next inventory change clears it. */
     private boolean idle;
 
@@ -94,6 +99,12 @@ public abstract class ProcessingMachineBlockEntity extends SyncedBlockEntity imp
             machine.stop();
             return;
         }
+        // Progress belongs to one recipe: inputs that change to another recipe start it from 0.
+        ResourceKey<Recipe<?>> id = recipe.get().id();
+        if (machine.recipeId != null && !id.equals(machine.recipeId)) {
+            machine.progress = 0;
+        }
+        machine.recipeId = id;
         MachineRecipe value = recipe.get().value();
         machine.processingTime = value.getProcessingTime();
         if (++machine.progress >= machine.processingTime) {
@@ -135,6 +146,7 @@ public abstract class ProcessingMachineBlockEntity extends SyncedBlockEntity imp
         boolean hadProgress = progress != 0 || processingTime != 0;
         progress = 0;
         processingTime = 0;
+        recipeId = null;
         if (hadProgress) {
             setChanged();
         }
@@ -261,6 +273,7 @@ public abstract class ProcessingMachineBlockEntity extends SyncedBlockEntity imp
         output.store("items", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(items));
         output.putInt("progress", progress);
         output.putInt("processingTime", processingTime);
+        output.storeNullable("recipe", Recipe.KEY_CODEC, recipeId);
     }
 
     @Override
@@ -272,6 +285,7 @@ public abstract class ProcessingMachineBlockEntity extends SyncedBlockEntity imp
         }
         progress = input.getIntOr("progress", 0);
         processingTime = input.getIntOr("processingTime", 0);
+        recipeId = input.read("recipe", Recipe.KEY_CODEC).orElse(null);
         idle = false;
     }
 }
