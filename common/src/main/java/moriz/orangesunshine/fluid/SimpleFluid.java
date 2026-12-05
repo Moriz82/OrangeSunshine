@@ -10,6 +10,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.PSTags;
 import moriz.orangesunshine.fluid.container.FluidContainer;
@@ -43,6 +44,11 @@ public class SimpleFluid {
     private static final Map<Identifier, SimpleFluid> REGISTRY = new LinkedHashMap<>();
     private static final Map<Identifier, SimpleFluid> VANILLA_FLUIDS = new HashMap<>();
     public static final Codec<SimpleFluid> CODEC = Identifier.CODEC.xmap(SimpleFluid::byId, SimpleFluid::getId);
+    /** Like {@link #CODEC}, but an id that names no fluid is an error, not the empty fluid. */
+    public static final Codec<SimpleFluid> KNOWN_CODEC = Identifier.CODEC.comapFlatMap(id -> {
+        SimpleFluid fluid = byId(id);
+        return fluid.isEmpty() ? DataResult.error(() -> "unknown fluid " + id) : DataResult.success(fluid);
+    }, SimpleFluid::getId);
 
     protected final Identifier id;
 

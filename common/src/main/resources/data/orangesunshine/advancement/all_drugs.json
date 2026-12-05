@@ -2,7 +2,7 @@
   "parent": "orangesunshine:root",
   "display": {
     "icon": {
-      "item": "orangesunshine:jolly_rancher"
+      "id": "orangesunshine:jolly_rancher"
     },
     "title": {
       "translate": "advancements.orangesunshine.all_drugs.title"
@@ -22,28 +22,24 @@
     "have_all_effects": {
       "trigger": "orangesunshine:drug_effects_changed",
       "conditions": {
-        "drugs": [
+        "substances": [
           "orangesunshine:alcohol",
           "orangesunshine:cannabis",
-          "orangesunshine:brown_shrooms",
-          "orangesunshine:red_shrooms",
-          "orangesunshine:tobacco",
-          "orangesunshine:coccaine",
+          "orangesunshine:psilocybin",
+          "orangesunshine:nicotine",
+          "orangesunshine:cocaine",
           "orangesunshine:caffeine",
-          "orangesunshine:sugar",
           "orangesunshine:bath_salts",
           "orangesunshine:lsd",
           "orangesunshine:kava",
-          "orangesunshine:warmth",
-          "orangesunshine:peyote",
-          "orangesunshine:zero",
-          "orangesunshine:power",
-          "orangesunshine:harmonium"
+          "orangesunshine:mescaline"
         ]
       }
     }
   },
   "requirements": [
-    [ "have_all_effects" ]
+    [
+      "have_all_effects"
+    ]
   ]
 }

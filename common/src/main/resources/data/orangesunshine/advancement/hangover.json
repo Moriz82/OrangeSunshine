@@ -1,14 +1,14 @@
 {
-  "parent": "orangesunshine:hash_a_muffin",
+  "parent": "orangesunshine:wash_grapes",
   "display": {
     "icon": {
-      "item": "orangesunshine:hash_muffin"
+      "id": "orangesunshine:bottle"
     },
     "title": {
-      "translate": "advancements.orangesunshine.feed_a_villager.title"
+      "translate": "advancements.orangesunshine.splitting_headache.title"
     },
     "description": {
-      "translate": "advancements.orangesunshine.feed_a_villager.description"
+      "translate": "advancements.orangesunshine.splitting_headache.description"
     },
     "frame": "task",
     "show_toast": true,
@@ -19,11 +19,13 @@
     "done_the_thing": {
       "trigger": "orangesunshine:custom",
       "conditions": {
-        "event": "feed_villager"
+        "event": "get_hangover"
       }
     }
   },
   "requirements": [
-    [ "done_the_thing" ]
+    [
+      "done_the_thing"
+    ]
   ]
 }

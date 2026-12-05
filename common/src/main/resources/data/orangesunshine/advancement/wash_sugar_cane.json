@@ -1,14 +1,14 @@
 {
-  "parent": "orangesunshine:hop_cones",
+  "parent": "orangesunshine:make_mash_tub",
   "display": {
     "icon": {
-      "item": "minecraft:wheat"
+      "id": "minecraft:sugar_cane"
     },
     "title": {
-      "translate": "advancements.orangesunshine.wash_beer.title"
+      "translate": "advancements.orangesunshine.wash_sugar_cane.title"
     },
     "description": {
-      "translate": "advancements.orangesunshine.wash_beer.description"
+      "translate": "advancements.orangesunshine.wash_sugar_cane.description"
     },
     "frame": "task",
     "show_toast": true,
@@ -19,12 +19,13 @@
     "mashed_item": {
       "trigger": "orangesunshine:mashed_item",
       "conditions": {
-        "fluid": "orangesunshine:wheat",
-        "fermentation": 2
+        "fluid": "orangesunshine:sugar_cane"
       }
     }
   },
   "requirements": [
-    [ "mashed_item" ]
+    [
+      "mashed_item"
+    ]
   ]
 }

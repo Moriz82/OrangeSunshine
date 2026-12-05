@@ -2,13 +2,9 @@
   "parent": "orangesunshine:wash_grapes",
   "display": {
     "icon": {
-      "item": "orangesunshine:wooden_mug",
-      "tag": {
-        "fluid": {
-          "id": "orangesunshine:red_grapes",
-          "fermentation": 0,
-          "maturation": 7
-        }
+      "id": "orangesunshine:wooden_mug",
+      "components": {
+        "minecraft:custom_data": "{fluid:{id:\"orangesunshine:red_grapes\",level:500,attributes:{fermentation:2,maturation:4}}}"
       }
     },
     "title": {
@@ -27,12 +23,19 @@
       "trigger": "minecraft:consume_item",
       "conditions": {
         "item": {
-          "nbt": "{\"fluid\": { \"id\": \"orangesunshine:red_grapes\", \"fermentation\": 0, \"maturation\": 7 } }"
+          "predicates": {
+            "orangesunshine:drink": {
+              "fluid": "orangesunshine:red_grapes",
+              "drink": "wine"
+            }
+          }
         }
       }
     }
   },
   "requirements": [
-    [ "drank_wine" ]
+    [
+      "drank_wine"
+    ]
   ]
 }

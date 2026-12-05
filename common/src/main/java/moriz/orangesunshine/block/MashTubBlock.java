@@ -1,7 +1,6 @@
 package moriz.orangesunshine.block;
 
 import com.mojang.serialization.MapCodec;
-import moriz.orangesunshine.advancement.PSCriteria;
 import moriz.orangesunshine.block.entity.MashTubBlockEntity;
 import moriz.orangesunshine.block.entity.PSBlockEntities;
 import moriz.orangesunshine.fluid.FluidVolumes;
@@ -124,7 +123,7 @@ public class MashTubBlock extends BlockWithFluid<MashTubBlockEntity> implements 
     protected InteractionResult onInteract(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, MashTubBlockEntity blockEntity) {
         ItemStack heldStack = player.getItemInHand(hand);
         if (!heldStack.isEmpty()) {
-            MashTubBlockEntity.DepositResult<ItemStack> result = blockEntity.depositIngredient(heldStack.copy());
+            MashTubBlockEntity.DepositResult<ItemStack> result = blockEntity.depositIngredient(heldStack.copy(), player);
             if (!player.isCreative()) {
                 player.setItemInHand(hand, result.getValue());
             }
@@ -134,7 +133,6 @@ public class MashTubBlock extends BlockWithFluid<MashTubBlockEntity> implements 
         }
 
         if (!blockEntity.solidContents.isEmpty()) {
-            PSCriteria.SIMPLY_MASHING.trigger(player, blockEntity.solidContents);
             Block.popResource(world, pos, blockEntity.solidContents);
             blockEntity.solidContents = ItemStack.EMPTY;
             blockEntity.markForUpdate();

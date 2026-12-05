@@ -1,14 +1,14 @@
 {
-  "parent": "orangesunshine:grapes",
+  "parent": "orangesunshine:hop_cones",
   "display": {
     "icon": {
-      "item": "orangesunshine:wine_grapes"
+      "id": "minecraft:wheat"
     },
     "title": {
-      "translate": "advancements.orangesunshine.wash_grapes.title"
+      "translate": "advancements.orangesunshine.wash_beer.title"
     },
     "description": {
-      "translate": "advancements.orangesunshine.wash_grapes.description"
+      "translate": "advancements.orangesunshine.wash_beer.description"
     },
     "frame": "task",
     "show_toast": true,
@@ -19,12 +19,13 @@
     "mashed_item": {
       "trigger": "orangesunshine:mashed_item",
       "conditions": {
-        "fluid": "orangesunshine:red_grapes",
-        "fermentation": 0
+        "fluid": "orangesunshine:wheat_hop"
       }
     }
   },
   "requirements": [
-    [ "mashed_item" ]
+    [
+      "mashed_item"
+    ]
   ]
 }

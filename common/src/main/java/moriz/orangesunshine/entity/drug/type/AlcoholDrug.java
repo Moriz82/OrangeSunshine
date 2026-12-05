@@ -4,6 +4,8 @@ import moriz.orangesunshine.PSDamageTypes;
 import moriz.orangesunshine.advancement.PSCriteria;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
+import moriz.orangesunshine.substance.PotencyTier;
+import moriz.orangesunshine.substance.SubstanceManager;
 import moriz.orangesunshine.util.MathUtils;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.sounds.SoundEvents;
@@ -60,7 +62,7 @@ public class AlcoholDrug extends SimpleDrug {
 
     @Override
     public void onWakeUp(DrugProperties drugProperties) {
-        double value = getActiveValue();
+        double value = Math.max(getActiveValue(), dosedValue(drugProperties));
 
         if (value > 0) {
             super.onWakeUp(drugProperties);
@@ -77,5 +79,25 @@ public class AlcoholDrug extends SimpleDrug {
         } else {
             super.onWakeUp(drugProperties);
         }
+    }
+
+    /**
+     * The hangover strength from the substance of the same id. Only the client drives the old drug
+     * from the substances ({@code LegacyDrugBridge}), so on the server, where the hangover and its
+     * advancement happen, the old drug stays at 0 after a drink. This reads the dosed tier as the
+     * bridge does: the tier ordinal + 1 over the tier count, so heavy is 1. 0 on the client and
+     * without a dose.
+     */
+    private double dosedValue(DrugProperties drugProperties) {
+        if (drugProperties.asEntity().level().isClientSide()) {
+            return 0;
+        }
+        int substance = SubstanceManager.current().indexOf(getType().id());
+        if (substance < 0) {
+            return 0;
+        }
+        return drugProperties.getSubstances().tier(substance)
+                .map(tier -> (tier.ordinal() + 1) / (double) PotencyTier.values().length)
+                .orElse(0d);
     }
 }

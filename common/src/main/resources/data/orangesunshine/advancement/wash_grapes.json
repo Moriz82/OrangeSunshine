@@ -1,14 +1,14 @@
 {
-  "parent": "orangesunshine:make_mash_tub",
+  "parent": "orangesunshine:grapes",
   "display": {
     "icon": {
-      "item": "minecraft:sugar_cane"
+      "id": "orangesunshine:wine_grapes"
     },
     "title": {
-      "translate": "advancements.orangesunshine.wash_sugar_cane.title"
+      "translate": "advancements.orangesunshine.wash_grapes.title"
     },
     "description": {
-      "translate": "advancements.orangesunshine.wash_sugar_cane.description"
+      "translate": "advancements.orangesunshine.wash_grapes.description"
     },
     "frame": "task",
     "show_toast": true,
@@ -19,12 +19,13 @@
     "mashed_item": {
       "trigger": "orangesunshine:mashed_item",
       "conditions": {
-        "fluid": "orangesunshine:sugar_cane",
-        "fermentation": 2
+        "fluid": "orangesunshine:red_grapes"
       }
     }
   },
   "requirements": [
-    [ "mashed_item" ]
+    [
+      "mashed_item"
+    ]
   ]
 }

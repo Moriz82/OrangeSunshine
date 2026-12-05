@@ -4,7 +4,6 @@ import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.PSGameRules;
 import moriz.orangesunshine.PSGameplay;
 import moriz.orangesunshine.PSTags;
-import moriz.orangesunshine.advancement.PSCriteria;
 import moriz.orangesunshine.command.PSCommands;
 import moriz.orangesunshine.effect.EffectSources;
 import moriz.orangesunshine.entity.PSEntities;
@@ -46,7 +45,6 @@ public final class OrangeSunshineNeoForge {
         SubstanceManager.bootstrap();
         EffectSources.setServer(new SubstanceServerSource());
         DrugProperties.bootstrap();
-        PSCriteria.bootstrap();
         PSWorldGen.bootstrap();
         PSCommands.bootstrap();
         // NeoForgeGameplayRegistryHelper changes FireBlock's maps, which are not thread-safe.

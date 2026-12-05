@@ -7,17 +7,4 @@ unregistered item. Otherwise only the named entries were removed from the migrat
 table or template pool. Plan 3 restores the missing triggers, blocks, items and
 structure references.
 
-| File (under <module>/src/main/resources/data) | Reason |
-|---|---|
-| orangesunshine/advancement/all_drugs.json | trigger orangesunshine:drug_effects_changed is not registered |
-| orangesunshine/advancement/drink_basi.json | parent orangesunshine:wash_sugar_cane is parked |
-| orangesunshine/advancement/drink_beer.json | parent orangesunshine:wash_beer is parked |
-| orangesunshine/advancement/drink_brandy.json | parent orangesunshine:wash_grapes is parked |
-| orangesunshine/advancement/drink_mature_beer.json | parent orangesunshine:drink_beer is parked |
-| orangesunshine/advancement/drink_rum.json | parent orangesunshine:wash_sugar_cane is parked |
-| orangesunshine/advancement/drink_wine.json | parent orangesunshine:wash_grapes is parked |
-| orangesunshine/advancement/feed_a_villager.json | trigger orangesunshine:custom is not registered |
-| orangesunshine/advancement/hangover.json | trigger orangesunshine:custom is not registered |
-| orangesunshine/advancement/wash_beer.json | trigger orangesunshine:mashed_item is not registered |
-| orangesunshine/advancement/wash_grapes.json | trigger orangesunshine:mashed_item is not registered |
-| orangesunshine/advancement/wash_sugar_cane.json | trigger orangesunshine:mashed_item is not registered |
+Nothing is parked. Plan 3 Task 13c restored the last parked files, the 12 advancements.

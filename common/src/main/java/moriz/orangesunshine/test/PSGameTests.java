@@ -328,6 +328,7 @@ public final class PSGameTests {
             new Entry(ProcessingMachineTests.BUNSEN_BURNER, ProcessingMachineTests::bunsenBurnerProcessesOneRecipe),
             new Entry(ProcessingMachineTests.TRAY, ProcessingMachineTests::trayProcessesOneRecipe),
             new Entry(MashTubTests.HOPPER_EXTRA, MashTubTests::mashTubHopperKeepsExtraIngredient, MASH_TUB_MAX_TICKS),
+            new Entry(MashTubTests.PARTIAL_ANY_ORDER, MashTubTests::mashingRecipeMatchesPartialSupplyInAnyOrder),
             new Entry(DryingTableTests.CONFIG_TIME, DryingTableTests::dryingTableTakesConfigTime, DRYING_MAX_TICKS),
             new Entry(DryingTableTests.ROOF, DryingTableTests::dryingTablePausesUnderRoof, DRYING_MAX_TICKS),
             new Entry(MachineBlockTests.BARREL_LOOKING_DOWN, MachineBlockTests::barrelPlacedLookingDownFacesSideways),
@@ -417,7 +418,12 @@ public final class PSGameTests {
             new Entry(WorldgenLootTests.GRASS_RYE, WorldgenLootTests::grassDropsRyeSeed),
             new Entry(WorldgenLootTests.INJECT_DUPLICATE, WorldgenLootTests::injectLootRejectsDuplicate),
             new Entry(WorldgenLootTests.TEMPLATE_PALETTES, WorldgenLootTests::villageTemplatesNameRegisteredBlocks),
-            new Entry(WorldgenLootTests.VILLAGE_HOUSES, WorldgenLootTests::vanillaVillagePoolsHaveModHouses));
+            new Entry(WorldgenLootTests.VILLAGE_HOUSES, WorldgenLootTests::vanillaVillagePoolsHaveModHouses),
+            new Entry(AdvancementTests.DOSE, AdvancementTests::doseGrantsDrugEffectsAdvancement),
+            new Entry(AdvancementTests.WINE, AdvancementTests::wineGrantsDrinkWine),
+            new Entry(AdvancementTests.MASH, AdvancementTests::mashDepositGrantsWashAdvancement),
+            new Entry(AdvancementTests.VILLAGER, AdvancementTests::feedingVillagerGrantsAdvancement),
+            new Entry(AdvancementTests.HANGOVER, AdvancementTests::hangoverGrantsAdvancement));
 
     private PSGameTests() {
     }

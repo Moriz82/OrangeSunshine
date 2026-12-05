@@ -2,13 +2,9 @@
   "parent": "orangesunshine:wash_beer",
   "display": {
     "icon": {
-      "item": "orangesunshine:wooden_mug",
-      "tag": {
-        "fluid": {
-          "id": "orangesunshine:wheat_hop",
-          "fermentation": 0,
-          "maturation": 0
-        }
+      "id": "orangesunshine:wooden_mug",
+      "components": {
+        "minecraft:custom_data": "{fluid:{id:\"orangesunshine:wheat_hop\",level:500,attributes:{fermentation:2}}}"
       }
     },
     "title": {
@@ -27,12 +23,19 @@
       "trigger": "minecraft:consume_item",
       "conditions": {
         "item": {
-          "nbt": "{\"fluid\": { \"id\": \"orangesunshine:wheat_hop\" } }"
+          "predicates": {
+            "orangesunshine:drink": {
+              "fluid": "orangesunshine:wheat_hop",
+              "drink": "beer"
+            }
+          }
         }
       }
     }
   },
   "requirements": [
-    [ "drank_weak_beer" ]
+    [
+      "drank_weak_beer"
+    ]
   ]
 }

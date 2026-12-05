@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -54,36 +53,33 @@ public class MashingRecipe extends FillRecepticalRecipe {
         return fluid;
     }
 
+    /**
+     * Matches the supplied items against the ingredients. Each supplied item takes one matching
+     * ingredient that is still free, so the result does not depend on the order of {@code inputs}.
+     * The inputs match when every supplied item found an ingredient, and the recipe is complete when
+     * no ingredient is left.
+     */
     public MatchResult matchPartially(Object2IntMap<Item> inputs) {
         List<Ingredient> expectedInputs = new ArrayList<>(getIngredients());
-        Object2IntMap<Item> unmatchedInputs = new Object2IntOpenHashMap<>(inputs);
 
-        for (Item item : inputs.keySet()) {
-            ItemStack stack = item.getDefaultInstance();
-
-            if (expectedInputs.isEmpty()) {
-                return MatchResult.NONE;
-            }
+        for (Object2IntMap.Entry<Item> input : inputs.object2IntEntrySet()) {
+            ItemStack stack = input.getKey().getDefaultInstance();
+            int unmatched = input.getIntValue();
 
             Iterator<Ingredient> iter = expectedInputs.iterator();
-            while (iter.hasNext()) {
-                Ingredient ingredient = iter.next();
-                if (ingredient.test(stack)) {
+            while (unmatched > 0 && iter.hasNext()) {
+                if (iter.next().test(stack)) {
                     iter.remove();
-                    if (!unmatchedInputs.containsKey(item)) {
-                        return MatchResult.of(unmatchedInputs.isEmpty(), expectedInputs.isEmpty());
-                    }
-
-                    unmatchedInputs.computeInt(item, (entry, count) -> count <= 1 ? null : count - 1);
-
-                    if (unmatchedInputs.isEmpty()) {
-                        return MatchResult.of(true, expectedInputs.isEmpty());
-                    }
+                    unmatched--;
                 }
+            }
+
+            if (unmatched > 0) {
+                return MatchResult.of(false, expectedInputs.isEmpty());
             }
         }
 
-        return MatchResult.of(unmatchedInputs.isEmpty(), expectedInputs.isEmpty());
+        return MatchResult.of(true, expectedInputs.isEmpty());
     }
 
     static class Serializer implements RecipeSerializer<MashingRecipe> {

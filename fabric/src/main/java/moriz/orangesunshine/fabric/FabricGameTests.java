@@ -310,6 +310,10 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     public void mashTubHopperKeepsExtraIngredient(GameTestHelper helper) {
     }
 
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void mashingRecipeMatchesPartialSupplyInAnyOrder(GameTestHelper helper) {
+    }
+
     @GameTest(maxTicks = PSGameTests.DRYING_MAX_TICKS)
     public void dryingTableTakesConfigTime(GameTestHelper helper) {
     }
@@ -668,5 +672,25 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void vanillaVillagePoolsHaveModHouses(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void doseGrantsDrugEffectsAdvancement(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void wineGrantsDrinkWine(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void mashDepositGrantsWashAdvancement(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void feedingVillagerGrantsAdvancement(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void hangoverGrantsAdvancement(GameTestHelper helper) {
     }
 }

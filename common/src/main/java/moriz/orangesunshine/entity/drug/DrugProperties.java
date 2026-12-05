@@ -1,7 +1,6 @@
 package moriz.orangesunshine.entity.drug;
 
 import moriz.orangesunshine.*;
-import moriz.orangesunshine.advancement.PSCriteria;
 import moriz.orangesunshine.entity.*;
 import moriz.orangesunshine.entity.drug.hallucination.HallucinationManager;
 import moriz.orangesunshine.entity.drug.influence.DrugInfluence;
@@ -157,7 +156,6 @@ public class DrugProperties implements NbtSerialisable {
 
     public void addToDrug(DrugType type, double effect) {
         getDrug(type).addToDesiredValue(effect);
-        PSCriteria.DRUG_EFFECTS_CHANGED.trigger(this);
         markDirty();
         OrangeSunshine.LOGGER.debug("[OrangeSunshine] addToDrug {} +{} → desiredNow={} side={}",
                 type.id().getPath(),
@@ -168,7 +166,6 @@ public class DrugProperties implements NbtSerialisable {
 
     public void setDrugValue(DrugType type, double effect) {
         getDrug(type).setDesiredValue(effect);
-        PSCriteria.DRUG_EFFECTS_CHANGED.trigger(this);
         markDirty();
     }
 

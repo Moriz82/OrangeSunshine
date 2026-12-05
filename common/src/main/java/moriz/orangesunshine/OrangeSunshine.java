@@ -1,5 +1,6 @@
 package moriz.orangesunshine;
 
+import moriz.orangesunshine.advancement.DrinkPredicate;
 import moriz.orangesunshine.advancement.PSCriteria;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.config.JsonConfig;
@@ -79,6 +80,7 @@ public class OrangeSunshine {
         EffectSources.setServer(new SubstanceServerSource());
         DrugProperties.bootstrap();
         PSCriteria.bootstrap();
+        DrinkPredicate.bootstrap();
         PSParticles.bootstrap();
         PSAliases.register(Services.registries());
     }

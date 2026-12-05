@@ -2,6 +2,8 @@ package moriz.orangesunshine.neoforge;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.PSGameRules;
+import moriz.orangesunshine.advancement.DrinkPredicate;
+import moriz.orangesunshine.advancement.PSCriteria;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.entity.PSEntities;
 import moriz.orangesunshine.fluid.PSFluids;
@@ -59,6 +61,12 @@ public class EarlyRegistration {
         } else if (event.getRegistryKey().equals(Registries.SOUND_EVENT)) {
             OrangeSunshine.LOGGER.info("NeoForge early registration: Sounds");
             PSSounds.bootstrap();
+        } else if (event.getRegistryKey().equals(Registries.TRIGGER_TYPE)) {
+            OrangeSunshine.LOGGER.info("NeoForge early registration: Advancement triggers");
+            PSCriteria.bootstrap();
+        } else if (event.getRegistryKey().equals(Registries.DATA_COMPONENT_PREDICATE_TYPE)) {
+            OrangeSunshine.LOGGER.info("NeoForge early registration: Item sub-predicates");
+            DrinkPredicate.bootstrap();
         } else if (event.getRegistryKey().equals(Registries.CREATIVE_MODE_TAB)) {
             OrangeSunshine.LOGGER.info("NeoForge early registration: Creative tabs");
             PSItemGroups.bootstrap();

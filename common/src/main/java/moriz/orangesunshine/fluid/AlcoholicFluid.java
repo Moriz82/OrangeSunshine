@@ -4,6 +4,7 @@ import moriz.orangesunshine.PSTags;
 import moriz.orangesunshine.config.PSConfig;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.entity.drug.influence.DrugInfluence;
+import moriz.orangesunshine.fluid.alcohol.DrinkType;
 import moriz.orangesunshine.fluid.alcohol.DrinkTypes;
 import moriz.orangesunshine.fluid.alcohol.Maturity;
 import moriz.orangesunshine.fluid.container.FluidContainer;
@@ -261,12 +262,17 @@ public class AlcoholicFluid extends DrugFluid implements Processable {
 
     @Override
     public int getHash(ItemStack stack) {
-        return Objects.hash(this, settings.variants.find(stack));
+        return Objects.hash(this, getDrinkType(stack));
+    }
+
+    /** The drink that {@code stack} shows: the first variant whose state predicate matches its attributes. */
+    public DrinkType getDrinkType(ItemStack stack) {
+        return settings.variants.find(stack);
     }
 
     @Override
     public Component getName(ItemStack stack) {
-        return settings.variants.find(stack).getName(Component.translatable(getTranslationKey()));
+        return getDrinkType(stack).getName(Component.translatable(getTranslationKey()));
     }
 
     @Override

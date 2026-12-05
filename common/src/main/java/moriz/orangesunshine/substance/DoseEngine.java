@@ -3,6 +3,7 @@ package moriz.orangesunshine.substance;
 import java.util.Optional;
 
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.advancement.PSCriteria;
 import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import net.minecraft.resources.Identifier;
@@ -36,6 +37,8 @@ public final class DoseEngine {
      * <p>A dose that changed the state marks the drug state dirty, so it is sent at the end of the
      * tick even when no tier changed: the client's intensity ramp reads units (FS 3.1). A dose that
      * the cap absorbs sends nothing, so redose spam sends no payload per tick (Review Focus 4).
+     * A dose that changed the state fires {@code orangesunshine:drug_effects_changed}. A dose that
+     * changed nothing cannot add a dosed substance, so it fires nothing.
      */
     public static void applyDose(ServerPlayer player, DoseLookup dose) {
         DrugProperties properties = DrugProperties.of(player);
@@ -50,6 +53,7 @@ public final class DoseEngine {
         }
         if (changed) {
             properties.markDirty();
+            PSCriteria.DRUG_EFFECTS_CHANGED.trigger(player, state, SubstanceManager.current());
         }
     }
 

@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 import moriz.orangesunshine.ParticleHelper;
+import moriz.orangesunshine.advancement.PSCriteria;
 import moriz.orangesunshine.block.MashTubBlock;
 import moriz.orangesunshine.fluid.FluidVolumes;
 import moriz.orangesunshine.fluid.PSFluids;
@@ -30,11 +31,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -45,6 +48,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 public class MashTubBlockEntity extends FluidProcessingBlockEntity {
     /** Item id to count. Unknown ids are skipped on load. */
@@ -166,6 +170,15 @@ public class MashTubBlockEntity extends FluidProcessingBlockEntity {
     }
 
     public DepositResult<ItemStack> depositIngredient(ItemStack stack) {
+        return depositIngredient(stack, null);
+    }
+
+    /**
+     * Deposits {@code stack}: a fluid container fills the tank, and a valid ingredient goes into the
+     * mash. When the ingredient of a player starts a stew, the player gets
+     * {@code orangesunshine:mashed_item} with the recipe's output fluid (ruling P3-R43 Q3).
+     */
+    public DepositResult<ItemStack> depositIngredient(ItemStack stack, @Nullable Player depositor) {
         Level level = getLevel();
         if (level == null) {
             return DepositResult.pass(stack);
@@ -185,7 +198,7 @@ public class MashTubBlockEntity extends FluidProcessingBlockEntity {
         if (isValidIngredient(stack)) {
             ItemStack consumed = stack.split(1);
             suppliedIngredients.computeInt(consumed.getItem(), (item, count) -> count == null ? 1 : count + 1);
-            checkIngredients();
+            checkIngredients(depositor);
             spawnBubbles(20, 0, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP);
             level.playSound(null, getBlockPos(), SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1, 1);
             onIdle(tank);
@@ -203,7 +216,7 @@ public class MashTubBlockEntity extends FluidProcessingBlockEntity {
                         .anyMatch(ingredient -> ingredient.test(stack));
     }
 
-    private void checkIngredients() {
+    private void checkIngredients(@Nullable Player depositor) {
         if (suppliedIngredients.isEmpty() || !(getLevel() instanceof ServerLevel)) {
             return;
         }
@@ -231,6 +244,9 @@ public class MashTubBlockEntity extends FluidProcessingBlockEntity {
                     .filter(pair -> pair.getValue().isCraftable())
                     .map(Map.Entry::getKey)
                     .map(Stew::new);
+            if (depositor instanceof ServerPlayer player) {
+                currentStew.ifPresent(stew -> PSCriteria.MASHED_ITEM.trigger(player, stew.recipe.value().getOutputFluid().fluid()));
+            }
             markForUpdate();
         }
     }
