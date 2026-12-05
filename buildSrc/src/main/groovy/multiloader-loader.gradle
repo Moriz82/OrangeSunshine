@@ -40,13 +40,6 @@ tasks.named('jar', Jar) {
     }
 }
 
-tasks.named('sourcesJar', Jar) {
-    dependsOn(configurations.commonJava)
-    from(configurations.commonJava)
-    dependsOn(configurations.commonResources)
-    from(configurations.commonResources)
-}
-
 // Dev server runs accept the EULA (owner ruling R5: local dev and test run dirs only).
 // Both loaders use the default run directory, <module>/run.
 tasks.matching { it.name == 'runServer' }.configureEach {

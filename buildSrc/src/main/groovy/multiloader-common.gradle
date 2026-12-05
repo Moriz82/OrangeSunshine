@@ -13,7 +13,7 @@ base {
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
-    withSourcesJar()
+    // No sources jar: a release is one jar per target, only this mod (owner 2026-12-04).
 }
 
 repositories {
@@ -34,7 +34,7 @@ tasks.withType(JavaCompile).configureEach {
     options.release = java_version as int
 }
 
-['jar', 'sourcesJar'].each { name ->
+['jar'].each { name ->
     tasks.named(name, Jar) {
         from(rootProject.file('LICENSE')) {
             rename { "${it}_${mod_name}" }
