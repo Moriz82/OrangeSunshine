@@ -17,11 +17,18 @@ public final class AllocationProbe {
         // The counter calls allocate on first use. Call twice so the measured window has none.
         bean.getCurrentThreadAllocatedBytes();
         bean.getCurrentThreadAllocatedBytes();
+        // A C2 compile request for this method resolves the string constants of this class on the calling thread.
+        // When the request comes inside the window, it counts 80 bytes (the message recipe). Resolve it here.
+        message(label, 0L, iterations);
         long before = bean.getCurrentThreadAllocatedBytes();
         for (int i = 0; i < iterations; i++) {
             body.run();
         }
         long after = bean.getCurrentThreadAllocatedBytes();
-        assertEquals(0L, after - before, label + " allocated " + (after - before) + " bytes in " + iterations + " iterations");
+        assertEquals(0L, after - before, message(label, after - before, iterations));
+    }
+
+    private static String message(String label, long bytes, int iterations) {
+        return label + " allocated " + bytes + " bytes in " + iterations + " iterations";
     }
 }
