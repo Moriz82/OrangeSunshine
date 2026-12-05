@@ -301,4 +301,12 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void definitionsSentOnJoin(GameTestHelper helper) {
     }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void sourinAirAlsoDosesCaffeine(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void peyoteJointAlsoDosesNicotine(GameTestHelper helper) {
+    }
 }

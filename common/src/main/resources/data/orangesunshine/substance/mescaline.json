@@ -14,7 +14,7 @@
       ]},
     {"route": "smoked", "timeline": {"onset": 67.5, "comeup": 90, "peak": 300, "offset": 150, "after": 1260},
       "sources": [
-        {"item": "orangesunshine:peyote_joint", "tier": "light"}
+        {"item": "orangesunshine:peyote_joint", "tier": "light", "also": [{"substance": "orangesunshine:nicotine", "tier": "threshold"}]}
       ]}
   ],
   "tolerance": {"half_life_days": 3, "baseline_days": 7, "gain": 0.6, "group": "serotonergic_psychedelic"},

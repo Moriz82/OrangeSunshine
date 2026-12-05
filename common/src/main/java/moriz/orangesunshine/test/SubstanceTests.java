@@ -23,6 +23,7 @@ import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.substance.DoseLookup;
 import moriz.orangesunshine.substance.PotencyTier;
 import moriz.orangesunshine.substance.Route;
+import moriz.orangesunshine.substance.SecondaryLookup;
 import moriz.orangesunshine.substance.Substance;
 import moriz.orangesunshine.substance.SubstanceIndex;
 import moriz.orangesunshine.substance.SubstanceManager;
@@ -51,6 +52,8 @@ final class SubstanceTests {
     static final String MALFORMED = "malformed_substance_file_is_skipped";
     static final String PAYLOAD = "definitions_payload_round_trip";
     static final String SENT_ON_JOIN = "definitions_sent_on_join";
+    static final String SOURIN_AIR = "sourin_air_also_doses_caffeine";
+    static final String PEYOTE_JOINT = "peyote_joint_also_doses_nicotine";
 
     /** {@code ClientboundCustomPayloadPacket.MAX_PAYLOAD_SIZE}: a larger payload cannot reach the client. */
     private static final int MAX_PAYLOAD_SIZE = 1_048_576;
@@ -60,6 +63,10 @@ final class SubstanceTests {
 
     private static int index(String path) {
         return SubstanceManager.current().indexOf(OrangeSunshine.id(path));
+    }
+
+    private static Optional<DoseLookup> dose(int substance, Route route, PotencyTier tier, SecondaryLookup... also) {
+        return Optional.of(new DoseLookup(substance, route, tier, List.of(also)));
     }
 
     static void substancesLoaded(GameTestHelper helper) {
@@ -72,30 +79,46 @@ final class SubstanceTests {
 
     static void blotterLooksUpLsdCommon(GameTestHelper helper) {
         SubstanceIndex index = SubstanceManager.current();
-        helper.assertValueEqual(Optional.of(new DoseLookup(index("lsd"), Route.SUBLINGUAL, PotencyTier.COMMON)),
+        helper.assertValueEqual(dose(index("lsd"), Route.SUBLINGUAL, PotencyTier.COMMON),
                 index.forItem(new ItemStack(PSItems.LSD_BLOTTER), ItemStack.EMPTY), "lsd_blotter");
-        helper.assertValueEqual(Optional.of(new DoseLookup(index("lsd"), Route.SUBLINGUAL, PotencyTier.COMMON)),
+        helper.assertValueEqual(dose(index("lsd"), Route.SUBLINGUAL, PotencyTier.COMMON),
                 index.forItem(new ItemStack(PSItems.LSD_BLOTTER), new ItemStack(PSItems.DRIED_WEED_BUD)),
                 "lsd_blotter ignores the off hand");
-        helper.assertValueEqual(Optional.of(new DoseLookup(index("caffeine"), Route.ORAL, PotencyTier.LIGHT)),
-                index.forFluid(OrangeSunshine.id("coffee")), "coffee fluid");
+        helper.assertValueEqual(dose(index("caffeine"), Route.ORAL, PotencyTier.LIGHT),
+                index.forFluid(OrangeSunshine.id("coffee"), 0), "coffee fluid");
         helper.assertValueEqual(Optional.empty(), index.forItem(ItemStack.EMPTY, ItemStack.EMPTY), "empty hands");
+        helper.succeed();
+    }
+
+    /** FS 4.2: a sourin_air puff doses nicotine (smoked, light) and caffeine at threshold by caffeine's only route, oral. */
+    static void sourinAirAlsoDosesCaffeine(GameTestHelper helper) {
+        helper.assertValueEqual(dose(index("nicotine"), Route.SMOKED, PotencyTier.LIGHT,
+                        new SecondaryLookup(index("caffeine"), Route.ORAL, PotencyTier.THRESHOLD)),
+                SubstanceManager.current().forItem(new ItemStack(PSItems.SOURIN_AIR), ItemStack.EMPTY), "sourin_air");
+        helper.succeed();
+    }
+
+    /** FS 4.2: a peyote_joint doses mescaline (smoked, light) and nicotine at threshold by nicotine's smoked route. */
+    static void peyoteJointAlsoDosesNicotine(GameTestHelper helper) {
+        helper.assertValueEqual(dose(index("mescaline"), Route.SMOKED, PotencyTier.LIGHT,
+                        new SecondaryLookup(index("nicotine"), Route.SMOKED, PotencyTier.THRESHOLD)),
+                SubstanceManager.current().forItem(new ItemStack(PSItems.PEYOTE_JOINT), ItemStack.EMPTY), "peyote_joint");
         helper.succeed();
     }
 
     static void bongLooksUpOffHand(GameTestHelper helper) {
         SubstanceIndex index = SubstanceManager.current();
         int cannabis = index("cannabis");
-        helper.assertValueEqual(Optional.of(new DoseLookup(cannabis, Route.SMOKED, PotencyTier.LIGHT)),
+        helper.assertValueEqual(dose(cannabis, Route.SMOKED, PotencyTier.LIGHT),
                 index.forItem(new ItemStack(PSItems.BONG), new ItemStack(PSItems.DRIED_WEED_BUD)), "bong + dried_weed_bud");
         helper.assertValueEqual(Optional.empty(), index.forItem(new ItemStack(PSItems.BONG), ItemStack.EMPTY), "bong, empty off hand");
         helper.assertValueEqual(Optional.empty(), index.forItem(new ItemStack(PSItems.BONG), new ItemStack(PSItems.LSD_BLOTTER)),
                 "bong + an item it cannot smoke");
-        helper.assertValueEqual(Optional.of(new DoseLookup(cannabis, Route.SMOKED, PotencyTier.STRONG)),
+        helper.assertValueEqual(dose(cannabis, Route.SMOKED, PotencyTier.STRONG),
                 index.forItem(new ItemStack(PSItems.RIG), new ItemStack(PSItems.WEED_EXTRACT)), "rig + weed_extract");
-        helper.assertValueEqual(Optional.of(new DoseLookup(cannabis, Route.ORAL, PotencyTier.STRONG)),
+        helper.assertValueEqual(dose(cannabis, Route.ORAL, PotencyTier.STRONG),
                 index.forItem(new ItemStack(PSItems.WEED_EXTRACT), ItemStack.EMPTY), "weed_extract eaten");
-        helper.assertValueEqual(Optional.of(new DoseLookup(index("dmt"), Route.SMOKED, PotencyTier.STRONG)),
+        helper.assertValueEqual(dose(index("dmt"), Route.SMOKED, PotencyTier.STRONG),
                 index.forItem(new ItemStack(PSItems.SMOKING_PIPE), new ItemStack(PSItems.DMT)), "smoking_pipe + dmt");
         helper.succeed();
     }
@@ -139,6 +162,12 @@ final class SubstanceTests {
         helper.assertValueEqual(0, buf.readableBytes(), "bytes left after decoding");
         helper.assertValueEqual(36, decoded.substances().size(), "substances in the payload");
         helper.assertTrue(size < MAX_PAYLOAD_SIZE, "payload size " + size + " is below " + MAX_PAYLOAD_SIZE);
+        SubstanceIndex decodedIndex = SubstanceIndex.of(decoded.substances());
+        helper.assertValueEqual(dose(index("alcohol"), Route.ORAL, PotencyTier.STRONG),
+                decodedIndex.forFluid(OrangeSunshine.id("wheat"), 2), "distillation tier after the round trip");
+        helper.assertValueEqual(dose(index("nicotine"), Route.SMOKED, PotencyTier.LIGHT,
+                        new SecondaryLookup(index("caffeine"), Route.ORAL, PotencyTier.THRESHOLD)),
+                decodedIndex.forItem(new ItemStack(PSItems.SOURIN_AIR), ItemStack.EMPTY), "secondary dose after the round trip");
 
         SubstanceManager.acceptFromServer(decoded.substances());
         SubstanceIndex client = SubstanceManager.client();

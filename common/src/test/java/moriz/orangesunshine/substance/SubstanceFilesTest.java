@@ -92,7 +92,7 @@ class SubstanceFilesTest {
         assertEquals(List.of(), unknown);
     }
 
-    /** The index keeps the first claim of an item, device pair or fluid, so the shipped data must not repeat one. */
+    /** The index keeps the first claim of an item, device pair or fluid and distillation count, so the shipped data must not repeat one. */
     @Test
     void noTwoSourcesClaimTheSameUse() {
         Map<String, String> owners = new HashMap<>();
@@ -100,7 +100,7 @@ class SubstanceFilesTest {
         decodeAll().forEach((name, substance) -> {
             for (SubstanceRoute route : substance.routes()) {
                 for (DoseSource source : route.sources()) {
-                    String key = source.item() + " via " + source.via() + " fluid " + source.fluid();
+                    String key = source.item() + " via " + source.via() + " fluid " + source.fluid() + " distillation " + source.distillation();
                     String previous = owners.putIfAbsent(key, name);
                     if (previous != null) {
                         duplicates.add(key + ": " + previous + " and " + name);
@@ -141,9 +141,10 @@ class SubstanceFilesTest {
         assertEquals(cocaine, index.indexOf(id("coccaine")));
         assertEquals(index.indexOf(id("5_meo_dmt")), index.indexOf(id("dmt_5_meo")));
         assertEquals(-1, index.indexOf(id("nutmeg")));
-        assertEquals(Optional.of(new DoseLookup(index.indexOf(id("caffeine")), Route.ORAL, PotencyTier.LIGHT)),
-                index.forFluid(id("coffee")));
-        assertEquals(Optional.empty(), index.forFluid(id("slurry")));
+        Optional<DoseLookup> coffee = Optional.of(new DoseLookup(index.indexOf(id("caffeine")), Route.ORAL, PotencyTier.LIGHT, List.of()));
+        assertEquals(coffee, index.forFluid(id("coffee"), 0));
+        assertEquals(coffee, index.forFluid(id("coffee"), 2), "a fluid without distillation tiers ignores the count");
+        assertEquals(Optional.empty(), index.forFluid(id("slurry"), 0));
 
         int lsd = index.indexOf(id("lsd"));
         List<EffectEntry> entries = index.get(lsd).effects();
@@ -156,6 +157,35 @@ class SubstanceFilesTest {
         assertSame(Effects.GEOMETRY, index.effectKeys(lsd)[geometry]);
         assertEquals(PotencyTier.THRESHOLD, entries.get(geometry).start(), "FS 4.9 override: LSD geometry starts at threshold");
         assertSame(Effects.GEOMETRY, index.effectKeys(lsd)[position(entries, "visual/machinescapes")], "alias writes to its target");
+    }
+
+    /** FS 4.2: every alcohol mash fluid is light, distilled common and twice distilled strong. More distillation stays strong. */
+    @Test
+    void alcoholTiersFollowDistillation() {
+        Substance alcohol = decodeAll().get("alcohol");
+        SubstanceIndex index = SubstanceIndex.of(decodeAll().values());
+        int substance = index.indexOf(id("alcohol"));
+        Set<Identifier> fluids = new HashSet<>();
+        alcohol.routes().forEach(route -> route.sources().forEach(source -> fluids.add(source.fluid().orElseThrow())));
+        assertEquals(15, fluids.size());
+        for (Identifier fluid : fluids) {
+            assertEquals(Optional.of(new DoseLookup(substance, Route.ORAL, PotencyTier.LIGHT, List.of())), index.forFluid(fluid, 0), fluid + " 0");
+            assertEquals(Optional.of(new DoseLookup(substance, Route.ORAL, PotencyTier.COMMON, List.of())), index.forFluid(fluid, 1), fluid + " 1");
+            assertEquals(Optional.of(new DoseLookup(substance, Route.ORAL, PotencyTier.STRONG, List.of())), index.forFluid(fluid, 2), fluid + " 2");
+            assertEquals(Optional.of(new DoseLookup(substance, Route.ORAL, PotencyTier.STRONG, List.of())), index.forFluid(fluid, 3), fluid + " 3");
+        }
+    }
+
+    /** FS 4.2: only sourin_air (+ caffeine threshold) and peyote_joint (+ nicotine threshold) dose a second substance. */
+    @Test
+    void onlySourinAirAndPeyoteJointHaveSecondaryDoses() {
+        Map<String, List<SecondaryDose>> secondaries = new HashMap<>();
+        decodeAll().forEach((name, substance) -> substance.routes().forEach(route -> route.sources().stream()
+                .filter(source -> !source.also().isEmpty())
+                .forEach(source -> secondaries.put(name + " " + source.item().orElseThrow().getPath(), source.also()))));
+        assertEquals(Map.of(
+                "nicotine sourin_air", List.of(new SecondaryDose(id("caffeine"), PotencyTier.THRESHOLD)),
+                "mescaline peyote_joint", List.of(new SecondaryDose(id("nicotine"), PotencyTier.THRESHOLD))), secondaries);
     }
 
     /** FS 4.9 and judgment call 25: only the seven trigger substances list physical/seizure, at heavy (R24). */

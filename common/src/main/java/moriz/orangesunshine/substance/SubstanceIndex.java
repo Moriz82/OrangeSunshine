@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 
 import org.slf4j.Logger;
 
@@ -22,8 +23,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Immutable snapshot of the loaded substances. Indexes follow the sorted substance id order. The
- * lookups are resolved once when the snapshot is built, so {@link #indexOf}, {@link #forItem},
- * {@link #forFluid} and {@link #effectKeys} do not allocate.
+ * lookups, with their secondary doses, are resolved once when the snapshot is built, so
+ * {@link #indexOf}, {@link #forItem}, {@link #forFluid} and {@link #effectKeys} do not allocate.
  */
 public final class SubstanceIndex {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -35,8 +36,12 @@ public final class SubstanceIndex {
     /** Main-hand device to off-hand item. */
     private final Map<Identifier, Map<Identifier, Optional<DoseLookup>>> viaDevice = new HashMap<>();
     private final Map<Identifier, Optional<DoseLookup>> byItem = new HashMap<>();
-    private final Map<Identifier, Optional<DoseLookup>> byFluid = new HashMap<>();
+    private final Map<Identifier, FluidDoses> byFluid = new HashMap<>();
     private final EffectKey[][] effectKeys;
+
+    /** The sources of one fluid by ascending minimum distillation count. */
+    private record FluidDoses(int[] distillation, List<Optional<DoseLookup>> lookups) {
+    }
 
     private SubstanceIndex(List<Substance> sorted) {
         this.substances = sorted;
@@ -54,11 +59,19 @@ public final class SubstanceIndex {
                     LOGGER.warn("Substance alias {} of {} is already used by {}; ignored", aliasId, substance.id(), sorted.get(previous).id());
                 }
             }
+        }
+        Map<Identifier, TreeMap<Integer, Optional<DoseLookup>>> fluids = new HashMap<>();
+        for (int i = 0; i < sorted.size(); i++) {
+            Substance substance = sorted.get(i);
             for (SubstanceRoute route : substance.routes()) {
                 for (DoseSource source : route.sources()) {
-                    Optional<DoseLookup> lookup = Optional.of(new DoseLookup(i, route.route(), source.tier()));
+                    Optional<DoseLookup> lookup = Optional.of(new DoseLookup(i, route.route(), source.tier(),
+                            secondaries(source.also(), route.route(), substance)));
                     if (source.fluid().isPresent()) {
-                        claim(byFluid, source.fluid().get(), lookup, substance);
+                        if (fluids.computeIfAbsent(source.fluid().get(), fluid -> new TreeMap<>()).putIfAbsent(source.distillation(), lookup) != null) {
+                            LOGGER.warn("Dose source {} (distillation {}) of substance {} is already claimed by an earlier substance; ignored",
+                                    source.fluid().get(), source.distillation(), substance.id());
+                        }
                     } else if (source.via().isPresent()) {
                         claim(viaDevice.computeIfAbsent(source.via().get(), device -> new HashMap<>()), source.item().orElseThrow(), lookup, substance);
                     } else {
@@ -77,6 +90,8 @@ public final class SubstanceIndex {
             }
             effectKeys[i] = keys;
         }
+        fluids.forEach((fluid, doses) -> byFluid.put(fluid, new FluidDoses(
+                doses.keySet().stream().mapToInt(Integer::intValue).toArray(), List.copyOf(doses.values()))));
     }
 
     /** Builds a snapshot. A repeated id keeps its first substance. */
@@ -92,6 +107,25 @@ public final class SubstanceIndex {
             unique.add(substance);
         }
         return new SubstanceIndex(List.copyOf(unique));
+    }
+
+    /**
+     * Resolves secondary doses. The route is the primary route when the secondary substance has it,
+     * else its first route. An unknown substance is logged and skipped.
+     */
+    private List<SecondaryLookup> secondaries(List<SecondaryDose> also, Route primary, Substance substance) {
+        List<SecondaryLookup> lookups = new ArrayList<>(also.size());
+        for (SecondaryDose dose : also) {
+            int target = byIdOrAlias.getInt(dose.substance());
+            if (target == -1) {
+                LOGGER.warn("Substance {} has a secondary dose of {}, which is not a substance; ignored", substance.id(), dose.substance());
+                continue;
+            }
+            List<SubstanceRoute> routes = substances.get(target).routes();
+            Route route = routes.stream().anyMatch(candidate -> candidate.route() == primary) ? primary : routes.get(0).route();
+            lookups.add(new SecondaryLookup(target, route, dose.tier()));
+        }
+        return lookups;
     }
 
     private static void claim(Map<Identifier, Optional<DoseLookup>> map, Identifier key, Optional<DoseLookup> lookup, Substance substance) {
@@ -136,9 +170,23 @@ public final class SubstanceIndex {
         return byItem.getOrDefault(mainId, Optional.empty());
     }
 
-    /** The dose of drinking the fluid {@code fluid}. */
-    public Optional<DoseLookup> forFluid(Identifier fluid) {
-        return byFluid.getOrDefault(fluid, Optional.empty());
+    /**
+     * The dose of drinking the fluid {@code fluid} that has been distilled {@code distillation} times
+     * (for alcohol, {@code AlcoholicFluid.DISTILLATION} of the drunk stack, 0 for other fluids). Of the
+     * fluid's sources, the one with the highest {@link DoseSource#distillation()} at or below the count
+     * applies. Nothing applies below the lowest count.
+     */
+    public Optional<DoseLookup> forFluid(Identifier fluid, int distillation) {
+        FluidDoses doses = byFluid.get(fluid);
+        if (doses == null) {
+            return Optional.empty();
+        }
+        for (int i = doses.distillation.length - 1; i >= 0; i--) {
+            if (doses.distillation[i] <= distillation) {
+                return doses.lookups.get(i);
+            }
+        }
+        return Optional.empty();
     }
 
     /**

@@ -303,7 +303,9 @@ public final class PSGameTests {
             new Entry(SubstanceTests.BONG, SubstanceTests::bongLooksUpOffHand),
             new Entry(SubstanceTests.MALFORMED, SubstanceTests::malformedSubstanceFileIsSkipped),
             new Entry(SubstanceTests.PAYLOAD, SubstanceTests::definitionsPayloadRoundTrip),
-            new Entry(SubstanceTests.SENT_ON_JOIN, SubstanceTests::definitionsSentOnJoin));
+            new Entry(SubstanceTests.SENT_ON_JOIN, SubstanceTests::definitionsSentOnJoin),
+            new Entry(SubstanceTests.SOURIN_AIR, SubstanceTests::sourinAirAlsoDosesCaffeine),
+            new Entry(SubstanceTests.PEYOTE_JOINT, SubstanceTests::peyoteJointAlsoDosesNicotine));
 
     private PSGameTests() {
     }

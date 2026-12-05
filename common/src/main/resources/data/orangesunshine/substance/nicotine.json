@@ -8,7 +8,7 @@
         {"item": "orangesunshine:cigar", "tier": "common"},
         {"item": "orangesunshine:dried_tobacco", "via": "orangesunshine:bong", "tier": "light"},
         {"item": "orangesunshine:dried_tobacco", "via": "orangesunshine:smoking_pipe", "tier": "light"},
-        {"item": "orangesunshine:sourin_air", "tier": "light"}
+        {"item": "orangesunshine:sourin_air", "tier": "light", "also": [{"substance": "orangesunshine:caffeine", "tier": "threshold"}]}
       ]},
     {"route": "oral", "timeline": {"onset": 30, "comeup": 75, "peak": 75, "offset": 180, "after": 180},
       "sources": [
