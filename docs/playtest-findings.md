@@ -124,7 +124,10 @@ tier. A device source (`via`) uses the device filled with water and the item in 
 `SOURCE_GAPS` in that class is the exact known-gap list, like `RegistryCoverageTests.KNOWN_GAPS`.
 
 No finding is open. Plan 3 Task 11 (2026-12-05) made `crystal_meth` a dose item, so RC-37
-(`crystal_meth/no_dose` and `crystal_meth/refused`) left both lists.
+(`crystal_meth/no_dose` and `crystal_meth/refused`) left both lists. The same task closed
+RC-35 (`perc_30` is now the output of the pill press recipes) and RC-36 (`glassmelt_base`
+is now a mixing recipe output). Their villager trades and loot still come in Plan 3 Tasks
+13 and 14.
 
 ## Machine, crop and command GameTests (Plan 1b Task 3)
 
