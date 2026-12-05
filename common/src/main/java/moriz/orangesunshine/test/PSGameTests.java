@@ -329,6 +329,7 @@ public final class PSGameTests {
             new Entry(ItemDoseTests.EMPTY_HINT, ItemDoseTests::emptyBongShowsHint),
             new Entry(ItemDoseTests.WATER, ItemDoseTests::bongFillsFromWaterAndEmptiesAfterConfiguredUses),
             new Entry(ItemDoseTests.EMPTY_BONG, ItemDoseTests::emptyBongCannotBeSmoked),
+            new Entry(ItemDoseTests.UNFERMENTED, ItemDoseTests::unfermentedDrinkGivesNoAlcohol),
             new Entry(EffectSourceTests.BRIDGE, EffectSourceTests::bridgeDrivesLegacyChannel),
             new Entry(EffectSourceTests.SERVER_SOURCE, EffectSourceTests::serverSourceReportsDosedPlayer),
             new Entry(EffectSourceTests.DEFAULTS, EffectSourceTests::sourcesReplaceLegacyDefaults),

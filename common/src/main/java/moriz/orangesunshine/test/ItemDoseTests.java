@@ -17,6 +17,7 @@ import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.config.PSConfig;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.fluid.AlcoholicFluid;
+import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.fluid.container.FluidContainer;
 import moriz.orangesunshine.item.BongItem;
@@ -72,13 +73,14 @@ final class ItemDoseTests {
     static final String EMPTY_HINT = "empty_bong_shows_hint";
     static final String WATER = "bong_fills_from_water_and_empties_after_configured_uses";
     static final String EMPTY_BONG = "empty_bong_cannot_be_smoked";
+    static final String UNFERMENTED = "unfermented_drink_gives_no_alcohol";
 
     /** Where the known gaps are described. */
     static final String FINDINGS = "docs/playtest-findings.md (Item dose GameTests)";
 
     /** Known gaps of {@link #EVERY_SOURCE}, exact like the other {@link KnownGaps} lists. */
     static final Map<String, String> SOURCE_GAPS = new KnownGaps.Builder()
-            .add("RC-34: peyote still places peyote_plant; a later Plan 3 task makes it edible when it restores peyote_seeds "
+            .add("RC-34: peyote still places peyote_plant; Plan 3 Task 10 makes it edible when it restores peyote_seeds "
                     + "(feature spec judgment call 7)", "peyote/no_dose")
             .build();
 
@@ -222,6 +224,23 @@ final class ItemDoseTests {
         helper.succeed();
     }
 
+    /** Ruling P3-R17 (Task 5 review): fresh juice gives no alcohol, and the fermented drink gives its tier. */
+    static void unfermentedDrinkGivesNoAlcohol(GameTestHelper helper) {
+        int alcohol = index("alcohol");
+        try (RegistryCoverageTests.MockServerPlayer mock = RegistryCoverageTests.MockServerPlayer.join(helper)) {
+            ServerPlayer player = mock.player();
+            for (int fermentation : new int[] {0, AlcoholicFluid.FERMENTATION_STEPS}) {
+                String name = "red_grapes at fermentation " + fermentation;
+                reset(player);
+                player.setItemInHand(InteractionHand.MAIN_HAND, AlcoholicFluid.FERMENTATION.set(cupOf(PSFluids.RED_GRAPES), fermentation));
+                helper.assertTrue(useOnce(helper, player).consumesAction(), name + " is drunk");
+                Optional<PotencyTier> expected = fermentation == 0 ? Optional.empty() : Optional.of(PotencyTier.LIGHT);
+                helper.assertValueEqual(expected, state(player).tier(alcohol), "alcohol tier after " + name);
+            }
+        }
+        helper.succeed();
+    }
+
     /**
      * FS 3.1 and the content rule: every dose item and filled drug container shows
      * {@code Potency: <tier>} with the tier of its use, a device also shows the hint, and no tooltip
@@ -270,7 +289,8 @@ final class ItemDoseTests {
 
     /**
      * The stacks of one source as the player holds them: the item (or the device with the item in
-     * the off hand), or a stone cup of the fluid at the source's distillation. Empty when the item,
+     * the off hand), or a stone cup of the fluid at the source's distillation (fully fermented for
+     * alcohol, ruling P3-R17). Empty when the item,
      * device or fluid is not registered yet.
      */
     private static Optional<ItemStack[]> hands(DoseSource source) {
@@ -279,9 +299,9 @@ final class ItemDoseTests {
             if (fluid.isEmpty()) {
                 return Optional.empty();
             }
-            ItemStack cup = new ItemStack(PSItems.STONE_CUP);
-            ItemStack filled = FluidContainer.of(cup).toMutable(cup).withFluid(fluid).withLevel(Integer.MAX_VALUE).asStack();
+            ItemStack filled = cupOf(fluid);
             if (fluid instanceof AlcoholicFluid) {
+                filled = AlcoholicFluid.FERMENTATION.set(filled, AlcoholicFluid.FERMENTATION_STEPS);
                 filled = AlcoholicFluid.DISTILLATION.set(filled, source.distillation());
             }
             return Optional.of(new ItemStack[] {filled, ItemStack.EMPTY});
@@ -294,6 +314,12 @@ final class ItemDoseTests {
         return Optional.of(device.isPresent()
                 ? new ItemStack[] {new ItemStack(device.get()), new ItemStack(item.get())}
                 : new ItemStack[] {new ItemStack(item.get()), ItemStack.EMPTY});
+    }
+
+    /** A full stone cup of {@code fluid}. */
+    private static ItemStack cupOf(SimpleFluid fluid) {
+        ItemStack cup = new ItemStack(PSItems.STONE_CUP);
+        return FluidContainer.of(cup).toMutable(cup).withFluid(fluid).withLevel(Integer.MAX_VALUE).asStack();
     }
 
     private static boolean hasPotency(List<Component> lines, PotencyTier tier) {

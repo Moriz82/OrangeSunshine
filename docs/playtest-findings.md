@@ -108,7 +108,7 @@ tier. A device source (`via`) uses the device filled with water and the item in 
 
 | Id | Test | Finding | Items | Owner plan | Severity | Status (Task 5 run, 2026-12-05) |
 |---|---|---|---|---|---|---|
-| RC-34 | `every_feature_spec_dose_item_doses` | The substance files give `peyote` an oral dose, but `peyote` is a block item that only places the peyote plant, so eating it is not possible (feature spec judgment call 7). | peyote | Plan 3 (a later task makes it edible) | medium | reproduces: known gap `peyote/no_dose` on Fabric and NeoForge. |
+| RC-34 | `every_feature_spec_dose_item_doses` | The substance files give `peyote` an oral dose, but `peyote` is a block item that only places the peyote plant, so eating it is not possible (feature spec judgment call 7). | peyote | Plan 3 Task 10 (makes it edible) | medium | reproduces: known gap `peyote/no_dose` on Fabric and NeoForge. |
 
 ## Machine, crop and command GameTests (Plan 1b Task 3)
 

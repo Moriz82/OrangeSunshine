@@ -10,6 +10,8 @@ import moriz.orangesunshine.fluid.container.FluidContainer;
 import moriz.orangesunshine.fluid.container.MutableFluidContainer;
 import moriz.orangesunshine.fluid.container.Resovoir;
 import moriz.orangesunshine.fluid.physical.FluidStateManager;
+import moriz.orangesunshine.substance.DoseLookup;
+import moriz.orangesunshine.substance.SubstanceIndex;
 import moriz.orangesunshine.util.MathUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -22,6 +24,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -34,7 +37,8 @@ public class AlcoholicFluid extends DrugFluid implements Processable {
     public static final Attribute<Integer> DISTILLATION = Attribute.ofInt("distillation", 0, 16);
     public static final Attribute<Integer> MATURATION = Attribute.ofInt("maturation", 0, 16);
 
-    private static final int FERMENTATION_STEPS = 2;
+    /** The fermentation of a fully fermented drink. */
+    public static final int FERMENTATION_STEPS = 2;
     public static final Attribute<Integer> FERMENTATION = Attribute.ofInt("fermentation", 0, FERMENTATION_STEPS);
     public static final Attribute<Boolean> VINEGAR = Attribute.ofBoolean("vinegar");
 
@@ -71,16 +75,27 @@ public class AlcoholicFluid extends DrugFluid implements Processable {
         return DISTILLATION.get(fluidStack);
     }
 
+    /**
+     * Ruling P3-R17: a drink doses alcohol only once it holds alcohol (fermented, distilled or
+     * matured). Fresh juice and mash give none, as in the legacy formula ({@link #alcoholPerLiter}).
+     */
+    @Override
+    public Optional<DoseLookup> getDose(ItemStack fluidStack, SubstanceIndex index) {
+        return alcoholPerLiter(fluidStack) > 0 ? super.getDose(fluidStack, index) : Optional.empty();
+    }
+
+    /** The legacy alcohol amount per liter of {@code stack}: 0 until it ferments, distills or matures. */
+    private double alcoholPerLiter(ItemStack stack) {
+        return settings.fermentationAlcohol * (FERMENTATION.get(stack) / (double) FERMENTATION_STEPS)
+                + settings.distillationAlcohol * MathUtils.progress(DISTILLATION.get(stack))
+                + settings.maturationAlcohol * MathUtils.progress(MATURATION.get(stack) * 0.2F);
+    }
+
     @Override
     public void getDrugInfluencesPerLiter(ItemStack stack, Consumer<DrugInfluence> consumer) {
         super.getDrugInfluencesPerLiter(stack, consumer);
 
-        double alcohol =
-                  settings.fermentationAlcohol * (FERMENTATION.get(stack) / (double) FERMENTATION_STEPS)
-                + settings.distillationAlcohol * MathUtils.progress(DISTILLATION.get(stack))
-                + settings.maturationAlcohol * MathUtils.progress(MATURATION.get(stack) * 0.2F);
-
-        consumer.accept(new DrugInfluence(settings.drugType, 20, 0.003, 0.002, alcohol));
+        consumer.accept(new DrugInfluence(settings.drugType, 20, 0.003, 0.002, alcoholPerLiter(stack)));
         settings.variants.find(stack).extraDrug().ifPresent(drug -> {
             consumer.accept(drug.clone());
         });
