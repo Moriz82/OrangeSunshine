@@ -1,0 +1,161 @@
+package moriz.orangesunshine.effect;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import moriz.orangesunshine.test.AllocationProbe;
+import net.minecraft.resources.Identifier;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+class EffectContractTest {
+    private static final EffectKey K = Effects.VISUAL_DRIFTING;
+    private final MutableEffectIntensities s = new MutableEffectIntensities();
+
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath("orangesunshine", path);
+    }
+
+    @Test
+    void addCombinesAsProbabilisticOr() {
+        s.add(K, 0.5f);
+        s.add(K, 0.5f);
+        assertEquals(0.75f, s.get(K), 1e-6f);
+        assertEquals(0.75f, s.get(K.index()), 1e-6f);
+    }
+
+    @Test
+    void addClampsAndIgnoresNonPositive() {
+        s.add(K, 2f);
+        assertEquals(1f, s.get(K));
+        s.clear();
+        s.add(K, -1f);
+        s.add(K, 0f);
+        s.add(K, Float.NaN);
+        assertTrue(s.isEmpty());
+    }
+
+    @Test
+    void isEmptyTracksSetAndClear() {
+        assertTrue(s.isEmpty());
+        s.set(K, 0.4f);
+        assertFalse(s.isEmpty());
+        s.set(K, 0.2f);
+        s.set(Effects.TRACERS, 0.1f);
+        s.set(K, 0f);
+        assertFalse(s.isEmpty());
+        s.set(Effects.TRACERS, 0f);
+        assertTrue(s.isEmpty());
+        s.add(K, 0.3f);
+        s.clear();
+        assertTrue(s.isEmpty());
+        assertEquals(0f, s.get(K));
+    }
+
+    @Test
+    void copyFromAndLerp() {
+        MutableEffectIntensities a = new MutableEffectIntensities();
+        MutableEffectIntensities b = new MutableEffectIntensities();
+        a.set(K, 0.2f);
+        a.setTintRgb(0x112233);
+        b.set(K, 0.6f);
+        b.set(Effects.TRACERS, 1f);
+        b.setTintRgb(0x445566);
+        b.setGeometryStyle(3);
+        s.lerp(a, b, 0.5f);
+        assertEquals(0.4f, s.get(K), 1e-6f);
+        assertEquals(0.5f, s.get(Effects.TRACERS), 1e-6f);
+        assertEquals(0x445566, s.tintRgb());
+        assertEquals(3, s.geometryStyle());
+        s.lerp(a, a, 0.3f);
+        assertEquals(0f, s.get(Effects.TRACERS));
+        s.copyFrom(b);
+        assertEquals(1f, s.get(Effects.TRACERS));
+        assertEquals(0.6f, s.get(K), 1e-6f);
+        s.copyFrom(new MutableEffectIntensities());
+        assertTrue(s.isEmpty());
+    }
+
+    @Test
+    void indicesAreDenseAndStable() {
+        for (int i = 0; i < Effects.COUNT; i++) {
+            assertEquals(i, Effects.byIndex(i).index());
+        }
+        assertEquals(Effects.COUNT, Effects.all().size());
+    }
+
+    @Test
+    void aliasResolvesToTarget() {
+        assertEquals(Effects.AUTONOMOUS_ENTITIES, Effects.resolve(id("visual/entity_contact")).orElseThrow());
+        assertSame(Effects.TRACERS, Effects.resolve(id("visual/tracers")).orElseThrow());
+    }
+
+    @Test
+    void omittedIsKnownButUnresolved() {
+        assertTrue(Effects.isKnown(id("physical/teeth_grinding")));
+        assertTrue(Effects.resolve(id("physical/teeth_grinding")).isEmpty());
+        assertTrue(Effects.isKnown(id("visual/entity_contact")));
+        assertFalse(Effects.isKnown(id("visual/not_an_effect")));
+    }
+
+    @Test
+    void levelsUseEqualBands() {
+        assertEquals(1, Levels.level(0.01f, 4));
+        assertEquals(4, Levels.level(1f, 4));
+        assertEquals(0, Levels.level(0f, 4));
+        assertEquals(2, Levels.level(0.5f, 4));
+        assertEquals(3, Levels.level(0.51f, 4));
+    }
+
+    @Test
+    void piecewiseIsLinearBetweenBandEnds() {
+        float[] v = {0.2f, 0.5f, 1f};
+        assertEquals(0f, Levels.piecewise(0f, v), 1e-6f);
+        assertEquals(0.1f, Levels.piecewise(1f / 6f, v), 1e-6f);
+        assertEquals(0.2f, Levels.piecewise(1f / 3f, v), 1e-6f);
+        assertEquals(0.35f, Levels.piecewise(0.5f, v), 1e-6f);
+        assertEquals(0.5f, Levels.piecewise(2f / 3f, v), 1e-5f);
+        assertEquals(1f, Levels.piecewise(1f, v), 1e-6f);
+        assertEquals(1f, Levels.piecewise(5f, v), 1e-6f);
+    }
+
+    @Test
+    void sourceDefaultIsInactiveAndOverrideRestores() {
+        ServerEffectSource original = EffectSources.server();
+        try {
+            ServerEffectSource custom = new ServerEffectSource() {
+                @Override
+                public boolean isActive(net.minecraft.server.level.ServerPlayer player) {
+                    return true;
+                }
+
+                @Override
+                public void write(net.minecraft.server.level.ServerPlayer player, EffectSink sink) {
+                }
+            };
+            EffectSources.overrideForTest(custom);
+            assertSame(custom, EffectSources.server());
+            EffectSources.overrideForTest(null);
+            assertFalse(EffectSources.server().isActive(null));
+        } finally {
+            EffectSources.setServer(original);
+        }
+    }
+
+    @Tag("alloc")
+    @Test
+    void sinkOperationsDoNotAllocate() {
+        MutableEffectIntensities other = new MutableEffectIntensities();
+        other.set(K, 0.5f);
+        AllocationProbe.assertNoAllocation("sink", () -> {
+            s.clear();
+            s.add(K, 0.3f);
+            s.get(K);
+            s.isEmpty();
+            s.copyFrom(other);
+            s.lerp(s, other, 0.5f);
+        }, 20_000, 100_000);
+    }
+}

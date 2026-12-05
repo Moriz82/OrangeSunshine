@@ -25,11 +25,26 @@ dependencies {
 }
 
 test {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        // Allocation tests need escape analysis off to be exact, so they run in allocTest.
+        excludeTags 'alloc'
+    }
     // NeoForgeDataMapsTest compares the NeoForge data maps with the common lists.
     inputs.dir(rootProject.file('neoforge/src/main/resources/data/neoforge/data_maps'))
             .withPathSensitivity(PathSensitivity.RELATIVE)
             .withPropertyName('neoforgeDataMaps')
+}
+
+// Runs the tests tagged "alloc". Escape analysis is off, so the JIT cannot hide an allocation.
+def allocTest = tasks.register('allocTest', Test) {
+    group = 'verification'
+    description = 'Runs the tests tagged alloc with escape analysis disabled.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'alloc'
+    }
+    jvmArgs '-XX:-DoEscapeAnalysis'
 }
 
 configurations {
@@ -76,5 +91,5 @@ def checkCommonImports = tasks.register('checkCommonImports') {
 }
 
 tasks.named('check') {
-    dependsOn checkCommonImports
+    dependsOn checkCommonImports, allocTest
 }
