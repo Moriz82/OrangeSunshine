@@ -32,7 +32,7 @@
 - No Architectury plugins or Architectury API. No Forge module in this plan (Forge returns for 1.20.1 in Plan 7).
 - License `GPL-3.0-only`. Authors: `Moriz, lolrow, TripleHeadedSheep`. Keep the upstream notices: Lukas Tenbrink (MIT, 2014 to 2022), Sollace (MIT).
 - **Storage rule:** run every Gradle command with `GRADLE_USER_HOME=/Volumes/SillyM.2/.gradle-home`. The repo lives at `/Volumes/SillyM.2/Projects/OrangeSunshine`. Nothing heavy goes on the internal disk.
-- Commit locally on branch `1.21.11-remastered` (renamed from `remaster`, owner 2026-12-03). **Never push, publish or upload** without explicit owner approval.
+- Commit on branch `main-remastered` (one project and one branch for every version, owner 2026-12-04). The owner approved pushing this branch on 2026-12-04. **Never publish or upload a release** without explicit owner approval.
 - Resolve plugin and dependency versions at execution time: the latest stable Fabric Loom remap plugin, Fabric Loader, Fabric API for 1.21.11, ModDevGradle 2.x, NeoForge 21.11.x and NeoForm for 1.21.11. Record the chosen versions in `gradle.properties`.
 - Keep the existing package layout. Moving files between modules keeps their package names.
 
@@ -328,6 +328,7 @@ static void lacedPerc30RevealsOnlyAfterUse(GameTestHelper h) { /* stack of 3 FEN
 **Files:**
 - Modify: `recipe/SmeltingFluidRecipe.java` and `recipe/FluidAwareShapelessRecipe.java`: replace the `Ingredient.of(Stream.of())` sentinel with `Optional<Ingredient>` and fluid-only matching (FS 15.5). Restore `fluids/hot_coffee` from `docs/parked-recipes`.
 - Modify: `recipe/FillRecepticalRecipe.java`: match only an empty container or one with the same fluid (FS 15.7).
+- Modify: `block/BarrelBlock.java` (RC-25, owner decision 2026-12-04): a barrel always places facing sideways (the horizontal direction opposite the player), never `up` or `down`, also when the player looks straight down. Add GameTest `barrelPlacedLookingDownFacesSideways` (place with the player looking down, assert a horizontal `facing` and that a right-click opens the barrel screen). Remove the RC-25 rows and keys per the Known gaps constraint.
 - Modify: `fluids/holder_with_cocaine.json` receptical to a new tag `#orangesunshine:cocaine_recepticals` without `syringe`; clear `SHADOWED_CRAFTING_RECIPES` (FS 15.1).
 - Modify: `recipe/MixingTableRecipe.java` to `implements Recipe<MachineInput>` with an unordered full match of 1 to 3 ingredients, and `block/entity/MixingTableBlockEntity.java` plus its menu to 3 input slots and 1 output (FS 15.6). `MachineInput` comes from Task 8; create it here: `record MachineInput(List<ItemStack> items) implements RecipeInput`.
 - Test: GameTests.

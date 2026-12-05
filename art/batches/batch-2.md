@@ -1,6 +1,6 @@
 # Art batch 2: crops, plants and ores
 
-Status: **owner approved 2026-12-03** ("art looks soo good!"); merged into `1.21.11-remastered`.
+Status: **owner approved 2026-12-03** ("art looks soo good!"); merged into `1.21.11-remastered` (now `main-remastered`).
 Date: 2026-12-03
 Direction: spec section 13, "16x true-to-life". Every growth stage of the batch-2 plants should
 read as the real plant (leaf shape, flower colour, growth habit) at 16x16 in its cross or crop

@@ -1,6 +1,6 @@
 # Art batch 3: juniper wood, machines and fluids
 
-Status: **owner approved 2026-12-03** ("art looks soo good!"); merged into `1.21.11-remastered`.
+Status: **owner approved 2026-12-03** ("art looks soo good!"); merged into `1.21.11-remastered` (now `main-remastered`).
 Date: 2026-12-03
 Direction: spec section 13, "16x true-to-life". The juniper set should read as a real juniper
 (shaggy reddish-brown bark, red-cedar heartwood, blue-green scale foliage, blue berry cones). The
