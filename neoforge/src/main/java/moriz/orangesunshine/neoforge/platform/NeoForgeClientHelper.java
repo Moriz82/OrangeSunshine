@@ -35,6 +35,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /**
  * NeoForge client registrations. NeoForge accepts most client registrations only inside its
@@ -141,5 +143,11 @@ public final class NeoForgeClientHelper implements ClientHelper {
     public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void registerMenuScreen(
             MenuType<? extends M> type, PSScreens.Factory<M, S> factory) {
         MENU_SCREENS.add(event -> event.<M, S>register(type, factory::create));
+    }
+
+    /** {@link ItemTooltipEvent} fires on the game bus, so this listens at once. */
+    @Override
+    public void addTooltipListener(TooltipListener listener) {
+        NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) -> listener.append(event.getItemStack(), event.getToolTip()));
     }
 }

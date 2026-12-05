@@ -6,7 +6,13 @@ import moriz.orangesunshine.entity.drug.influence.DrugInfluence;
 import moriz.orangesunshine.fluid.alcohol.FluidAppearance;
 import moriz.orangesunshine.fluid.container.FluidContainer;
 import moriz.orangesunshine.item.PSItems;
+import moriz.orangesunshine.substance.DoseEngine;
+import moriz.orangesunshine.substance.DoseLookup;
+import moriz.orangesunshine.substance.SubstanceIndex;
+import moriz.orangesunshine.substance.SubstanceManager;
+import moriz.orangesunshine.substance.effect.GameOnlyEffects;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -80,12 +86,45 @@ public class DrugFluid extends SimpleFluid implements ConsumableFluid, Combustab
         return settings.injectable;
     }
 
+    /**
+     * The dose of one drink or injection of {@code fluidStack}: {@link SubstanceIndex#forFluid} with
+     * this fluid's id and {@link #getDistillation} (ruling P3-R9).
+     */
+    public Optional<DoseLookup> getDose(ItemStack fluidStack, SubstanceIndex index) {
+        return index.forFluid(getId(), getDistillation(fluidStack));
+    }
+
+    /** The distillation count that {@link SubstanceIndex#forFluid} reads. 0 except for alcohol. */
+    protected int getDistillation(ItemStack fluidStack) {
+        return 0;
+    }
+
+    /**
+     * The legacy influences of the game-only states (FS 4.8, for example the warmth of a hot drink)
+     * in {@code fluidStack}. Substances dose through {@link #getDose} instead.
+     */
+    public void getGameOnlyInfluences(ItemStack fluidStack, List<DrugInfluence> list) {
+        List<DrugInfluence> all = new ArrayList<>();
+        getDrugInfluences(fluidStack, all);
+        for (DrugInfluence influence : all) {
+            if (GameOnlyEffects.TYPES.contains(influence.getDrugType()) && influence.getMaxInfluence() > 0) {
+                list.add(influence);
+            }
+        }
+    }
+
+    /** Doses the substance of the fluid ({@link #getDose}) and adds the game-only influences. */
     @Override
     public void consume(ItemStack fluidStack, LivingEntity entity, ConsumptionType type) {
+        if (entity instanceof ServerPlayer player) {
+            getDose(fluidStack, SubstanceManager.current()).ifPresent(dose -> DoseEngine.applyDose(player, dose));
+        }
         DrugProperties.of(entity).ifPresent(drugProperties -> {
-            List<DrugInfluence> drugInfluences = new ArrayList<>();
-            getDrugInfluences(fluidStack, drugInfluences);
-            drugProperties.addAll(drugInfluences);
+            List<DrugInfluence> gameOnly = new ArrayList<>();
+            getGameOnlyInfluences(fluidStack, gameOnly);
+            if (!gameOnly.isEmpty()) {
+                drugProperties.addAll(gameOnly);
+            }
         });
 
         if (type == ConsumptionType.DRINK) {

@@ -1,5 +1,6 @@
 package moriz.orangesunshine.platform;
 
+import java.util.List;
 import java.util.function.Function;
 
 import com.mojang.serialization.MapCodec;
@@ -15,6 +16,7 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -22,6 +24,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -57,4 +60,13 @@ public interface ClientHelper {
      */
     <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void registerMenuScreen(
             MenuType<? extends M> type, PSScreens.Factory<M, S> factory);
+
+    /** Adds a listener that appends lines to every item tooltip, after the vanilla lines. */
+    void addTooltipListener(TooltipListener listener);
+
+    /** Appends tooltip lines for {@code stack}. */
+    @FunctionalInterface
+    interface TooltipListener {
+        void append(ItemStack stack, List<Component> lines);
+    }
 }

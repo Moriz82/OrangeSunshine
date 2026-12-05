@@ -14,8 +14,13 @@ import moriz.orangesunshine.client.render.shader.PSShaders;
 import moriz.orangesunshine.client.render.shader.ShaderLoader;
 import moriz.orangesunshine.client.screen.PSScreens;
 import moriz.orangesunshine.entity.drug.DrugProperties;
+import moriz.orangesunshine.platform.Services;
+import moriz.orangesunshine.substance.PotencyTooltip;
+import moriz.orangesunshine.substance.SubstanceManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * The loader-neutral client setup. Each loader's client entrypoint calls {@link #bootstrap()}
@@ -43,5 +48,11 @@ public final class PSClient {
         ShaderLoader.register();
         OrangeSunshine.LOGGER.info("[OrangeSunshine] SHADERS_OK");
         EntityRendererCheck.register();
+        // FS 4.2: potency tier and device hint on every dose item.
+        Services.client().addTooltipListener((stack, lines) -> {
+            Player player = Minecraft.getInstance().player;
+            ItemStack offHand = player == null ? ItemStack.EMPTY : player.getOffhandItem();
+            lines.addAll(PotencyTooltip.lines(stack, offHand, SubstanceManager.client()));
+        });
     }
 }

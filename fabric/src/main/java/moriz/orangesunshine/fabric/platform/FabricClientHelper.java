@@ -7,6 +7,7 @@ import com.mojang.serialization.MapCodec;
 import moriz.orangesunshine.client.screen.PSScreens;
 import moriz.orangesunshine.mixin.client.AccessorItemTintSources;
 import moriz.orangesunshine.platform.ClientHelper;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
@@ -77,5 +78,10 @@ public final class FabricClientHelper implements ClientHelper {
     public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void registerMenuScreen(
             MenuType<? extends M> type, PSScreens.Factory<M, S> factory) {
         MenuScreens.<M, S>register(type, factory::create);
+    }
+
+    @Override
+    public void addTooltipListener(TooltipListener listener) {
+        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> listener.append(stack, lines));
     }
 }

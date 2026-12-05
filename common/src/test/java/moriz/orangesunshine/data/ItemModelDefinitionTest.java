@@ -45,6 +45,22 @@ class ItemModelDefinitionTest {
         assertEquals("orangesunshine:item/" + id, plainModel(model.getAsJsonObject("on_false")), id + " on_false");
     }
 
+    /**
+     * FS 16.5: the bong and the rig show the filled sprite while they hold water. A stack holds
+     * water when it has the {@code orangesunshine:water_charges} component, which an empty stack
+     * does not have.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"bong", "rig"})
+    void waterChargesSelectTheFilledModel(String id) {
+        JsonObject model = read(ASSETS.resolve("items/" + id + ".json")).getAsJsonObject("model");
+        assertEquals("minecraft:condition", model.get("type").getAsString(), id + " type");
+        assertEquals("minecraft:has_component", model.has("property") ? model.get("property").getAsString() : null, id + " property");
+        assertEquals("orangesunshine:water_charges", model.has("component") ? model.get("component").getAsString() : null, id + " component");
+        assertEquals("orangesunshine:item/filled_" + id, plainModel(model.getAsJsonObject("on_true")), id + " on_true");
+        assertEquals("orangesunshine:item/empty_" + id, plainModel(model.getAsJsonObject("on_false")), id + " on_false");
+    }
+
     @Test
     void everyModelInAnItemDefinitionExists() throws IOException {
         List<String> missing = new ArrayList<>();

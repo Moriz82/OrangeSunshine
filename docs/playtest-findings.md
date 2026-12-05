@@ -19,20 +19,21 @@ art batches). Plan 4 is render (drug visuals, shaders, overlays, screen effects)
 that needs new textures or models. Plan 6 is compat (Sodium, Iris, JEI, Jade, Create, other mods).
 "Owner decision, then Plan N" means the fix depends on a design choice that the owner has not made yet.
 
-Count of the 34 findings (RC-1 to RC-33 and the village house templates). A finding with an open
+Count of the 35 findings (RC-1 to RC-34 and the village house templates). A finding with an open
 owner decision counts under the plan that acts on it.
 
 | Owner plan | high | medium | low | Total | Findings |
 |---|---|---|---|---|---|
-| Plan 3 | 6 | 14 | 10 | 30 | RC-1 to RC-27, RC-30, RC-32, village house templates |
+| Plan 3 | 6 | 15 | 10 | 31 | RC-1 to RC-27, RC-30, RC-32, RC-34, village house templates |
 | Plan 4 | 0 | 1 | 2 | 3 | RC-28, RC-29, RC-33 |
 | Plan 5 | 0 | 0 | 0 | 0 | none yet |
 | Plan 6 | 0 | 0 | 1 | 1 | RC-31 |
-| Total | 6 | 15 | 13 | 34 | |
+| Total | 6 | 16 | 13 | 35 | |
 
 Owner decisions (2026-12-04): RC-25, a barrel always places facing sideways (Plan 3). RC-29 and
 RC-33, the maximum-dose visuals are too strong: the world must stay visible (Plan 4). RC-1 is decided (2026-12-03): the bong and rig
-fill when water is added, like a water bottle, and the water runs out after x uses (Plan 3).
+fill when water is added, like a water bottle, and the water runs out after x uses (Plan 3). Plan 3 Task 5
+(2026-12-05) built it, so the bong and rig left RC-1.
 Not counted: the Iris 1.10.8 crash on the NeoForge dev client (section below), which is a Plan 6
 fact about the dev profile and has no RC id.
 
@@ -71,7 +72,7 @@ example `coffea/no_drops`, so a known gap does not hide a new problem of another
 
 | Id | Test | Finding | Items | Owner plan | Severity | Status (Task 6 run, 2026-12-04) |
 |---|---|---|---|---|---|---|
-| RC-1 | `every_item_has_model_texture_and_name` | Since 1.21.4 the game ignores the `overrides` list of an item model. These models name override models that their item definition (`assets/orangesunshine/items/<id>.json`) never selects, so the filled, growth and in-use sprites never show. Owner decision 2026-12-03 for the bong and rig: they show the filled sprite when water is added, like a water bottle, and the water runs out after x uses. Plan 3 builds this. | bong, bottle, glass_chalice, morning_glory_lattice, obsidian_dust, paper_bag, peyote_joint, rig, shot_glass, stone_cup, wine_grape_lattice, wooden_mug | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-1]` in `task-6-logs/REPORT.md`, Fabric 13, NeoForge 13. Plan 3 Task 1 (2026-12-04) removed the `molotov_cocktail` item and its key, so 12 remain. |
+| RC-1 | `every_item_has_model_texture_and_name` | Since 1.21.4 the game ignores the `overrides` list of an item model. These models name override models that their item definition (`assets/orangesunshine/items/<id>.json`) never selects, so the filled, growth and in-use sprites never show. Owner decision 2026-12-03 for the bong and rig: they show the filled sprite when water is added, like a water bottle, and the water runs out after x uses. Plan 3 builds this. | bong, bottle, glass_chalice, morning_glory_lattice, obsidian_dust, paper_bag, peyote_joint, rig, shot_glass, stone_cup, wine_grape_lattice, wooden_mug | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-1]` in `task-6-logs/REPORT.md`, Fabric 13, NeoForge 13. Plan 3 Task 1 (2026-12-04) removed the `molotov_cocktail` item and its key, so 12 remain. Plan 3 Task 5 (2026-12-05) fixed bong and rig: their item definitions select the filled or empty sprite by the `orangesunshine:water_charges` component, so 10 remain. |
 | RC-2 | `every_block_place_break_drops` | The block has no loot table, so it drops nothing when broken (feature spec 15.9). | agave_plant, ayahuasca, belladonna, coke_cake, cut_poppy, jimsonweed, juniper_wall_hanging_sign, tomatoes | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-2]` in `task-6-logs/REPORT.md`, Fabric 14, NeoForge 14. Plan 3 Task 1 (2026-12-04) renamed the block `ayahuasca_block` to `ayahuasca` (keys `ayahuasca/no_drops` and `ayahuasca/loot`). |
 | RC-3 | `every_block_place_break_drops` | A coffea planted from coffea cherries (age 0) drops nothing when broken. Its loot table drops cherries only at age 1 to 7, so the player loses the planted cherry. 256 breaks gave nothing. | coffea | Plan 3 | low | reproduces: known-gap lines tagged `[RC-3]` in `task-6-logs/REPORT.md`, Fabric 1, NeoForge 1. |
 | RC-4 | `every_block_place_break_drops` | The block needs the correct tool for drops, but no vanilla `mineable/*` tag names it. It drops nothing in survival with any tool. | mortar_pestle, psych_ore | Plan 3 | high | reproduces: known-gap lines tagged `[RC-4]` in `task-6-logs/REPORT.md`, Fabric 2, NeoForge 2. |
@@ -79,7 +80,7 @@ example `coffea/no_drops`, so a known gap does not hide a new problem of another
 | RC-6 | `every_item_obtainable` | The compound compressor, compound extractor and fridge are not restored yet, so the items that feature spec section 6 obtains from them have no source. | compressor: ammonia, codeine, diethylamine, ergopeptine_crystals, ketamine_powder, lsd_bottle, mda, mdma, pma, two_cb. Extractor: ergopeptines, ergot_alkaloids, ergotamine, furosemide, mescaline, naloxone, nic, salvia_extract, weed_extract. Fridge: bark_solution_4, dmt, opium_bottle_1, opium_bottle_2, opium_bottle_3 | Plan 3 | high | reproduces: known-gap lines tagged `[RC-6]` in `task-6-logs/REPORT.md`, Fabric 24, NeoForge 24. Plan 3 Task 1 (2026-12-04) renamed the item `lsd25` to `lsd_bottle`. |
 | RC-7 | `every_item_obtainable` | Other sources that feature spec section 6 names do not exist yet: shears on a vanilla poppy and a glass bottle on a mature cut poppy (no code), shears on a mature San Pedro (feature spec 15.2: the loot table also never drops the plant), the ayahuasca vine drop (parked loot table), psych ore world generation (section 11, 15.15), the juniper hanging sign recipe, and the drying table recipes for dried shrooms (15.10). | cut_poppy, opium_bottle_0, san_pedro_plant, ayahuasca_block, psych_ore, juniper_hanging_sign, dried_brown_shrooms, dried_red_shrooms | Plan 3 | high | reproduces: known-gap lines tagged `[RC-7]` in `task-6-logs/REPORT.md`, Fabric 9, NeoForge 9. |
 | RC-8 | `every_recipe_craftable` | The mash table recipe's ingredient is a `#c:` tag with no items, so the recipe can never be placed or made. | fluids/mash_table_with_banana, fluids/mash_table_with_corn, fluids/mash_table_with_pineapple, fluids/mash_table_with_rice | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-8]` in `task-6-logs/REPORT.md`, Fabric 4, NeoForge 4. |
-| RC-9 | `every_consumable_applies_its_substance` | The crafted `cocaine_syringe` and `morphine_syringe` are empty injecting containers. The only drug fluids they can hold are drinkable ones, which injection refuses, so they apply no drug (feature spec 15.14). The only fill recipe that puts the injectable `cocaine` fluid into a syringe (`fluids/holder_with_cocaine`) is shadowed by `cocaine_syringe` (15.1), so no survival container consumes the cocaine fluid. The caffeine, bath salts and morning glory extract fill recipes work: their cases raise the drug on both loaders. | cocaine_syringe, morphine_syringe, fluid cocaine | Plan 3 | high | reproduces: known-gap lines tagged `[RC-9]` in `task-6-logs/REPORT.md`, Fabric 3, NeoForge 3. |
+| RC-9 | `every_consumable_applies_its_substance` | The crafted `cocaine_syringe` and `morphine_syringe` are empty injecting containers. The only drug fluids they can hold are drinkable ones, which injection refuses, so they apply no drug (feature spec 15.14). The only fill recipe that puts the injectable `cocaine` fluid into a syringe (`fluids/holder_with_cocaine`) is shadowed by `cocaine_syringe` (15.1), so no survival container consumes the cocaine fluid. The caffeine, bath salts and morning glory extract fill recipes work: their cases raise the drug on both loaders. | cocaine_syringe, morphine_syringe, fluid cocaine | Plan 3 | high | reproduces: known-gap lines tagged `[RC-9]` in `task-6-logs/REPORT.md`, Fabric 3, NeoForge 3. Plan 3 Task 5 (2026-12-05) fixed the syringes: each injects its own intravenous dose from the substance files and leaves an empty syringe. `cocaine/no_consumer` remains (1 gap). |
 
 Intended exceptions are not gaps. `RegistryCoverageTests.SOURCES_OUTSIDE_SIMULATION` lists the
 items whose only source the test does not simulate, each with its reason: vomit and bag_o_vomit
@@ -97,6 +98,17 @@ Known problems that these server tests cannot detect:
   so the server item test does not see them. The client playtests (Plan 1b Task 4 or 5) own this.
 - `san_pedro_plant`'s unreachable loot pools (15.2) show only as RC-7: the placement test checks
   that drops are a subset of the table, not that every entry can drop.
+
+## Item dose GameTests (Plan 3 Task 5)
+
+`moriz.orangesunshine.test.ItemDoseTests` uses every item source of the substance files
+(`data/orangesunshine/substance/*.json`) on a mock server player and checks the units of its
+tier. A device source (`via`) uses the device filled with water and the item in the off hand.
+`SOURCE_GAPS` in that class is the exact known-gap list, like `RegistryCoverageTests.KNOWN_GAPS`.
+
+| Id | Test | Finding | Items | Owner plan | Severity | Status (Task 5 run, 2026-12-05) |
+|---|---|---|---|---|---|---|
+| RC-34 | `every_feature_spec_dose_item_doses` | The substance files give `peyote` an oral dose, but `peyote` is a block item that only places the peyote plant, so eating it is not possible (feature spec judgment call 7). | peyote | Plan 3 (a later task makes it edible) | medium | reproduces: known gap `peyote/no_dose` on Fabric and NeoForge. |
 
 ## Machine, crop and command GameTests (Plan 1b Task 3)
 

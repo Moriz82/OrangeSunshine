@@ -4,7 +4,6 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import moriz.orangesunshine.OrangeSunshine;
-import moriz.orangesunshine.entity.drug.influence.DrugInfluence;
 import moriz.orangesunshine.item.EdibleItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
@@ -13,11 +12,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 /**
  * An EdibleItem that also displays a chemical compound formula tooltip,
- * combining the drug influence of EdibleItem with CompoundItem's tooltip.
+ * combining the dose of EdibleItem with CompoundItem's tooltip.
  */
 public class EdibleCompoundItem extends EdibleItem implements MatterStateItem {
 
@@ -27,11 +27,11 @@ public class EdibleCompoundItem extends EdibleItem implements MatterStateItem {
     private final Map<String, Integer> components;
     private final int color;
 
-    public EdibleCompoundItem(String pCompoundName, MatterState pMatterState, Map<String, Integer> pComponents, String pColor, DrugInfluence influence) {
+    /** A bottled compound that is drunk whole (FS 4.2). Its dose comes from the substance files. */
+    public EdibleCompoundItem(String pCompoundName, MatterState pMatterState, Map<String, Integer> pComponents, String pColor) {
         super(new Item.Properties()
                 .setId(ResourceKey.create(Registries.ITEM, OrangeSunshine.id(pCompoundName)))
-                .food(EdibleItem.NON_FILLING_EDIBLE),
-              influence);
+                .food(EdibleItem.NON_FILLING_EDIBLE, Consumables.DEFAULT_DRINK));
         this.compoundName = pCompoundName;
         this.matterState = pMatterState;
         this.components = pComponents;

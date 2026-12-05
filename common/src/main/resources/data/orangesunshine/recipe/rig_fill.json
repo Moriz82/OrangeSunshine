@@ -7,7 +7,7 @@
   "result": {
     "id": "orangesunshine:rig",
     "components": {
-      "minecraft:damage": 0
+      "orangesunshine:water_charges": 8
     }
   }
 }

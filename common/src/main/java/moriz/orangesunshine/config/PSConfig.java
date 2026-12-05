@@ -14,6 +14,12 @@ public class PSConfig {
         public int dryingTableTickDuration = MINUTE * 16;
         public int slurryHardeningTime = MINUTE * 30;
 
+        /**
+         * FS 16.5 {@code bong_water_uses}: the water charges that a filled bong or rig holds. Each rip
+         * or dab uses one. Values below 1 count as 1.
+         */
+        public int bongWaterUses = 8;
+
         public boolean enableHarmonium = true;
         public boolean enableRiftJars = true;
         public Generation worldGeneration = new Generation();

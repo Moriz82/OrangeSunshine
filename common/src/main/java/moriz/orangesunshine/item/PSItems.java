@@ -21,6 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SignItem;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -43,13 +44,12 @@ public interface PSItems {
 
     ////////////////////////// COFFEE /////////////////////////////
     Item COFFEA_CHERRIES = register("coffea_cherries", new BlockItem(PSBlocks.COFFEA, new Item.Properties().setId(itemKey("coffea_cherries"))));
-    Item COFFEE_BEANS = register("coffee_beans");
+    Item COFFEE_BEANS = register("coffee_beans", new EdibleItem(new Item.Properties().setId(itemKey("coffee_beans")).food(EdibleItem.NON_FILLING_EDIBLE)));
 
     ////////////////////////// PEYOTE /////////////////////////////
     Item PEYOTE = register("peyote", PSBlocks.PEYOTE_PLANT);
     Item DRIED_PEYOTE = register("dried_peyote", new EdibleItem(
-            new Item.Properties().setId(itemKey("dried_peyote")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.PEYOTE, DrugInfluence.DelayType.INGESTED, 0.005, 0.003, 0.5f)
+            new Item.Properties().setId(itemKey("dried_peyote")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
 
     ////////////////////////// WEED /////////////////////////////
@@ -58,7 +58,7 @@ public interface PSItems {
     Item WEED_BUD = register("weed_bud");
     Item DRIED_WEED_LEAF = register("dried_weed_leaf");
     Item DRIED_WEED_BUD = register("dried_weed_bud");
-    Item WEED_EXTRACT = register("weed_extract");
+    Item WEED_EXTRACT = register("weed_extract", new EdibleItem(new Item.Properties().setId(itemKey("weed_extract")).food(EdibleItem.NON_FILLING_EDIBLE)));
 
     ////////////////////////// LSD / LSA /////////////////////////////
     Item MORNING_GLORY = register("morning_glory");
@@ -73,7 +73,7 @@ public interface PSItems {
     ////////////////////////// COKE /////////////////////////////
     Item COCA_SEEDS = register("coca_seeds", new BlockItem(PSBlocks.COCA, new Item.Properties().setId(itemKey("coca_seeds"))));
     Item COCA_LEAF = register("coca_leaf");
-    Item DRIED_COCA_LEAVES = register("dried_coca_leaves");
+    Item DRIED_COCA_LEAVES = register("dried_coca_leaves", new EdibleItem(new Item.Properties().setId(itemKey("dried_coca_leaves")).food(EdibleItem.NON_FILLING_EDIBLE)));
 
     ////////////////////////// JIMSONWEED /////////////////////////////
     Item JIMSONWEED_SEEDS = register("jimsonweed_seeds", new BlockItem(PSBlocks.JIMSONWEEED, new Item.Properties().setId(itemKey("jimsonweed_seeds"))));
@@ -89,8 +89,7 @@ public interface PSItems {
     Item BELLADONNA_LEAF = register("belladonna_leaf");
     Item DRIED_BELLADONNA_LEAF = register("dried_belladonna_leaf");
     Item BELLADONNA_BERRIES = register("belladonna_berries", new EdibleItem(
-            new Item.Properties().setId(itemKey("belladonna_berries")).food(new FoodProperties.Builder().nutrition(1).saturationModifier(1.5F).alwaysEdible().build()),
-            new DrugInfluence(DrugType.ATROPINE, DrugInfluence.DelayType.INGESTED, 0.005, 0.003, 0.5f)
+            new Item.Properties().setId(itemKey("belladonna_berries")).food(new FoodProperties.Builder().nutrition(1).saturationModifier(1.5F).alwaysEdible().build())
     ));
     ////////////////////////// AGAVE /////////////////////////////
     Item AGAVE_LEAF = register("agave_leaf", new BlockItem(PSBlocks.AGAVE_PLANT, new Item.Properties().setId(itemKey("agave_leaf"))));
@@ -98,21 +97,19 @@ public interface PSItems {
     ////////////////////////// PSYCHEDELICS /////////////////////////////
     Item DMT = register("dmt");
     Item DMT_5_MEO = register("dmt_5_meo");
-    Item AYAHUASCA = register("ayahuasca");
+    Item AYAHUASCA = register("ayahuasca", new EdibleItem(new Item.Properties().setId(itemKey("ayahuasca")).food(EdibleItem.NON_FILLING_EDIBLE, Consumables.DEFAULT_DRINK).usingConvertsTo(Items.BOWL)));
     Item AYAHUASCA_BLOCK = register("ayahuasca_block", PSBlocks.AYAHUASCA);
     Item SAN_PEDRO = register("san_pedro", new EdibleItem(
-            new Item.Properties().setId(itemKey("san_pedro")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.PEYOTE, DrugInfluence.DelayType.INGESTED, 0.004, 0.002, 0.5f)
+            new Item.Properties().setId(itemKey("san_pedro")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     Item SAN_PEDRO_SEEDS = register("san_pedro_seeds", new BlockItem(PSBlocks.SAN_PEDRO_BLOCK, new Item.Properties().setId(itemKey("san_pedro_seeds"))));
 
     ////////////////////////// SALVIA /////////////////////////////
     Item SALVIA_SEEDS = register("salvia_seeds", new BlockItem(PSBlocks.SALVIA, new Item.Properties().setId(itemKey("salvia_seeds"))));
-    Item SALVIA_LEAVES = register("salvia_leaves");
+    Item SALVIA_LEAVES = register("salvia_leaves", new EdibleItem(new Item.Properties().setId(itemKey("salvia_leaves")).food(EdibleItem.NON_FILLING_EDIBLE)));
     Item DRIED_SALVIA = register("dried_salvia");
     Item SALVIA_EXTRACT = register("salvia_extract", new SmokeableItem(
-            new Item.Properties().setId(itemKey("salvia_extract")), 2, new Vector3f(0.4F, 0.7F, 0.3F),
-            new DrugInfluence(DrugType.SALVIA, DrugInfluence.DelayType.INHALED, 0.02, 0.001, 0.9f)
+            new Item.Properties().setId(itemKey("salvia_extract")), 2, new Vector3f(0.4F, 0.7F, 0.3F)
     ));
 
     ////////////////////////// KRATOM /////////////////////////////
@@ -120,8 +117,7 @@ public interface PSItems {
     Item KRATOM_LEAVES = register("kratom_leaves");
     Item DRIED_KRATOM = register("dried_kratom");
     Item KRATOM_POWDER = register("kratom_powder", new EdibleItem(
-            new Item.Properties().setId(itemKey("kratom_powder")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.KRATOM, DrugInfluence.DelayType.INGESTED, 0.003, 0.002, 0.3f)
+            new Item.Properties().setId(itemKey("kratom_powder")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     //</editor-fold>
     
@@ -130,19 +126,16 @@ public interface PSItems {
 
     ////////////////////////// WEED /////////////////////////////
     Item HASH_MUFFIN = register("hash_muffin", new EdibleItem(
-            new Item.Properties().setId(itemKey("hash_muffin")).food(EdibleItem.HAS_MUFFIN),
-            new DrugInfluence(DrugType.CANNABIS, DrugInfluence.DelayType.METABOLISED, 0.004, 0.002, 0.7f)
+            new Item.Properties().setId(itemKey("hash_muffin")).food(EdibleItem.HAS_MUFFIN)
     ));
 
     ////////////////////////// MUSHROOMS /////////////////////////////
 
     Item BROWN_SHROOMS = register("brown_shrooms", new EdibleItem(
-            new Item.Properties().setId(itemKey("brown_shrooms")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.BROWN_SHROOMS, DrugInfluence.DelayType.INGESTED, 0.005, 0.003, 0.5f)
+            new Item.Properties().setId(itemKey("brown_shrooms")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     Item RED_SHROOMS = register("red_shrooms", new EdibleItem(
-            new Item.Properties().setId(itemKey("red_shrooms")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.RED_SHROOMS, DrugInfluence.DelayType.INGESTED, 0.005, 0.003, 0.5f)
+            new Item.Properties().setId(itemKey("red_shrooms")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
 
     ////////////////////////// TOBACCO /////////////////////////////
@@ -154,63 +147,52 @@ public interface PSItems {
     ////////////////////////// COKE /////////////////////////////
 
     Item COCAINE_POWDER = register("cocaine_powder", new CocainePowderItem(
-            new Item.Properties().setId(itemKey("cocaine_powder")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.COCAINE, DrugInfluence.DelayType.IMMEDIATE, 0.002, 0.003, 0.35f)
+            new Item.Properties().setId(itemKey("cocaine_powder")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     Item COCAINE_DUST = register("cocaine_dust", new CocainePowderItem(
-            new Item.Properties().setId(itemKey("cocaine_dust")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.COCAINE, DrugInfluence.DelayType.IMMEDIATE, 0.0015, 0.0025, 0.25f)
+            new Item.Properties().setId(itemKey("cocaine_dust")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     Item COCAINE_ROCK = register("cocaine_rock");
     Item COCA_MULCH = register("coca_mulch");
 
     ////////////////////////// AMPHETAMINES /////////////////////////////
     Item MDMA = register("mdma", new EdibleItem(
-            new Item.Properties().setId(itemKey("mdma")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.MDMA, DrugInfluence.DelayType.METABOLISED, 0.006, 0.003, 0.7f)
+            new Item.Properties().setId(itemKey("mdma")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     Item MDA = register("mda", new EdibleItem(
-            new Item.Properties().setId(itemKey("mda")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.MDA, DrugInfluence.DelayType.METABOLISED, 0.005, 0.003, 0.6f)
+            new Item.Properties().setId(itemKey("mda")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     Item PMA = register("pma", new EdibleItem(
-            new Item.Properties().setId(itemKey("pma")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.PMA, DrugInfluence.DelayType.METABOLISED, 0.007, 0.004, 0.8f)
+            new Item.Properties().setId(itemKey("pma")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
 
     ////////////////////////// DISSOCIATIVES /////////////////////////////
     Item KETAMINE_POWDER = register("ketamine_powder", new CocainePowderItem(
-            new Item.Properties().setId(itemKey("ketamine_powder")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.KETAMINE, DrugInfluence.DelayType.INHALED, 0.008, 0.003, 0.6f)
+            new Item.Properties().setId(itemKey("ketamine_powder")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     Item KETAMINE_VIAL = register("ketamine_vial", new EdibleItem(
-            new Item.Properties().setId(itemKey("ketamine_vial")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.KETAMINE, DrugInfluence.DelayType.IMMEDIATE, 0.01, 0.004, 0.8f)
+            new Item.Properties().setId(itemKey("ketamine_vial")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
 
     ////////////////////////// PHENETHYLAMINES /////////////////////////////
     Item TWO_CB = register("two_cb", new EdibleItem(
-            new Item.Properties().setId(itemKey("two_cb")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.TWO_CB, DrugInfluence.DelayType.METABOLISED, 0.004, 0.002, 0.5f)
+            new Item.Properties().setId(itemKey("two_cb")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
 
     ////////////////////////// OPIATES /////////////////////////////
     Item CODEINE = register("codeine", new EdibleItem(
-            new Item.Properties().setId(itemKey("codeine")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.CODEINE, DrugInfluence.DelayType.METABOLISED, 0.004, 0.002, 0.45f)
+            new Item.Properties().setId(itemKey("codeine")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     Item MORPHINE_BOTTLE = register("morphine_bottle", new EdibleItem(
             new Item.Properties().setId(itemKey("morphine_bottle")).food(EdibleItem.NON_FILLING_EDIBLE),
-            ItemUseAnimation.DRINK,
-            new DrugInfluence(DrugType.MORPHINE, DrugInfluence.DelayType.INGESTED, 0.005, 0.003, 0.6f)
+            ItemUseAnimation.DRINK
     ));
     Item OPIUM_BOTTLE_0 = register("opium_bottle_0");
     Item OPIUM_BOTTLE_1 = register("opium_bottle_1");
     Item OPIUM_BOTTLE_2 = register("opium_bottle_2");
     Item OPIUM_BOTTLE_3 = register("opium_bottle_3", new EdibleItem(
             new Item.Properties().setId(itemKey("opium_bottle_3")).food(EdibleItem.NON_FILLING_EDIBLE),
-            ItemUseAnimation.DRINK,
-            new DrugInfluence(DrugType.OPIUM, DrugInfluence.DelayType.INGESTED, 0.004, 0.002, 0.5f)
+            ItemUseAnimation.DRINK
     ));
 
     ////////////////////////// LATTICE /////////////////////////////
@@ -235,24 +217,19 @@ public interface PSItems {
 
     //<editor-fold desc="LSD / LSA">
     Item LSA_BLOTTER = register("lsa_blotter", new EdibleItem(
-            new Item.Properties().setId(itemKey("lsa_blotter")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.LSD, DrugInfluence.DelayType.CONTACT, 0.05, 0.003, 0.1F)
+            new Item.Properties().setId(itemKey("lsa_blotter")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     Item LSD_BLOTTER = register("lsd_blotter", new EdibleItem(
-            new Item.Properties().setId(itemKey("lsd_blotter")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.LSD, DrugInfluence.DelayType.CONTACT, 0.06, 0.004, 0.25F)
+            new Item.Properties().setId(itemKey("lsd_blotter")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     Item ORANGESUNSINE_BLOTTER = register("orangesunshine_blotter", new EdibleItem(
-            new Item.Properties().setId(itemKey("orangesunshine_blotter")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.LSD, DrugInfluence.DelayType.CONTACT, 0.06, 0.006, 0.4F)
+            new Item.Properties().setId(itemKey("orangesunshine_blotter")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     Item DRIED_BROWN_SHROOMS = register("dried_brown_shrooms", new EdibleItem(
-            new Item.Properties().setId(itemKey("dried_brown_shrooms")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.BROWN_SHROOMS, DrugInfluence.DelayType.INGESTED, 0.004, 0.0025, 0.5F)
+            new Item.Properties().setId(itemKey("dried_brown_shrooms")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     Item DRIED_RED_SHROOMS = register("dried_red_shrooms", new EdibleItem(
-            new Item.Properties().setId(itemKey("dried_red_shrooms")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.RED_SHROOMS, DrugInfluence.DelayType.INGESTED, 0.004, 0.0025, 0.5F)
+            new Item.Properties().setId(itemKey("dried_red_shrooms")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
 
     //</editor-fold>
@@ -266,8 +243,7 @@ public interface PSItems {
                     "N",3,
                     "O",1
             ),
-            "FFA021BF",
-            new DrugInfluence(DrugType.LSD, DrugInfluence.DelayType.INGESTED, 0.008, 0.003, 0.75F)));
+            "FFA021BF"));
     EdibleCompoundItem ORANGESUNSHINE_BOTTLE = register("orangesunshine_bottle", new EdibleCompoundItem("orangesunshine_bottle", MatterState.VIAL,
             Map.of(
                     "C",22,
@@ -275,8 +251,7 @@ public interface PSItems {
                     "N",3,
                     "O",2
             ),
-            "fa8405",
-            new DrugInfluence(DrugType.LSD, DrugInfluence.DelayType.INGESTED, 0.009, 0.004, 0.9F)));
+            "fa8405"));
     CompoundItem LYSERGIC_ACID = registerCompound(new CompoundItem("lysergic_acid", MatterState.VIAL,
             Map.of(
                     "C",16,
@@ -398,8 +373,7 @@ public interface PSItems {
 
     Item OBSIDIAN_BOTTLE = register("obsidian_bottle", new Item(new Item.Properties().setId(itemKey("obsidian_bottle")).stacksTo(16)));
     Item OBSIDIAN_DUST = register("obsidian_dust", new CocainePowderItem(
-            new Item.Properties().setId(itemKey("obsidian_dust")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.BATH_SALTS, DrugInfluence.DelayType.IMMEDIATE, 0.002, 0.003, 0.35f)
+            new Item.Properties().setId(itemKey("obsidian_dust")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     //</editor-fold>
 
@@ -408,63 +382,38 @@ public interface PSItems {
 
     ////////////////////////// UNIVERSAL /////////////////////////////
 
-    BongItem SMOKING_PIPE = register("smoking_pipe", new BongItem(new Item.Properties().setId(itemKey("smoking_pipe")).durability(50)))
-            .consumes(new BongItem.Consumable(DRIED_WEED_BUD.getDefaultInstance(), new DrugInfluence(DrugType.CANNABIS, DrugInfluence.DelayType.INHALED, 0.002, 0.001, 0.25F)))
-            .consumes(new BongItem.Consumable(DRIED_TOBACCO.getDefaultInstance(), new DrugInfluence(DrugType.TOBACCO, DrugInfluence.DelayType.INHALED, 0.1, 0.02, 0.8F)))
-            .consumes(new BongItem.Consumable(DRIED_BELLADONNA_LEAF.getDefaultInstance(), new DrugInfluence(DrugType.ATROPINE, DrugInfluence.DelayType.INHALED, 0.4, 0.1, 0.9F)))
-            .consumes(new BongItem.Consumable(DRIED_JIMSONWEED_LEAF.getDefaultInstance(), new DrugInfluence(DrugType.ATROPINE, DrugInfluence.DelayType.INHALED, 0.5, 0.1, 0.2F)))
-            .consumes(new BongItem.Consumable(DMT.getDefaultInstance(), new DrugInfluence(DrugType.DMT, DrugInfluence.DelayType.INHALED, 0.012, 0.006, 0.9F)))
-            .consumes(new BongItem.Consumable(DMT_5_MEO.getDefaultInstance(), new DrugInfluence(DrugType.DMT, DrugInfluence.DelayType.INHALED, 0.016, 0.007, 1.0F)))
-            .consumes(new BongItem.Consumable(AYAHUASCA.getDefaultInstance(), new DrugInfluence(DrugType.DMT, DrugInfluence.DelayType.INHALED, 0.01, 0.006, 0.8F)))
-            .consumes(new BongItem.Consumable(DRIED_SALVIA.getDefaultInstance(), new DrugInfluence(DrugType.SALVIA, DrugInfluence.DelayType.INHALED, 0.02, 0.001, 0.8F)))
+    // FS 4.2: the off-hand substances of the devices come from the substance files ("via" sources).
+    // Only the game-only harmonium state (FS 4.8) keeps a legacy consumable.
+    BongItem SMOKING_PIPE = register("smoking_pipe", new BongItem(new Item.Properties().setId(itemKey("smoking_pipe")).durability(50), false))
             .consumes(new BongItem.Consumable(HARMONIUM.getDefaultInstance(), stack -> new HarmoniumDrugInfluence(DrugInfluence.DelayType.INHALED, 0.04, 0.01, 0.65F, MathUtils.unpackRgb(HARMONIUM.getColor(stack)))));
-    // TODO: Play around with the bongs benefits
-    BongItem BONG = register("bong", new BongItem(new Item.Properties().setId(itemKey("bong")).durability(128)))
-            .consumes(new BongItem.Consumable(DRIED_WEED_BUD.getDefaultInstance(), new DrugInfluence(DrugType.CANNABIS, DrugInfluence.DelayType.IMMEDIATE, 0.002, 0.001, 0.2F)))
-            .consumes(new BongItem.Consumable(DRIED_TOBACCO.getDefaultInstance(), new DrugInfluence(DrugType.TOBACCO, DrugInfluence.DelayType.IMMEDIATE, 0.1, 0.02, 0.6F)))
-            .consumes(new BongItem.Consumable(DRIED_BELLADONNA_LEAF.getDefaultInstance(), new DrugInfluence(DrugType.ATROPINE, DrugInfluence.DelayType.IMMEDIATE, 0.4, 0.1, 0.4F)))
-            .consumes(new BongItem.Consumable(DRIED_JIMSONWEED_LEAF.getDefaultInstance(), new DrugInfluence(DrugType.ATROPINE, DrugInfluence.DelayType.IMMEDIATE, 0.5, 0.1, 0.1F)))
-            .consumes(new BongItem.Consumable(DMT.getDefaultInstance(), new DrugInfluence(DrugType.DMT, DrugInfluence.DelayType.IMMEDIATE, 0.012, 0.006, 1.0F)))
-            .consumes(new BongItem.Consumable(DMT_5_MEO.getDefaultInstance(), new DrugInfluence(DrugType.DMT, DrugInfluence.DelayType.IMMEDIATE, 0.016, 0.007, 1.15F)))
-            .consumes(new BongItem.Consumable(AYAHUASCA.getDefaultInstance(), new DrugInfluence(DrugType.DMT, DrugInfluence.DelayType.IMMEDIATE, 0.01, 0.006, 0.9F)))
-            .consumes(new BongItem.Consumable(DRIED_SALVIA.getDefaultInstance(), new DrugInfluence(DrugType.SALVIA, DrugInfluence.DelayType.IMMEDIATE, 0.02, 0.001, 0.9F)))
+    BongItem BONG = register("bong", new BongItem(new Item.Properties().setId(itemKey("bong")).durability(128), true))
             .consumes(new BongItem.Consumable(HARMONIUM.getDefaultInstance(), stack -> new HarmoniumDrugInfluence(DrugInfluence.DelayType.IMMEDIATE, 0.04, 0.01, 0.9F, MathUtils.unpackRgb(HARMONIUM.getColor(stack)))));
-    BongItem RIG = register("rig", new BongItem(new Item.Properties().setId(itemKey("rig")).durability(128)))
-            .consumes(new BongItem.Consumable(WEED_EXTRACT.getDefaultInstance(), new DrugInfluence(DrugType.CANNABIS, DrugInfluence.DelayType.IMMEDIATE, 0.01, 0.002, 0.9F)))
-            .consumes(new BongItem.Consumable(DMT.getDefaultInstance(), new DrugInfluence(DrugType.DMT, DrugInfluence.DelayType.IMMEDIATE, 0.014, 0.007, 1.1F)))
-            .consumes(new BongItem.Consumable(DMT_5_MEO.getDefaultInstance(), new DrugInfluence(DrugType.DMT, DrugInfluence.DelayType.IMMEDIATE, 0.018, 0.008, 1.25F)));
+    BongItem RIG = register("rig", new BongItem(new Item.Properties().setId(itemKey("rig")).durability(128), true));
 
     ////////////////////////// TOBACCO /////////////////////////////
     SmokeableItem CIGARETTE = register("cigarette", new SmokeableItem(
-            new Item.Properties().setId(itemKey("cigarette")).durability(1), 2, SmokeableItem.WHITE,
-            new DrugInfluence(DrugType.TOBACCO, DrugInfluence.DelayType.IMMEDIATE, 0.1, 0.02, 0.7f)
+            new Item.Properties().setId(itemKey("cigarette")).durability(1), 2, SmokeableItem.WHITE
     ));
     SmokeableItem CIGAR = register("cigar", new SmokeableItem(
-            new Item.Properties().setId(itemKey("cigar")).durability(3), 4, new Vector3f(0.6F, 0.6F, 0.5F),
-            new DrugInfluence(DrugType.TOBACCO, DrugInfluence.DelayType.IMMEDIATE, 0.1, 0.02, 0.7f)
+            new Item.Properties().setId(itemKey("cigar")).durability(3), 4, new Vector3f(0.6F, 0.6F, 0.5F)
     ));
 
     ////////////////////////// WEED /////////////////////////////
     SmokeableItem WEED_JOINT = register("weed_joint", new SmokeableItem(
-            new Item.Properties().setId(itemKey("weed_joint")).durability(2), 2, new Vector3f(0.9F, 0.9F, 0.9F),
-            new DrugInfluence(DrugType.CANNABIS, DrugInfluence.DelayType.INHALED, 0.002, 0.001, 0.20f)
+            new Item.Properties().setId(itemKey("weed_joint")).durability(2), 2, new Vector3f(0.9F, 0.9F, 0.9F)
     ));
     SmokeableItem CAKE_BAR = register("cake_bar", new SmokeableItem(
-            new Item.Properties().setId(itemKey("cake_bar")).durability(3), 3, new Vector3f(0.7F, 0.6F, 0.45F),
-            new DrugInfluence(DrugType.CANNABIS, DrugInfluence.DelayType.INHALED, 0.01, 0.002, 0.9f)
+            new Item.Properties().setId(itemKey("cake_bar")).durability(3), 3, new Vector3f(0.7F, 0.6F, 0.45F)
     ));
 
     ////////////////////////// PSYCHE MISC /////////////////////////////
     Item PEYOTE_JOINT = register("peyote_joint", new SmokeableItem(
-            new Item.Properties().setId(itemKey("peyote_joint")).durability(2), 2, new Vector3f(0.5F, 0.9F, 0.4F),
-            new DrugInfluence(DrugType.PEYOTE, DrugInfluence.DelayType.INHALED, 0.003, 0.0015, 0.4f),
-            new DrugInfluence(DrugType.TOBACCO, DrugInfluence.DelayType.IMMEDIATE, 0.1, 0.02, 0.1f)
+            new Item.Properties().setId(itemKey("peyote_joint")).durability(2), 2, new Vector3f(0.5F, 0.9F, 0.4F)
     ));
 
     ////////////////////////// OPIUM /////////////////////////////
     SmokeableItem OPIUM_PIPE = register("opium_pipe", new SmokeableItem(
-            new Item.Properties().setId(itemKey("opium_pipe")).durability(4), 4, new Vector3f(0.3f, 0.25f, 0.15f),
-            new DrugInfluence(DrugType.OPIUM, DrugInfluence.DelayType.INHALED, 0.006, 0.002, 0.7f)
+            new Item.Properties().setId(itemKey("opium_pipe")).durability(4), 4, new Vector3f(0.3f, 0.25f, 0.15f)
     ));
     //</editor-fold>
 
@@ -496,9 +445,7 @@ public interface PSItems {
 
     ////////////////////////// OTHER /////////////////////////////
     SmokeableItem SOURIN_AIR = register("sourin_air", new SmokeableItem(
-            new Item.Properties().setId(itemKey("sourin_air")).durability(20), 1, new Vector3f(0.9F, 0.9F, 1.0F),
-            new DrugInfluence(DrugType.TOBACCO, DrugInfluence.DelayType.IMMEDIATE, 0.15, 0.03, 0.5f),
-            new DrugInfluence(DrugType.CAFFEINE, DrugInfluence.DelayType.IMMEDIATE, 0.05, 0.01, 0.15f)
+            new Item.Properties().setId(itemKey("sourin_air")).durability(20), 1, new Vector3f(0.9F, 0.9F, 1.0F)
     ));
     Item COCAINE_SYRINGE = register("cocaine_syringe", new InjectableItem(new Item.Properties().setId(itemKey("cocaine_syringe")).stacksTo(1), FluidVolumes.SYRINGE));
     Item MORPHINE_SYRINGE = register("morphine_syringe", new InjectableItem(new Item.Properties().setId(itemKey("morphine_syringe")).stacksTo(1), FluidVolumes.SYRINGE));
@@ -520,17 +467,15 @@ public interface PSItems {
     Item BARK_SOLUTION_4 = register("bark_solution_4");
     Item BARK_SOLUTION_5 = register("bark_solution_5");
     Item MESCALINE = register("mescaline", new EdibleItem(
-            new Item.Properties().setId(itemKey("mescaline")).food(EdibleItem.NON_FILLING_EDIBLE),
-            new DrugInfluence(DrugType.MESCALINE, DrugInfluence.DelayType.METABOLISED, 0.004, 0.001, 0.5f)
+            new Item.Properties().setId(itemKey("mescaline")).food(EdibleItem.NON_FILLING_EDIBLE)
     ));
     Item MESCALINE_TEA = register("mescaline_tea", new EdibleItem(
             new Item.Properties().setId(itemKey("mescaline_tea")).food(
                     new FoodProperties.Builder().alwaysEdible().nutrition(0).saturationModifier(0).build()
             ).craftRemainder(Items.GLASS_BOTTLE),
-            ItemUseAnimation.DRINK,
-            new DrugInfluence(DrugType.MESCALINE, DrugInfluence.DelayType.INGESTED, 0.003, 0.001, 0.6f)
+            ItemUseAnimation.DRINK
     ));
-    Item NIC = register("nic");
+    Item NIC = register("nic", new EdibleItem(new Item.Properties().setId(itemKey("nic")).food(EdibleItem.NON_FILLING_EDIBLE, Consumables.DEFAULT_DRINK)));
     //</editor-fold>
 
     //<editor-fold desc="PSYCH MATERIALS">

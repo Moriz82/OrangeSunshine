@@ -1,9 +1,13 @@
 package moriz.orangesunshine.substance;
 
+import java.util.Optional;
+
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Server side of the dose model: applies doses to a player's {@link SubstanceState} and ticks it.
@@ -39,6 +43,21 @@ public final class DoseEngine {
         if (changed) {
             properties.markDirty();
         }
+    }
+
+    /**
+     * Doses the use of {@code main} with {@code offHand} in the other hand ({@link SubstanceIndex#forItem}
+     * on the server's substances). Only a server player is dosed. Call it before the use consumes
+     * the stacks: an empty stack has no dose.
+     *
+     * @return true when the use has a dose (on the client too, where nothing is applied)
+     */
+    public static boolean applyItemDose(LivingEntity user, ItemStack main, ItemStack offHand) {
+        Optional<DoseLookup> dose = SubstanceManager.forLevel(user.level()).forItem(main, offHand);
+        if (dose.isPresent() && user instanceof ServerPlayer player) {
+            applyDose(player, dose.get());
+        }
+        return dose.isPresent();
     }
 
     /**

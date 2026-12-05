@@ -49,6 +49,14 @@ import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.recipe.ChangeRecepticalRecipe;
 import moriz.orangesunshine.recipe.FillRecepticalRecipe;
 import moriz.orangesunshine.recipe.FluidAwareShapelessRecipe;
+import moriz.orangesunshine.substance.DoseLookup;
+import moriz.orangesunshine.substance.DoseSource;
+import moriz.orangesunshine.substance.SecondaryLookup;
+import moriz.orangesunshine.substance.SubstanceIndex;
+import moriz.orangesunshine.substance.SubstanceManager;
+import moriz.orangesunshine.substance.SubstanceRoute;
+import moriz.orangesunshine.substance.SubstanceState;
+import moriz.orangesunshine.substance.effect.GameOnlyEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -79,6 +87,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -136,10 +145,9 @@ public final class RegistryCoverageTests {
      */
     static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of(
             ITEM_ASSETS, new KnownGaps.Builder()
-                    .add("RC-1: legacy model overrides, ignored since 1.21.4 (filled bong and rig sprites: owner decision 2026-12-03, "
-                            + "they hold water charges like a water bottle, Plan 3)",
-                            "bong/overrides", "bottle/overrides", "glass_chalice/overrides", "morning_glory_lattice/overrides",
-                            "obsidian_dust/overrides", "paper_bag/overrides", "peyote_joint/overrides", "rig/overrides",
+                    .add("RC-1: legacy model overrides, ignored since 1.21.4",
+                            "bottle/overrides", "glass_chalice/overrides", "morning_glory_lattice/overrides",
+                            "obsidian_dust/overrides", "paper_bag/overrides", "peyote_joint/overrides",
                             "shot_glass/overrides", "stone_cup/overrides", "wine_grape_lattice/overrides", "wooden_mug/overrides")
                     .build(),
             BLOCK_DROPS, new KnownGaps.Builder()
@@ -177,8 +185,6 @@ public final class RegistryCoverageTests {
                             "fluids/mash_table_with_pineapple/placement", "fluids/mash_table_with_rice/placement")
                     .build(),
             CONSUMABLES, new KnownGaps.Builder()
-                    .add("RC-9: cocaine_syringe and morphine_syringe hold only drinkable fluids, which injection refuses (feature spec 15.14)",
-                            "cocaine_syringe/no_consumable_fluid", "morphine_syringe/no_consumable_fluid")
                     .add("RC-9: the only syringe fill recipe for cocaine is shadowed by cocaine_syringe (feature spec 15.1)",
                             "cocaine/no_consumer")
                     .build());
@@ -908,37 +914,45 @@ public final class RegistryCoverageTests {
     // ------------------------------------------------------------------------------------------
 
     /**
-     * Every item whose use applies a drug raises that drug for the player who uses it, and every
-     * drug fluid has a container that consumes it. The expected drugs come from the code: the
-     * influence of an {@link EdibleItem}, the influences of a {@link SmokeableItem}, each
-     * consumable of a {@link BongItem} (held in the off hand), and the per-liter influences of
-     * each {@link DrugFluid} in a {@link DrinkableItem} (cups, bottles, syringes), in each variant
-     * the fluid offers ({@code getDefaultStacks}, one variant per set of drugs).
+     * Every item whose use applies a substance or a game-only state doses the player who uses it,
+     * and every drug fluid has a container that consumes it. The expected doses come from the
+     * substance files ({@link SubstanceIndex}, FS 4.2): the dose of the item itself, the dose of
+     * each item that a {@link BongItem} smokes ({@code via} sources, the device filled with water,
+     * the item in the off hand), and the dose of each {@link DrugFluid} in a {@link DrinkableItem}
+     * (cups, bottles, syringes) in each variant the fluid offers ({@code getDefaultStacks}, one
+     * variant per set of doses). The game-only states (FS 4.8, {@link GameOnlyEffects#TYPES}) keep
+     * their legacy influences: an {@link EdibleItem}'s game-only state, the legacy consumables of a
+     * {@link BongItem}, and the game-only per-liter influences of a fluid.
      *
      * <p>A container holds a fluid when the fluid calls it suitable
      * ({@code SimpleFluid.isSuitableContainer}) or when a crafting fill recipe that the recipe
      * manager returns for its own grid puts the fluid into it (its receptical ingredient). The expected answer of {@code use} comes from the fluid
      * settings and the container's consumption type: a drinking container accepts a drinkable
-     * fluid, an injecting container accepts an injectable fluid, and it refuses the others.
+     * fluid, an injecting container accepts an injectable fluid, and it refuses the others. A
+     * container item with its own dose (a filled syringe, FS 15.14) injects that dose instead of a fluid.
      *
      * <p>A mock server player (joined through {@code PlayerList.placeNewPlayer}, survival,
      * hungry) uses the item through {@code ItemStack.use}, then {@code ItemStack.finishUsingItem}
-     * runs, and the drug state ticks until every expected drug level is above 0, for at most the
-     * longest influence delay. Problem keys:
+     * runs. Each expected dose must then hold exactly the units of its tier, and the drug state
+     * ticks until every game-only level is above 0, for at most the longest influence delay.
+     * Problem keys:
      * <ul>
      *   <li>{@code <case>/refused}, {@code <case>/accepted}: {@code use} did not give the expected answer;</li>
-     *   <li>{@code <case>/no_effect}, {@code <case>/died}, {@code <case>/threw}: an accepted use did not raise its drugs;</li>
-     *   <li>{@code <fluid>/no_consumer}: no container that holds the drug fluid consumes it and raises its drugs;</li>
+     *   <li>{@code <case>/no_dose}, {@code <case>/units}: an accepted use did not dose a substance, or dosed other units than its tier;</li>
+     *   <li>{@code <case>/no_effect}, {@code <case>/died}, {@code <case>/threw}: an accepted use did not raise its game-only states;</li>
+     *   <li>{@code <item>/no_dose}: an edible or smokeable item has neither a dose nor a game-only state;</li>
+     *   <li>{@code <fluid>/no_consumer}: no container that holds the drug fluid consumes it and doses it;</li>
      *   <li>{@code <container>/no_consumable_fluid}: the container consumes none of the fluids it holds.</li>
      * </ul>
      */
     static void everyConsumableAppliesItsSubstance(GameTestHelper helper) {
         KnownGaps.start();
+        SubstanceIndex index = SubstanceManager.current();
         Map<String, String> problems = new TreeMap<>();
         Map<SimpleFluid, Set<Item>> filled = fillRecipeContainers(helper.getLevel());
         List<Consumption> cases = new ArrayList<>();
         for (Item item : modItems()) {
-            consumptions(item, filled, cases::add);
+            consumptions(item, index, filled, cases::add, problems);
         }
         helper.assertTrue(!cases.isEmpty(), "no item of the mod applies a drug");
         Set<String> effective = new HashSet<>();
@@ -954,6 +968,8 @@ public final class RegistryCoverageTests {
                         effects++;
                         if (consumption.fluid() != null) {
                             effective.add("fluid " + consumption.fluid());
+                        }
+                        if (consumption.container() != null) {
                             effective.add("container " + consumption.container());
                         }
                     } else {
@@ -964,11 +980,11 @@ public final class RegistryCoverageTests {
                 }
             }
         }
-        Set<String> drugFluids = drugFluidsWithInfluence();
+        Set<String> drugFluids = drugFluidsWithEffect(index);
         for (String fluid : drugFluids) {
             if (!effective.contains("fluid " + fluid)) {
                 problems.put(fluid + "/no_consumer",
-                        "no container that holds it (suitable or by a fill recipe) consumes it and raises its drugs");
+                        "no container that holds it (suitable or by a fill recipe) consumes it and doses it");
             }
         }
         for (Consumption consumption : cases) {
@@ -977,20 +993,23 @@ public final class RegistryCoverageTests {
                         "it consumes none of the drug fluids it holds (suitable or by a fill recipe)");
             }
         }
-        OrangeSunshine.LOGGER.info("[{}] {} cases, {} raised their drugs, {} refused as the fluid settings expect, {} drug fluids checked",
+        OrangeSunshine.LOGGER.info("[{}] {} cases, {} dosed as expected, {} refused as the fluid settings expect, {} drug fluids checked",
                 CONSUMABLES, cases.size(), effects, refusedAsExpected, drugFluids.size());
         finish(helper, CONSUMABLES, problems);
     }
 
     /**
-     * One use of an item: the stack in the main hand, the stack in the off hand, the influences
-     * that its code declares, and whether {@code use} must accept it. For a container case,
-     * {@code fluid} and {@code container} name the drug fluid and the container (else null).
+     * One use of an item: the stack in the main hand, the stack in the off hand, the substance
+     * doses that the substance files expect, the game-only influences that its code declares, and
+     * whether {@code use} must accept it. For a container case, {@code fluid} names the drug fluid
+     * (else null). {@code container} names the container item when the case can show that it
+     * consumes what it holds (else null).
      */
-    private record Consumption(String name, ItemStack stack, ItemStack offhand, List<DrugInfluence> influences,
-            boolean accepts, @Nullable String fluid, @Nullable String container) {
-        static Consumption item(String name, ItemStack stack, ItemStack offhand, List<DrugInfluence> influences) {
-            return new Consumption(name, stack, offhand, influences, true, null, null);
+    private record Consumption(String name, ItemStack stack, ItemStack offhand, List<SecondaryLookup> doses,
+            List<DrugInfluence> influences, boolean accepts, @Nullable String fluid, @Nullable String container) {
+        static Consumption item(String name, ItemStack stack, ItemStack offhand, List<SecondaryLookup> doses,
+                List<DrugInfluence> influences) {
+            return new Consumption(name, stack, offhand, doses, influences, true, null, null);
         }
     }
 
@@ -1001,16 +1020,37 @@ public final class RegistryCoverageTests {
         }
     }
 
-    /** The ids of the drug fluids that raise a drug in at least one of their variants, sorted. */
-    private static Set<String> drugFluidsWithInfluence() {
+    /** The primary dose and the secondary doses ({@code also}) of {@code dose}, or none. */
+    private static List<SecondaryLookup> doses(Optional<DoseLookup> dose) {
+        List<SecondaryLookup> doses = new ArrayList<>();
+        dose.ifPresent(lookup -> {
+            doses.add(new SecondaryLookup(lookup.substance(), lookup.route(), lookup.tier()));
+            doses.addAll(lookup.also());
+        });
+        return doses;
+    }
+
+    /** The game-only per-liter influences ({@link GameOnlyEffects#TYPES}) of {@code stack}, of a level above 0. */
+    private static List<DrugInfluence> gameOnlyInfluences(DrugFluid drug, ItemStack stack) {
+        List<DrugInfluence> influences = new ArrayList<>();
+        drug.getDrugInfluencesPerLiter(stack, influence -> {
+            if (GameOnlyEffects.TYPES.contains(influence.getDrugType()) && influence.getMaxInfluence() > 0) {
+                influences.add(influence);
+            }
+        });
+        return influences;
+    }
+
+    /** The ids of the drug fluids that dose a substance or a game-only state in at least one of their variants, sorted. */
+    private static Set<String> drugFluidsWithEffect(SubstanceIndex index) {
         Set<String> fluids = new TreeSet<>();
         for (SimpleFluid fluid : SimpleFluid.all()) {
             if (fluid instanceof DrugFluid drug) {
-                fluid.getDefaultStacks(FluidContainer.UNLIMITED, stack -> drug.getDrugInfluencesPerLiter(stack, influence -> {
-                    if (influence.getMaxInfluence() > 0) {
+                fluid.getDefaultStacks(FluidContainer.UNLIMITED, stack -> {
+                    if (drug.getDose(stack, index).isPresent() || !gameOnlyInfluences(drug, stack).isEmpty()) {
                         fluids.add(fluid.getId().getPath());
                     }
-                }));
+                });
             }
         }
         return fluids;
@@ -1041,18 +1081,34 @@ public final class RegistryCoverageTests {
                 .isPresent();
     }
 
-    private static void consumptions(Item item, Map<SimpleFluid, Set<Item>> filled, Consumer<Consumption> out) {
-        String id = BuiltInRegistries.ITEM.getKey(item).getPath();
-        if (item instanceof EdibleItem edible) {
-            out.accept(Consumption.item(id, new ItemStack(item), ItemStack.EMPTY, List.of(edible.getDrugInfluence())));
-        } else if (item instanceof SmokeableItem smokeable) {
-            out.accept(Consumption.item(id, new ItemStack(item), ItemStack.EMPTY, smokeable.getDrugInfluences()));
-        } else if (item instanceof BongItem bong) {
+    private static void consumptions(Item item, SubstanceIndex index, Map<SimpleFluid, Set<Item>> filled,
+            Consumer<Consumption> out, Map<String, String> problems) {
+        Identifier key = BuiltInRegistries.ITEM.getKey(item);
+        String id = key.getPath();
+        if (item instanceof BongItem bong) {
+            ItemStack device = ItemDoseTests.device(item);
+            for (Item smoked : smokedBy(index, key)) {
+                ItemStack offhand = new ItemStack(smoked);
+                out.accept(Consumption.item(id + " with " + BuiltInRegistries.ITEM.getKey(smoked).getPath(),
+                        device, offhand, doses(index.forItem(device, offhand)), List.of()));
+            }
             for (BongItem.Consumable consumable : bong.consumables) {
                 ItemStack consumed = consumable.consumedItem().copy();
                 out.accept(Consumption.item(id + " with " + BuiltInRegistries.ITEM.getKey(consumed.getItem()).getPath(),
-                        new ItemStack(item), consumed, consumable.drugInfluences().apply(consumed)));
+                        device, consumed, List.of(), consumable.drugInfluences().apply(consumed)));
             }
+            return;
+        }
+        // A block item doses through its block (coke_cake): ItemDoseTests covers it.
+        List<SecondaryLookup> own = item instanceof BlockItem ? List.of() : doses(index.forItem(new ItemStack(item), ItemStack.EMPTY));
+        List<DrugInfluence> gameOnly = item instanceof EdibleItem edible ? edible.getGameOnlyState().stream().toList() : List.of();
+        if (!own.isEmpty() || !gameOnly.isEmpty()) {
+            // A container with its own dose (a filled syringe) consumes what it holds through that dose.
+            out.accept(new Consumption(id, new ItemStack(item), ItemStack.EMPTY, own, gameOnly, true, null,
+                    item instanceof DrinkableItem ? id : null));
+        } else if (item instanceof EdibleItem || item instanceof SmokeableItem) {
+            problems.put(id + "/no_dose", "it is " + item.getClass().getSimpleName()
+                    + ", but the substance files give it no dose and it has no game-only state");
         } else if (item instanceof DrinkableItem container) {
             ConsumableFluid.ConsumptionType type = container.getConsumptionType();
             for (SimpleFluid fluid : SimpleFluid.all()) {
@@ -1062,29 +1118,44 @@ public final class RegistryCoverageTests {
                 }
                 boolean accepts = type == ConsumableFluid.ConsumptionType.DRINK ? drug.isDrinkable() : drug.isInjectable();
                 String fluidId = fluid.getId().getPath();
-                Set<Set<DrugType>> seen = new HashSet<>();
+                Set<String> seen = new HashSet<>();
                 fluid.getDefaultStacks(container, stack -> {
-                    List<DrugInfluence> influences = new ArrayList<>();
-                    drug.getDrugInfluencesPerLiter(stack, influence -> {
-                        if (influence.getMaxInfluence() > 0) {
-                            influences.add(influence);
-                        }
-                    });
-                    if (!influences.isEmpty() && seen.add(drugTypes(influences))) {
-                        out.accept(new Consumption(id + " of " + fluidId + " " + drugNames(influences),
-                                stack, ItemStack.EMPTY, influences, accepts, fluidId, id));
+                    List<SecondaryLookup> doses = doses(drug.getDose(stack, index));
+                    List<DrugInfluence> influences = gameOnlyInfluences(drug, stack);
+                    List<String> names = new ArrayList<>(doseNames(index, doses));
+                    names.addAll(drugNames(influences));
+                    String effect = names.toString();
+                    if ((!doses.isEmpty() || !influences.isEmpty()) && seen.add(effect)) {
+                        out.accept(new Consumption(id + " of " + fluidId + " " + effect,
+                                stack, ItemStack.EMPTY, doses, influences, accepts, fluidId, id));
                     }
                 });
             }
         }
     }
 
+    /** The registered items that the substance files smoke with {@code device} ({@code via} sources), sorted by id. */
+    private static List<Item> smokedBy(SubstanceIndex index, Identifier device) {
+        Set<Identifier> items = new TreeSet<>();
+        for (int s = 0; s < index.size(); s++) {
+            for (SubstanceRoute route : index.get(s).routes()) {
+                for (DoseSource source : route.sources()) {
+                    if (source.via().filter(device::equals).isPresent()) {
+                        source.item().ifPresent(items::add);
+                    }
+                }
+            }
+        }
+        return items.stream().flatMap(item -> BuiltInRegistries.ITEM.getOptional(item).stream()).toList();
+    }
+
+    private static List<String> doseNames(SubstanceIndex index, List<SecondaryLookup> doses) {
+        return doses.stream().map(dose -> index.get(dose.substance()).id().getPath() + ":" + dose.tier().getSerializedName()).toList();
+    }
+
     private static Outcome consume(GameTestHelper helper, ServerPlayer player, Consumption consumption) {
         ServerLevel level = helper.getLevel();
-        DrugProperties.of(player).copyFrom(new DrugProperties(player), true);
-        player.setHealth(player.getMaxHealth());
-        player.getFoodData().setFoodLevel(0);
-        player.stopUsingItem();
+        ItemDoseTests.reset(player);
         player.setItemInHand(InteractionHand.OFF_HAND, consumption.offhand().copy());
         player.setItemInHand(InteractionHand.MAIN_HAND, consumption.stack().copy());
 
@@ -1103,6 +1174,20 @@ public final class RegistryCoverageTests {
         player.stopUsingItem();
 
         DrugProperties properties = DrugProperties.of(player);
+        SubstanceState state = properties.getSubstances();
+        SubstanceIndex index = SubstanceManager.current();
+        for (SecondaryLookup dose : consumption.doses()) {
+            float units = state.effectiveUnits(dose.substance());
+            String substance = index.get(dose.substance()).id().getPath();
+            if (units == 0f) {
+                return new Outcome("no_dose", "using it did not dose " + substance);
+            }
+            if (units != dose.tier().units()) {
+                return new Outcome("units", substance + " has " + units + " units, expected " + dose.tier().units()
+                        + " (" + dose.tier().getSerializedName() + ")");
+            }
+        }
+
         Set<DrugType> pending = drugTypes(consumption.influences());
         int maxDelay = consumption.influences().stream().mapToInt(DrugInfluence::getDelay).max().orElse(0);
         int ticks = (maxDelay + 2) * TICKS_PER_INFLUENCE_UPDATE;

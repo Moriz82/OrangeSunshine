@@ -22,7 +22,9 @@ import net.minecraft.resources.Identifier;
  *
  * <ul>
  *   <li><b>Stacking (FS 3.1).</b> A dose adds its units, capped at {@code maxUnits}. In the onset or
- *       come-up it keeps the phase. In the peak or offset it restarts the come-up on the dose's route.
+ *       come-up it keeps the phase. In the peak or offset it restarts the come-up on the dose's route,
+ *       at the point whose curve value is the value before the dose (ruling P3-R16: a redose never
+ *       lowers the effect).
  *       In the after-effects, or with no dose, it starts a new timeline with the dose's units.</li>
  *   <li><b>Change reports (FS 3.4).</b> {@link #tick} returns true when a tier or phase changed since
  *       the last report or {@link #markSent}, whatever changed it (a dose, the timeline, the tolerance
@@ -121,12 +123,25 @@ public final class SubstanceState {
             }
             case ONSET, COMEUP -> units[s] = Math.min(units[s] + t.units(), maxUnits);
             case PEAK, OFFSET -> {
+                float curve = Timeline.curve(phase(s), ticksInPhase[s], phaseTicks(s));
                 units[s] = Math.min(units[s] + t.units(), maxUnits);
                 start(s, Phase.COMEUP, r);
+                ticksInPhase[s] = comeupTicksAt(curve, phaseTicks(s));
                 return true;
             }
         }
         return units[s] != before;
+    }
+
+    /**
+     * Ruling P3-R16: the ticks into the come-up whose curve value is at least {@code curve}, the value
+     * just before a peak or offset redose, so the redose never lowers the effect. Clamped to the
+     * come-up: a value below the start of the come-up starts it at 0.
+     */
+    private static int comeupTicksAt(float curve, int[] ticks) {
+        int ramp = ticks[0] + ticks[1];
+        int needed = (int) Math.ceil(curve * ramp - ticks[0]);
+        return Math.max(0, Math.min(ticks[1], needed));
     }
 
     private void start(int s, Phase newPhase, Route r) {

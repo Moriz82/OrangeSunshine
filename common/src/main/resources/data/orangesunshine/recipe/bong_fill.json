@@ -7,7 +7,7 @@
   "result": {
     "id": "orangesunshine:bong",
     "components": {
-      "minecraft:damage": 0
+      "orangesunshine:water_charges": 8
     }
   }
 }

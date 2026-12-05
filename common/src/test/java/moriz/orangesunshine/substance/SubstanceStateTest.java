@@ -128,16 +128,48 @@ class SubstanceStateTest {
         assertFalse(s.isActive(), "the end was reported, so nothing is left to tick");
     }
 
+    /** The FS 3.1 timeline curve of substance 0 now. */
+    private static float curve(SubstanceState state) {
+        return Timeline.curve(state.phase(0), state.ticksInPhase(0), state.phaseTicks(0));
+    }
+
+    /**
+     * Ruling P3-R16: a redose in the peak restarts the come-up at the progress whose curve value is
+     * the value before the dose, so the effect never drops.
+     */
     @Test
-    void peakRedoseRestartsComeup() {
+    void peakRedoseNeverLowersTheEffect() {
         var s = stateWithCannabis();
         s.dose(0, SMOKED, LIGHT, 30);
         tickInto(s, Phase.PEAK);
         s.tick(CANNABIS, CONFIG);
+        float before = curve(s);
         s.dose(0, SMOKED, LIGHT, 30);
         assertEquals(Phase.COMEUP, s.phase(0));
-        assertEquals(0, s.ticksInPhase(0));
         assertEquals(2f, s.effectiveUnits(0));
+        assertTrue(curve(s) >= before, "curve right after the redose " + curve(s) + " >= before " + before);
+        s.tick(CANNABIS, CONFIG);
+        assertTrue(curve(s) >= before, "curve on the tick after the redose " + curve(s) + " >= before " + before);
+    }
+
+    /** Ruling P3-R16 in the offset, on the same route and on another route. */
+    @Test
+    void offsetRedoseNeverLowersTheEffect() {
+        for (var route : List.of(SMOKED, ORAL)) {
+            var s = stateWithCannabis();
+            s.dose(0, SMOKED, LIGHT, 30);
+            tickInto(s, Phase.OFFSET);
+            for (int i = 0; i < SMOKED_TICKS[3] / 2; i++) {
+                s.tick(CANNABIS, CONFIG);
+            }
+            float before = curve(s);
+            assertTrue(before > 0f && before < 1f, "half-way through the offset: " + before);
+            s.dose(0, route, COMMON, 30);
+            assertEquals(Phase.COMEUP, s.phase(0), route + " phase after the redose");
+            assertTrue(curve(s) >= before, route + ": curve right after the redose " + curve(s) + " >= before " + before);
+            s.tick(CANNABIS, CONFIG);
+            assertTrue(curve(s) >= before, route + ": curve on the tick after the redose " + curve(s) + " >= before " + before);
+        }
     }
 
     @Test

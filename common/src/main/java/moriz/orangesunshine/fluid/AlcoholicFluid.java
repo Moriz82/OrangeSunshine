@@ -65,6 +65,12 @@ public class AlcoholicFluid extends DrugFluid implements Processable {
         return settings.matureColor;
     }
 
+    /** Ruling P3-R9: the alcohol sources pick their tier by the distillation count of the drink. */
+    @Override
+    protected int getDistillation(ItemStack fluidStack) {
+        return DISTILLATION.get(fluidStack);
+    }
+
     @Override
     public void getDrugInfluencesPerLiter(ItemStack stack, Consumer<DrugInfluence> consumer) {
         super.getDrugInfluencesPerLiter(stack, consumer);

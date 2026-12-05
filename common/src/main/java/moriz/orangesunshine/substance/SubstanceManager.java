@@ -18,6 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.level.Level;
 
 /**
  * Loads the substance files ({@code data/<namespace>/substance/*.json}) on every data pack load and
@@ -78,6 +79,11 @@ public final class SubstanceManager extends SimpleJsonResourceReloadListener<Sub
     /** The server's substances. Empty until the data packs are loaded. */
     public static SubstanceIndex current() {
         return SERVER.index;
+    }
+
+    /** The substances of the side of {@code level}: {@link #client()} on the client, {@link #current()} on the server. */
+    public static SubstanceIndex forLevel(Level level) {
+        return level.isClientSide() ? client : SERVER.index;
     }
 
     /** The substances that the server sent to this client. */

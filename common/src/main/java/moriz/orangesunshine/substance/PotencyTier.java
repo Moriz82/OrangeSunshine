@@ -56,7 +56,7 @@ public enum PotencyTier implements StringRepresentable {
         return Optional.empty();
     }
 
-    /** The lang key of the tooltip line {@code Potency: <tier>}. */
+    /** The lang key of the tier word, the argument of the tooltip line {@code Potency: <tier>} ({@link PotencyTooltip#POTENCY}). */
     public String tooltipKey() {
         return "tooltip.orangesunshine.potency." + name;
     }

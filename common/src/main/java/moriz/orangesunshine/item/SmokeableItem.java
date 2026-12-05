@@ -1,15 +1,15 @@
 package moriz.orangesunshine.item;
 
-import java.util.List;
-
 import org.joml.Vector3f;
 
 import moriz.orangesunshine.block.PlacedDrinksBlock;
 import moriz.orangesunshine.entity.drug.DrugProperties;
-import moriz.orangesunshine.entity.drug.influence.DrugInfluence;
 import moriz.orangesunshine.particle.ExhaledSmokeParticleEffect;
+import moriz.orangesunshine.substance.DoseEngine;
+import moriz.orangesunshine.substance.SubstanceManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySelector;
@@ -23,20 +23,21 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.AABB;
 
+/**
+ * A joint, cigarette, vape or pipe that is smoked from the main hand. Its dose comes from the
+ * substance files (FS 4.2, {@link DoseEngine#applyItemDose}).
+ */
 public class SmokeableItem extends Item {
     public static Vector3f WHITE = new Vector3f(1, 1, 1);
-
-    private final List<DrugInfluence> drugEffects;
 
     private final Vector3f smokeColor;
 
     private final int useStages;
 
-    public SmokeableItem(Item.Properties settings, int useStages, Vector3f smokeColor, DrugInfluence... drugEffects) {
+    public SmokeableItem(Item.Properties settings, int useStages, Vector3f smokeColor) {
         super(settings);
         this.smokeColor = smokeColor;
         this.useStages = useStages;
-        this.drugEffects = List.of(drugEffects);
     }
 
     @Override
@@ -48,11 +49,6 @@ public class SmokeableItem extends Item {
         return useStages;
     }
 
-    /** The drug influences that smoking this item adds (copies are added on each use). */
-    public List<DrugInfluence> getDrugInfluences() {
-        return List.copyOf(drugEffects);
-    }
-
     @Override
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
         return ItemUseAnimation.TOOT_HORN;
@@ -60,8 +56,8 @@ public class SmokeableItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
+        DoseEngine.applyItemDose(entity, stack, ItemStack.EMPTY);
         DrugProperties.of(entity).ifPresent(drugProperties -> {
-            drugProperties.addAll(drugEffects);
             drugProperties.startBreathingSmoke(10 + level.random.nextInt(10), smokeColor);
         });
 
@@ -91,10 +87,11 @@ public class SmokeableItem extends Item {
         return InteractionResult.FAIL;
     }
 
+    /** A burning stack doses the players within 3 blocks of the furnace with the item's dose. */
     public void onIncinerated(ItemStack stack, Level level, BlockPos pos, AbstractFurnaceBlockEntity furnace) {
-        level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(3), EntitySelector.NO_SPECTATORS).forEach(player -> {
-            DrugProperties.of(player).addAll(drugEffects);
-        });
+        SubstanceManager.forLevel(level).forItem(stack, ItemStack.EMPTY).ifPresent(dose ->
+                level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).inflate(3), EntitySelector.NO_SPECTATORS)
+                        .forEach(player -> DoseEngine.applyDose(player, dose)));
 
         var effect = new ExhaledSmokeParticleEffect(smokeColor, 1);
         if (!(level instanceof ServerLevel serverLevel)) {
