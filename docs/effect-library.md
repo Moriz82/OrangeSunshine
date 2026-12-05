@@ -57,7 +57,7 @@ All fields are `float` unless marked. Offsets are in floats. `UberLayout` (Java)
 - **`OsTemporal`** (4 floats, 16 bytes): 0 `TracerWeight`, 1 `TracerHue`, 2 `HoldMix`, 3 `DitherSeed`.
 - **`OsLowRes`** (8 floats, 32 bytes): 0 `InvWidth`, 1 `InvHeight`, 2 `BlurDirX`, 3 `BlurDirY`, 4 `Threshold`, 5 `AfterDecay`, 6 `AfterInject`, 7 padding.
 - **Samplers:** `InSampler`, `DepthSampler`, `NoiseSampler`, `FlowSampler`, `BlurSampler`, `AfterSampler`, `BitsSampler`, `HistorySampler`.
-- **Time.** `Time = ((gameTime % 81920) + partialTick) / 20`, so it wraps every 4096 s. A frequency that is a multiple of 1/64 Hz completes a whole number of cycles in 4096 s, so the wrap is invisible. Game time stops when the game is paused or `/tick freeze` is active, which freezes the effects and makes screenshots deterministic.
+- **Time.** `Time = ((shaderTicks % 81920) + partialTick) / 20`, so it wraps every 4096 s. `shaderTicks` is a client-owned count of normal client level ticks. It is not the level's game time, because server time packets can set that value back (Plan 4 ruling P4-R3). A frequency that is a multiple of 1/64 Hz completes a whole number of cycles in 4096 s, so the wrap is invisible. The tick count stops when the game is paused or `/tick freeze` is active, which freezes the effects and makes screenshots deterministic.
 
 ## 4. Visual effects
 
