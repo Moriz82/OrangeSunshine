@@ -217,7 +217,6 @@ public final class PSGameTests {
      */
     static final Map<String, String> BLOCKS_WITHOUT_LOOT_TABLE = Map.of(
             "agave_plant", "crop without a loot table in the original data pack; Plan 3 decides its drops",
-            "ayahuasca", "its original loot table names an unregistered block (docs/parked-data); Plan 3 restores it",
             "belladonna", "crop without a loot table in the original data pack; Plan 3 decides its drops",
             "coke_cake", "no loot table in the original data pack; Plan 3 decides its drops",
             "cut_poppy", "crop without a loot table in the original data pack; Plan 3 decides its drops",
@@ -392,7 +391,8 @@ public final class PSGameTests {
             new Entry(RestoredContentTests.ERGOT, RestoredContentTests::matureWheatCanDropErgot),
             new Entry(RestoredContentTests.EVERY_USE, RestoredContentTests::everyItemHasAUse),
             new Entry(RestoredContentTests.POPPY, RestoredContentTests::shearsCutPoppyAndBottleCollectsOpium),
-            new Entry(RestoredContentTests.SAN_PEDRO, RestoredContentTests::shearsTakeSanPedroCutting));
+            new Entry(RestoredContentTests.SAN_PEDRO, RestoredContentTests::shearsTakeSanPedroCutting),
+            new Entry(RestoredContentTests.PLANT_LOOT, RestoredContentTests::restoredPlantLoot));
 
     private PSGameTests() {
     }

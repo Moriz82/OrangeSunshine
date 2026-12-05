@@ -42,7 +42,7 @@ final class CropTests {
     static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of(
             GROWS_AND_DROPS, new KnownGaps.Builder()
                     .add("RC-2: no loot table (feature spec 15.9, PSGameTests.BLOCKS_WITHOUT_LOOT_TABLE)",
-                            "agave_plant/loot", "ayahuasca/loot", "belladonna/loot", "cut_poppy/loot", "jimsonweed/loot",
+                            "agave_plant/loot", "belladonna/loot", "cut_poppy/loot", "jimsonweed/loot",
                             "tomatoes/loot")
                     .add("RC-7: the San Pedro loot table never drops at a grown age (feature spec 15.2, Plan 3 Task 13)",
                             "san_pedro_plant/produce")

@@ -13,6 +13,8 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.block.DrugCropBlock;
+import moriz.orangesunshine.block.PeyoteBlock;
 import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.item.BongItem;
 import moriz.orangesunshine.item.EdibleItem;
@@ -62,6 +64,7 @@ final class RestoredContentTests {
     static final String EVERY_USE = "every_item_has_use";
     static final String POPPY = "shears_cut_poppy_and_bottle_collects_opium";
     static final String SAN_PEDRO = "shears_take_san_pedro_cutting";
+    static final String PLANT_LOOT = "restored_plant_loot";
 
     private static final String FINDINGS = "docs/playtest-findings.md (Registry coverage GameTests)";
 
@@ -156,8 +159,8 @@ final class RestoredContentTests {
         } finally {
             substances.ergotDropChance = chance;
         }
-        substances.ergotDropChance = 0f;
         try {
+            substances.ergotDropChance = 0f;
             helper.assertFalse(breakCrop(helper, ((CropBlock) Blocks.WHEAT).getStateForAge(((CropBlock) Blocks.WHEAT).getMaxAge())).stream().anyMatch(stack -> stack.is(ergot)),
                     "mature wheat never drops ergorot_infected_wheat at ergotDropChance 0");
         } finally {
@@ -322,6 +325,31 @@ final class RestoredContentTests {
         }
     }
 
+    /**
+     * FS 7: the restored peyote and ayahuasca loot tables. A young peyote plant drops only its seeds, never
+     * peyote (1 peyote crafts into 4 seeds, so a peyote drop at age 0 would duplicate it without growth).
+     * The vine drops its block item {@code ayahuasca_block}, never the brew {@code ayahuasca}.
+     */
+    static void restoredPlantLoot(GameTestHelper helper) {
+        Item peyote = item(helper, "peyote");
+        Item seeds = item(helper, "peyote_seeds");
+        BlockState peyotePlant = block(helper, "peyote_plant").defaultBlockState();
+        List<ItemStack> young = breakCrop(helper, Blocks.SAND, peyotePlant.setValue(PeyoteBlock.AGE, 0));
+        helper.assertTrue(young.stream().anyMatch(stack -> stack.is(seeds)), "young peyote_plant drops peyote_seeds, dropped " + young);
+        helper.assertFalse(young.stream().anyMatch(stack -> stack.is(peyote)), "young peyote_plant never drops peyote, dropped " + young);
+        List<ItemStack> mature = breakCrop(helper, Blocks.SAND, peyotePlant.setValue(PeyoteBlock.AGE, PeyoteBlock.MAX_AGE));
+        helper.assertTrue(mature.stream().anyMatch(stack -> stack.is(peyote)), "mature peyote_plant drops peyote, dropped " + mature);
+        helper.assertTrue(mature.stream().anyMatch(stack -> stack.is(seeds)), "mature peyote_plant drops peyote_seeds, dropped " + mature);
+
+        BlockState vine = block(helper, "ayahuasca").defaultBlockState().setValue(DrugCropBlock.AGE_3, 3);
+        List<ItemStack> vineDrops = breakCrop(helper, Blocks.FARMLAND, vine);
+        helper.assertTrue(vineDrops.stream().anyMatch(stack -> stack.is(item(helper, "ayahuasca_block"))),
+                "mature ayahuasca drops ayahuasca_block, dropped " + vineDrops);
+        helper.assertFalse(vineDrops.stream().anyMatch(stack -> stack.is(item(helper, "ayahuasca"))),
+                "the ayahuasca vine never drops the brew, dropped " + vineDrops);
+        helper.succeed();
+    }
+
     /** True when a player who uses {@code item} on an empty composter raises its level (the first item always counts if its chance is above 0). */
     private static boolean composts(GameTestHelper helper, Player player, BlockPos composter, Item item) {
         helper.setBlock(composter, Blocks.COMPOSTER);
@@ -331,8 +359,12 @@ final class RestoredContentTests {
     }
 
     private static List<ItemStack> breakCrop(GameTestHelper helper, BlockState state) {
+        return breakCrop(helper, Blocks.FARMLAND, state);
+    }
+
+    private static List<ItemStack> breakCrop(GameTestHelper helper, Block soil, BlockState state) {
         RegistryCoverageTests.clearArea(helper);
-        helper.setBlock(PLANT.below(), Blocks.FARMLAND);
+        helper.setBlock(PLANT.below(), soil);
         helper.setBlock(PLANT, state);
         helper.getLevel().destroyBlock(helper.absolutePos(PLANT), true);
         List<ItemStack> drops = RegistryCoverageTests.collectDrops(helper);

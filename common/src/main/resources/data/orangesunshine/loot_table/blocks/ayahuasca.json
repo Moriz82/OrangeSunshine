@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:ayahuasca",
+          "name": "orangesunshine:ayahuasca_block",
           "functions": [
             {
               "function": "minecraft:apply_bonus",
@@ -35,7 +35,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:ayahuasca"
+          "name": "orangesunshine:ayahuasca_block"
         }
       ],
       "conditions": [
@@ -53,11 +53,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:ayahuasca"
+          "name": "orangesunshine:ayahuasca_block"
         },
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:ayahuasca"
+          "name": "orangesunshine:ayahuasca_block"
         }
       ],
       "conditions": [
@@ -75,11 +75,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:ayahuasca"
+          "name": "orangesunshine:ayahuasca_block"
         },
         {
           "type": "minecraft:item",
-          "name": "orangesunshine:ayahuasca"
+          "name": "orangesunshine:ayahuasca_block"
         }
       ],
       "conditions": [
@@ -100,11 +100,11 @@
           "children": [
             {
               "type": "minecraft:item",
-              "name": "orangesunshine:ayahuasca"
+              "name": "orangesunshine:ayahuasca_block"
             },
             {
               "type": "minecraft:item",
-              "name": "orangesunshine:ayahuasca",
+              "name": "orangesunshine:ayahuasca_block",
               "conditions": [
                 {
                   "condition": "minecraft:table_bonus",

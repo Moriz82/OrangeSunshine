@@ -2,107 +2,146 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "rolls": 1.0,
-      "bonus_rolls": 0.0,
+      "rolls": 1,
       "entries": [
         {
           "type": "minecraft:item",
-          "conditions": [
-            {
-              "block": "orangesunshine:peyote_plant",
-              "condition": "minecraft:block_state_property",
-              "properties": {
-                "age": "0"
-              }
-            }
-          ],
+          "name": "orangesunshine:peyote",
           "functions": [
             {
-              "add": false,
-              "count": 1,
-              "function": "minecraft:set_count"
-            },
-            {
-              "function": "minecraft:explosion_decay"
+              "function": "minecraft:apply_bonus",
+              "enchantment": "minecraft:fortune",
+              "formula": "minecraft:binomial_with_bonus_count",
+              "parameters": {
+                "extra": 2,
+                "probability": 0.5714286
+              }
             }
-          ],
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "orangesunshine:peyote_plant",
+          "properties": {
+            "age": "3"
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
           "name": "orangesunshine:peyote"
         },
         {
           "type": "minecraft:item",
-          "conditions": [
-            {
-              "block": "orangesunshine:peyote_plant",
-              "condition": "minecraft:block_state_property",
-              "properties": {
-                "age": "1"
-              }
-            }
-          ],
-          "functions": [
-            {
-              "add": false,
-              "count": 2,
-              "function": "minecraft:set_count"
-            },
-            {
-              "function": "minecraft:explosion_decay"
-            }
-          ],
-          "name": "orangesunshine:peyote"
-        },
-        {
-          "type": "minecraft:item",
-          "conditions": [
-            {
-              "block": "orangesunshine:peyote_plant",
-              "condition": "minecraft:block_state_property",
-              "properties": {
-                "age": "2"
-              }
-            }
-          ],
-          "functions": [
-            {
-              "add": false,
-              "count": 3,
-              "function": "minecraft:set_count"
-            },
-            {
-              "function": "minecraft:explosion_decay"
-            }
-          ],
-          "name": "orangesunshine:peyote"
-        },
-        {
-          "type": "minecraft:item",
-          "conditions": [
-            {
-              "block": "orangesunshine:peyote_plant",
-              "condition": "minecraft:block_state_property",
-              "properties": {
-                "age": "3"
-              }
-            }
-          ],
-          "functions": [
-            {
-              "add": false,
-              "count": 4,
-              "function": "minecraft:set_count"
-            },
-            {
-              "function": "minecraft:explosion_decay"
-            }
-          ],
           "name": "orangesunshine:peyote"
         }
       ],
       "conditions": [
         {
-          "condition": "minecraft:survives_explosion"
+          "condition": "minecraft:block_state_property",
+          "block": "orangesunshine:peyote_plant",
+          "properties": {
+            "age": "1"
+          }
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "orangesunshine:peyote"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "orangesunshine:peyote"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "orangesunshine:peyote"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "orangesunshine:peyote_plant",
+          "properties": {
+            "age": "2"
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "orangesunshine:peyote"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "orangesunshine:peyote"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "orangesunshine:peyote"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "orangesunshine:peyote"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "orangesunshine:peyote_plant",
+          "properties": {
+            "age": "3"
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "orangesunshine:peyote_seeds"
+            },
+            {
+              "type": "minecraft:item",
+              "name": "orangesunshine:peyote_seeds",
+              "conditions": [
+                {
+                  "condition": "minecraft:table_bonus",
+                  "enchantment": "minecraft:fortune",
+                  "chances": [
+                    0.25,
+                    0.33,
+                    0.5,
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "function": "minecraft:explosion_decay"
     }
   ]
 }

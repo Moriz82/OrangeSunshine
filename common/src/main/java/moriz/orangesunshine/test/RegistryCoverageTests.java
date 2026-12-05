@@ -153,7 +153,7 @@ public final class RegistryCoverageTests {
                     .build(),
             BLOCK_DROPS, new KnownGaps.Builder()
                     .add("RC-2: no loot table (feature spec 15.9, PSGameTests.BLOCKS_WITHOUT_LOOT_TABLE)",
-                            "agave_plant/no_drops", "ayahuasca/no_drops", "belladonna/no_drops", "coke_cake/no_drops",
+                            "agave_plant/no_drops", "belladonna/no_drops", "coke_cake/no_drops",
                             "cut_poppy/no_drops", "jimsonweed/no_drops", "juniper_wall_hanging_sign/no_drops", "tomatoes/no_drops")
                     .add("RC-3: coffea loot table drops nothing at age 0", "coffea/no_drops")
                     .add("RC-4: needs the correct tool for drops, but no mineable tag names it",
