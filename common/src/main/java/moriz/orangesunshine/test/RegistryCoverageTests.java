@@ -510,18 +510,20 @@ public final class RegistryCoverageTests {
      *       is obtainable, or a block use turns another block into it. Problem
      *       {@code loot <table>/orphan} reports a {@code blocks/*} table that no block owns,
      *       unless {@link #CODE_ROLLED_LOOT_TABLES} lists it;</li>
-     *   <li>villager and wandering trader trades: they need the items the trade costs
-     *       (vanilla treasure maps are skipped: they search the world for a structure and sell
-     *       only maps);</li>
+     *   <li>villager and wandering trader trades: they need only the items the trade costs, not
+     *       the profession's job site block or the trader (vanilla treasure maps are skipped:
+     *       they search the world for a structure and sell only maps);</li>
      *   <li>block use: every mod block without a block entity, at every age, used with an empty
      *       hand, shears, bone meal, a diamond axe and a glass bottle, and every vanilla small
      *       flower used with shears. It needs the block placed and gives what the use pops or puts
      *       into the inventory. A block that the use turns into another mod block (stripping a log,
      *       cutting a poppy) counts as placed, with every item of its loot table;</li>
      *   <li>a reality rift that finishes closing ({@code riftSaltDropChance} set to 1 for the
-     *       simulation, as {@code SyntheticChainTests#closingRiftDropsSalt}): it needs nothing,
-     *       because rifts spawn by random tick ({@code randomTicksUntilRiftSpawn}). The test does
-     *       not simulate how a rift becomes critical and starts to close;</li>
+     *       simulation, as {@code SyntheticChainTests#closingRiftDropsSalt}): it needs a
+     *       {@code rift_jar}. Rifts spawn by random tick ({@code randomTicksUntilRiftSpawn}) at
+     *       size 0 to 1, but a rift turns critical (instability grows, then it closes at 0.9) only
+     *       above size 3, which only a rift jar release reaches ({@code RiftJarBlockEntity},
+     *       {@code addToRift}). The test does not simulate that growth;</li>
      *   <li>fluids: an item that holds a fluid by default (a water, lava or milk bucket, a honey
      *       bottle) gives that fluid, a stack that a source gives with a fluid in it (the kava
      *       bowl of the dealer) gives its fluid, and {@link #MACHINE_FLUIDS} lists the fluids a
@@ -533,6 +535,17 @@ public final class RegistryCoverageTests {
      * Every mod fluid must be obtainable, except the fluids of {@link #COMPAT_TAG_RECIPES} while
      * their {@code c:} tag is empty. {@link #SOURCES_OUTSIDE_SIMULATION} lists the items whose
      * only source is one that the test does not simulate.
+     * <p>Limits (Task 17 review M-2 and M-3):
+     * <ul>
+     *   <li>The seed holds every non-mod item, creative-only vanilla items included (spawn eggs,
+     *       command blocks, barrier, light). No mod source needs one today, but the fixed point
+     *       would not catch a mod source that did.</li>
+     *   <li>Of the fluid attributes only {@code distillation} above 0 is modelled (it needs the
+     *       distillery and a flask). Fermentation and maturation needs are not: the mash tub that
+     *       makes a fluid also ferments it, and maturation needs only a barrel and time.</li>
+     *   <li>A loot table needs only its owning block placed. An entity or other non-block table
+     *       needs nothing (the entity is not required).</li>
+     * </ul>
      */
     static void everyItemObtainable(GameTestHelper helper) {
         KnownGaps.start();
@@ -989,7 +1002,9 @@ public final class RegistryCoverageTests {
             if (!rift.isRemoved()) {
                 rift.discard();
             }
-            Source source = new Source("a closing reality rift");
+            // A spawned rift (size up to 1) turns critical and starts to close only after a rift
+            // jar release grows it above size 3 (RiftJarBlockEntity, addToRift).
+            Source source = new Source("a closing reality rift").needs(item(OrangeSunshine.MOD_ID + ":rift_jar").orElseThrow());
             collectDrops(helper).forEach(source::gives);
             out.add(source);
         } finally {

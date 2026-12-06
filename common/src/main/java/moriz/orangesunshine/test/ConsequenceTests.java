@@ -241,6 +241,22 @@ final class ConsequenceTests {
             helper.assertTrue(sleep.getDesiredValue() == 0, "sleep deprivation on the server at the " + substance
                     + " peak: expected 0, got " + sleep.getDesiredValue());
         }
+        // The boundary: a light caffeine dose at the last tick of its offset drives the old drug
+        // above 0 but not above 0.1, so the state stays.
+        ServerPlayer player = player(helper);
+        DrugProperties properties = DrugProperties.of(player);
+        SimpleDrug sleep = (SimpleDrug) properties.getDrug(DrugType.SLEEP_DEPRIVATION);
+        sleep.setDesiredValue(1);
+        sleep.setActiveValue(1);
+        dose(player, "caffeine", PotencyTier.LIGHT);
+        int caffeine = index("caffeine");
+        SubstanceState state = state(player);
+        state.setPhaseForTest(caffeine, Phase.OFFSET, state.phaseTicks(caffeine)[3] - 1);
+        float drive = properties.legacyDrive(DrugType.CAFFEINE);
+        helper.assertTrue(drive > 0 && drive <= 0.1f, "light caffeine at the end of its offset drives the old drug in (0, 0.1], got " + drive);
+        sleep.update(properties);
+        helper.assertTrue(sleep.getDesiredValue() == 1, "sleep deprivation with caffeine " + drive
+                + " (not above 0.1): expected 1, got " + sleep.getDesiredValue());
         helper.succeed();
     }
 

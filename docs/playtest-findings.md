@@ -135,15 +135,22 @@ example `coffea/no_drops`, so a known gap does not hide a new problem of another
 
 | Id | Test | Finding | Items | Owner plan | Severity | Status (Task 6 run, 2026-12-04) |
 |---|---|---|---|---|---|---|
-| RC-8 | `every_recipe_craftable` | The mash table recipe's ingredient is a `#c:` tag with no items, so the recipe can never be placed or made. | fluids/mash_table_with_banana, fluids/mash_table_with_corn, fluids/mash_table_with_pineapple, fluids/mash_table_with_rice | Plan 3 | medium | closed as compat by design (Plan 3 Task 17, 2026-12-05, commit "test: close Plan 3 coverage against the feature spec"): the four recipes are FS 9.2 rows whose only ingredient is the convention tag `c:bananas`, `c:corn`, `c:pineapples` or `c:rice`, which another mod fills. `RegistryCoverageTests.COMPAT_TAG_RECIPES` lists them: `every_recipe_craftable` excuses a listed recipe only while its tag is empty and every ingredient is that tag, and fails when a listed recipe is missing or stops using its tag. `every_item_obtainable` excuses the four fluids only while the tag is empty. The owner can overrule this (for example, add mod items to the tags); then remove the entries. Task 6 run: Fabric 4, NeoForge 4 known-gap lines; Task 17 run: 0. |
+| RC-8 | `every_recipe_craftable` | The mash table recipe's ingredient is a `#c:` tag with no items, so the recipe can never be placed or made. | fluids/mash_table_with_banana, fluids/mash_table_with_corn, fluids/mash_table_with_pineapple, fluids/mash_table_with_rice | Plan 3 | medium | closed as compat by design (Plan 3 Task 17, 2026-12-05, commit `c57b36b8`): the four recipes are FS 9.2 rows whose only ingredient is the convention tag `c:bananas`, `c:corn`, `c:pineapples` or `c:rice`, which another mod fills. `RegistryCoverageTests.COMPAT_TAG_RECIPES` lists them: `every_recipe_craftable` excuses a listed recipe only while its tag is empty and every ingredient is that tag, and fails when a listed recipe is missing or stops using its tag. `every_item_obtainable` excuses the four fluids only while the tag is empty. The owner can overrule this (for example, add mod items to the tags); then remove the entries. Task 6 run: Fabric 4, NeoForge 4 known-gap lines; Task 17 run: 0. |
 
 Plan 3 Task 17 (2026-12-05) emptied `KNOWN_GAPS` and made `every_item_obtainable` a fixed point.
 An item, block or fluid counts as obtainable only when one of its sources has every input
 obtainable: a recipe needs its ingredients, its machine and its input fluids (a distilled fluid
-also needs the distillery and a flask), a loot table its block or entity, a trade its villager
-workstation, and a filled container a fluid that is obtainable itself. Fluids start from their real
-sources (mash tub, fill recipes, machines, vanilla water and lava). The test also simulates a
-closing reality rift (with `riftSaltDropChance` 1), so `rift_salt` left the list below.
+also needs the distillery and a flask), a block loot table its block placed, a trade only the
+items it costs (not the job site block or the trader), and a filled container a fluid that is
+obtainable itself. An entity or other non-block loot table needs nothing. Fluids start from their
+real sources (mash tub, fill recipes, machines, vanilla water and lava). The test also simulates
+a closing reality rift (with `riftSaltDropChance` 1), so `rift_salt` left the list below. That
+source needs a `rift_jar`: a spawned rift (size up to 1) turns critical and closes only after a
+rift jar release grows it above size 3 (`RiftJarBlockEntity`, `addToRift`; fix round 1 of Task 17,
+which showed that `rift_salt`, `void_paste` and `fentanyl_powder` fall out when `rift_jar` has no
+source). Limits: the seed holds every non-mod item, creative-only vanilla items included, and
+only the `distillation` attribute is modelled, not fermentation or maturation
+(`RegistryCoverageTests` javadoc).
 
 Intended exceptions are not gaps. `RegistryCoverageTests.SOURCES_OUTSIDE_SIMULATION` lists the
 five items whose only source the test does not simulate, each with its reason: vomit and
@@ -309,7 +316,7 @@ Confirmed in this run:
 
 - The Dr. Fleur villager renders on NeoForge (`neoforge/build/playtest/neoforge-client/villager_dr_fleur.png`):
   sunflower head with the eye in the seed disc, white lab coat, thumbs-up hand and blue
-  clipboard, next to a vanilla farmer. The owner review of this shot is still open (below).
+  clipboard, next to a vanilla farmer. The owner approved the Dr. Fleur look on 2026-12-05.
 - The fixed zombie Dr. Fleur overlay (Plan 3 Task 14 fix round): `zombie_villager_professions.png`
   on Fabric and NeoForge shows a white coat front with the blue tie, grey trousers and black
   shoes. The zombie ShmokeStackz wears the green leaf robe.
@@ -318,7 +325,7 @@ Confirmed in this run:
   line added to `neoforge/run/logs/latest.log` during a `:neoforge:runClient` start, the build
   logged the cause, stopped the client JVM about 1 second later and failed with exit value 137
   (`task-17-watchdog-check2.log`). The display was awake in this run, so the real dialog did
-  not occur.
+  not occur. A row below keeps the check against the real dialog open.
 
 Still waiting on a live client check (each fixed or built in the code):
 
@@ -327,6 +334,7 @@ Still waiting on a live client check (each fixed or built in the code):
 | RC-26 on NeoForge | `ClientTestDriver` takes no block shots. | NeoForge shots or a look in `./gradlew :neoforge:runClient` at a San Pedro plant at age 15, peyote at age 3 and its block entity, coffea at age 7 (cherries) and cut poppy at age 3 (no opaque panels), like the Fabric `block_*` and `be_peyote` shots. |
 | RC-27 item 2 on NeoForge | No NeoForge `be_mixing_table` shot. | A NeoForge look at a placed mixing table: the beaker is translucent, not opaque grey. |
 | Juniper boats (RC-38, Plan 3 Task 13b) | No client suite takes a boat shot. The server checks the entities, the tags and the dispenser, and both clients log `ENTITY_RENDERER_CHECK_OK` with a renderer for both boat types. | On each loader, place `juniper_boat` and `juniper_chest_boat` on water: the juniper texture, the chest, the paddles and riding. |
+| NeoForge watchdog against the real FML dialog (commit `db22351f`) | Proven only with a planted log line. It is not yet shown that FML writes its "Failed to find a primary monitor" line into `neoforge/run/logs/latest.log` before the dialog blocks. | With the display asleep (no `caffeinate -u`), start `./gradlew --no-watch-fs :neoforge:runClient`: expect the line ":neoforge:runClient: the client found no primary monitor ..." and a non-zero exit (137) within 90 s, not a hanging dialog. |
 | Drink container sprites (Task 15 M-2, commit `d581f69f`) | The server test checks the item definitions and the fluid read, not the drawn sprite. | On each loader, hold an empty and a filled `wooden_mug`, `bottle`, `glass_chalice`, `shot_glass` and `stone_cup`: only the filled one shows the filled sprite, also when the empty one has other custom data. |
 
 ## Open test-harness items
