@@ -26,6 +26,7 @@
       "WoodTypeInvoker"
     ],
     "client": [
+      "client.AccessorConditionalItemModelProperties",
       "client.AccessorItemTintSources",
       "client.AccessorPostChain",
       "client.AccessorPostPass",

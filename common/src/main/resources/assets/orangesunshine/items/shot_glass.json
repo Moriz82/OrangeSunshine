@@ -1,8 +1,7 @@
 {
   "model": {
     "type": "minecraft:condition",
-    "property": "minecraft:has_component",
-    "component": "minecraft:custom_data",
+    "property": "orangesunshine:has_fluid",
     "on_true": {
       "type": "minecraft:model",
       "model": "orangesunshine:item/shot_glass_filled",

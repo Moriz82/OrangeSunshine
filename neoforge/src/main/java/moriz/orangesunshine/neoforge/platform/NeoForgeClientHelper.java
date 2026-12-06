@@ -10,6 +10,7 @@ import com.mojang.serialization.MapCodec;
 import moriz.orangesunshine.client.screen.PSScreens;
 import moriz.orangesunshine.platform.ClientHelper;
 import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -42,6 +43,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -57,6 +59,8 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 public final class NeoForgeClientHelper implements ClientHelper {
     private static final ReplayQueue<RegisterColorHandlersEvent.ItemTintSources> TINT_SOURCES =
             new ReplayQueue<>("RegisterColorHandlersEvent.ItemTintSources");
+    private static final ReplayQueue<RegisterConditionalItemModelPropertyEvent> CONDITIONAL_PROPERTIES =
+            new ReplayQueue<>("RegisterConditionalItemModelPropertyEvent");
     private static final ReplayQueue<RegisterParticleProvidersEvent> PARTICLE_PROVIDERS =
             new ReplayQueue<>("RegisterParticleProvidersEvent");
     private static final ReplayQueue<RegisterMenuScreensEvent> MENU_SCREENS =
@@ -68,7 +72,7 @@ public final class NeoForgeClientHelper implements ClientHelper {
     private static final ReplayQueue<EntityRenderersEvent.RegisterLayerDefinitions> LAYER_DEFINITIONS =
             new ReplayQueue<>("EntityRenderersEvent.RegisterLayerDefinitions");
     private static final List<ReplayQueue<?>> QUEUES =
-            List.of(TINT_SOURCES, PARTICLE_PROVIDERS, MENU_SCREENS, RELOAD_LISTENERS, RENDERERS, LAYER_DEFINITIONS);
+            List.of(TINT_SOURCES, CONDITIONAL_PROPERTIES, PARTICLE_PROVIDERS, MENU_SCREENS, RELOAD_LISTENERS, RENDERERS, LAYER_DEFINITIONS);
     /**
      * The villager layers. {@link EntityRenderersEvent.AddLayers} fires at every resource reload,
      * with new renderers, so these are applied each time instead of once like the queues.
@@ -87,6 +91,7 @@ public final class NeoForgeClientHelper implements ClientHelper {
     public static void register(IEventBus modEventBus, Runnable bootstrap) {
         pendingBootstrap = bootstrap;
         listen(modEventBus, RegisterColorHandlersEvent.ItemTintSources.class, TINT_SOURCES);
+        listen(modEventBus, RegisterConditionalItemModelPropertyEvent.class, CONDITIONAL_PROPERTIES);
         listen(modEventBus, RegisterParticleProvidersEvent.class, PARTICLE_PROVIDERS);
         listen(modEventBus, RegisterMenuScreensEvent.class, MENU_SCREENS);
         listen(modEventBus, AddClientReloadListenersEvent.class, RELOAD_LISTENERS);
@@ -175,6 +180,11 @@ public final class NeoForgeClientHelper implements ClientHelper {
     @Override
     public void registerItemTintSource(Identifier id, MapCodec<? extends ItemTintSource> codec) {
         TINT_SOURCES.add(event -> event.register(id, codec));
+    }
+
+    @Override
+    public void registerConditionalItemModelProperty(Identifier id, MapCodec<? extends ConditionalItemModelProperty> codec) {
+        CONDITIONAL_PROPERTIES.add(event -> event.register(id, codec));
     }
 
     @Override

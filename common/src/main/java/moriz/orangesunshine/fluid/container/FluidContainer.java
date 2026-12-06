@@ -106,6 +106,15 @@ public interface FluidContainer extends ItemLike {
 
     CompoundTag EMPTY_NBT = new CompoundTag();
 
+    /**
+     * True when {@code stack} holds a fluid: the fluid tag of its custom data names a known fluid
+     * at a level above 0. Other custom data does not count. The item models of the drink
+     * containers pick their filled sprite by it ({@code orangesunshine:has_fluid}).
+     */
+    static boolean holdsFluid(ItemStack stack) {
+        return !of(stack).getFluid(stack).isEmpty();
+    }
+
     static CompoundTag getCustomData(ItemStack stack) {
         return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
     }

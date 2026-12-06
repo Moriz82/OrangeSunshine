@@ -5,6 +5,7 @@ import java.util.Optional;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.client.effect.ClientEffectSources;
 import moriz.orangesunshine.client.effect.SubstanceClientSource;
+import moriz.orangesunshine.client.item.PSItemModelProperties;
 import moriz.orangesunshine.client.item.PSItemTintSources;
 import moriz.orangesunshine.client.item.PSModelPredicates;
 import moriz.orangesunshine.client.particle.PSParticleFactories;
@@ -43,6 +44,7 @@ public final class PSClient {
         PSParticleFactories.register();
         OrangeSunshine.LOGGER.info("[OrangeSunshine] PARTICLES_OK");
         PSItemTintSources.register();
+        PSItemModelProperties.register();
         PSModelPredicates.bootstrap();
         PSScreens.register();
         PSShaders.bootstrap();

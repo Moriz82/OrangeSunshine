@@ -45,6 +45,10 @@ final class HowToBookTests {
     static final String LOOT_CHESTS = "how_to_books_are_in_their_chests";
     static final String PAPER_BAG_MODEL = "paper_bag_model_data_follows_contents";
     static final String FLUID_MODEL = "fluid_containers_hold_custom_data_only_when_filled";
+    static final String FLUID_SPRITE = "filled_sprites_key_on_fluid_contents";
+
+    /** The item model condition that picks the filled sprite of a drink container ({@code PSItemModelProperties.HasFluid}). */
+    static final String HAS_FLUID_PROPERTY = "orangesunshine:has_fluid";
 
     /** FS 10.1: the dealer level and the emerald price of each book. */
     private static final Map<String, Integer> DEALER_LEVEL = Map.ofEntries(
@@ -207,6 +211,47 @@ final class HowToBookTests {
             ItemStack drained = container.asStack();
             helper.assertFalse(drained.has(DataComponents.CUSTOM_DATA), "a drained " + item + " has no custom data, got " + drained.get(DataComponents.CUSTOM_DATA));
         }
+        helper.succeed();
+    }
+
+    /**
+     * Task 15 minor M-2: the filled sprite of the five drink containers keys on the fluid the
+     * container holds ({@link #HAS_FLUID_PROPERTY}, {@link FluidContainer#holdsFluid}), not on any
+     * {@code minecraft:custom_data}. An empty container with unrelated custom data shows the empty
+     * sprite, a filled one the filled sprite, and a drained one the empty sprite again.
+     */
+    static void filledSpritesKeyOnFluidContents(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        for (Item item : List.of(PSItems.BOTTLE, PSItems.GLASS_CHALICE, PSItems.SHOT_GLASS, PSItems.STONE_CUP, PSItems.WOODEN_MUG)) {
+            String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
+            String file = "assets/orangesunshine/items/" + path + ".json";
+            com.google.gson.JsonObject model = RegistryCoverageTests.readModJson(file)
+                    .orElseThrow(() -> helper.assertionException(file + " is missing"))
+                    .getAsJsonObject().getAsJsonObject("model");
+            String property = model.has("property") ? model.get("property").getAsString() : "";
+            if (!model.get("type").getAsString().equals("minecraft:condition") || !property.equals(HAS_FLUID_PROPERTY)) {
+                problems.add(file + " picks the filled sprite by " + property + " " + (model.has("component") ? model.get("component") : "")
+                        + ", expected the condition " + HAS_FLUID_PROPERTY);
+            }
+
+            ItemStack unrelated = new ItemStack(item);
+            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+            tag.putString("other_mod", "label");
+            unrelated.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+            if (FluidContainer.holdsFluid(unrelated)) {
+                problems.add("an empty " + path + " with unrelated custom data counts as filled");
+            }
+            ItemStack filled = MutableFluidContainer.of(new ItemStack(item)).withFluid(PSFluids.RED_GRAPES).withLevel(1).asStack();
+            if (!FluidContainer.holdsFluid(filled)) {
+                problems.add("a " + path + " with red grape juice does not count as filled");
+            }
+            MutableFluidContainer drained = MutableFluidContainer.of(filled);
+            drained.drain(drained.getLevel());
+            if (FluidContainer.holdsFluid(drained.asStack())) {
+                problems.add("a drained " + path + " counts as filled");
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
         helper.succeed();
     }
 

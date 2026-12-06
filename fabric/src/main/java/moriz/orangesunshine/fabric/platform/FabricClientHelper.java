@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import com.mojang.serialization.MapCodec;
 
 import moriz.orangesunshine.client.screen.PSScreens;
+import moriz.orangesunshine.mixin.client.AccessorConditionalItemModelProperties;
 import moriz.orangesunshine.mixin.client.AccessorItemTintSources;
 import moriz.orangesunshine.platform.ClientHelper;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
@@ -15,6 +16,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
@@ -87,6 +89,12 @@ public final class FabricClientHelper implements ClientHelper {
     @Override
     public void registerItemTintSource(Identifier id, MapCodec<? extends ItemTintSource> codec) {
         AccessorItemTintSources.orangesunshine$getIdMapper().put(id, codec);
+    }
+
+    /** Fabric API has no conditional item model property registry, so this writes to the vanilla one. */
+    @Override
+    public void registerConditionalItemModelProperty(Identifier id, MapCodec<? extends ConditionalItemModelProperty> codec) {
+        AccessorConditionalItemModelProperties.orangesunshine$getIdMapper().put(id, codec);
     }
 
     @Override

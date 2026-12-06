@@ -62,17 +62,20 @@ class ItemModelDefinitionTest {
     }
 
     /**
-     * RC-1: a drink container shows its filled sprite while it holds a fluid. The fluid lives in
-     * {@code minecraft:custom_data}, which an empty container does not have
-     * ({@code MutableFluidContainer.asStack}). Both models keep the fluid tint.
+     * RC-1: a drink container shows its filled sprite while it holds a fluid. The mod property
+     * {@code orangesunshine:has_fluid} ({@code PSItemModelProperties.HasFluid}) reads the fluid
+     * from the stack, not the presence of {@code minecraft:custom_data}. Both models keep the
+     * fluid tint.
      */
     @ParameterizedTest
     @ValueSource(strings = {"bottle", "glass_chalice", "shot_glass", "stone_cup", "wooden_mug"})
     void fluidSelectsTheFilledModel(String id) {
         JsonObject model = read(ASSETS.resolve("items/" + id + ".json")).getAsJsonObject("model");
         assertEquals("minecraft:condition", model.get("type").getAsString(), id + " type");
-        assertEquals("minecraft:has_component", model.has("property") ? model.get("property").getAsString() : null, id + " property");
-        assertEquals("minecraft:custom_data", model.has("component") ? model.get("component").getAsString() : null, id + " component");
+        // Task 15 review minor M-2: the property reads the fluid, so unrelated custom data on an
+        // empty container does not select the filled model.
+        assertEquals("orangesunshine:has_fluid", model.has("property") ? model.get("property").getAsString() : null, id + " property");
+        assertFalse(model.has("component"), id + " has no component field");
         JsonObject filled = model.getAsJsonObject("on_true");
         JsonObject empty = model.getAsJsonObject("on_false");
         assertEquals("orangesunshine:item/" + id + "_filled", plainModel(filled), id + " on_true");

@@ -8,6 +8,7 @@ import com.mojang.serialization.MapCodec;
 
 import moriz.orangesunshine.client.screen.PSScreens;
 import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -63,6 +64,9 @@ public interface ClientHelper {
 
     /** Adds an item tint source type that item model definitions can use in {@code "tints"} as {@code id}. */
     void registerItemTintSource(Identifier id, MapCodec<? extends ItemTintSource> codec);
+
+    /** Adds a conditional item model property type that item model definitions can use as {@code "property"} {@code id}. */
+    void registerConditionalItemModelProperty(Identifier id, MapCodec<? extends ConditionalItemModelProperty> codec);
 
     /**
      * Takes {@link PSScreens.Factory} because vanilla keeps {@code MenuScreens.ScreenConstructor}
