@@ -28,6 +28,8 @@ public final class ClientEffects {
         in.shaderTicks = shaderTicks;
         in.partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
         in.timePartialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+        // Real frame delta in ticks of 50 ms (DeltaTracker.Timer msPerTick at 20 TPS), so / 20 gives seconds.
+        in.frameSeconds = deltaTracker.getRealtimeDeltaTicks() / 20f;
         in.width = main.width;
         in.height = main.height;
         in.eyesClosed = player != null && player.isSleeping();

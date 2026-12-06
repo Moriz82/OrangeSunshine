@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import moriz.orangesunshine.effect.BreakthroughStyle;
 import moriz.orangesunshine.effect.EffectSink;
 import moriz.orangesunshine.effect.Effects;
 import moriz.orangesunshine.test.AllocationProbe;
@@ -62,6 +63,9 @@ class EffectFrameBuilderTest {
         inputs.width = 854;
         inputs.height = 480;
         inputs.seed = 7;
+        inputs.frameSeconds = 1f / 60f;
+        inputs.worldVis = 1f;
+        inputs.btPhase = 0;
     }
 
     @AfterEach
@@ -223,6 +227,169 @@ class EffectFrameBuilderTest {
         EffectOverrides.clear();
         EffectFrameBuilder.fill(frame, inputs, inactive());
         assertEquals(7, frame.seed());
+    }
+
+    @Test
+    void frameSecondsClamped() {
+        inputs.frameSeconds = 3f;
+        EffectFrameBuilder.fill(frame, inputs, active());
+        assertEquals(0.25f, frame.frameSeconds());
+        inputs.frameSeconds = -1f;
+        EffectFrameBuilder.fill(frame, inputs, active());
+        assertEquals(0f, frame.frameSeconds());
+        inputs.frameSeconds = Float.NaN;
+        EffectFrameBuilder.fill(frame, inputs, active());
+        assertEquals(0f, frame.frameSeconds());
+        inputs.frameSeconds = 0.02f;
+        EffectFrameBuilder.fill(frame, inputs, active());
+        assertEquals(0.02f, frame.frameSeconds());
+    }
+
+    /** The shader step is the change of {@code Time}: 0 while the tick count and time partial tick hold. */
+    @Test
+    void shaderStepFollowsTime() {
+        inputs.shaderTicks = 200L;
+        inputs.timePartialTick = 0.2f;
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        inputs.timePartialTick = 0.6f;
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(0.4f / 20f, frame.shaderStepSeconds(), 1e-6f);
+        inputs.shaderTicks = 201L;
+        inputs.timePartialTick = 0.1f;
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(0.5f / 20f, frame.shaderStepSeconds(), 1e-6f);
+        // Paused: nothing moves.
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(0f, frame.shaderStepSeconds());
+        // A freeze ends: the partial tick drops while the count holds, and time holds.
+        inputs.timePartialTick = 0.05f;
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(0f, frame.shaderStepSeconds());
+        // A reset to a lower count is not a negative step.
+        inputs.shaderTicks = 10L;
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(0f, frame.shaderStepSeconds());
+    }
+
+    /** Task 7 fills the view fields at depth capture. Until then they are identity or 0. */
+    @Test
+    void viewFieldsDefaultToIdentityOrZero() {
+        EffectFrameBuilder.fill(frame, inputs, active());
+        assertTrue(frame.viewProj().equals(new org.joml.Matrix4f()));
+        assertTrue(frame.invViewProj().equals(new org.joml.Matrix4f()));
+        assertEquals(0f, frame.cameraPosFrac().lengthSquared());
+        assertEquals(0f, frame.farPlane());
+        assertEquals(0f, frame.cameraSpeed());
+        assertEquals(0f, frame.turnRate());
+        assertTrue(frame.viewProj() == frame.viewProj());
+    }
+
+    @Test
+    void soberFrameKeepsWorldVisible() {
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(1f, frame.worldVis());
+        assertTrue(frame.isSober());
+        assertEquals(0, frame.btPhase());
+        assertEquals(0f, frame.cameraDrift());
+        assertEquals(0f, frame.cameraRoll());
+    }
+
+    @Test
+    void soberOnlyWhenDirectorIdle() {
+        inputs.btPhase = 4;
+        inputs.worldVis = 0.3f;
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertFalse(frame.isSober());
+        inputs.btPhase = 0;
+        inputs.worldVis = 1f;
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertTrue(frame.isSober());
+        inputs.worldVis = 0.99f;
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertFalse(frame.isSober());
+    }
+
+    @Test
+    void directorInputsReachTheFrame() {
+        inputs.btPhase = 3;
+        inputs.btPhaseT = 0.4f;
+        inputs.btTime = 21f;
+        inputs.btTau = 13f;
+        inputs.worldVis = 0f;
+        inputs.cameraDrift = 0.7f;
+        inputs.cameraRoll = 12f;
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(3, frame.btPhase());
+        assertEquals(0.4f, frame.btPhaseT());
+        assertEquals(21f, frame.btTime());
+        assertEquals(13f, frame.btTau());
+        assertEquals(0f, frame.worldVis());
+        assertEquals(0.7f, frame.cameraDrift());
+        assertEquals(12f, frame.cameraRoll());
+    }
+
+    @Test
+    void breakthroughOverrideSetsPhase() {
+        EffectOverrides.breakthrough(BreakthroughStyle.DMT.ordinal(), 2, 0.5f);
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(2, frame.btPhase());
+        assertEquals(0f, frame.worldVis());
+        assertEquals(0.5f, frame.btPhaseT(), 1e-6f);
+        EffectOverrides.breakthrough(-1, 0, 0f);
+    }
+
+    /** Library section 4.3 phase encoding: ENTER {@code btPhaseT = 1 - WorldVis}, RETURN {@code btPhaseT = WorldVis}. */
+    @Test
+    void breakthroughOverrideFollowsPhaseEncoding() {
+        EffectOverrides.breakthrough(BreakthroughStyle.KETAMINE.ordinal(), 1, 0.25f);
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(1, frame.btPhase());
+        assertEquals(0.75f, frame.worldVis(), 1e-6f);
+        assertEquals(BreakthroughStyle.KETAMINE.ordinal(), frame.breakthroughStyle());
+        assertFalse(frame.isSober());
+        EffectOverrides.breakthrough(BreakthroughStyle.KETAMINE.ordinal(), 4, 0.6f);
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(0.6f, frame.worldVis(), 1e-6f);
+        EffectOverrides.breakthrough(BreakthroughStyle.KETAMINE.ordinal(), 5, 0.1f);
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(1f, frame.worldVis());
+        EffectOverrides.breakthrough(BreakthroughStyle.KETAMINE.ordinal(), 3, 0.5f);
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(0f, frame.worldVis());
+        EffectOverrides.breakthrough(-1, 0, 0f);
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(0, frame.btPhase());
+        assertEquals(1f, frame.worldVis());
+        assertEquals(-1, frame.breakthroughStyle());
+        assertTrue(frame.isSober());
+    }
+
+    @Test
+    void clearRemovesBreakthroughOverrideAndMute() {
+        EffectOverrides.breakthrough(BreakthroughStyle.DMT.ordinal(), 2, 0.5f);
+        EffectOverrides.muteBreakthroughAudio(true);
+        assertTrue(EffectOverrides.breakthroughAudioMuted());
+        EffectOverrides.clear();
+        assertFalse(EffectOverrides.breakthroughAudioMuted());
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(0, frame.btPhase());
+        assertTrue(frame.isSober());
+    }
+
+    @Test
+    void breakthroughOverrideNeedsAWorld() {
+        inputs.inWorld = false;
+        EffectOverrides.breakthrough(BreakthroughStyle.DMT.ordinal(), 2, 0.5f);
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(0, frame.btPhase());
+        assertTrue(frame.isSober());
+    }
+
+    @Tag("alloc")
+    @Test
+    void frameFillDoesNotAllocate() {
+        EffectOverrides.breakthrough(BreakthroughStyle.DMT.ordinal(), 2, 0.5f);
+        AllocationProbe.assertNoAllocation("frame", () -> EffectFrameBuilder.fill(frame, inputs, active()), 20_000, 100_000);
     }
 
     @Tag("alloc")

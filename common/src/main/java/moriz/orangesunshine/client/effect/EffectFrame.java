@@ -3,6 +3,8 @@ package moriz.orangesunshine.client.effect;
 import moriz.orangesunshine.effect.EffectIntensities;
 import moriz.orangesunshine.effect.EffectKey;
 import moriz.orangesunshine.effect.MutableEffectIntensities;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * The effect values of one frame: intensities plus timing, size and flags. One instance is reused every frame and
@@ -24,6 +26,25 @@ public final class EffectFrame implements EffectIntensities {
     /** The tick count and time partial tick behind {@link #timeSeconds}, kept so time never steps back. */
     long timeTicks;
     float timePartial;
+    float frameSeconds;
+    float shaderStepSeconds;
+
+    // View state. One instance each, filled at the depth capture (Plan 4 Task 7). Identity or 0 until then.
+    private final Matrix4f viewProj = new Matrix4f();
+    private final Matrix4f invViewProj = new Matrix4f();
+    private final Vector3f cameraPosFrac = new Vector3f();
+    private float farPlane;
+    private float cameraSpeed;
+    private float turnRate;
+
+    // Breakthrough director outputs (library section 4.3, phase encoding). Plan 4 Task 15b fills them.
+    float worldVis = 1f;
+    int btPhase;
+    float btPhaseT;
+    float btTime;
+    float btTau;
+    float cameraDrift;
+    float cameraRoll;
 
     @Override
     public float get(EffectKey key) {
@@ -92,9 +113,100 @@ public final class EffectFrame implements EffectIntensities {
         return flags;
     }
 
-    /** True when every intensity is 0. No effect then costs GPU or CPU time. */
+    /**
+     * True when every intensity is 0 and the breakthrough director is IDLE ({@code btPhase() == 0} and
+     * {@code worldVis() == 1}, library section 1, sober cost). No effect then costs GPU or CPU time.
+     */
     public boolean isSober() {
-        return intensities.isEmpty();
+        return btPhase == 0 && worldVis == 1f && intensities.isEmpty();
+    }
+
+    /** Real time since the last frame in seconds, clamped to 0 to 0.25. It keeps running while the game is paused. */
+    public float frameSeconds() {
+        return frameSeconds;
+    }
+
+    /**
+     * The change of {@link #timeSeconds()} since the last frame, unwrapped. 0 while the game is paused or the tick
+     * rate is frozen, and never negative. Rate-dependent phases ({@code PhaseClocks}) advance by it.
+     */
+    public float shaderStepSeconds() {
+        return shaderStepSeconds;
+    }
+
+    /** View-projection matrix the level was drawn with, camera-relative. A reused instance. Identity until filled. */
+    public Matrix4f viewProj() {
+        return viewProj;
+    }
+
+    /** Inverse of {@link #viewProj()}. A reused instance. Identity until filled. */
+    public Matrix4f invViewProj() {
+        return invViewProj;
+    }
+
+    /** Camera position floor-modulo 60 blocks (library section 1, world anchoring). A reused instance. */
+    public Vector3f cameraPosFrac() {
+        return cameraPosFrac;
+    }
+
+    /** Far plane distance in blocks. 0 until filled. */
+    public float farPlane() {
+        return farPlane;
+    }
+
+    /** Camera speed in blocks per second. 0 until filled. */
+    public float cameraSpeed() {
+        return cameraSpeed;
+    }
+
+    /** Camera turn rate in radians per second. 0 until filled. */
+    public float turnRate() {
+        return turnRate;
+    }
+
+    /**
+     * Sets the scalar view values. The depth capture calls it after it writes {@link #viewProj()},
+     * {@link #invViewProj()} and {@link #cameraPosFrac()} in place. Does not allocate.
+     */
+    public void setView(float farPlane, float cameraSpeed, float turnRate) {
+        this.farPlane = farPlane;
+        this.cameraSpeed = cameraSpeed;
+        this.turnRate = turnRate;
+    }
+
+    /** World visibility {@code WorldVis}, 0 to 1. 1 outside a breakthrough. */
+    public float worldVis() {
+        return worldVis;
+    }
+
+    /** Director phase: 0 IDLE, 1 ENTER, 2 IMMERSED A, 3 IMMERSED B, 4 RETURN, 5 AFTERGLOW. */
+    public int btPhase() {
+        return btPhase;
+    }
+
+    /** Progress inside the director phase, 0 to 1 (library section 4.3, phase encoding). */
+    public float btPhaseT() {
+        return btPhaseT;
+    }
+
+    /** {@code BtTime}: seconds since ENTER began. */
+    public float btTime() {
+        return btTime;
+    }
+
+    /** {@code tau}: seconds in IMMERSED. */
+    public float btTau() {
+        return btTau;
+    }
+
+    /** Out-of-body camera drift in blocks. 0 outside a breakthrough. */
+    public float cameraDrift() {
+        return cameraDrift;
+    }
+
+    /** Camera roll in degrees. 0 outside a breakthrough. */
+    public float cameraRoll() {
+        return cameraRoll;
     }
 
     /** Counts the filled frames. */

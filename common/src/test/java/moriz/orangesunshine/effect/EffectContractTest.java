@@ -82,7 +82,21 @@ class EffectContractTest {
     @Test
     void breakthroughKeyRegistered() {
         assertSame(Effects.BREAKTHROUGH, Effects.resolve(id("visual/breakthrough")).orElseThrow());
-        assertEquals(66, Effects.COUNT);
+        assertEquals(70, Effects.COUNT);
+    }
+
+    /** Amendment A1: four modules with an Effect Index page, in library order. */
+    @Test
+    void newKeysRegistered() {
+        assertTrue(Effects.resolve(id("visual/visual_twisting")).isPresent());
+        assertEquals(70, Effects.COUNT);
+        assertSame(Effects.CHROMATIC_ABERRATION, Effects.resolve(id("visual/chromatic_aberration")).orElseThrow());
+        assertSame(Effects.FIELD_OF_VIEW_ALTERATION, Effects.resolve(id("visual/field_of_view_alteration")).orElseThrow());
+        assertSame(Effects.TEXTURE_LIQUIDATION, Effects.resolve(id("visual/texture_liquidation")).orElseThrow());
+        assertSame(Effects.VISUAL_TWISTING, Effects.resolve(id("visual/visual_twisting")).orElseThrow());
+        assertEquals(Effects.BRIGHTNESS_ALTERATION.index() + 1, Effects.CHROMATIC_ABERRATION.index());
+        assertEquals(Effects.VISUAL_HAZE.index() + 1, Effects.VISUAL_TWISTING.index());
+        assertEquals(EffectCategory.VISUAL, Effects.VISUAL_TWISTING.category());
     }
 
     @Test

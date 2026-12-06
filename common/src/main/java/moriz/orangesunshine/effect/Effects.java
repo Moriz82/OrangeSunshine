@@ -23,6 +23,7 @@ public final class Effects {
     public static final EffectKey AUTONOMOUS_ENTITIES = key("visual/autonomous_entities", EffectCategory.VISUAL);
     public static final EffectKey BREAKTHROUGH = key("visual/breakthrough", EffectCategory.VISUAL);
     public static final EffectKey BRIGHTNESS_ALTERATION = key("visual/brightness_alteration", EffectCategory.VISUAL);
+    public static final EffectKey CHROMATIC_ABERRATION = key("visual/chromatic_aberration", EffectCategory.VISUAL);
     public static final EffectKey COLOUR_ENHANCEMENT = key("visual/colour_enhancement", EffectCategory.VISUAL);
     public static final EffectKey COLOUR_REPLACEMENT = key("visual/colour_replacement", EffectCategory.VISUAL);
     public static final EffectKey COLOUR_SHIFTING = key("visual/colour_shifting", EffectCategory.VISUAL);
@@ -35,6 +36,7 @@ public final class Effects {
     public static final EffectKey ENVIRONMENTAL_ORBISM = key("visual/environmental_orbism", EffectCategory.VISUAL);
     public static final EffectKey ENVIRONMENTAL_PATTERNING = key("visual/environmental_patterning", EffectCategory.VISUAL);
     public static final EffectKey EXTERNAL_HALLUCINATION = key("visual/external_hallucination", EffectCategory.VISUAL);
+    public static final EffectKey FIELD_OF_VIEW_ALTERATION = key("visual/field_of_view_alteration", EffectCategory.VISUAL);
     public static final EffectKey FRAME_RATE_SUPPRESSION = key("visual/frame_rate_suppression", EffectCategory.VISUAL);
     public static final EffectKey GEOMETRY = key("visual/geometry", EffectCategory.VISUAL);
     public static final EffectKey INTERNAL_HALLUCINATION = key("visual/internal_hallucination", EffectCategory.VISUAL);
@@ -48,6 +50,7 @@ public final class Effects {
     public static final EffectKey SCENERY_SLICING = key("visual/scenery_slicing", EffectCategory.VISUAL);
     public static final EffectKey SHADOW_PEOPLE = key("visual/shadow_people", EffectCategory.VISUAL);
     public static final EffectKey SYMMETRICAL_TEXTURE_REPETITION = key("visual/symmetrical_texture_repetition", EffectCategory.VISUAL);
+    public static final EffectKey TEXTURE_LIQUIDATION = key("visual/texture_liquidation", EffectCategory.VISUAL);
     public static final EffectKey TRACERS = key("visual/tracers", EffectCategory.VISUAL);
     public static final EffectKey TRANSFORMATIONS = key("visual/transformations", EffectCategory.VISUAL);
     public static final EffectKey VIBRATING_VISION = key("visual/vibrating_vision", EffectCategory.VISUAL);
@@ -56,6 +59,7 @@ public final class Effects {
     public static final EffectKey VISUAL_DISCONNECTION = key("visual/visual_disconnection", EffectCategory.VISUAL);
     public static final EffectKey VISUAL_DRIFTING = key("visual/visual_drifting", EffectCategory.VISUAL);
     public static final EffectKey VISUAL_HAZE = key("visual/visual_haze", EffectCategory.VISUAL);
+    public static final EffectKey VISUAL_TWISTING = key("visual/visual_twisting", EffectCategory.VISUAL);
     public static final EffectKey AUDITORY_ENHANCEMENT = key("auditory/auditory_enhancement", EffectCategory.AUDITORY);
     public static final EffectKey AUDITORY_DISTORTION = key("auditory/auditory_distortion", EffectCategory.AUDITORY);
     public static final EffectKey AUDITORY_HALLUCINATIONS = key("auditory/auditory_hallucinations", EffectCategory.AUDITORY);
