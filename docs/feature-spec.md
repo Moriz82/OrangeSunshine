@@ -1635,7 +1635,7 @@ Example page (How to DMT, page 2): `Logs + Strainer -> Root Bark (crafting)`, `R
 | `PSConfig.balancing.seizure` | `chancePerSecond` 0.04, `cooldownTicks` 2400, `collapseTicks` 100 (added in Plan 3 pre-flight, Claude's call, owner may change) | new |
 | `PSConfig.balancing` | remove `ironDryingTableTickDuration`, `disableMolotovs`; add worldgen toggles from section 11 | changed |
 
-`breakthroughs` false: the six breakthrough substances behave like every other substance at heavy, and the world stays visible (P4-R6). The server sends the value with the substance definitions, so a change reaches clients at the next join or `/reload`.
+`breakthroughs` false: the six breakthrough substances behave like every other substance at heavy, and the world stays visible (P4-R6). The server sends the value with the substance definitions when a player joins and to every player after `/reload`. The server reads `orangesunshine.json` once, at the first config access, and `/reload` does not read it again, so an edit to the file takes effect after a server restart.
 
 All commands need permission level 2. Substance arguments suggest ids and accept aliases.
 
