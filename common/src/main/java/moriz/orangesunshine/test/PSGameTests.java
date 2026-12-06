@@ -393,6 +393,7 @@ public final class PSGameTests {
             new Entry(ConsequenceTests.UNSAFE_VOMITS, ConsequenceTests::unsafePairVomitsNeverKill),
             new Entry(ConsequenceTests.REAL_TICKS, ConsequenceTests::dangerousPairHurtsOnServerTicks, CONSEQUENCE_MAX_TICKS),
             new Entry(ConsequenceTests.STIMULANT_WAKES, ConsequenceTests::stimulantClearsSleepDeprivationOnServer),
+            new Entry(ConsequenceTests.AFTER_EFFECTS_SAFE, ConsequenceTests::afterEffectsCarryNoRisk),
             new Entry(CounterfeitTests.LACED_PERC_30, CounterfeitTests::lacedPerc30RevealsOnlyAfterUse),
             new Entry(RestoredContentTests.SHROOMS_TAG, RestoredContentTests::shroomsTagResolvesBothItems),
             new Entry(RestoredContentTests.PEYOTE_SEEDS, RestoredContentTests::peyoteSeedsPlacePeyotePlant),

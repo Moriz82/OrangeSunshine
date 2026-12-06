@@ -260,6 +260,15 @@ public final class SubstanceState {
         return phase[s] == NO_PHASE ? Optional.empty() : PotencyTier.ofUnits(effectiveUnits(s));
     }
 
+    /**
+     * The tier that consequences count (ruling P3-R61): the {@link #tier} while the dose is active,
+     * from its onset through its offset. Empty in the after-effects, which carry no interaction,
+     * overdose, seizure or in-sleep risk. Does not allocate.
+     */
+    public Optional<PotencyTier> consequenceTier(int s) {
+        return phase[s] == NO_PHASE || phase[s] > OFFSET ? Optional.empty() : PotencyTier.ofUnits(effectiveUnits(s));
+    }
+
     public Phase phase(int s) {
         return PHASES[phase[s]];
     }

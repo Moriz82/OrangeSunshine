@@ -134,7 +134,7 @@ public final class ConsequenceTicker {
         boolean lethal = false;
         byte[][] risks = risks(index);
         for (int a = 0; a < index.size(); a++) {
-            Optional<PotencyTier> tierA = state.tier(a);
+            Optional<PotencyTier> tierA = state.consequenceTier(a);
             if (tierA.isEmpty()) {
                 continue;
             }
@@ -143,7 +143,7 @@ public final class ConsequenceTicker {
                 if (risk < 0) {
                     continue;
                 }
-                Optional<PotencyTier> tierB = state.tier(b);
+                Optional<PotencyTier> tierB = state.consequenceTier(b);
                 if (tierB.isEmpty()) {
                     continue;
                 }
@@ -235,7 +235,7 @@ public final class ConsequenceTicker {
         boolean heavyDepressant = false;
         if (cfg.overdose) {
             for (int s = 0; s < index.size(); s++) {
-                Optional<PotencyTier> tier = state.tier(s);
+                Optional<PotencyTier> tier = state.consequenceTier(s);
                 if (tier.isEmpty()) {
                     continue;
                 }

@@ -57,6 +57,7 @@ final class ConsequenceTests {
     static final String UNSAFE_VOMITS = "unsafe_pair_vomits_never_kill";
     static final String REAL_TICKS = "dangerous_pair_hurts_on_server_ticks";
     static final String STIMULANT_WAKES = "stimulant_clears_sleep_deprivation_on_server";
+    static final String AFTER_EFFECTS_SAFE = "after_effects_carry_no_risk";
 
     /** An upper bound for running a timeline to its end in an engine loop. */
     private static final int MAX_ENGINE_TICKS = 200_000;
@@ -187,6 +188,66 @@ final class ConsequenceTests {
             assertLastDamage(helper, player, "alcohol and morphine at strong");
         }
         helper.succeed();
+    }
+
+    /**
+     * Ruling P3-R61: interactions, overdose and seizure rolls count a substance only from its onset
+     * through its offset. Two strong spirits in their after-effects plus a strong morphine dose deal
+     * no Dangerous damage, no blackout and no interaction nausea. An alcohol overdose and heavy flakka
+     * in their after-effects do nothing either. The mirror case: the same spirits in their offset
+     * still hurt with morphine.
+     */
+    static void afterEffectsCarryNoRisk(GameTestHelper helper) {
+        SeizureConfig config = OrangeSunshine.getConfig().balancing.seizure;
+        float chance = config.chancePerSecond;
+        config.chancePerSecond = 1f;
+        try (RegistryCoverageTests.MockServerPlayer mock = joined(helper)) {
+            ServerPlayer player = mock.player();
+            int alcohol = index("alcohol");
+            int flakka = index("flakka");
+
+            dose(player, "alcohol", PotencyTier.STRONG);
+            dose(player, "alcohol", PotencyTier.STRONG);
+            state(player).setPhaseForTest(alcohol, Phase.AFTER, 0);
+            dose(player, "morphine", PotencyTier.STRONG);
+            assertNoConsequence(helper, player, ConsequenceTicker.BLACKOUT_INTERVAL + 1, "spirits in after-effects with strong morphine");
+
+            ItemDoseTests.reset(player);
+            dose(player, "alcohol", PotencyTier.HEAVY);
+            dose(player, "alcohol", PotencyTier.HEAVY);
+            state(player).setPhaseForTest(alcohol, Phase.AFTER, 0);
+            assertNoConsequence(helper, player, ConsequenceTicker.OVERDOSE_DAMAGE_INTERVAL * 2, "alcohol past its overdose line in after-effects");
+
+            ItemDoseTests.reset(player);
+            dose(player, "flakka", PotencyTier.HEAVY);
+            state(player).setPhaseForTest(flakka, Phase.AFTER, 0);
+            assertNoConsequence(helper, player, 100, "heavy flakka in after-effects");
+
+            ItemDoseTests.reset(player);
+            config.chancePerSecond = chance;
+            dose(player, "alcohol", PotencyTier.STRONG);
+            dose(player, "alcohol", PotencyTier.STRONG);
+            state(player).setPhaseForTest(alcohol, Phase.OFFSET, 0);
+            dose(player, "morphine", PotencyTier.STRONG);
+            engineTicks(player, ConsequenceTicker.DANGEROUS_DAMAGE_INTERVAL);
+            assertLastDamage(helper, player, "spirits in their offset with strong morphine");
+        } finally {
+            config.chancePerSecond = chance;
+        }
+        helper.succeed();
+    }
+
+    /** Runs {@code ticks} engine ticks and asserts full health and no interaction, blackout, respiratory or seizure channel on each. */
+    private static void assertNoConsequence(GameTestHelper helper, ServerPlayer player, int ticks, String what) {
+        ConsequenceState consequences = consequences(player);
+        for (int i = 0; i < ticks; i++) {
+            DoseEngine.tickPlayer(player);
+            for (Channel channel : new Channel[] {Channel.INTERACTION_NAUSEA, Channel.INTERACTION_ANXIETY, Channel.BLACKOUT,
+                    Channel.RESPIRATORY, Channel.SEIZURE}) {
+                helper.assertValueEqual(0f, consequences.value(channel), what + ": " + channel + " at tick " + i);
+            }
+        }
+        helper.assertValueEqual(player.getMaxHealth(), player.getHealth(), what + ": health");
     }
 
     /**

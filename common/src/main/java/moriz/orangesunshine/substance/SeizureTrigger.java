@@ -97,7 +97,7 @@ public final class SeizureTrigger {
      */
     static boolean roll(SubstanceState state, SubstanceIndex index, long ticksSinceLast, RandomSource random, SeizureConfig cfg) {
         for (int s = 0; s < index.size(); s++) {
-            Optional<PotencyTier> tier = state.tier(s);
+            Optional<PotencyTier> tier = state.consequenceTier(s);
             if (tier.isEmpty()) {
                 continue;
             }
