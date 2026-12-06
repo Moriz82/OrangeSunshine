@@ -237,8 +237,8 @@ Minutes are wiki midpoints. Ticks are at `timeScale` 1.0, after the `minActiveTi
 | `nicotine` | smoked | Nicotine smoked | 0.2 | 0.1 | 3.5 | 30 | 0 | 6/4/124/1065/0 | 2.13 |
 | `nicotine` | oral | Nicotine oral | 30 | 75 | 75 | 180 | 180 | 500/1250/1250/3000/3000 | 1.00 |
 | `cocaine` | insufflated | Cocaine insufflated | 6.5 | 8.5 | 11.8 | 17.5 | 0 | 176/231/319/475/0 | 1.63 |
-| `cocaine` | smoked | Cocaine smoked | 0.1 | 1.5 | 6 | 3 | 0 | 8/170/681/341/0 | 6.81 |
-| `cocaine` | intravenous | Cocaine intravenous | 0.1 | 1.5 | 6 | 3 | 0 | 8/170/681/341/0 | 6.81 |
+| `cocaine` | smoked | Cocaine smoked | 0.1 | 1.5 | 6 | 3 | 0 | 11/170/679/340/0 | 6.79 |
+| `cocaine` | intravenous | Cocaine intravenous | 0.1 | 1.5 | 6 | 3 | 0 | 11/170/679/340/0 | 6.79 |
 | `cocaine` | oral | Cocaine oral | 35 | 45 | 120 | 17.5 | 0 | 583/750/2000/292/0 | 1.00 |
 | `lsd` | sublingual | LSD sublingual | 22.5 | 67.5 | 240 | 240 | 1800 | 375/1125/4000/4000/30000 | 1.00 |
 | `lsd` | oral | LSD sublingual | 22.5 | 67.5 | 240 | 240 | 1800 | 375/1125/4000/4000/30000 | 1.00 |
@@ -252,7 +252,7 @@ Minutes are wiki midpoints. Ticks are at `timeScale` 1.0, after the `minActiveTi
 | `two_cb` | oral | 2C-B oral | 30 | 75 | 75 | 180 | 180 | 500/1250/1250/3000/3000 | 1.00 |
 | `25b_nbome` | sublingual | 25B-NBOMe sublingual | 30 | 60 | 300 | 180 | 240 | 500/1000/5000/3000/4000 | 1.00 |
 | `dmt` | smoked | DMT smoked | 0.5 | 2 | 5 | 3.5 | 35 | 55/218/545/382/583 | 6.55 |
-| `5_meo_dmt` | smoked | 5-MeO-DMT smoked | 0.5 | 0.8 | 10 | 15 | 37.5 | 25/34/456/685/625 | 2.74 |
+| `5_meo_dmt` | smoked | 5-MeO-DMT smoked | 0.5 | 0.8 | 10 | 15 | 37.5 | 23/37/456/684/625 | 2.74 |
 | `ayahuasca` | oral | Ayahuasca oral (gaps filled) | 40 | 0 | 90 | 90 | 270 | 667/0/1500/1500/4500 | 1.00 |
 | `salvia` | smoked | Salvinorin A smoked (gaps filled) | 0.6 | 0 | 25.9 | 25.9 | 37.5 | 14/0/593/593/625 | 1.37 |
 | `salvia` | sublingual | Salvinorin A sublingual (gaps filled) | 15 | 0 | 22.5 | 22.5 | 75 | 300/0/450/450/1250 | 1.20 |

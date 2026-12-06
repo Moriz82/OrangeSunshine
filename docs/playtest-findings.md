@@ -23,7 +23,9 @@ that needs new textures or models. Plan 6 is compat (Sodium, Iris, JEI, Jade, Cr
 "Owner decision, then Plan N" means the fix depends on a design choice that the owner has not made yet.
 
 Count of the 6 findings (RC-26 to RC-29, RC-31 and RC-33; RC-34 was fixed by Plan 3 Task 10, the village house templates by Plan 3 Task 13, RC-1, RC-30 and RC-32 by Plan 3 Task 15, RC-22 to RC-24 by Plan 3 Task 16, RC-8 closed as compat by design and RC-40 fixed by Plan 3 Task 17). RC-26 and RC-27 are fixed in the code and wait only on a NeoForge client check (section "Plan 3 client playtest"). A finding with an open
-owner decision counts under the plan that acts on it.
+owner decision counts under the plan that acts on it. The count leaves out the rows of the
+open table in section "Plan 3 client playtest": each is a live check of a fix or a review, not a
+finding that reproduces.
 
 | Owner plan | high | medium | low | Total | Findings |
 |---|---|---|---|---|---|
@@ -117,9 +119,10 @@ fact about the dev profile and has no RC id.
 ## Registry coverage GameTests (Plan 1b Task 2)
 
 `moriz.orangesunshine.test.RegistryCoverageTests` checks every item, block and recipe of the
-`orangesunshine` namespace on both loaders. Each finding below is on the exact `KNOWN_GAPS` list
-in that class, so the tests pass while the gap exists. A test fails when a new problem appears,
-or when a listed gap passes (then remove its entry). Every known gap that still fails is listed
+`orangesunshine` namespace on both loaders. Until Plan 3 Task 17 each finding of this section was
+on the exact `KNOWN_GAPS` list in that class, so the tests passed while the gap existed. A test
+fails when a new problem appears, or when a listed gap passes (then remove its entry). The list is
+empty now. The only row below (RC-8) is on `COMPAT_TAG_RECIPES`. Every known gap that still fails is listed
 in `<loader>/build/playtest/server/results.json` (suite `server-<loader>-known-gaps`) and under
 "Known gaps" in `build/playtest/REPORT.md`.
 
@@ -165,8 +168,13 @@ The belladonna and jimsonweed extracts are drinkable: the `ChemicalExtractFluid`
 
 Known problems that these server tests cannot detect:
 
-- The Fabric keybind lang entries are missing. The keybinds are registered on the client only,
-  so the server item test does not see them. The client playtests (Plan 1b Task 4 or 5) own this.
+- RC-41 (Plan 3, low, both loaders): the two key mappings (`key.orangesunshine.debug` and
+  `key.orangesunshine.drug_debug`) and their category (`key.category.orangesunshine.orangesunshine`)
+  had no `en_us.json` entry, so the Controls screen showed the raw keys on Fabric and NeoForge. The
+  key mappings are registered on the client only, so the server tests did not see them. Fixed (Plan
+  3 final fix wave, 2026-12-06, commit `ef66a368`): the three keys are in `en_us.json`, the JUnit
+  test `KeyMappingLangTest` fails on a key mapping or category of either loader without a lang key,
+  and the Fabric client check `key_mappings_translate` and the shot `controls_key_binds` confirm it.
 - Unreachable loot entries: the placement test checks that drops are a subset of the table, not
   that every entry can drop. Plan 3 Task 13 rewrote the San Pedro table (15.2) and added the
   GameTest `san_pedro_loot_has_no_duplicate_pools`. Its fix round 1 removed the same warning from
@@ -188,8 +196,10 @@ tier. A device source (`via`) uses the device filled with water and the item in 
 No finding is open. Plan 3 Task 11 (2026-12-05) made `crystal_meth` a dose item, so RC-37
 (`crystal_meth/no_dose` and `crystal_meth/refused`) left both lists. The same task closed
 RC-35 (`perc_30` is now the output of the pill press recipes) and RC-36 (`glassmelt_base`
-is now a mixing recipe output). Their villager trades and loot still come in Plan 3 Tasks
-13 and 14.
+is now a mixing recipe output). Plan 3 Tasks 13 and 14 added their villager trades and loot.
+Since the Plan 3 final fix wave (2026-12-06) a source whose item, device or fluid is not
+registered fails the test, and `every_substance_source_item_is_registered` checks the 26 fluid
+ids of the 56 fluid sources.
 
 ## Machine, crop and command GameTests (Plan 1b Task 3)
 
@@ -267,7 +277,8 @@ Intended exceptions and test choices:
 - The art check combines the baked models (missing model, missing-texture sprites), the fluid render handlers, the client log and a pixel count of the magenta and black missing-texture pattern. psych_ore uses the palette magenta and does not trip it.
 
 Other WARN and ERROR lines in the final client logs are already findings or are not about the
-mod: the San Pedro loot warning (`Unreachable entry`, RC-7 and feature spec 15.2), the four
+mod: the San Pedro loot warning (`Unreachable entry`, RC-7 and feature spec 15.2, gone since Plan
+3 Task 13), the four
 `mash_table_with_*` recipes (RC-8), the offline dev account (`Failed to retrieve profile key pair`),
 the run dir's `options.txt` (`Illegal option value 0 for Anisotropic Filtering`), and the
 common-mods profile's own mods (Sodium shader link log, Iris refmaps, JEI's optional Amecs
@@ -335,6 +346,8 @@ Still waiting on a live client check (each fixed or built in the code):
 | RC-27 item 2 on NeoForge | No NeoForge `be_mixing_table` shot. | A NeoForge look at a placed mixing table: the beaker is translucent, not opaque grey. |
 | Juniper boats (RC-38, Plan 3 Task 13b) | No client suite takes a boat shot. The server checks the entities, the tags and the dispenser, and both clients log `ENTITY_RENDERER_CHECK_OK` with a renderer for both boat types. | On each loader, place `juniper_boat` and `juniper_chest_boat` on water: the juniper texture, the chest, the paddles and riding. |
 | NeoForge watchdog against the real FML dialog (commit `db22351f`) | Proven only with a planted log line. It is not yet shown that FML writes its "Failed to find a primary monitor" line into `neoforge/run/logs/latest.log` before the dialog blocks. | With the display asleep (no `caffeinate -u`), start `./gradlew --no-watch-fs :neoforge:runClient`: expect the line ":neoforge:runClient: the client found no primary monitor ..." and a non-zero exit (137) within 90 s, not a hanging dialog. |
+| NeoForge common-mods client suite | `neoforge-client-common-mods` last ran in the Task 6 run (89 of 89), before every Plan 3 change. Plan 3 Task 17 ran only `neoforge-client`. Iris on NeoForge needs the validation-layer workaround. | Under `caffeinate -u`, run `./gradlew --no-watch-fs :neoforge:runClientPlaytest -PcommonMods=true`: the suite passes with no crash and no black frame. |
+| Owner review of the Plan 3 placeholder contact sheets (Plan 3 exit criterion 5) | The Plan 3 final fix wave (2026-12-06) made the sheets. The owner has not reviewed them. | The owner reviews `art/contact-sheets/plan-3-placeholders-1.png`, `plan-3-placeholders-2.png` and `plan-3-placeholders-3.png` (94 item and block textures that Plan 3 added or copied as placeholders, each tile labelled with its id and its source). |
 | Drink container sprites (Task 15 M-2, commit `d581f69f`) | The server test checks the item definitions and the fluid read, not the drawn sprite. | On each loader, hold an empty and a filled `wooden_mug`, `bottle`, `glass_chalice`, `shot_glass` and `stone_cup`: only the filled one shows the filled sprite, also when the empty one has other custom data. |
 
 ## Open test-harness items
@@ -384,7 +397,7 @@ The NeoForge client confirms these Fabric findings on NeoForge. They are not fil
   show the same orange colour in the world, also with Sodium (mean colour of the shot centre).
 - RC-30 (fixed by Plan 3 Task 15): `Missing sound for event` for `drug.ketamine`, `drug.salvia`, `drug.kratom` and `drug.two_cb`.
 - RC-31: JEI on NeoForge logs the same duplicate counts (23, 579 and 96) for the three mod tabs.
-- RC-7 and RC-8: the San Pedro loot warning and the four `mash_table_with_*` recipe warnings.
+- RC-7 and RC-8: the San Pedro loot warning (fixed by Plan 3 Task 13) and the four `mash_table_with_*` recipe warnings.
 
 | Id | Test | Finding | Evidence | Owner plan | Severity | Status (Task 6 run, 2026-12-04) |
 |---|---|---|---|---|---|---|
