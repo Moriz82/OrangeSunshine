@@ -30,6 +30,7 @@ import net.minecraft.world.entity.ai.behavior.VillagerGoalPackages;
 import net.minecraft.world.entity.ai.behavior.WorkAtPoi;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -62,6 +63,7 @@ final class VillagerTests {
     static final String WORK_PACKAGES = "drying_table_work_belongs_to_shmokestackz";
     static final String DEALER_RESTOCK = "dealer_restocks_at_mixing_table";
     static final String STALE_POI = "stale_mod_poi_records_repair_on_section_load";
+    static final String CORRECT_POI = "correct_mod_poi_record_is_kept_on_section_load";
 
     /** {@code maxUses} and villager XP of every L16 trade (FS 10.1). */
     private static final int L16_MAX_USES = 10;
@@ -323,6 +325,36 @@ final class VillagerTests {
                 "the mixing table record after the section check is drug_dealer, got " + pois.getType(mixingTable).map(Holder::getRegisteredName));
         helper.setBlock(TABLE, net.minecraft.world.level.block.Blocks.AIR);
         helper.setBlock(WORKER, net.minecraft.world.level.block.Blocks.AIR);
+        helper.succeed();
+    }
+
+    /**
+     * Plan 3 final fix wave re-review: the POI repair leaves a correct mod record alone. The mixing
+     * table keeps the same {@code drug_dealer} record, with the ticket a dealer took, after the
+     * section check. A replaced record would be a new instance with a free ticket.
+     */
+    static void correctModPoiRecordIsKeptOnSectionLoad(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        PoiManager pois = level.getPoiManager();
+        BlockPos mixingTable = helper.absolutePos(WORKER);
+        helper.setBlock(WORKER, PSBlocks.MIXING_TABLE);
+        pois.remove(mixingTable);
+        pois.add(mixingTable, BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(PSTradeOffers.DRUG_DEALER_POI));
+        java.util.function.Predicate<Holder<PoiType>> dealer = type -> type.is(PSTradeOffers.DRUG_DEALER_POI);
+        helper.assertValueEqual(Optional.of(mixingTable), pois.take(dealer, (type, pos) -> pos.equals(mixingTable), mixingTable, 1),
+                "a dealer takes the mixing table ticket");
+        PoiRecord before = pois.getInRange(dealer, mixingTable, 0, PoiManager.Occupancy.ANY).findFirst().orElseThrow();
+        try {
+            pois.checkConsistencyWithBlocks(SectionPos.of(mixingTable),
+                    level.getChunkAt(mixingTable).getSection(level.getSectionIndex(mixingTable.getY())));
+            Optional<PoiRecord> after = pois.getInRange(dealer, mixingTable, 0, PoiManager.Occupancy.ANY).findFirst();
+            helper.assertTrue(after.isPresent() && after.get() == before, "the mixing table keeps its drug_dealer record after the section check");
+            helper.assertValueEqual(0L, pois.getCountInRange(dealer, mixingTable, 0, PoiManager.Occupancy.HAS_SPACE),
+                    "free drug_dealer tickets at the mixing table after the section check");
+        } finally {
+            pois.release(mixingTable);
+            helper.setBlock(WORKER, net.minecraft.world.level.block.Blocks.AIR);
+        }
         helper.succeed();
     }
 

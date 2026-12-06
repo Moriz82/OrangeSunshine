@@ -17,6 +17,7 @@ import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.entity.PSEntities;
 import moriz.orangesunshine.entity.RealityRiftEntity;
 import moriz.orangesunshine.fluid.AlcoholicFluid;
+import moriz.orangesunshine.fluid.ChemicalExtractFluid;
 import moriz.orangesunshine.fluid.FluidVolumes;
 import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.fluid.SimpleFluid;
@@ -63,6 +64,7 @@ final class SyntheticChainTests {
     static final String NBOME_TOOLTIP = "nbome_blotter_tooltip_is_bitter";
     static final String DISTILLED_SPIRIT = "distilled_wheat_makes_sunshine_spirit";
     static final String SPIRIT_YIELD = "sunshine_spirit_yield_per_bucket";
+    static final String LSA_YIELD = "lsa_blotter_yield_per_container";
 
     /** Where the distillery stands; the flask it pours into is east of it. */
     private static final BlockPos DISTILLERY_POS = new BlockPos(1, 2, 1);
@@ -258,7 +260,6 @@ final class SyntheticChainTests {
         helper.succeed();
     }
 
-    /** A wooden mug filled from {@code source}, keeping its fluid attributes. */
     /**
      * Final review B I-1: every sunshine_spirit recipe takes one glass bottle of distilled mash
      * ({@link FluidVolumes#GLASS_BOTTLE}), so one bucket gives 8 spirits, and each craft drains that
@@ -292,6 +293,46 @@ final class SyntheticChainTests {
         helper.succeed();
     }
 
+    /**
+     * Plan 3 final fix wave re-review: one lsa_blotter takes one glass bottle of morning glory extract
+     * ({@link FluidVolumes#GLASS_BOTTLE}), so a filled glass bottle gives 1 blotter, a wooden mug 4 and
+     * a filled bucket 8. Each craft drains that much, and the last craft returns the empty container.
+     */
+    static void lsaBlotterYieldPerContainer(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<Item> containers = List.of(Items.GLASS_BOTTLE, PSItems.WOODEN_MUG, Items.BUCKET);
+        List<Integer> volumes = List.of(FluidVolumes.GLASS_BOTTLE, FluidVolumes.MUG, FluidVolumes.BUCKET);
+        for (int c = 0; c < containers.size(); c++) {
+            Item container = containers.get(c);
+            int volume = volumes.get(c);
+            MutableFluidContainer extract = MutableFluidContainer.of(new ItemStack(container))
+                    .withFluid(PSFluids.MORNING_GLORY_EXTRACT).withLevel(volume);
+            ChemicalExtractFluid.DISTILLATION.set(extract, 2);
+            ItemStack held = extract.asStack();
+            String name = BuiltInRegistries.ITEM.getKey(container).toString();
+            int crafted = 0;
+            for (int i = 0; i <= volume; i++) {
+                CraftingInput input = CraftingInput.of(2, 1, List.of(new ItemStack(Items.PAPER), held));
+                var recipe = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
+                if (recipe.isEmpty()) {
+                    break;
+                }
+                int before = FluidContainer.of(held).getLevel(held);
+                ItemStack result = recipe.get().value().assemble(input, level.registryAccess());
+                helper.assertTrue(result.is(item(helper, "lsa_blotter")), name + ": the recipe assembles lsa_blotter, got " + result);
+                held = recipe.get().value().getRemainingItems(input).get(1);
+                int after = held.isEmpty() ? 0 : FluidContainer.of(held).getLevel(held);
+                helper.assertValueEqual(FluidVolumes.GLASS_BOTTLE, before - after, name + ": extract drained by craft " + (crafted + 1));
+                crafted++;
+            }
+            helper.assertValueEqual(volume / FluidVolumes.GLASS_BOTTLE, crafted, name + ": lsa_blotter from one container");
+            helper.assertTrue(!held.isEmpty() && FluidContainer.of(held).getLevel(held) == 0,
+                    name + ": the container comes back empty after the last craft, got " + held);
+        }
+        helper.succeed();
+    }
+
+    /** A wooden mug filled from {@code source}, keeping its fluid attributes. */
     private static ItemStack mug(ItemStack source) {
         MutableFluidContainer from = MutableFluidContainer.of(source);
         return MutableFluidContainer.of(new ItemStack(PSItems.WOODEN_MUG)).withFluid(from.getFluid())

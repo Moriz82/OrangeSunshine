@@ -447,6 +447,10 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void legacyDrugsOfOneSubstanceAllStop(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void unknownSubstanceInSavedStateIsKept(GameTestHelper helper) {
     }
 
@@ -787,6 +791,10 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void correctModPoiRecordIsKeptOnSectionLoad(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void howToBookHasTitleAndPages(GameTestHelper helper) {
     }
 
@@ -836,6 +844,10 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void sunshineSpiritYieldPerBucket(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void lsaBlotterYieldPerContainer(GameTestHelper helper) {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)

@@ -10,6 +10,7 @@ import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
+import moriz.orangesunshine.entity.drug.type.SimpleDrug;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.network.MsgDrugProperties;
 import moriz.orangesunshine.platform.NetworkHelper;
@@ -44,6 +45,7 @@ final class DoseTests {
     static final String RAPID_REDOSE = "rapid_redose_sends_only_tier_changes";
     static final String RESPAWN = "respawn_clears_doses_keeps_tolerance";
     static final String LEGACY = "legacy_drug_state_migrates";
+    static final String LEGACY_SAME_SUBSTANCE = "legacy_drugs_of_one_substance_all_stop";
     static final String UNKNOWN_KEPT = "unknown_substance_in_saved_state_is_kept";
     static final String SECONDARY = "apply_dose_also_doses_secondary";
     static final String UNITS_WITHIN_TIER = "dose_syncs_units_within_tier";
@@ -268,6 +270,31 @@ final class DoseTests {
         helper.assertTrue(saved.contains("substances"), "the migrated state saves as substances");
         SubstanceState reloaded = state(load(helper, saved));
         helper.assertValueEqual(3f, reloaded.effectiveUnits(index("cocaine")), "cocaine units after saving and loading again");
+        helper.succeed();
+    }
+
+    /**
+     * Plan 3 final fix wave re-review (final review A M-2): an old save holds two active drug ids that
+     * name one substance ({@code red_shrooms} and {@code brown_shrooms} are psilocybin). The substance
+     * gets one common dose, and both old drugs stop, so neither runs its old effects next to the dose.
+     */
+    static void legacyDrugsOfOneSubstanceAllStop(GameTestHelper helper) {
+        CompoundTag drugs = new CompoundTag();
+        drugs.put("orangesunshine:red_shrooms", legacyDrug(0.5));
+        drugs.put("orangesunshine:brown_shrooms", legacyDrug(0.5));
+        CompoundTag drugState = new CompoundTag();
+        drugState.put("Drugs", drugs);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        DrugProperties properties = DrugProperties.of(player);
+        properties.fromNbt(drugState);
+        SubstanceState state = properties.getSubstances();
+        helper.assertValueEqual(PotencyTier.COMMON.units(), state.units(index("psilocybin")), "psilocybin units: one common dose for both ids");
+        helper.assertValueEqual(1, activeSubstances(state), "active substances after the migration");
+        for (DrugType type : List.of(DrugType.RED_SHROOMS, DrugType.BROWN_SHROOMS)) {
+            helper.assertValueEqual(0d, properties.getDrug(type).getActiveValue(), "the old " + type.id() + " drug after the migration");
+            helper.assertValueEqual(0d, ((SimpleDrug) properties.getDrug(type)).getDesiredValue(), "the old " + type.id() + " desired value after the migration");
+        }
         helper.succeed();
     }
 
