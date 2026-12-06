@@ -694,6 +694,88 @@ static void drugToleranceCommandSetsValue(GameTestHelper h) { /* tolerance lsd 0
 - [ ] **Step 3:** Run `./gradlew build :fabric:runGametest :neoforge:runGameTestServer :fabric:prodServerSmoke :neoforge:prodServerSmoke` and the Plan 1b suites. Expected: all pass; `everyItemObtainable` passes as a fixed point, with empty `KNOWN_GAPS` and only the five `SOURCES_OUTSIDE_SIMULATION` items not simulated.
 - [ ] **Step 4:** Commit: `test: close Plan 3 coverage against the feature spec`.
 
+### Task 18: Breakthrough field, breakthrough switch and evaluator gate (owner decisions P4-R5, P4-R6)
+
+**Depends on:** Plan 3 Tasks 1 to 17 (complete) and Plan 4 Tasks 1 to 3 (complete). Runs before Plan 4 Task 3b, which consumes its contract types.
+
+**Files:**
+- Create: `common/src/main/java/moriz/orangesunshine/effect/BreakthroughStyle.java`.
+- Modify in `common/src/main/java/moriz/orangesunshine/effect/`: `Effects.java` (`BREAKTHROUGH` for `visual/breakthrough`, declared after `AUTONOMOUS_ENTITIES` in library order), `EffectSink.java`, `EffectIntensities.java`, `MutableEffectIntensities.java`.
+- Modify: `docs/effect-library.md`: add the `visual/breakthrough` row of the A1 draft (`.superpowers/sdd/2026-12-03-plan-4-render-1.21.11/amendment-a1/effect-library.md`, section 4) after the `autonomous_entities` row, unchanged, so `EffectsMatchLibraryDocTest` passes with 66 keys.
+- Modify: `common/src/main/java/moriz/orangesunshine/config/SubstanceConfig.java`: `public boolean breakthroughs = true;` with a Javadoc line: "FS 13 and owner decision P4-R6: the designed heavy-tier breakthrough of DMT, 5-MeO-DMT, ayahuasca, ketamine, salvia and PCP. False: those six behave like every other substance at heavy."
+- Modify: `common/src/main/java/moriz/orangesunshine/network/MsgSubstanceDefinitions.java`: `record MsgSubstanceDefinitions(List<Substance> substances, float timeScale, int minActiveTicks, boolean breakthroughs)`, with `ByteBufCodecs.BOOL, MsgSubstanceDefinitions::breakthroughs` after `minActiveTicks` in `STREAM_CODEC`. Update the Javadoc.
+- Modify: `common/src/main/java/moriz/orangesunshine/substance/SubstanceManager.java`: `definitionsPayload()` passes `config.breakthroughs`. `acceptFromServer(List<Substance> substances, float timeScale, int minActiveTicks, boolean breakthroughs)` stores it in `clientTiming` (the Javadoc of `clientTiming()` names `breakthroughs` beside the FS 3.2 timing). `resetClient()` keeps restoring a default `SubstanceConfig`, so the client default is `true`.
+- Modify: `common/src/main/java/moriz/orangesunshine/client/network/ClientPayloadHandlers.java`: `onSubstanceDefinitions` passes `message.breakthroughs()`.
+- Modify: `common/src/main/java/moriz/orangesunshine/substance/Substance.java`: add `Optional<BreakthroughStyle> breakthrough` as the last record component (codec key `breakthrough`, `BreakthroughStyle.CODEC.optionalFieldOf("breakthrough")`). Update `withId`, every constructor call (`rg -n 'new Substance\(' common`) and `common/src/test/java/moriz/orangesunshine/substance/TestSubstances.java`.
+- Modify: `common/src/main/java/moriz/orangesunshine/substance/effect/EffectEvaluator.java`: the new signature below. Remove the old 4-argument `evaluate(SubstanceState, SubstanceIndex, float, EffectSink)`, so no caller can skip the switch. Update every caller: `SubstanceClientSource` (two calls), `SubstanceServerSource` (one call) and the test helper `evaluate(SubstanceState, float)` in `common/src/test/java/moriz/orangesunshine/substance/EffectEvaluatorTest.java` (today line 46), which gains a `boolean breakthroughs` parameter. The sketches' `evaluate(true)` and `evaluate(false)` are that helper on the test's current state (`rg -n 'EffectEvaluator.evaluate' common` must list only 5-argument calls).
+- Modify: `common/src/main/java/moriz/orangesunshine/client/effect/SubstanceClientSource.java` (both `evaluate` calls, today lines 72 and 94: pass `SubstanceManager.clientTiming().breakthroughs`) and `common/src/main/java/moriz/orangesunshine/substance/effect/SubstanceServerSource.java` (today line 29: pass `OrangeSunshine.getConfig().balancing.substances.breakthroughs`).
+- Modify: `common/src/main/resources/data/orangesunshine/substance/dmt.json`, `5_meo_dmt.json`, `ayahuasca.json`, `ketamine.json`, `salvia.json`, `pcp.json`: add `"breakthrough": "<style>"`, the style named as the file.
+- Modify: `common/src/main/java/moriz/orangesunshine/test/SubstanceTests.java` (`definitionsPayloadRoundTrip`, `definitionsSentOnJoin`, new `serverEvaluatorHonoursSwitch`), `PSGameTests.ALL`, and the Fabric stub in `fabric/src/main/java/moriz/orangesunshine/fabric/FabricGameTests.java`. Update every other caller of the payload constructor and of `acceptFromServer` (`rg -n 'new MsgSubstanceDefinitions|acceptFromServer\(' common fabric neoforge`).
+- Modify: `docs/feature-spec.md`:
+  - Section 4.9: after the intro, a paragraph "**Breakthrough (owner decisions P4-R5, P4-R6).**" The optional substance-file field `breakthrough` names one of six styles (`dmt`, `5_meo_dmt`, `ayahuasca`, `ketamine`, `salvia`, `pcp`). Only the six substances of the same name carry it. At the heavy tier only, the substance writes `visual/breakthrough`. Stacking is the way to reach heavy for ayahuasca, salvia, ketamine and PCP. The look is in `docs/effect-library.md` section 4.3. Also add `breakthrough: <style>` to the heading line of each of the six substances.
+  - Section 4.9: a subsection "A1 modules (checked <date>)" written in Step 4.
+  - Section 13: add `breakthroughs` true to the `PSConfig.balancing.substances` row, and below the table: "`breakthroughs` false: the six breakthrough substances behave like every other substance at heavy, and the world stays visible (P4-R6). The server sends the value with the substance definitions, so a change reaches clients at the next join or `/reload`."
+- Test: `common/src/test/java/moriz/orangesunshine/effect/EffectContractTest.java`, `common/src/test/java/moriz/orangesunshine/substance/EffectEvaluatorTest.java`, `SubstanceFilesTest.java`, `SubstanceManagerClientTest.java`, `common/src/test/java/moriz/orangesunshine/config/PSConfigTest.java`; GameTests in `SubstanceTests`.
+
+**Interfaces:**
+- Consumes: Plan 4 `Effects`, `EffectSink`, `EffectIntensities`, `MutableEffectIntensities`, `docs/effect-library.md`.
+- Produces (Plan 4 Task 3b and Task 15b consume them):
+  - `enum BreakthroughStyle implements StringRepresentable { DMT, FIVE_MEO_DMT, AYAHUASCA, KETAMINE, SALVIA, PCP; String getSerializedName(); static BreakthroughStyle byOrdinal(int); static final Codec<BreakthroughStyle> CODEC; }` in `moriz.orangesunshine.effect` (no client import). Serialized names `dmt`, `5_meo_dmt`, `ayahuasca`, `ketamine`, `salvia`, `pcp`. Ordinals are fixed (library section 4.3).
+  - `Effects.BREAKTHROUGH`.
+  - `EffectSink`: `default void setBreakthroughStyle(int style) {}` (a default no-op, so every existing sink compiles).
+  - `EffectIntensities`: `int breakthroughStyle()` (-1 when none). `MutableEffectIntensities` stores it: `clear` sets -1, `copyFrom` copies it, `lerp` takes it from `b` at `t >= 0.5` (the geometry-style rule).
+  - `EffectEvaluator.evaluate(SubstanceState state, SubstanceIndex index, float partialTick, boolean breakthroughs, EffectSink out)`. When `breakthroughs` is true, the substance has `breakthrough`, and its effective units give `PotencyTier.HEAVY`, it adds `Effects.BREAKTHROUGH` with the timeline curve. The substance with the highest breakthrough intensity calls `out.setBreakthroughStyle(style.ordinal())` (a tie keeps the first substance in index order, as for tint and geometry). When `breakthroughs` is false it writes neither, and every other effect is written as before.
+  - `SubstanceConfig.breakthroughs` (default `true`), `MsgSubstanceDefinitions.breakthroughs()`, `SubstanceManager.clientTiming().breakthroughs`.
+
+- [ ] **Step 1: Write the failing tests.**
+
+```java
+// EffectContractTest
+@Test void breakthroughKeyRegistered() { assertTrue(Effects.resolve(OrangeSunshine.id("visual/breakthrough")).isPresent()); assertEquals(66, Effects.COUNT); }
+@Test void styleDefaultsToNone() { var s = new MutableEffectIntensities(); assertEquals(-1, s.breakthroughStyle()); s.setBreakthroughStyle(3); s.clear(); assertEquals(-1, s.breakthroughStyle()); }
+@Test void styleLerpFollowsGeometryRule() { a.setBreakthroughStyle(0); b.setBreakthroughStyle(5); out.lerp(a, b, 0.49f); assertEquals(0, out.breakthroughStyle()); out.lerp(a, b, 0.5f); assertEquals(5, out.breakthroughStyle()); }
+@Test void styleNamesAndOrdinalsFixed() { assertEquals("5_meo_dmt", BreakthroughStyle.FIVE_MEO_DMT.getSerializedName()); assertEquals(5, BreakthroughStyle.PCP.ordinal()); assertEquals(BreakthroughStyle.KETAMINE, BreakthroughStyle.byOrdinal(3)); }
+@Tag("alloc") @Test void styleSinkDoesNotAllocate() { AllocationProbe.assertNoAllocation("style", () -> { s.clear(); s.setBreakthroughStyle(2); s.breakthroughStyle(); }, 20_000, 100_000); }
+
+// EffectEvaluatorTest. TestSubstances gains dmtLike (breakthrough DMT), ketamineLike (breakthrough KETAMINE) and plainLike (no field), each with one visual effect at weight 1.
+@Test void breakthroughOnlyAtHeavy() { dose(dmtLike, STRONG); atPeak(); evaluate(true); assertEquals(0f, out.get(Effects.BREAKTHROUGH)); assertEquals(-1, out.breakthroughStyle());
+  dose(dmtLike, STRONG); atPeak(); evaluate(true); assertEquals(1f, out.get(Effects.BREAKTHROUGH), 1e-6f); assertEquals(BreakthroughStyle.DMT.ordinal(), out.breakthroughStyle()); }   // 6 + 6 units: heavy by stacking
+@Test void breakthroughFollowsTheCurve() { dose(ketamineLike, HEAVY); toComeUpFraction(0.5f); evaluate(true); assertEquals(Timeline.curve(Phase.COMEUP, elapsed(), ticks()), out.get(Effects.BREAKTHROUGH), 1e-6f); }
+@Test void breakthroughStyleFromStrongest() { dose(dmtLike, HEAVY); atPeak(dmtLike); dose(ketamineLike, HEAVY); toComeUpFraction(ketamineLike, 0.3f); evaluate(true); assertEquals(BreakthroughStyle.DMT.ordinal(), out.breakthroughStyle()); }
+@Test void nonBreakthroughSubstanceNeverWritesIt() { dose(plainLike, HEAVY); atPeak(); evaluate(true); assertEquals(0f, out.get(Effects.BREAKTHROUGH)); assertEquals(-1, out.breakthroughStyle()); }
+@Test void breakthroughSwitchOffWritesNothing() { dose(dmtLike, HEAVY); atPeak(); evaluate(true); float[] on = valuesExcept(out, Effects.BREAKTHROUGH); out.clear(); evaluate(false);
+  assertEquals(0f, out.get(Effects.BREAKTHROUGH)); assertEquals(-1, out.breakthroughStyle()); assertArrayEquals(on, valuesExcept(out, Effects.BREAKTHROUGH), 0f); }   // every other effect unchanged
+
+// SubstanceFilesTest
+@Test void exactlySixFilesCarryBreakthrough() { Map<String, String> found = new TreeMap<>(); decodedFiles().forEach((id, sub) -> sub.breakthrough().ifPresent(b -> found.put(id, b.getSerializedName())));
+  assertEquals(Map.of("dmt", "dmt", "5_meo_dmt", "5_meo_dmt", "ayahuasca", "ayahuasca", "ketamine", "ketamine", "salvia", "salvia", "pcp", "pcp"), found); }
+@Test void substanceCodecRoundTripsBreakthrough() { Substance dmt = decodedFiles().get("dmt"); JsonElement json = Substance.CODEC.encodeStart(JsonOps.INSTANCE, dmt).getOrThrow(); assertEquals(dmt, Substance.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow()); }
+
+// PSConfigTest
+@Test void breakthroughsDefaultTrue() { assertTrue(new PSConfig().balancing.substances.breakthroughs); }
+@Test void configWithoutBreakthroughsKeyLoads(@TempDir Path dir) throws IOException { Path file = dir.resolve("orangesunshine.json");
+  Files.writeString(file, "{ \"balancing\": { \"substances\": { \"timeScale\": 2.0 } } }");
+  PSConfig config = new JsonConfig.Loader<>(file, PSConfig::new).getData();   // the loader of oldConfigWithRemovedKeysLoads
+  assertEquals(2.0f, config.balancing.substances.timeScale); assertTrue(config.balancing.substances.breakthroughs); assertFalse(Files.exists(dir.resolve("orangesunshine.json.bak"))); }
+
+// SubstanceManagerClientTest
+@Test void clientKeepsBreakthroughSwitch() { SubstanceManager.acceptFromServer(List.of(), 1f, 1200, false); assertFalse(SubstanceManager.clientTiming().breakthroughs); SubstanceManager.resetClient(); assertTrue(SubstanceManager.clientTiming().breakthroughs); }
+```
+
+```java
+static void definitionsPayloadRoundTrip(GameTestHelper h) { /* existing checks, plus: a payload built with breakthroughs false decodes with breakthroughs false, and acceptFromServer of the decoded payload leaves clientTiming().breakthroughs false */ }
+static void definitionsSentOnJoin(GameTestHelper h) { /* existing checks, plus: sent.get(0).breakthroughs() equals config.breakthroughs */ }
+static void serverEvaluatorHonoursSwitch(GameTestHelper h) { /* mock server player; dose dmt heavy; run TickSteps until the dmt phase is PEAK; write SubstanceServerSource into a MutableEffectIntensities: BREAKTHROUGH > 0 and style 0; set config breakthroughs false; write again: BREAKTHROUGH 0 and style -1; restore the config in a finally block; succeed */ }
+```
+
+`serverEvaluatorHonoursSwitch` gets its own `maxTicks`, long enough for the dmt onset and come-up at the test's `timeScale` (the pattern of `MACHINE_MAX_TICKS`), and a Fabric `@GameTest` stub of the same name and limit.
+
+- [ ] **Step 2:** Run the verification command (Plan 3 Global Constraints): `GRADLE_USER_HOME=/Volumes/SillyM.2/.gradle-home ./gradlew :common:test :common:allocTest :fabric:runGametest :neoforge:runGameTestServer`. Expected: the new tests FAIL (compile errors on the new members count as FAIL).
+- [ ] **Step 3:** Implement the files above. Add the six JSON fields and the library row. Update FS 4.9 (breakthrough paragraph and the six headings) and FS 13.
+- [ ] **Step 4: FS 4.9 list for the four A1 modules.** Open the Effect Index or PsychonautWiki page of each of `chromatic_aberration`, `field_of_view_alteration`, `texture_liquidation` and `visual_twisting`, and read the substances it names. For each of the 36 substances that a page names, record the module with a start tier in a new FS 4.9 subsection "A1 modules (checked <date>)", with the page URLs. Do not add a substance that the page does not name. Use this starting list, from the A1 draft, and drop or add entries by the pages: `visual/chromatic_aberration` (lsd, ald52, psilocybin, mescaline, two_cb, 25b_nbome, dmt, lsa; start common), `visual/field_of_view_alteration` (ketamine, pcp, 5_meo_dmt, salvia, alcohol; start common), `visual/texture_liquidation` (lsd, psilocybin, mescaline, atropine, ketamine; start strong), `visual/visual_twisting` (ketamine, pcp, salvia, dmt, psilocybin; start strong). Do not edit the substance JSON files for these four modules in this task: their keys do not exist until Plan 4 Task 3b, which adds the entries from this list in the same commit as the keys (`everyEffectIdIsKnownToTheLibrary` would fail otherwise).
+- [ ] **Step 5:** Run the verification command and `./gradlew :fabric:runClientGameTest` (the Plan 1b client playtests read the definitions payload). Expected: all pass on both loaders.
+- [ ] **Step 6:** Commit: `feat: breakthrough field, breakthrough switch and evaluator gate`.
+
 ## Hand-off to Plan 4
 
 - Plan 3 supplies `SubstanceServerSource` (a `ServerEffectSource`) and `SubstanceClientSource` (a `ClientEffectSource`) and installs them with `EffectSources.setServer` and `ClientEffectSources.set` (Task 4). Plan 4 owns `EffectFrame`, which reads the client source once per frame. `EffectFrame.isSober()` means no post chain and no uniform upload.
