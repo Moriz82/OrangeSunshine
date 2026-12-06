@@ -99,14 +99,13 @@ final class ItemDoseTests {
      * when a player uses it, and each secondary dose by its own tier. A {@code via} source holds the
      * device in the main hand (a bong or rig filled with water) and the item in the off hand. A block
      * item places its block and the player uses the block with an empty hand ({@code coke_cake}).
-     * Sources whose item or device is not registered yet (Task 12) are skipped.
+     * A source whose item or device is not registered is a problem.
      */
     static void everyFeatureSpecDoseItemDoses(GameTestHelper helper) {
         KnownGaps.start();
         SubstanceIndex index = SubstanceManager.current();
         Map<String, String> problems = new TreeMap<>();
         int checked = 0;
-        int skipped = 0;
         try (RegistryCoverageTests.MockServerPlayer mock = RegistryCoverageTests.MockServerPlayer.join(helper)) {
             ServerPlayer player = mock.player();
             for (int s = 0; s < index.size(); s++) {
@@ -118,7 +117,8 @@ final class ItemDoseTests {
                         Optional<Item> item = BuiltInRegistries.ITEM.getOptional(source.item().get());
                         Optional<Item> device = source.via().flatMap(BuiltInRegistries.ITEM::getOptional);
                         if (item.isEmpty() || source.via().isPresent() && device.isEmpty()) {
-                            skipped++;
+                            problems.put(source.via().map(via -> via.getPath() + " + ").orElse("") + source.item().get().getPath(),
+                                    "not a registered item or device");
                             continue;
                         }
                         String name = source.via().map(via -> via.getPath() + " + ").orElse("") + source.item().get().getPath();
@@ -145,7 +145,7 @@ final class ItemDoseTests {
                 }
             }
         }
-        OrangeSunshine.LOGGER.info("[{}] {} item sources checked, {} skipped until their item is registered", EVERY_SOURCE, checked, skipped);
+        OrangeSunshine.LOGGER.info("[{}] {} item sources checked", EVERY_SOURCE, checked);
         helper.assertTrue(checked > 0, "no item source of a substance file is registered");
         KnownGaps.finish(helper, EVERY_SOURCE, SOURCE_GAPS, FINDINGS, problems);
     }
@@ -257,6 +257,8 @@ final class ItemDoseTests {
                 for (DoseSource source : route.sources()) {
                     Optional<ItemStack[]> hands = hands(source);
                     if (hands.isEmpty()) {
+                        problems.add(index.get(s).id() + " source " + source.item().or(source::fluid).orElseThrow()
+                                + source.via().map(via -> " via " + via).orElse("") + ": not a registered item, device or fluid");
                         continue;
                     }
                     ItemStack main = hands.get()[0];
@@ -289,7 +291,7 @@ final class ItemDoseTests {
      * The stacks of one source as the player holds them: the item (or the device with the item in
      * the off hand), or a stone cup of the fluid at the source's distillation (fully fermented for
      * alcohol, ruling P3-R17). Empty when the item,
-     * device or fluid is not registered yet.
+     * device or fluid is not registered, which the caller reports as a problem.
      */
     private static Optional<ItemStack[]> hands(DoseSource source) {
         if (source.fluid().isPresent()) {

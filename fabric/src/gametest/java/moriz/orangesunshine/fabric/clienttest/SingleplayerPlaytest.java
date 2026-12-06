@@ -21,6 +21,18 @@ import java.util.function.DoubleSupplier;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.fluid.SimpleFluid;
+import moriz.orangesunshine.fluid.AlcoholicFluid;
+import moriz.orangesunshine.fluid.FluidVolumes;
+import moriz.orangesunshine.fluid.PSFluids;
+import moriz.orangesunshine.fluid.container.MutableFluidContainer;
+import moriz.orangesunshine.item.PSItems;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
 import moriz.orangesunshine.test.PlaytestDrugs;
 import moriz.orangesunshine.test.PlaytestDrugs.Channel;
 import moriz.orangesunshine.test.PlaytestDrugs.State;
@@ -113,6 +125,7 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
                     blockEntities(context, server, results);
                     blockArt(context, server, results);
                     villagers(context, server, results);
+                    controlsAndTooltip(context, results);
                 }
                 results.record("client_log_has_no_missing_art", MissingArt.logProblems());
             } finally {
@@ -120,6 +133,69 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
                 setHideGui(context, false);
             }
         });
+    }
+
+    // Controls and tooltips
+
+    /**
+     * Final review D I-3 and B I-3: every key mapping of the mod and its category translate (the
+     * Controls screen shows no raw key), with a shot of the Controls screen, and a shot of a drink
+     * tooltip that shows its fill level, strength and age in words (ruling P3-R62).
+     */
+    private static void controlsAndTooltip(ClientGameTestContext context, PlaytestResults results) {
+        results.record("key_mappings_translate", context.computeOnClient(client -> {
+            List<String> problems = new ArrayList<>();
+            int ours = 0;
+            for (KeyMapping mapping : client.options.keyMappings) {
+                String category = mapping.getCategory().id().toLanguageKey("key.category");
+                if (!mapping.getName().startsWith("key." + OrangeSunshine.MOD_ID + ".") && !mapping.getCategory().id().getNamespace().equals(OrangeSunshine.MOD_ID)) {
+                    continue;
+                }
+                ours++;
+                if (!I18n.exists(mapping.getName())) {
+                    problems.add(mapping.getName() + " has no translation");
+                }
+                if (!I18n.exists(category)) {
+                    problems.add(category + " (category of " + mapping.getName() + ") has no translation");
+                }
+            }
+            if (ours == 0) {
+                problems.add("no key mapping of the mod is registered");
+            }
+            return problems;
+        }));
+        context.setScreen(() -> new KeyBindsScreen(null, Minecraft.getInstance().options));
+        context.waitTicks(RENDER_TICKS);
+        Screenshots.take(context, results.dir(), "controls_key_binds");
+        context.setScreen(() -> new TooltipScreen(drink()));
+        context.waitTicks(RENDER_TICKS);
+        Screenshots.take(context, results.dir(), "drink_tooltip");
+        context.setScreen(() -> null);
+    }
+
+    /** A wooden mug, half full of distilled, matured wheat. */
+    private static ItemStack drink() {
+        MutableFluidContainer mug = MutableFluidContainer.of(new ItemStack(PSItems.WOODEN_MUG)).withFluid(PSFluids.WHEAT).withLevel(FluidVolumes.MUG / 2);
+        AlcoholicFluid.FERMENTATION.set(mug, AlcoholicFluid.FERMENTATION_STEPS);
+        AlcoholicFluid.DISTILLATION.set(mug, 2);
+        AlcoholicFluid.MATURATION.set(mug, 4);
+        return mug.asStack();
+    }
+
+    /** An empty screen that shows the tooltip of one stack in its middle. */
+    private static final class TooltipScreen extends Screen {
+        private final ItemStack stack;
+
+        TooltipScreen(ItemStack stack) {
+            super(Component.empty());
+            this.stack = stack;
+        }
+
+        @Override
+        public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            super.render(graphics, mouseX, mouseY, partialTick);
+            graphics.setTooltipForNextFrame(font, stack, width / 2 - 60, height / 2);
+        }
     }
 
     // Drugs

@@ -32,6 +32,9 @@
   "gui.orangesunshine.option.gameplay.rift_spawnrate": "Rift Spawn Rate",
 
   "button.reset": "Reset",
+  "key.orangesunshine.debug": "Toggle Debug Overlay",
+  "key.orangesunshine.drug_debug": "Toggle Drug Debug HUD",
+  "key.category.orangesunshine.orangesunshine": "Orange Sunshine",
 
   "gui.orangesunshine.slider.value": "%s: %d",
   "gui.orangesunshine.slider.value.off": "%s: Off",

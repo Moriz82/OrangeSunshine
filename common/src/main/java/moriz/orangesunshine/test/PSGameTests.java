@@ -678,6 +678,8 @@ public final class PSGameTests {
         Map<String, String> problems = new java.util.TreeMap<>();
         int files = 0;
         int ids = 0;
+        int fluidSources = 0;
+        java.util.Set<String> fluidIds = new java.util.TreeSet<>();
         for (Map.Entry<Identifier, net.minecraft.server.packs.resources.Resource> file
                 : lister.listMatchingResources(server.getResourceManager()).entrySet()) {
             if (!isOurs(file.getKey())) {
@@ -695,8 +697,16 @@ public final class PSGameTests {
             List<String[]> found = new ArrayList<>();
             collectSourceIds(json, found);
             for (String[] entry : found) {
-                ids++;
                 Identifier id = Identifier.tryParse(entry[1]);
+                if (entry[0].equals("fluid")) {
+                    fluidSources++;
+                    fluidIds.add(entry[1]);
+                    if (SimpleFluid.byId(id).isEmpty()) {
+                        problems.put(substance + "/" + entry[0] + " " + entry[1], "is not a registered fluid");
+                    }
+                    continue;
+                }
+                ids++;
                 if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
                     problems.put(substance + "/" + entry[0] + " " + entry[1], "is not a registered item");
                 }
@@ -704,16 +714,19 @@ public final class PSGameTests {
         }
         helper.assertTrue(files == EXPECTED_SUBSTANCE_FILES, "read " + files + " substance files, expected " + EXPECTED_SUBSTANCE_FILES);
         helper.assertTrue(ids > 0, "the substance files name no item or via id");
-        helper.assertTrue(problems.isEmpty(), problems.size() + " substance source ids are not registered items: " + problems);
-        OrangeSunshine.LOGGER.info("[every_substance_source_item_is_registered] {} files, {} item and via ids, all registered", files, ids);
+        helper.assertTrue(fluidSources > 0, "the substance files name no fluid source");
+        helper.assertTrue(problems.isEmpty(), problems.size() + " substance source ids are not registered: " + problems);
+        OrangeSunshine.LOGGER.info("[every_substance_source_item_is_registered] {} files, {} item and via ids, {} fluid sources over {} fluid ids, all registered",
+                files, ids, fluidSources, fluidIds.size());
         helper.succeed();
     }
 
-    /** The {@code item} and {@code via} values (key, id) of every object in {@code node}. */
+    /** The {@code item}, {@code via} and {@code fluid} values (key, id) of every object in {@code node}. */
     private static void collectSourceIds(JsonElement node, List<String[]> out) {
         if (node.isJsonObject()) {
             node.getAsJsonObject().entrySet().forEach(entry -> {
-                if ((entry.getKey().equals("item") || entry.getKey().equals("via")) && entry.getValue().isJsonPrimitive()) {
+                if ((entry.getKey().equals("item") || entry.getKey().equals("via") || entry.getKey().equals("fluid"))
+                        && entry.getValue().isJsonPrimitive()) {
                     out.add(new String[] {entry.getKey(), entry.getValue().getAsString()});
                 } else {
                     collectSourceIds(entry.getValue(), out);
