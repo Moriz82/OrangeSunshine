@@ -14,6 +14,7 @@ import moriz.orangesunshine.fluid.ConsumableFluid;
 import moriz.orangesunshine.fluid.FluidVolumes;
 import moriz.orangesunshine.util.MathUtils;
 import net.minecraft.core.Registry;
+import net.minecraft.core.dispenser.BoatDispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.DispenserBlock;
 
 import org.joml.Vector3f;
 import moriz.orangesunshine.entity.drug.influence.DrugInfluence;
@@ -610,5 +612,12 @@ public interface PSItems {
         return register(item.getChemicalName(), item);
     }
 
-    static void bootstrap() { }
+    /**
+     * Gives the juniper boats the vanilla boat dispense behavior (Task 13b minor M-1): a
+     * dispenser places the boat on the water in front of it instead of dropping the item.
+     */
+    static void bootstrap() {
+        DispenserBlock.registerBehavior(JUNIPER_BOAT, new BoatDispenseItemBehavior(PSEntities.JUNIPER_BOAT));
+        DispenserBlock.registerBehavior(JUNIPER_CHEST_BOAT, new BoatDispenseItemBehavior(PSEntities.JUNIPER_CHEST_BOAT));
+    }
 }
