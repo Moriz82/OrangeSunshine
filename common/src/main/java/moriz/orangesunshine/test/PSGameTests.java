@@ -213,6 +213,9 @@ public final class PSGameTests {
      */
     static final int EXPECTED_RECIPE_COUNT = 214;
 
+    /** Substance files in {@code data/orangesunshine/substance} (feature spec 4.1, Plan 3 exit criteria). */
+    static final int EXPECTED_SUBSTANCE_FILES = 36;
+
     /**
      * Mod blocks with a loot table key but no loot table file, mapped to the reason. Every other
      * mod block that does not use {@code noLootTable()} must have a loaded loot table, with or
@@ -265,6 +268,8 @@ public final class PSGameTests {
             new Entry("sync_on_join_sends_full_state", PSGameTests::syncOnJoinSendsFullState),
             new Entry("drug_state_survives_respawn", PSGameTests::drugStateSurvivesRespawn),
             new Entry("all_recipes_load", PSGameTests::allRecipesLoad),
+            new Entry("feature_spec_recipe_ids_loaded", PSGameTests::featureSpecRecipeIdsLoaded),
+            new Entry("every_substance_source_item_is_registered", PSGameTests::everySubstanceSourceItemIsRegistered),
             new Entry("all_loot_tables_load", PSGameTests::allLootTablesLoad),
             new Entry("all_advancements_load", PSGameTests::allAdvancementsLoad),
             new Entry("all_structure_templates_load", PSGameTests::allStructureTemplatesLoad),
@@ -346,6 +351,7 @@ public final class PSGameTests {
             new Entry(CommandTests.TOLERANCE, CommandTests::drugToleranceCommandSetsValue),
             new Entry(CommandTests.CLEAR, CommandTests::drugClearKeepsTolerance),
             new Entry(CommandTests.SUGGESTIONS, CommandTests::drugSuggestsSubstanceIds),
+            new Entry(CommandTests.PERMISSION, CommandTests::drugCommandNeedsGamemasterPermission),
             new Entry(SubstanceTests.LOADED, SubstanceTests::substancesLoaded),
             new Entry(SubstanceTests.BLOTTER, SubstanceTests::blotterLooksUpLsdCommon),
             new Entry(SubstanceTests.BONG, SubstanceTests::bongLooksUpOffHand),
@@ -386,6 +392,7 @@ public final class PSGameTests {
             new Entry(ConsequenceTests.FUROSEMIDE, ConsequenceTests::furosemideFlushesStomach),
             new Entry(ConsequenceTests.UNSAFE_VOMITS, ConsequenceTests::unsafePairVomitsNeverKill),
             new Entry(ConsequenceTests.REAL_TICKS, ConsequenceTests::dangerousPairHurtsOnServerTicks, CONSEQUENCE_MAX_TICKS),
+            new Entry(ConsequenceTests.STIMULANT_WAKES, ConsequenceTests::stimulantClearsSleepDeprivationOnServer),
             new Entry(CounterfeitTests.LACED_PERC_30, CounterfeitTests::lacedPerc30RevealsOnlyAfterUse),
             new Entry(RestoredContentTests.SHROOMS_TAG, RestoredContentTests::shroomsTagResolvesBothItems),
             new Entry(RestoredContentTests.PEYOTE_SEEDS, RestoredContentTests::peyoteSeedsPlacePeyotePlant),
@@ -398,11 +405,14 @@ public final class PSGameTests {
             new Entry(RestoredContentTests.PLANT_LOOT, RestoredContentTests::restoredPlantLoot),
             new Entry(JuniperBoatTests.BOAT, JuniperBoatTests::juniperBoatPlacesOnWater),
             new Entry(JuniperBoatTests.CHEST_BOAT, JuniperBoatTests::juniperChestBoatKeepsItsChest),
+            new Entry(JuniperBoatTests.TAGS, JuniperBoatTests::juniperBoatsHaveVanillaBoatTags),
+            new Entry(JuniperBoatTests.DISPENSER, JuniperBoatTests::dispenserPlacesJuniperBoats),
             new Entry(SyntheticChainTests.CHAINS, SyntheticChainTests::everySyntheticChainCompletes),
             new Entry(SyntheticChainTests.MIXING, SyntheticChainTests::glassmeltAndAngelWashDiffer),
             new Entry(SyntheticChainTests.PRESSED, SyntheticChainTests::pressedFentanylPillIsLaced),
             new Entry(SyntheticChainTests.RIFT, SyntheticChainTests::closingRiftDropsSalt),
             new Entry(SyntheticChainTests.NBOME_TOOLTIP, SyntheticChainTests::nbomeBlotterTooltipIsBitter),
+            new Entry(SyntheticChainTests.DISTILLED_SPIRIT, SyntheticChainTests::distilledWheatMakesSunshineSpirit),
             new Entry(BlotterSheetTests.TEAR, BlotterSheetTests::tearingTabLowersCount),
             new Entry(BlotterSheetTests.MODEL_STAGE, BlotterSheetTests::sheetModelStageMatchesCount),
             new Entry(BlotterSheetTests.LAST_TAB, BlotterSheetTests::lastTabRemovesSheet),
@@ -443,7 +453,8 @@ public final class PSGameTests {
             new Entry(HowToBookTests.LOOT_TABLES, HowToBookTests::howToBookLootTablesGiveTheBook),
             new Entry(HowToBookTests.LOOT_CHESTS, HowToBookTests::howToBooksAreInTheirChests),
             new Entry(HowToBookTests.PAPER_BAG_MODEL, HowToBookTests::paperBagModelDataFollowsContents),
-            new Entry(HowToBookTests.FLUID_MODEL, HowToBookTests::fluidContainersHoldCustomDataOnlyWhenFilled));
+            new Entry(HowToBookTests.FLUID_MODEL, HowToBookTests::fluidContainersHoldCustomDataOnlyWhenFilled),
+            new Entry(HowToBookTests.FLUID_SPRITE, HowToBookTests::filledSpritesKeyOnFluidContents));
 
     private PSGameTests() {
     }
@@ -612,6 +623,97 @@ public final class PSGameTests {
         helper.assertTrue(loaded.size() == EXPECTED_RECIPE_COUNT,
                 "loaded " + loaded.size() + " orangesunshine recipes, expected " + EXPECTED_RECIPE_COUNT);
         helper.succeed();
+    }
+
+    /**
+     * Feature spec 9.2 and 9.3 against the recipe manager: every recipe id of
+     * {@link FeatureSpecIds#FEATURE_SPEC_RECIPES} loads, no other {@code orangesunshine} recipe
+     * loads, and none of {@link FeatureSpecIds#REMOVED_RECIPES} loads.
+     */
+    static void featureSpecRecipeIdsLoaded(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        Set<String> loaded = new TreeSet<>();
+        server.getRecipeManager().getRecipes().stream()
+                .map(recipe -> recipe.id().identifier())
+                .filter(PSGameTests::isOurs)
+                .forEach(id -> loaded.add(id.getPath()));
+        Set<String> spec = new TreeSet<>(FeatureSpecIds.FEATURE_SPEC_RECIPES);
+        helper.assertTrue(spec.size() == FeatureSpecIds.FEATURE_SPEC_RECIPES.size(), "FEATURE_SPEC_RECIPES lists an id twice");
+        Set<String> missing = new TreeSet<>(spec);
+        missing.removeAll(loaded);
+        Set<String> extra = new TreeSet<>(loaded);
+        extra.removeAll(spec);
+        Set<String> removed = new TreeSet<>(FeatureSpecIds.REMOVED_RECIPES);
+        removed.retainAll(loaded);
+        List<String> problems = new ArrayList<>();
+        if (!missing.isEmpty()) {
+            problems.add("feature spec 9.2 recipes that did not load: " + missing);
+        }
+        if (!extra.isEmpty()) {
+            problems.add("loaded recipes that feature spec 9.2 does not list: " + extra);
+        }
+        if (!removed.isEmpty()) {
+            problems.add("feature spec 9.3 removed recipes that loaded: " + removed);
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /**
+     * Every {@code item} and {@code via} id in every substance file ({@code data/orangesunshine/substance})
+     * is a registered item. The substance loader keeps a source whose item is not registered, so a
+     * wrong id would only show as a dose that nothing applies.
+     */
+    static void everySubstanceSourceItemIsRegistered(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        FileToIdConverter lister = FileToIdConverter.json(SubstanceManager.DIRECTORY);
+        Map<String, String> problems = new java.util.TreeMap<>();
+        int files = 0;
+        int ids = 0;
+        for (Map.Entry<Identifier, net.minecraft.server.packs.resources.Resource> file
+                : lister.listMatchingResources(server.getResourceManager()).entrySet()) {
+            if (!isOurs(file.getKey())) {
+                continue;
+            }
+            files++;
+            String substance = lister.fileToId(file.getKey()).getPath();
+            JsonElement json;
+            try (java.io.Reader reader = file.getValue().openAsReader()) {
+                json = JsonParser.parseReader(reader);
+            } catch (java.io.IOException | RuntimeException e) {
+                problems.put(substance, "cannot be read: " + e);
+                continue;
+            }
+            List<String[]> found = new ArrayList<>();
+            collectSourceIds(json, found);
+            for (String[] entry : found) {
+                ids++;
+                Identifier id = Identifier.tryParse(entry[1]);
+                if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
+                    problems.put(substance + "/" + entry[0] + " " + entry[1], "is not a registered item");
+                }
+            }
+        }
+        helper.assertTrue(files == EXPECTED_SUBSTANCE_FILES, "read " + files + " substance files, expected " + EXPECTED_SUBSTANCE_FILES);
+        helper.assertTrue(ids > 0, "the substance files name no item or via id");
+        helper.assertTrue(problems.isEmpty(), problems.size() + " substance source ids are not registered items: " + problems);
+        OrangeSunshine.LOGGER.info("[every_substance_source_item_is_registered] {} files, {} item and via ids, all registered", files, ids);
+        helper.succeed();
+    }
+
+    /** The {@code item} and {@code via} values (key, id) of every object in {@code node}. */
+    private static void collectSourceIds(JsonElement node, List<String[]> out) {
+        if (node.isJsonObject()) {
+            node.getAsJsonObject().entrySet().forEach(entry -> {
+                if ((entry.getKey().equals("item") || entry.getKey().equals("via")) && entry.getValue().isJsonPrimitive()) {
+                    out.add(new String[] {entry.getKey(), entry.getValue().getAsString()});
+                } else {
+                    collectSourceIds(entry.getValue(), out);
+                }
+            });
+        } else if (node.isJsonArray()) {
+            node.getAsJsonArray().forEach(element -> collectSourceIds(element, out));
+        }
     }
 
     /**

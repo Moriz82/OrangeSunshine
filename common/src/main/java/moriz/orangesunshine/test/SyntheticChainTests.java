@@ -10,17 +10,25 @@ import java.util.Set;
 import com.google.gson.JsonObject;
 
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.block.DistilleryBlock;
+import moriz.orangesunshine.block.PSBlocks;
+import moriz.orangesunshine.block.entity.DistilleryBlockEntity;
 import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.entity.PSEntities;
 import moriz.orangesunshine.entity.RealityRiftEntity;
 import moriz.orangesunshine.fluid.AlcoholicFluid;
+import moriz.orangesunshine.fluid.FluidVolumes;
+import moriz.orangesunshine.fluid.PSFluids;
 import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.fluid.container.FluidContainer;
+import moriz.orangesunshine.fluid.container.MutableFluidContainer;
+import moriz.orangesunshine.fluid.container.Resovoir;
 import moriz.orangesunshine.item.PSDataComponents;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.recipe.MachineInput;
 import moriz.orangesunshine.recipe.PSRecipes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -53,6 +61,12 @@ final class SyntheticChainTests {
     static final String PRESSED = "pressed_fentanyl_pill_is_laced";
     static final String RIFT = "closing_rift_drops_salt";
     static final String NBOME_TOOLTIP = "nbome_blotter_tooltip_is_bitter";
+    static final String DISTILLED_SPIRIT = "distilled_wheat_makes_sunshine_spirit";
+
+    /** Where the distillery stands; the flask it pours into is east of it. */
+    private static final BlockPos DISTILLERY_POS = new BlockPos(1, 2, 1);
+    /** Distillery ticks until one distillation step must be done: one to start, one to finish, with a margin. */
+    private static final int DISTILLERY_TICKS = 20;
 
     /** Feature spec 5.2: the 25B blotter tab tooltip, and the English text of its key. */
     private static final String NBOME_TOOLTIP_KEY = "tooltip.orangesunshine.nbome_blotter";
@@ -194,6 +208,67 @@ final class SyntheticChainTests {
             helper.killAllEntitiesOfClass(ItemEntity.class);
         }
         helper.succeed();
+    }
+
+    /**
+     * Ruling P3-R36: {@code sunshine_spirit_wheat} takes wheat mash that went through exactly one
+     * distillery pass. Fully fermented wheat goes into a real distillery that faces a flask. The
+     * distillery runs until its tank holds wheat at distillation 1, which a wooden mug takes out.
+     * The mug before the pass does not make the spirit, the mug after it does, through the recipe
+     * manager, with a glass bottle.
+     */
+    static void distilledWheatMakesSunshineSpirit(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        RegistryCoverageTests.clearArea(helper);
+        helper.setBlock(DISTILLERY_POS, PSBlocks.DISTILLERY.defaultBlockState().setValue(DistilleryBlock.FACING, Direction.EAST));
+        helper.setBlock(DISTILLERY_POS.east(), PSBlocks.FLASK);
+        if (!(level.getBlockEntity(helper.absolutePos(DISTILLERY_POS)) instanceof DistilleryBlockEntity distillery)) {
+            throw helper.assertionException("the distillery has no DistilleryBlockEntity");
+        }
+        MutableFluidContainer mash = MutableFluidContainer.of(new ItemStack(Items.BUCKET)).withFluid(PSFluids.WHEAT).withLevel(FluidVolumes.BUCKET);
+        AlcoholicFluid.FERMENTATION.set(mash, AlcoholicFluid.FERMENTATION_STEPS);
+        ItemStack fermented = mash.asStack();
+        helper.assertTrue(spirit(level, new ItemStack(Items.GLASS_BOTTLE), mug(fermented)).isEmpty(),
+                "a mug of undistilled fermented wheat does not make sunshine_spirit");
+
+        distillery.getTank(Direction.UP).deposit(fermented);
+        Resovoir tank = distillery.getTank(Direction.DOWN);
+        for (int i = 0; i < DISTILLERY_TICKS && AlcoholicFluid.DISTILLATION.get(tank.getContents()) < 1; i++) {
+            distillery.tick(level);
+            if (distillery.getTimeNeeded() > 0) {
+                distillery.setTimeProcessed(distillery.getTimeNeeded());
+            }
+        }
+        helper.assertTrue(tank.getFluidType() == PSFluids.WHEAT && AlcoholicFluid.DISTILLATION.get(tank.getContents()) == 1,
+                "the distillery tank holds wheat at distillation 1 after one pass, holds " + tank.getFluidType().getId() + " " + tank.getContents().getAttributes());
+        ItemStack distilledMug = tank.drain(FluidVolumes.MUG, new ItemStack(PSItems.WOODEN_MUG));
+        helper.assertTrue(FluidContainer.of(distilledMug).getFluid(distilledMug) == PSFluids.WHEAT,
+                "the wooden mug takes the distilled wheat out of the distillery, got " + distilledMug + " " + FluidContainer.getCustomData(distilledMug));
+
+        Optional<Identifier> recipe = spirit(level, new ItemStack(Items.GLASS_BOTTLE), distilledMug);
+        helper.assertTrue(recipe.isPresent() && recipe.get().equals(OrangeSunshine.id("sunshine_spirit_wheat")),
+                "a glass bottle and the mug of distilled wheat make orangesunshine:sunshine_spirit_wheat, the recipe manager returns " + recipe);
+        CraftingInput input = CraftingInput.of(2, 1, List.of(new ItemStack(Items.GLASS_BOTTLE), distilledMug));
+        ItemStack result = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
+                .map(holder -> holder.value().assemble(input, level.registryAccess()))
+                .orElse(ItemStack.EMPTY);
+        helper.assertTrue(result.is(item(helper, "sunshine_spirit")), "the recipe assembles sunshine_spirit, got " + result);
+        RegistryCoverageTests.clearArea(helper);
+        helper.succeed();
+    }
+
+    /** A wooden mug filled from {@code source}, keeping its fluid attributes. */
+    private static ItemStack mug(ItemStack source) {
+        MutableFluidContainer from = MutableFluidContainer.of(source);
+        return MutableFluidContainer.of(new ItemStack(PSItems.WOODEN_MUG)).withFluid(from.getFluid())
+                .withAttributes(from.getAttributes()).withLevel(FluidVolumes.MUG).asStack();
+    }
+
+    /** The id of the crafting recipe that the recipe manager returns for a glass bottle and {@code cup}, if any. */
+    private static Optional<Identifier> spirit(ServerLevel level, ItemStack bottle, ItemStack cup) {
+        CraftingInput input = CraftingInput.of(2, 1, List.of(bottle, cup));
+        return level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
+                .map(holder -> holder.id().identifier());
     }
 
     /** Feature spec 5.2: the 25B blotter is named {@code 25B Blotter} and its tooltip reads {@code Bitter. Numbs the tongue.} */

@@ -69,6 +69,7 @@ final class CommandTests {
     static final String ALIAS = "drug_command_accepts_alias";
     static final String TOLERANCE = "drug_tolerance_command_sets_value";
     static final String CLEAR = "drug_clear_keeps_tolerance";
+    static final String PERMISSION = "drug_command_needs_gamemaster_permission";
     static final String SUGGESTIONS = "drug_suggests_substance_ids";
 
     private static final String FINDINGS = "docs/playtest-findings.md, \"Machine, crop and command GameTests\"";
@@ -172,6 +173,7 @@ final class CommandTests {
                     expectFailure(helper, sender, player, "drug " + target + " add " + id + " " + ADD_VALUE, name + "/add", problems);
                     expectDose(substances, index, s, PotencyTier.COMMON, name + "/add", problems);
                     expectFailure(helper, sender, player, "drug " + target + " lock " + id + " true", name + "/lock", problems);
+                    expectDose(substances, index, s, PotencyTier.COMMON, name + "/lock", problems);
                     expectSuccess(helper, sender, player, "drug " + target + " get " + id, name + "/get", problems);
                     expectSuccess(helper, sender, player, "drug " + target + " set " + id + " 0", name + "/set_zero", problems);
                     expectNoDose(substances, index, s, name + "/set_zero", problems);
@@ -203,6 +205,45 @@ final class CommandTests {
             }
         }
         KnownGaps.finish(helper, SET_ADD_LOCK, KNOWN_GAPS.get(SET_ADD_LOCK), FINDINGS, problems);
+    }
+
+    /**
+     * Feature spec 13: {@code /drug} needs permission level 2. A source at level 0 or 1 cannot use
+     * it (the dispatcher hides it and running it fails without a dose); a level 2 source can.
+     */
+    static void drugCommandNeedsGamemasterPermission(GameTestHelper helper) {
+        com.mojang.brigadier.tree.CommandNode<CommandSourceStack> drug =
+                helper.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild("drug");
+        helper.assertTrue(drug != null, "/drug is registered");
+        List<String> problems = new ArrayList<>();
+        try (RegistryCoverageTests.MockServerPlayer mock = RegistryCoverageTests.MockServerPlayer.join(helper)) {
+            ServerPlayer player = mock.player();
+            SubstanceIndex index = SubstanceManager.current();
+            int lsd = index.indexOf(OrangeSunshine.id("lsd"));
+            SubstanceState substances = DrugProperties.of(player).getSubstances();
+            for (LevelBasedPermissionSet permissions : List.of(LevelBasedPermissionSet.ALL, LevelBasedPermissionSet.MODERATOR,
+                    LevelBasedPermissionSet.GAMEMASTER)) {
+                boolean allowed = permissions == LevelBasedPermissionSet.GAMEMASTER;
+                List<Boolean> results = new ArrayList<>();
+                CommandSourceStack source = new CommandSourceStack(CommandSource.NULL, player.position(), Vec2.ZERO, helper.getLevel(),
+                        permissions, "test", Component.literal("test"), helper.getLevel().getServer(), player)
+                        .withCallback((success, result) -> results.add(success));
+                if (drug.canUse(source) != allowed) {
+                    problems.add("level " + permissions.level() + ": canUse is " + !allowed + ", expected " + allowed);
+                }
+                helper.getLevel().getServer().getCommands().performPrefixedCommand(source, "drug @s set lsd " + SET_VALUE);
+                boolean dosed = lsd >= 0 && substances.phase(lsd) != Phase.NONE;
+                if (dosed != allowed || results.contains(true) != allowed) {
+                    problems.add("level " + permissions.level() + ": /drug @s set lsd " + (dosed ? "dosed" : "did not dose")
+                            + " with results " + results + ", expected " + (allowed ? "a dose" : "no dose"));
+                }
+                if (lsd >= 0) {
+                    substances.clearDoses();
+                }
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
     }
 
     /**

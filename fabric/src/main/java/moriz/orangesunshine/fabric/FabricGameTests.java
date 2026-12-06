@@ -551,6 +551,10 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void stimulantClearsSleepDeprivationOnServer(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void lacedPerc30RevealsOnlyAfterUse(GameTestHelper helper) {
     }
 
@@ -780,5 +784,33 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void fluidContainersHoldCustomDataOnlyWhenFilled(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void featureSpecRecipeIdsLoaded(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void everySubstanceSourceItemIsRegistered(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void drugCommandNeedsGamemasterPermission(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void juniperBoatsHaveVanillaBoatTags(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void dispenserPlacesJuniperBoats(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void distilledWheatMakesSunshineSpirit(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void filledSpritesKeyOnFluidContents(GameTestHelper helper) {
     }
 }

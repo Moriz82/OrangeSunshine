@@ -9,8 +9,10 @@ Both folders come from one run of the nine playtest suites. Every suite passed (
 `fabric-client-sp-common-mods` 192, `fabric-client-ds-common-mods` 3,
 `fabric-client-compat-common-mods` 2, `neoforge-client` 89 and `neoforge-client-common-mods` 89.
 The two server suites also skip 137 (Fabric) and 254 (NeoForge) known-gap lines by design.
-Every open finding below still reproduces. A section or finding marked fixed records what a later
-task closed.
+Every open finding below still reproduces, except a finding that a later task fixed in the code
+and that waits only on a live client check: its status says so, and the section "Plan 3 client
+playtest" lists the shot or action that closes it. A section or finding marked fixed records what
+a later task closed.
 
 Severity scale (every section): high means a survival player cannot get or keep something,
 medium means a feature works in part or looks wrong, low means a minor loss.
@@ -20,16 +22,16 @@ art batches). Plan 4 is render (drug visuals, shaders, overlays, screen effects)
 that needs new textures or models. Plan 6 is compat (Sodium, Iris, JEI, Jade, Create, other mods).
 "Owner decision, then Plan N" means the fix depends on a design choice that the owner has not made yet.
 
-Count of the 7 findings (RC-8, RC-26 to RC-29, RC-31 and RC-33; RC-34 was fixed by Plan 3 Task 10, the village house templates by Plan 3 Task 13, RC-1, RC-30 and RC-32 by Plan 3 Task 15, RC-22 to RC-24 by Plan 3 Task 16). A finding with an open
+Count of the 6 findings (RC-26 to RC-29, RC-31 and RC-33; RC-34 was fixed by Plan 3 Task 10, the village house templates by Plan 3 Task 13, RC-1, RC-30 and RC-32 by Plan 3 Task 15, RC-22 to RC-24 by Plan 3 Task 16, RC-8 closed as compat by design and RC-40 fixed by Plan 3 Task 17). RC-26 and RC-27 are fixed in the code and wait only on a NeoForge client check (section "Plan 3 client playtest"). A finding with an open
 owner decision counts under the plan that acts on it.
 
 | Owner plan | high | medium | low | Total | Findings |
 |---|---|---|---|---|---|
-| Plan 3 | 0 | 2 | 1 | 3 | RC-8, RC-26, RC-27 |
+| Plan 3 | 0 | 1 | 1 | 2 | RC-26, RC-27 |
 | Plan 4 | 0 | 1 | 2 | 3 | RC-28, RC-29, RC-33 |
 | Plan 5 | 0 | 0 | 0 | 0 | none yet |
 | Plan 6 | 0 | 0 | 1 | 1 | RC-31 |
-| Total | 0 | 3 | 4 | 7 | |
+| Total | 0 | 2 | 4 | 6 | |
 
 Owner decisions (2026-12-04): RC-25, a barrel always places facing sideways (Plan 3). Plan 3 Task 7
 (2026-12-05) built it, so RC-25 left the list. RC-29 and
@@ -47,10 +49,23 @@ It also restored the fridge, the compound extractor and the compound compressor 
 For RC-16 and RC-17 the declared fluid stages now follow the machines and feature spec 5.1: a drink ferments
 in the mash tub first, then distills and matures. A fully fermented drink turns into vinegar after
 `ticksUntilAcetification` and keeps its fermentation.
+Plan 3 Task 17 (2026-12-05) closed RC-8 as compat by design (section "Registry coverage GameTests")
+and found and fixed RC-40: with every drug at heavy, the client reset sleep deprivation and the
+server kept it (`allDrugsHeavyWithCommonMods`: "sleep_deprivation: server dose 1.0000 active
+1.0000, client dose 0.0000 active 0.9050"). FS 4.8 keeps the existing rule that caffeine or
+cocaine above 0.1 resets sleep deprivation, but only the client drives the old caffeine and
+cocaine drugs from the substances (ruling P3-R14). Commit `b67251d3` makes `SleepDeprivationDrug`
+read `LegacyDrugBridge.drive` on both sides, and the GameTest
+`stimulant_clears_sleep_deprivation_on_server` keeps it. The same task closed three routed review
+minors: juniper boats are in the vanilla boat tags and dispensers place them (`b79cd14a`), the
+drink container sprites read the fluid (`d581f69f`), and the NeoForge client stops at once when it
+finds no primary monitor (`db22351f`, section "Plan 3 client playtest").
 Plan 3 Task 16 (2026-12-05) fixed RC-22 to RC-24, so they left the list. `/drug` passes only strings, numbers and components as message arguments, a bad argument throws a translated error (the command fails), and every message key it sends is in `en_us.json`. `CommandTests` has no known gaps on either loader now.
 Plan 3 Task 15 (2026-12-05) fixed RC-1, RC-30 and RC-32, so they left the list. It also fixed RC-26 and RC-27 in the code. They stay open until the NeoForge client confirms them.
 RC-1: the item definitions of the last 10 items select their state models. The five drink
-containers test `minecraft:custom_data` (it holds the fluid and an empty container has none), the
+containers test the mod property `orangesunshine:has_fluid`, which reads the fluid of the stack
+(Plan 3 Task 17, commit `d581f69f`, Task 15 review minor M-2; Task 15 tested `minecraft:custom_data`, which any
+unrelated custom data also set; GameTest `filled_sprites_key_on_fluid_contents`), the
 two lattice crop items select `minecraft:block_state` `age`, `obsidian_dust` tests
 `minecraft:using_item`, and the paper bag reads custom model data that `PaperBagItem.setContents`
 sets (1 filled, 2 overflowing). No model keeps an `overrides` list (`ItemModelDefinitionTest`), and
@@ -120,13 +135,21 @@ example `coffea/no_drops`, so a known gap does not hide a new problem of another
 
 | Id | Test | Finding | Items | Owner plan | Severity | Status (Task 6 run, 2026-12-04) |
 |---|---|---|---|---|---|---|
-| RC-8 | `every_recipe_craftable` | The mash table recipe's ingredient is a `#c:` tag with no items, so the recipe can never be placed or made. | fluids/mash_table_with_banana, fluids/mash_table_with_corn, fluids/mash_table_with_pineapple, fluids/mash_table_with_rice | Plan 3 | medium | reproduces: known-gap lines tagged `[RC-8]` in `task-6-logs/REPORT.md`, Fabric 4, NeoForge 4. |
+| RC-8 | `every_recipe_craftable` | The mash table recipe's ingredient is a `#c:` tag with no items, so the recipe can never be placed or made. | fluids/mash_table_with_banana, fluids/mash_table_with_corn, fluids/mash_table_with_pineapple, fluids/mash_table_with_rice | Plan 3 | medium | closed as compat by design (Plan 3 Task 17, 2026-12-05, commit "test: close Plan 3 coverage against the feature spec"): the four recipes are FS 9.2 rows whose only ingredient is the convention tag `c:bananas`, `c:corn`, `c:pineapples` or `c:rice`, which another mod fills. `RegistryCoverageTests.COMPAT_TAG_RECIPES` lists them: `every_recipe_craftable` excuses a listed recipe only while its tag is empty and every ingredient is that tag, and fails when a listed recipe is missing or stops using its tag. `every_item_obtainable` excuses the four fluids only while the tag is empty. The owner can overrule this (for example, add mod items to the tags); then remove the entries. Task 6 run: Fabric 4, NeoForge 4 known-gap lines; Task 17 run: 0. |
+
+Plan 3 Task 17 (2026-12-05) emptied `KNOWN_GAPS` and made `every_item_obtainable` a fixed point.
+An item, block or fluid counts as obtainable only when one of its sources has every input
+obtainable: a recipe needs its ingredients, its machine and its input fluids (a distilled fluid
+also needs the distillery and a flask), a loot table its block or entity, a trade its villager
+workstation, and a filled container a fluid that is obtainable itself. Fluids start from their real
+sources (mash tub, fill recipes, machines, vanilla water and lava). The test also simulates a
+closing reality rift (with `riftSaltDropChance` 1), so `rift_salt` left the list below.
 
 Intended exceptions are not gaps. `RegistryCoverageTests.SOURCES_OUTSIDE_SIMULATION` lists the
-items whose only source the test does not simulate, each with its reason: vomit and bag_o_vomit
-(`Stomach`), fruiting_juniper_leaves (random tick of juniper leaves), rift_salt (a closing reality
-rift drops it, Plan 3 Task 11), and the two lattice crop
-states that feature spec section 6 marks creative only. `CODE_ROLLED_LOOT_TABLES` lists the two
+five items whose only source the test does not simulate, each with its reason: vomit and
+bag_o_vomit (`Stomach`), fruiting_juniper_leaves (random tick of juniper leaves), and the two
+lattice crop states that feature spec section 6 marks creative only. The list is exact: a listed
+item that a simulated source gives fails the test. `CODE_ROLLED_LOOT_TABLES` lists the two
 `blocks/*_lattice_farming` loot tables that no block owns: `BurdenedLatticeBlock.useItemOn` rolls
 them when shears cut a grown lattice, and the block use simulation counts their items that way.
 Every other unowned `blocks/*` table fails `every_item_obtainable` as `loot <table>/orphan`.
@@ -142,11 +165,11 @@ Known problems that these server tests cannot detect:
   GameTest `san_pedro_loot_has_no_duplicate_pools`. Its fix round 1 removed the same warning from
   the `ayahuasca` and `peyote_plant` tables, and `all_loot_tables_load` now fails on any vanilla
   loot validation problem in a mod table.
-- First sources that the obtainability test cannot see, because it does not chain sources:
-  `rye` comes only from `rye_crop` and `rye_seed` only from `rye`, and the `ayahuasca` brew needs
-  `ayahuasca_block`, which comes only from the vine. Plan 3 Task 13 added the first sources:
-  short and tall grass drop `rye_seed` (ruling P3-R32, GameTest `grass_drops_rye_seed`), and
-  world generation places the vine.
+- First sources in a closed loop: fixed. Before Plan 3 Task 17 the obtainability test did not
+  chain sources, so it missed that `rye` came only from `rye_crop` and `rye_seed` only from `rye`,
+  and that the `ayahuasca` brew needed `ayahuasca_block`, which came only from the vine. Plan 3
+  Task 13 added the first sources (short and tall grass drop `rye_seed`, ruling P3-R32, and world
+  generation places the vine), and the Task 17 fixed point now fails on any such loop.
 
 ## Item dose GameTests (Plan 3 Task 5)
 
@@ -224,8 +247,8 @@ folder `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-shots/default/f
 
 | Id | Test | Finding | Evidence | Owner plan | Severity | Status (Task 6 run, 2026-12-04) |
 |---|---|---|---|---|---|---|
-| RC-26 | `SingleplayerPlaytest`, `block_<id>`, `be_peyote` | Art batch 2 model changes are confirmed in game, as listed in `art/batches/batch-2.md`. Item 1: San Pedro shows the peyote models (`block_san_pedro_plant_age15` equals `block_peyote_age3`). Item 3: coffea at age 7 shows `coffea_stage3`, with no cherries. Item 5: peyote, San Pedro and cut poppy draw their transparent pixels opaque (pale green or grey panels behind the plant). The automated checks found no missing model or texture, and a review of a sample of the shots found no mismatch outside the list. | `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-shots/default/fabric-client-sp/block_san_pedro_plant_age15.png`, `block_peyote_age3.png`, `be_peyote.png`, `block_coffea_age7.png`, `block_cut_poppy_age3.png` | Plan 3 | medium | reproduces: opened `task-6-shots/fabric-client-sp/block_san_pedro_plant_age15.png` (opaque pink and grey panels, peyote model), `block_coffea_age7.png` (no cherries) and `block_cut_poppy_age3.png` (opaque panels). `fabric-client-sp` passed 192 of 192. Plan 3 Task 15 (2026-12-05) fixed it in the code. The Fabric client shots of Task 15 confirm it (`fabric-client-sp` 204 of 204). The NeoForge client confirmation is open for the Plan 3 client playtest (the run found no primary monitor). |
-| RC-27 | `SingleplayerPlaytest`, `block_<id>`, `fluid_<id>` | Art batch 3 model changes are confirmed in game, as listed in `art/batches/batch-3.md`. Item 1: the iron drying table shows the wooden `drying_table_side` on its front. Item 2: the mixing table beaker looks opaque grey at the shot distance. Item 6: `red_grapes` and most other mod fluids show the orange 0xfeaa08 tint in the world. The automated checks found no missing model or texture, and a review of a sample of the shots found no mismatch outside the list. | `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-shots/default/fabric-client-sp/block_iron_drying_table.png`, `be_mixing_table.png`, `fluid_red_grapes.png` | Plan 3 | low | reproduces: opened `task-6-shots/fabric-client-sp/block_iron_drying_table.png` (wooden front), `be_mixing_table.png` (opaque grey beaker) and `fluid_red_grapes.png` (orange). `fabric-client-sp` passed 192 of 192. Plan 3 Task 1 (2026-12-04) removed the iron drying table, so item 1 no longer applies. Plan 3 Task 15 (2026-12-05) fixed it in the code. The Fabric client shots of Task 15 confirm it (`fabric-client-sp` 204 of 204). The NeoForge client confirmation is open for the Plan 3 client playtest (the run found no primary monitor). |
+| RC-26 | `SingleplayerPlaytest`, `block_<id>`, `be_peyote` | Art batch 2 model changes are confirmed in game, as listed in `art/batches/batch-2.md`. Item 1: San Pedro shows the peyote models (`block_san_pedro_plant_age15` equals `block_peyote_age3`). Item 3: coffea at age 7 shows `coffea_stage3`, with no cherries. Item 5: peyote, San Pedro and cut poppy draw their transparent pixels opaque (pale green or grey panels behind the plant). The automated checks found no missing model or texture, and a review of a sample of the shots found no mismatch outside the list. | `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-shots/default/fabric-client-sp/block_san_pedro_plant_age15.png`, `block_peyote_age3.png`, `be_peyote.png`, `block_coffea_age7.png`, `block_cut_poppy_age3.png` | Plan 3 | medium | reproduces: opened `task-6-shots/fabric-client-sp/block_san_pedro_plant_age15.png` (opaque pink and grey panels, peyote model), `block_coffea_age7.png` (no cherries) and `block_cut_poppy_age3.png` (opaque panels). `fabric-client-sp` passed 192 of 192. Plan 3 Task 15 (2026-12-05) fixed it in the code. The Fabric client shots of Task 15 confirm it (`fabric-client-sp` 204 of 204). Fixed in the code, waits on a NeoForge client check: the Task 17 NeoForge client run passed (`neoforge-client` 116 of 116), but that suite takes no block shots, so it cannot show the San Pedro, coffea or cutout models (section "Plan 3 client playtest"). |
+| RC-27 | `SingleplayerPlaytest`, `block_<id>`, `fluid_<id>` | Art batch 3 model changes are confirmed in game, as listed in `art/batches/batch-3.md`. Item 1: the iron drying table shows the wooden `drying_table_side` on its front. Item 2: the mixing table beaker looks opaque grey at the shot distance. Item 6: `red_grapes` and most other mod fluids show the orange 0xfeaa08 tint in the world. The automated checks found no missing model or texture, and a review of a sample of the shots found no mismatch outside the list. | `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-shots/default/fabric-client-sp/block_iron_drying_table.png`, `be_mixing_table.png`, `fluid_red_grapes.png` | Plan 3 | low | reproduces: opened `task-6-shots/fabric-client-sp/block_iron_drying_table.png` (wooden front), `be_mixing_table.png` (opaque grey beaker) and `fluid_red_grapes.png` (orange). `fabric-client-sp` passed 192 of 192. Plan 3 Task 1 (2026-12-04) removed the iron drying table, so item 1 no longer applies. Plan 3 Task 15 (2026-12-05) fixed it in the code. The Fabric client shots of Task 15 confirm it (`fabric-client-sp` 204 of 204). Task 17 NeoForge client run (`neoforge-client` 116 of 116): item 6 confirmed, `fluid_red_grapes.png` is dark red and the shot centres of `corn`, `potato`, `sugar_cane`, `tomato`, `wheat` and `wheat_hop` have 7 different colours, none orange. Item 2 waits on a NeoForge client check: the suite takes no `be_mixing_table` shot (section "Plan 3 client playtest"). |
 | RC-28 | `SingleplayerPlaytest`, `drug_<id>_heavy` | At the peak of a heavy dose, 11 drugs leave the screen unchanged. Their mean luminance is 0.586 to 0.589 at both tiers (Task 6 run: 0.589 on Fabric, with peyote 0.592 and tobacco 0.587, and 0.557 on NeoForge), while every other drug moves it by 0.03 or more at the heavy tier: codeine, kratom, mda, mdma, mescaline, morphine, opium, pma and zero are plain `SimpleDrug`s with no effect, and peyote and tobacco show no change either. Feature spec ruling R24 gives mescaline the strongest visuals at the heavy tier. | `task-6-shots/fabric-client-sp/drug_mescaline_heavy.png`, `drug_peyote_heavy.png`, `drug_mdma_heavy.png`, `task-6-shots/neoforge-client/drug_mdma_heavy.png` | Plan 4 (feature spec 23) | medium | reproduces on both loaders (mean luminance in the finding text). Checked `task-6-shots/fabric-client-sp/drug_mescaline_light.png` and `drug_mescaline_heavy.png` (identical to the eye), `drug_peyote_heavy.png`, and `task-6-shots/neoforge-client/drug_mdma_heavy.png` (plain world). |
 | RC-29 | `SingleplayerPlaytest`, `drug_dmt_heavy` | A heavy DMT dose turns the whole screen white at its peak (mean luminance 0.96 on Fabric, a pale pink-white 0.92 on NeoForge). Only the hotbar and the crosshair show. The check passes because it looks only for black frames. | `task-6-shots/fabric-client-sp/drug_dmt_heavy.png`, `task-6-shots/neoforge-client/drug_dmt_heavy.png` | Plan 4 (owner decision 2026-12-04: too strong, the world must stay visible) | low | reproduces on both loaders: opened `task-6-shots/fabric-client-sp/drug_dmt_heavy.png` (white) and `task-6-shots/neoforge-client/drug_dmt_heavy.png` (pale pink-white). |
 | RC-31 | Client log, `-PcommonMods=true` only | JEI counts duplicates in all three mod creative tabs. The tabs list variants of one item that differ only in their components: rift jars at five fill levels, the harmonium in 16 colours, every drink container with every fluid and the molotov cocktail with every fluid. The mod registers no JEI subtype interpreter, so JEI treats the variants of an item as one ingredient and shows one entry. Without JEI there is no duplicate: the component-aware server GameTest `creative_tabs_build_without_duplicates` passes on Fabric. | `.superpowers/sdd/2026-12-03-plan-1b-e2e-playtests/task-4-logs/full-common-mods-1.log` (each line 3 times): `23 duplicate items were found in 'Orange Sunshine' creative tab's: displayItems`, `579 duplicate items were found in 'Orange Sunshine - Drinks' creative tab's: displayItems`, `96 duplicate items were found in 'Orange Sunshine - Weapons' creative tab's: displayItems` | Plan 6 (JEI compatibility) | low | reproduces with JEI: `task-6-logs/fabric-client-common.log` has the 3 lines 4 times (12 lines) and `neoforge-client-common.log` once (3 lines). `fabric-client.log` and `neoforge-client.log` have none. Plan 3 Task 1 (2026-12-04) removed the molotov cocktail and the Weapons tab, so two mod tabs remain. |
@@ -273,6 +296,38 @@ runs do not prove that it is gone. The playtests wait for conditions with timeou
 need the synchronizer. Turn it back on when Fabric API fixes the race.
 
 Open item (Task 6): the synchronizer is still off in `fabric/build.gradle:122`, and nothing in the build detects a Fabric API fix. On the next Fabric API update for 1.21.11 (above 4.3.5 of `fabric-client-gametest-api-v1`), read its change log for `NetworkSynchronizer`, remove the `disableNetworkSynchronizer` property and run `./gradlew :fabric:runClientGameTest` 3 times. Keep the property off if any run crashes with `Network synchronizer in invalid state`.
+
+## Plan 3 client playtest
+
+Plan 3 Task 17 (2026-12-05) ran the client suites on the final Plan 3 code. Fabric:
+`fabric-client-sp` 228 of 228, `fabric-client-ds` 3 of 3, and with `-PcommonMods=true`
+`fabric-client-sp-common-mods` 228 of 228, `fabric-client-ds-common-mods` 3 of 3 and
+`fabric-client-compat-common-mods` 2 of 2. NeoForge: `neoforge-client` 116 of 116 (run under
+`caffeinate -u`). Logs: `.superpowers/sdd/2026-12-03-plan-3-content-1.21.11/task-17-*client*.log`.
+
+Confirmed in this run:
+
+- The Dr. Fleur villager renders on NeoForge (`neoforge/build/playtest/neoforge-client/villager_dr_fleur.png`):
+  sunflower head with the eye in the seed disc, white lab coat, thumbs-up hand and blue
+  clipboard, next to a vanilla farmer. The owner review of this shot is still open (below).
+- The fixed zombie Dr. Fleur overlay (Plan 3 Task 14 fix round): `zombie_villager_professions.png`
+  on Fabric and NeoForge shows a white coat front with the blue tie, grey trousers and black
+  shoes. The zombie ShmokeStackz wears the green leaf robe.
+- RC-27 item 6 on NeoForge (see the RC-27 row).
+- The NeoForge watchdog for "Failed to find a primary monitor" (commit `db22351f`): with the
+  line added to `neoforge/run/logs/latest.log` during a `:neoforge:runClient` start, the build
+  logged the cause, stopped the client JVM about 1 second later and failed with exit value 137
+  (`task-17-watchdog-check2.log`). The display was awake in this run, so the real dialog did
+  not occur.
+
+Still waiting on a live client check (each fixed or built in the code):
+
+| Item | Why it is open | Shot or action that closes it |
+|---|---|---|
+| RC-26 on NeoForge | `ClientTestDriver` takes no block shots. | NeoForge shots or a look in `./gradlew :neoforge:runClient` at a San Pedro plant at age 15, peyote at age 3 and its block entity, coffea at age 7 (cherries) and cut poppy at age 3 (no opaque panels), like the Fabric `block_*` and `be_peyote` shots. |
+| RC-27 item 2 on NeoForge | No NeoForge `be_mixing_table` shot. | A NeoForge look at a placed mixing table: the beaker is translucent, not opaque grey. |
+| Juniper boats (RC-38, Plan 3 Task 13b) | No client suite takes a boat shot. The server checks the entities, the tags and the dispenser, and both clients log `ENTITY_RENDERER_CHECK_OK` with a renderer for both boat types. | On each loader, place `juniper_boat` and `juniper_chest_boat` on water: the juniper texture, the chest, the paddles and riding. |
+| Drink container sprites (Task 15 M-2, commit `d581f69f`) | The server test checks the item definitions and the fluid read, not the drawn sprite. | On each loader, hold an empty and a filled `wooden_mug`, `bottle`, `glass_chalice`, `shot_glass` and `stone_cup`: only the filled one shows the filled sprite, also when the empty one has other custom data. |
 
 ## Open test-harness items
 

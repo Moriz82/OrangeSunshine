@@ -32,6 +32,9 @@ import com.mojang.serialization.JsonOps;
 
 import io.netty.channel.embedded.EmbeddedChannel;
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.config.SubstanceConfig;
+import moriz.orangesunshine.entity.PSEntities;
+import moriz.orangesunshine.entity.RealityRiftEntity;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.entity.drug.influence.DrugInfluence;
@@ -49,6 +52,9 @@ import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.recipe.ChangeRecepticalRecipe;
 import moriz.orangesunshine.recipe.FillRecepticalRecipe;
 import moriz.orangesunshine.recipe.FluidAwareShapelessRecipe;
+import moriz.orangesunshine.recipe.FluidIngredient;
+import moriz.orangesunshine.recipe.MashingRecipe;
+import moriz.orangesunshine.recipe.SmeltingFluidRecipe;
 import moriz.orangesunshine.substance.DoseLookup;
 import moriz.orangesunshine.substance.DoseSource;
 import moriz.orangesunshine.substance.SecondaryLookup;
@@ -142,27 +148,36 @@ public final class RegistryCoverageTests {
     /**
      * Known gaps that a later plan owns, per test: problem key to the finding. Every entry is a
      * finding in {@link #FINDINGS}. The tests fail for every problem not listed here, and for
-     * every entry that no longer fails (remove it when Plan 3 fixes it), so the list stays exact.
+     * every entry that no longer fails, so the list stays exact. Plan 3 Task 17 emptied it.
      */
-    static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of(
-            RECIPES, new KnownGaps.Builder()
-                    .add("RC-8: mash table recipe ingredient is an empty c: tag",
-                            "fluids/mash_table_with_banana/placement", "fluids/mash_table_with_corn/placement",
-                            "fluids/mash_table_with_pineapple/placement", "fluids/mash_table_with_rice/placement")
-                    .build());
+    static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of();
 
     /**
      * Items of {@code every_item_obtainable} whose only survival source is one the test does not
      * simulate, mapped to that source. These are intended, not gaps. The list is exact: the test
-     * fails if a simulated source gives one of them.
+     * fails if a simulated source gives one of them. Remove an entry only in a change that adds a
+     * simulation of its source.
      */
     static final Map<String, String> SOURCES_OUTSIDE_SIMULATION = Map.of(
-            "rift_salt", "RealityRiftEntity drops it with riftSaltDropChance when a closing rift ends",
             "vomit", "Stomach drops it when a drug makes the player vomit",
             "bag_o_vomit", "Stomach puts it in the off hand when the player vomits while holding a paper bag",
             "fruiting_juniper_leaves", "JuniperLeavesBlock.randomTick turns generated juniper leaves into fruiting leaves, whose loot table drops them with shears",
             "morning_glory_lattice", "feature spec section 6: creative-only crop state of the lattice (exempt)",
             "wine_grape_lattice", "feature spec section 6: creative-only crop state of the lattice (exempt)");
+
+    /**
+     * Mash tub recipes whose only ingredient is a {@code c:} convention tag that the mod leaves
+     * empty, mapped to that tag (RC-8, closed by Plan 3 Task 17 as compat by design). No vanilla or
+     * mod item is a banana, corn, pineapple or rice: a crop mod fills the tag, and the recipe
+     * works then. {@code every_recipe_craftable} accepts that such a recipe cannot be placed only
+     * while its tag is empty, and {@code every_item_obtainable} accepts that its fluid has no
+     * source only then. The list is exact: a listed recipe must load and use the tag.
+     */
+    static final Map<String, String> COMPAT_TAG_RECIPES = Map.of(
+            "fluids/mash_table_with_banana", "c:bananas",
+            "fluids/mash_table_with_corn", "c:corn",
+            "fluids/mash_table_with_pineapple", "c:pineapples",
+            "fluids/mash_table_with_rice", "c:rice");
 
     /**
      * Mod {@code blocks/*} loot tables that no block owns but code rolls, mapped to that code.
@@ -474,96 +489,309 @@ public final class RegistryCoverageTests {
     // ------------------------------------------------------------------------------------------
 
     /**
-     * Every item of the mod has a survival source (Review Focus 1). The obtainable items are the
-     * union of:
+     * Every item of the mod can be obtained in survival through a chain of obtainable inputs
+     * (Review Focus 1, Plan 3 Task 17 fixed point). The test collects sources, each with the
+     * items, fluids and placed blocks it needs and the items, fluids and placed blocks it gives.
+     * Every item outside the {@code orangesunshine} namespace counts as obtainable from the
+     * start. Then it fires every source whose needs are met, until no source fires any more. The
+     * sources:
      * <ul>
-     *   <li>recipe outputs: the item stacks ({@code id}) in the {@code result} (vanilla and most
-     *       mod types) or {@code output} (mortar and pestle, mixing table) of every loaded recipe,
-     *       not a {@code fluid} result, and what each crafting recipe of the mod assembles from
-     *       its own ingredients;</li>
+     *   <li>recipes: the item ingredients of every loaded recipe ({@code placementInfo}), the
+     *       fluids it names outside its result, the machine of its recipe type
+     *       ({@link #RECIPE_TYPE_MACHINES}), and the distillery and a flask for a fluid that must be
+     *       distilled. It gives the item stacks ({@code id}) and fluids of its {@code result} or
+     *       {@code output}, and what each crafting recipe of the mod assembles from its own
+     *       ingredients. A recipe that cannot be placed (an ingredient matches no item) never
+     *       fires;</li>
      *   <li>loot: every {@code minecraft} and {@code orangesunshine} loot table with the tables
      *       it nests, read from its pools ({@link LootTableAccessor}). The mod's
-     *       {@code chests/*} tables count only when a walked table nests them: no code adds
-     *       them to a vanilla chest (feature spec bug 15.8). A {@code blocks/*} table counts only
-     *       when a registered block owns it. Problem {@code loot <table>/orphan} reports one
-     *       that no block owns, unless {@link #CODE_ROLLED_LOOT_TABLES} lists it. A block's own
-     *       loot table does not make the block's own item obtainable (the player needs the item
-     *       to place the block), unless world generation places the block;</li>
-     *   <li>villager and wandering trader trades (vanilla treasure maps are skipped: they search
-     *       the world for a structure and sell only maps);</li>
+     *       {@code chests/*} tables count only when a walked table nests them. A {@code blocks/*}
+     *       table of a mod block needs that block placed: world generation places it, its own item
+     *       is obtainable, or a block use turns another block into it. Problem
+     *       {@code loot <table>/orphan} reports a {@code blocks/*} table that no block owns,
+     *       unless {@link #CODE_ROLLED_LOOT_TABLES} lists it;</li>
+     *   <li>villager and wandering trader trades: they need the items the trade costs
+     *       (vanilla treasure maps are skipped: they search the world for a structure and sell
+     *       only maps);</li>
      *   <li>block use: every mod block without a block entity, at every age, used with an empty
      *       hand, shears, bone meal, a diamond axe and a glass bottle, and every vanilla small
-     *       flower used with shears. The items it pops count (harvesting, such as the agave leaf),
-     *       its own item only if world generation places it. A block that the use turns into
-     *       another mod block (stripping a log) counts with every item of that block's loot
-     *       table;</li>
-     *   <li>world generation (the blocks that a mod configured feature or structure template
-     *       places) gives no item itself. The player breaks or harvests the block, so it lets the
-     *       block's loot table and harvest give the block's own item;</li>
-     *   <li>fluid containers: the filled form of every fluid container for every mod fluid.</li>
+     *       flower used with shears. It needs the block placed and gives what the use pops or puts
+     *       into the inventory. A block that the use turns into another mod block (stripping a log,
+     *       cutting a poppy) counts as placed, with every item of its loot table;</li>
+     *   <li>a reality rift that finishes closing ({@code riftSaltDropChance} set to 1 for the
+     *       simulation, as {@code SyntheticChainTests#closingRiftDropsSalt}): it needs nothing,
+     *       because rifts spawn by random tick ({@code randomTicksUntilRiftSpawn}). The test does
+     *       not simulate how a rift becomes critical and starts to close;</li>
+     *   <li>fluids: an item that holds a fluid by default (a water, lava or milk bucket, a honey
+     *       bottle) gives that fluid, a stack that a source gives with a fluid in it (the kava
+     *       bowl of the dealer) gives its fluid, and {@link #MACHINE_FLUIDS} lists the fluids a
+     *       machine makes without a recipe;</li>
+     *   <li>fluid containers: the filled form of a container ({@code filled_bucket},
+     *       {@code filled_bowl}, {@code filled_glass_bottle}, the mod's cups) for a fluid that is
+     *       suitable for it needs the empty container and that fluid.</li>
      * </ul>
-     * Sources are not chained: an item counts when a recipe gives it, even if an input of that
-     * recipe has no source. {@link #SOURCES_OUTSIDE_SIMULATION} lists the items whose only
-     * source is one that the test does not simulate.
+     * Every mod fluid must be obtainable, except the fluids of {@link #COMPAT_TAG_RECIPES} while
+     * their {@code c:} tag is empty. {@link #SOURCES_OUTSIDE_SIMULATION} lists the items whose
+     * only source is one that the test does not simulate.
      */
     static void everyItemObtainable(GameTestHelper helper) {
         KnownGaps.start();
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
-        Set<Item> obtainable = new HashSet<>();
         Map<String, String> problems = new TreeMap<>();
+        List<Source> sources = new ArrayList<>();
 
-        addRecipeOutputs(level, obtainable, problems);
         Set<Block> worldgen = worldgenBlocks(server, problems);
         OrangeSunshine.LOGGER.info("[{}] world generation places {} mod blocks: {}", OBTAINABLE, worldgen.size(),
                 worldgen.stream().map(block -> BuiltInRegistries.BLOCK.getKey(block).getPath()).sorted().toList());
-        addLootOutputs(server, worldgen, obtainable, problems);
-        addTradeOutputs(helper, obtainable, problems);
-        addHarvestOutputs(helper, new LootWalker(server), worldgen, obtainable);
-        addFilledContainers(obtainable);
+        addRecipeSources(level, sources, problems);
+        addLootSources(server, sources, problems);
+        addTradeSources(helper, sources, problems);
+        addHarvestSources(helper, new LootWalker(server), sources);
+        addRiftSource(helper, sources);
+        addFluidSources(sources, problems);
+        addContainerSources(sources);
+
+        Obtained obtained = fixedPoint(sources, worldgen);
+        OrangeSunshine.LOGGER.info("[{}] {} sources, {} fired; {} mod items and {} fluids obtainable", OBTAINABLE, sources.size(),
+                obtained.fired, modItems().stream().filter(obtained.items::contains).count(), obtained.fluids.size());
 
         for (Item item : modItems()) {
             String id = BuiltInRegistries.ITEM.getKey(item).getPath();
             boolean outside = SOURCES_OUTSIDE_SIMULATION.containsKey(id);
-            if (!obtainable.contains(item) && !outside) {
-                problems.put(id, "no recipe, loot table, trade, block use or fluid container gives it");
-            } else if (obtainable.contains(item) && outside) {
+            if (!obtained.items.contains(item) && !outside) {
+                problems.put(id, "no source with every input obtainable gives it: " + unmetSources(sources, obtained, worldgen, item));
+            } else if (obtained.items.contains(item) && outside) {
                 problems.put(id, "listed in SOURCES_OUTSIDE_SIMULATION, but a simulated source gives it now: remove it");
             }
         }
         new TreeSet<>(SOURCES_OUTSIDE_SIMULATION.keySet()).stream()
                 .filter(id -> item(OrangeSunshine.MOD_ID + ":" + id).isEmpty())
                 .forEach(id -> problems.put(id, "listed in SOURCES_OUTSIDE_SIMULATION, but no such item is registered"));
+
+        Set<SimpleFluid> compat = compatFluids(level);
+        for (SimpleFluid fluid : SimpleFluid.all()) {
+            if (fluid.isEmpty() || !isOurs(fluid.getId()) || obtained.fluids.contains(fluid)) {
+                continue;
+            }
+            if (compat.contains(fluid)) {
+                OrangeSunshine.LOGGER.info("[{}] fluid {} has no source while its COMPAT_TAG_RECIPES tag is empty", OBTAINABLE, fluid.getId());
+            } else {
+                List<String> unmet = sources.stream().filter(source -> source.givesFluids.contains(fluid))
+                        .map(source -> source.missing(obtained, worldgen)).sorted().limit(4).toList();
+                problems.put("fluid " + fluid.getId().getPath(), "no source with every input obtainable gives it: "
+                        + (unmet.isEmpty() ? "no recipe, machine, trade or container gives it" : String.join("; ", unmet)));
+            }
+        }
         finish(helper, OBTAINABLE, problems);
     }
 
-    private static void addRecipeOutputs(ServerLevel level, Set<Item> out, Map<String, String> problems) {
+    /**
+     * The machine item each mod recipe type needs, by recipe type id path. Vanilla recipe types
+     * need nothing (crafting table and furnace are vanilla). The list is exact: a mod recipe type
+     * that is not listed is a problem.
+     */
+    static final Map<String, String> RECIPE_TYPE_MACHINES = Map.of(
+            "mashing", "mash_tub",
+            "drying", "drying_table",
+            "mortar_pestle_recipe", "mortar_pestle",
+            "mixing", "mixing_table",
+            "fridge", "fridge",
+            "compound_extractor", "compound_extractor",
+            "compound_compressor", "compound_compressor",
+            "bunsen_burner", "bunsen_burner",
+            "tray", "tray");
+
+    /**
+     * Fluids a machine makes without a recipe, mapped to the machine item and the code. The
+     * fixed point counts the fluid when the machine is obtainable.
+     */
+    static final Map<String, String> MACHINE_FLUIDS = Map.of(
+            "slurry", "mash_tub");
+
+    /** The items, fluids and blocks the fixed point reached, and how many sources fired. */
+    private record Obtained(Set<Item> items, Set<SimpleFluid> fluids, Set<Block> placed, int fired) {
+        boolean placeable(Block block, Set<Block> worldgen) {
+            return !isOurs(BuiltInRegistries.BLOCK.getKey(block)) || worldgen.contains(block) || placed.contains(block)
+                    || block.asItem() != Items.AIR && items.contains(block.asItem());
+        }
+    }
+
+    /**
+     * One way to get items, fluids or a placed block: once every need is met, it gives its
+     * outputs. Each entry of {@link #anyOf} is met by any one of its items; an empty entry never is.
+     */
+    private static final class Source {
+        final String name;
+        final List<Set<Item>> anyOf = new ArrayList<>();
+        final Set<SimpleFluid> fluids = new HashSet<>();
+        final Set<Block> blocks = new HashSet<>();
+        final Set<Item> givesItems = new HashSet<>();
+        final Set<SimpleFluid> givesFluids = new HashSet<>();
+        final Set<Block> givesBlocks = new HashSet<>();
+
+        Source(String name) {
+            this.name = name;
+        }
+
+        Source needs(Collection<Item> items) {
+            anyOf.add(Set.copyOf(items));
+            return this;
+        }
+
+        Source needs(Item item) {
+            return item == Items.AIR ? this : needs(List.of(item));
+        }
+
+        /** Gives the stack's item and, if it holds one, its fluid. */
+        Source gives(ItemStack stack) {
+            if (!stack.isEmpty()) {
+                givesItems.add(stack.getItem());
+                FluidContainer container = FluidContainer.of(stack.getItem(), null);
+                if (container != null) {
+                    SimpleFluid fluid = container.getFluid(stack);
+                    if (!fluid.isEmpty()) {
+                        givesFluids.add(fluid);
+                    }
+                }
+            }
+            return this;
+        }
+
+        boolean met(Set<Item> items, Set<SimpleFluid> obtainedFluids, Obtained state, Set<Block> worldgen) {
+            for (Set<Item> options : anyOf) {
+                if (options.stream().noneMatch(items::contains)) {
+                    return false;
+                }
+            }
+            return obtainedFluids.containsAll(fluids) && blocks.stream().allMatch(block -> state.placeable(block, worldgen));
+        }
+
+        /** What this source still lacks, for the problem text. */
+        String missing(Obtained state, Set<Block> worldgen) {
+            List<String> missing = new ArrayList<>();
+            anyOf.stream().filter(options -> options.stream().noneMatch(state.items::contains))
+                    .forEach(options -> missing.add(options.isEmpty() ? "an ingredient that matches no item"
+                            : options.stream().map(item -> BuiltInRegistries.ITEM.getKey(item).toString()).sorted().limit(3)
+                                    .collect(Collectors.joining(" or "))));
+            fluids.stream().filter(fluid -> !state.fluids.contains(fluid)).forEach(fluid -> missing.add("fluid " + fluid.getId()));
+            blocks.stream().filter(block -> !state.placeable(block, worldgen))
+                    .forEach(block -> missing.add("placed " + BuiltInRegistries.BLOCK.getKey(block)));
+            return name + " needs " + String.join(", ", missing);
+        }
+    }
+
+    /** Fires every source whose needs are met until none fires any more. */
+    private static Obtained fixedPoint(List<Source> sources, Set<Block> worldgen) {
+        Set<Item> items = new HashSet<>();
+        BuiltInRegistries.ITEM.forEach(item -> {
+            if (!isOurs(BuiltInRegistries.ITEM.getKey(item))) {
+                items.add(item);
+            }
+        });
+        Set<SimpleFluid> fluids = new HashSet<>();
+        Set<Block> placed = new HashSet<>();
+        boolean[] fired = new boolean[sources.size()];
+        int count = 0;
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            Obtained state = new Obtained(items, fluids, placed, count);
+            for (int i = 0; i < sources.size(); i++) {
+                Source source = sources.get(i);
+                if (!fired[i] && source.met(items, fluids, state, worldgen)) {
+                    fired[i] = true;
+                    count++;
+                    changed = true;
+                    items.addAll(source.givesItems);
+                    fluids.addAll(source.givesFluids);
+                    placed.addAll(source.givesBlocks);
+                }
+            }
+        }
+        return new Obtained(items, fluids, placed, count);
+    }
+
+    /** The sources that would give {@code item}, each with what it lacks, or that none gives it. */
+    private static String unmetSources(List<Source> sources, Obtained state, Set<Block> worldgen, Item item) {
+        List<String> unmet = sources.stream().filter(source -> source.givesItems.contains(item))
+                .map(source -> source.missing(state, worldgen)).sorted().limit(4).toList();
+        return unmet.isEmpty() ? "no recipe, loot table, trade, block use or fluid container gives it" : String.join("; ", unmet);
+    }
+
+    private static void addRecipeSources(ServerLevel level, List<Source> out, Map<String, String> problems) {
         RegistryOps<JsonElement> ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        Item distillery = item(OrangeSunshine.MOD_ID + ":distillery").orElse(Items.AIR);
+        Item flask = item(OrangeSunshine.MOD_ID + ":flask").orElse(Items.AIR);
         for (RecipeHolder<?> holder : level.getServer().getRecipeManager().getRecipes()) {
             Recipe<?> recipe = holder.value();
+            Identifier id = holder.id().identifier();
+            Source source = new Source("recipe " + id);
+            // A special recipe (the drying table, a fluid-only smelting recipe) has no recipe book
+            // entry, and may have no placement info: only its declared ingredients count then.
+            for (Ingredient ingredient : recipe.placementInfo().ingredients()) {
+                source.needs(PSGameTests.items(ingredient));
+            }
+            if (!recipe.isSpecial() && recipe.placementInfo().isImpossibleToPlace()) {
+                source.needs(List.of());
+            }
+            Identifier type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
+            if (type != null && isOurs(type)) {
+                String machine = RECIPE_TYPE_MACHINES.get(type.getPath());
+                Optional<Item> machineItem = machine == null ? Optional.empty() : item(OrangeSunshine.MOD_ID + ":" + machine);
+                if (machineItem.isEmpty()) {
+                    problems.put("recipe type " + type, "RECIPE_TYPE_MACHINES names no registered machine item for it");
+                } else {
+                    source.needs(machineItem.get());
+                }
+            }
             try {
                 JsonElement json = Recipe.CODEC.encodeStart(ops, recipe).getOrThrow();
                 if (json.isJsonObject()) {
-                    for (String key : List.of("result", "output")) {
-                        if (json.getAsJsonObject().has(key)) {
-                            collectItemIds(json.getAsJsonObject().get(key), out);
+                    for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject().entrySet()) {
+                        if (entry.getKey().equals("result") || entry.getKey().equals("output")) {
+                            collectItemIds(entry.getValue(), source.givesItems);
+                            collectFluids(entry.getValue(), source.givesFluids, null);
+                        } else {
+                            boolean[] distilled = {false};
+                            collectFluids(entry.getValue(), source.fluids, distilled);
+                            if (distilled[0]) {
+                                source.needs(distillery).needs(flask);
+                            }
                         }
                     }
                 }
             } catch (RuntimeException e) {
-                if (isOurs(holder.id().identifier())) {
-                    problems.put("recipe " + holder.id().identifier().getPath(), "its result cannot be read: " + e);
+                if (isOurs(id)) {
+                    problems.put("recipe " + id.getPath(), "its result cannot be read: " + e);
                 }
             }
-            if (isOurs(holder.id().identifier()) && recipe instanceof CraftingRecipe crafting && crafting.getType() == RecipeType.CRAFTING) {
+            // FluidIngredient.CODEC writes a plain fluid as a bare id string, with no "fluid" key
+            // for collectFluids to find, so the fluid fields are read from the recipe itself.
+            if (recipe instanceof FillRecepticalRecipe fill) {
+                addFluid(fill.getOutputFluid(), source.givesFluids);
+            }
+            if (recipe instanceof MashingRecipe mashing) {
+                addFluid(mashing.getPoolFluid(), source.fluids);
+            }
+            if (recipe instanceof SmeltingFluidRecipe smelting) {
+                addFluid(smelting.getFluid(), source.fluids);
+            }
+            if (isOurs(id) && recipe instanceof CraftingRecipe crafting && crafting.getType() == RecipeType.CRAFTING) {
                 try {
                     grid(crafting).map(input -> crafting.assemble(input, level.registryAccess()))
-                            .filter(stack -> !stack.isEmpty())
-                            .ifPresent(stack -> out.add(stack.getItem()));
+                            .ifPresent(source::gives);
                 } catch (RuntimeException e) {
                     // every_recipe_craftable reports the recipe.
                 }
             }
+            out.add(source);
+        }
+    }
+
+    private static void addFluid(FluidIngredient ingredient, Set<SimpleFluid> out) {
+        if (!ingredient.fluid().isEmpty()) {
+            out.add(ingredient.fluid());
         }
     }
 
@@ -585,7 +813,34 @@ public final class RegistryCoverageTests {
         }
     }
 
-    private static void addLootOutputs(MinecraftServer server, Set<Block> worldgen, Set<Item> out, Map<String, String> problems) {
+    /**
+     * The fluids named by {@code fluid} keys in {@code node} (a fluid ingredient, a fluid result,
+     * a mash tub base fluid). {@code distilled[0]} becomes true when a fluid ingredient asks for a
+     * {@code distillation} attribute above 0.
+     */
+    private static void collectFluids(JsonElement node, Set<SimpleFluid> out, boolean @Nullable [] distilled) {
+        if (node.isJsonObject()) {
+            JsonObject object = node.getAsJsonObject();
+            for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+                if (entry.getKey().equals("fluid") && entry.getValue().isJsonPrimitive()) {
+                    SimpleFluid fluid = SimpleFluid.byId(Identifier.tryParse(entry.getValue().getAsString()));
+                    if (!fluid.isEmpty()) {
+                        out.add(fluid);
+                    }
+                    if (distilled != null && object.has("attributes")
+                            && object.get("attributes").toString().replaceAll("[^a-z0-9:]", "").matches(".*distillation:?[1-9].*")) {
+                        distilled[0] = true;
+                    }
+                } else {
+                    collectFluids(entry.getValue(), out, distilled);
+                }
+            }
+        } else if (node.isJsonArray()) {
+            node.getAsJsonArray().forEach(element -> collectFluids(element, out, distilled));
+        }
+    }
+
+    private static void addLootSources(MinecraftServer server, List<Source> out, Map<String, String> problems) {
         LootWalker loot = new LootWalker(server);
         Map<ResourceKey<LootTable>, Block> owners = new HashMap<>();
         for (Block block : BuiltInRegistries.BLOCK) {
@@ -606,17 +861,18 @@ public final class RegistryCoverageTests {
                         }
                         return;
                     }
-                    Set<Item> items = new HashSet<>(loot.items(key).items());
-                    if (owner != null && !worldgen.contains(owner)) {
-                        items.remove(owner.asItem());
+                    Source source = new Source("loot " + key.identifier());
+                    if (owner != null) {
+                        source.blocks.add(owner);
                     }
-                    out.addAll(items);
+                    source.givesItems.addAll(loot.items(key).items());
+                    out.add(source);
                 });
         rolledByCode.forEach(path -> problems.put("loot " + OrangeSunshine.MOD_ID + ":" + path + "/orphan",
                 "listed in CODE_ROLLED_LOOT_TABLES, but it is not an unowned blocks/ table: remove it"));
     }
 
-    private static void addTradeOutputs(GameTestHelper helper, Set<Item> out, Map<String, String> problems) {
+    private static void addTradeSources(GameTestHelper helper, List<Source> out, Map<String, String> problems) {
         ServerLevel level = helper.getLevel();
         Villager trader = EntityType.VILLAGER.create(level, EntitySpawnReason.MOB_SUMMONED);
         if (trader == null) {
@@ -635,7 +891,12 @@ public final class RegistryCoverageTests {
             try {
                 MerchantOffer offer = listing.getOffer(level, trader, level.getRandom());
                 if (offer != null) {
-                    out.add(offer.getResult().getItem());
+                    Source source = new Source("trade " + listing.getClass().getSimpleName() + " " + offer.getResult());
+                    source.needs(offer.getCostA().getItem());
+                    if (!offer.getCostB().isEmpty()) {
+                        source.needs(offer.getCostB().getItem());
+                    }
+                    out.add(source.gives(offer.getResult()));
                 }
             } catch (RuntimeException e) {
                 problems.put("trade " + listing.getClass().getName(), "threw " + e);
@@ -647,9 +908,9 @@ public final class RegistryCoverageTests {
     /**
      * Uses every mod block without a block entity, at every age, with each tool, and every
      * vanilla small flower with shears (the cut poppy mechanic of feature spec section 6). The
-     * items a use drops or puts into the player's inventory count.
+     * items a use drops or puts into the player's inventory count, and the block it turns into.
      */
-    private static void addHarvestOutputs(GameTestHelper helper, LootWalker loot, Set<Block> worldgen, Set<Item> out) {
+    private static void addHarvestSources(GameTestHelper helper, LootWalker loot, List<Source> out) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         List<ItemStack> tools = List.of(ItemStack.EMPTY, new ItemStack(Items.SHEARS), new ItemStack(Items.BONE_MEAL),
                 new ItemStack(Items.DIAMOND_AXE), new ItemStack(Items.GLASS_BOTTLE));
@@ -659,17 +920,16 @@ public final class RegistryCoverageTests {
             }
             for (BlockState state : harvestStates(block)) {
                 for (ItemStack tool : tools) {
-                    useBlock(helper, player, loot, worldgen, state, tool, out);
+                    useBlock(helper, player, loot, state, tool, out);
                 }
             }
         }
         BuiltInRegistries.BLOCK.getTagOrEmpty(BlockTags.SMALL_FLOWERS).forEach(flower ->
-                useBlock(helper, player, loot, worldgen, flower.value().defaultBlockState(), new ItemStack(Items.SHEARS), out));
+                useBlock(helper, player, loot, flower.value().defaultBlockState(), new ItemStack(Items.SHEARS), out));
         clearArea(helper);
     }
 
-    private static void useBlock(GameTestHelper helper, Player player, LootWalker loot, Set<Block> worldgen, BlockState state,
-            ItemStack tool, Set<Item> out) {
+    private static void useBlock(GameTestHelper helper, Player player, LootWalker loot, BlockState state, ItemStack tool, List<Source> out) {
         clearArea(helper);
         helper.setBlock(TARGET.below(), Blocks.FARMLAND);
         helper.setBlock(TARGET, state);
@@ -680,23 +940,123 @@ public final class RegistryCoverageTests {
         } catch (RuntimeException e) {
             // A block that cannot be used this way gives nothing.
         }
+        Source source = new Source("use " + BuiltInRegistries.BLOCK.getKey(state.getBlock()) + " " + state.getValues()
+                + " with " + (tool.isEmpty() ? "an empty hand" : BuiltInRegistries.ITEM.getKey(tool.getItem())));
+        source.blocks.add(state.getBlock());
+        source.needs(tool.getItem());
         // What the use drops, and what it puts into the player's inventory (a filled bottle).
-        List<ItemStack> given = new ArrayList<>(collectDrops(helper));
+        collectDrops(helper).forEach(source::gives);
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
             if (!stack.isEmpty() && !stack.is(tool.getItem())) {
-                given.add(stack.copy());
+                source.gives(stack.copy());
             }
         }
         player.getInventory().clearContent();
-        given.stream()
-                .map(ItemStack::getItem)
-                .filter(item -> item != state.getBlock().asItem() || worldgen.contains(state.getBlock()))
-                .forEach(out::add);
         Block after = helper.getBlockState(TARGET).getBlock();
         if (after != state.getBlock() && isOurs(BuiltInRegistries.BLOCK.getKey(after))) {
-            after.getLootTable().ifPresent(key -> out.addAll(loot.items(key).items()));
+            source.givesBlocks.add(after);
+            after.getLootTable().ifPresent(key -> source.givesItems.addAll(loot.items(key).items()));
         }
+        if (!source.givesItems.isEmpty() || !source.givesBlocks.isEmpty() || !source.givesFluids.isEmpty()) {
+            out.add(source);
+        }
+    }
+
+    /**
+     * A reality rift that finishes closing, with {@code riftSaltDropChance} at 1 for the run. It
+     * counts only while the configuration lets rifts spawn and drop salt.
+     */
+    private static void addRiftSource(GameTestHelper helper, List<Source> out) {
+        SubstanceConfig substances = OrangeSunshine.getConfig().balancing.substances;
+        float chance = substances.riftSaltDropChance;
+        if (chance <= 0 || OrangeSunshine.getConfig().balancing.randomTicksUntilRiftSpawn <= 0) {
+            return;
+        }
+        substances.riftSaltDropChance = 1f;
+        try {
+            clearArea(helper);
+            RealityRiftEntity rift = PSEntities.REALITY_RIFT.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
+            if (rift == null) {
+                throw helper.assertionException("cannot create a reality rift");
+            }
+            rift.setPos(helper.absoluteVec(Vec3.atCenterOf(TARGET)));
+            helper.getLevel().addFreshEntity(rift);
+            rift.setRiftClosing(true);
+            for (int i = 0; i < RIFT_TICKS && !rift.isRemoved(); i++) {
+                rift.tick();
+            }
+            if (!rift.isRemoved()) {
+                rift.discard();
+            }
+            Source source = new Source("a closing reality rift");
+            collectDrops(helper).forEach(source::gives);
+            out.add(source);
+        } finally {
+            substances.riftSaltDropChance = chance;
+        }
+    }
+
+    /** Manual rift ticks until it must have closed: it shrinks by 1/20 per tick from at most 1. */
+    private static final int RIFT_TICKS = 200;
+
+    /** Items that hold a fluid by default give it, and {@link #MACHINE_FLUIDS}. */
+    private static void addFluidSources(List<Source> out, Map<String, String> problems) {
+        for (Item item : BuiltInRegistries.ITEM) {
+            FluidContainer container = FluidContainer.of(item, null);
+            if (container != null) {
+                Source source = new Source("the fluid in " + BuiltInRegistries.ITEM.getKey(item)).needs(item);
+                source.gives(item.getDefaultInstance());
+                source.givesItems.remove(item);
+                if (!source.givesFluids.isEmpty()) {
+                    out.add(source);
+                }
+            }
+        }
+        MACHINE_FLUIDS.forEach((fluidPath, machine) -> {
+            SimpleFluid fluid = SimpleFluid.byId(OrangeSunshine.id(fluidPath));
+            Optional<Item> machineItem = item(OrangeSunshine.MOD_ID + ":" + machine);
+            if (fluid.isEmpty() || machineItem.isEmpty()) {
+                problems.put("machine fluid " + fluidPath, "MACHINE_FLUIDS names an unknown fluid or machine " + machine);
+                return;
+            }
+            Source source = new Source(machine + " makes " + fluidPath).needs(machineItem.get());
+            source.givesFluids.add(fluid);
+            out.add(source);
+        });
+    }
+
+    /** The filled form of every fluid container (vanilla or mod) for every fluid it can hold. */
+    private static void addContainerSources(List<Source> out) {
+        for (Item item : BuiltInRegistries.ITEM) {
+            FluidContainer container = FluidContainer.of(item, null);
+            if (container == null) {
+                continue;
+            }
+            for (SimpleFluid fluid : SimpleFluid.all()) {
+                if (!fluid.isEmpty() && fluid.isSuitableContainer(container)) {
+                    Source source = new Source("fill " + BuiltInRegistries.ITEM.getKey(item) + " with " + fluid.getId())
+                            .needs(container.asEmpty());
+                    source.fluids.add(fluid);
+                    source.givesItems.add(container.asFilled(fluid));
+                    out.add(source);
+                }
+            }
+        }
+    }
+
+    /** The fluid results of {@link #COMPAT_TAG_RECIPES} whose tag is empty in this run. */
+    private static Set<SimpleFluid> compatFluids(ServerLevel level) {
+        Set<SimpleFluid> fluids = new HashSet<>();
+        COMPAT_TAG_RECIPES.forEach((recipe, tag) -> {
+            if (!tagEmpty(tag)) {
+                return;
+            }
+            level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, OrangeSunshine.id(recipe)))
+                    .filter(holder -> holder.value() instanceof FillRecepticalRecipe)
+                    .ifPresent(holder -> addFluid(((FillRecepticalRecipe) holder.value()).getOutputFluid(), fluids));
+        });
+        return fluids;
     }
 
     /** The default state and the default state at every value of an {@code age} property. */
@@ -766,21 +1126,6 @@ public final class RegistryCoverageTests {
         }
     }
 
-    /** The filled form of every fluid container (vanilla or mod) for every mod fluid it can hold. */
-    private static void addFilledContainers(Set<Item> out) {
-        for (Item item : BuiltInRegistries.ITEM) {
-            FluidContainer container = FluidContainer.of(item, null);
-            if (container == null) {
-                continue;
-            }
-            for (SimpleFluid fluid : SimpleFluid.all()) {
-                if (!fluid.isEmpty() && fluid.isSuitableContainer(container)) {
-                    out.add(container.asFilled(fluid));
-                }
-            }
-        }
-    }
-
     // ------------------------------------------------------------------------------------------
     // every_recipe_craftable
     // ------------------------------------------------------------------------------------------
@@ -804,6 +1149,7 @@ public final class RegistryCoverageTests {
         ServerLevel level = helper.getLevel();
         Map<String, String> problems = new TreeMap<>();
         int crafting = 0;
+        Set<String> compat = new TreeSet<>(COMPAT_TAG_RECIPES.keySet());
         for (RecipeHolder<?> holder : level.getServer().getRecipeManager().getRecipes()) {
             Identifier id = holder.id().identifier();
             if (!isOurs(id)) {
@@ -811,8 +1157,20 @@ public final class RegistryCoverageTests {
             }
             Recipe<?> recipe = holder.value();
             if (!recipe.isSpecial() && recipe.placementInfo().isImpossibleToPlace()) {
-                problems.put(id.getPath() + "/placement", "an ingredient of this " + BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType())
-                        + " recipe matches no item");
+                String tag = COMPAT_TAG_RECIPES.get(id.getPath());
+                if (tag == null || !tagEmpty(tag) || !usesTag(level, holder, tag)) {
+                    problems.put(id.getPath() + "/placement", "an ingredient of this " + BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType())
+                            + " recipe matches no item");
+                } else {
+                    OrangeSunshine.LOGGER.info("[{}] {} cannot be placed while #{} is empty (COMPAT_TAG_RECIPES)", RECIPES, id.getPath(), tag);
+                }
+            }
+            if (COMPAT_TAG_RECIPES.containsKey(id.getPath())) {
+                compat.remove(id.getPath());
+                String tag = COMPAT_TAG_RECIPES.get(id.getPath());
+                if (!usesTag(level, holder, tag)) {
+                    problems.put(id.getPath() + "/compat", "listed in COMPAT_TAG_RECIPES with #" + tag + ", but its ingredients do not name that tag");
+                }
             }
             if (recipe instanceof CraftingRecipe craftingRecipe && recipe.getType() == RecipeType.CRAFTING
                     && !PSGameTests.CRAFTING_RECIPES_WITHOUT_OWN_GRID.containsKey(id.getPath())) {
@@ -824,8 +1182,30 @@ public final class RegistryCoverageTests {
                 }
             }
         }
+        compat.forEach(path -> problems.put(path + "/compat", "listed in COMPAT_TAG_RECIPES, but no such recipe is loaded"));
         helper.assertTrue(crafting > 0, "no orangesunshine crafting recipes loaded");
         finish(helper, RECIPES, problems);
+    }
+
+    /** True when the item tag {@code tag} has no item in this run. */
+    private static boolean tagEmpty(String tag) {
+        return !BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, Identifier.parse(tag))).iterator().hasNext();
+    }
+
+    /** True when every ingredient of the recipe is {@code #tag}. */
+    private static boolean usesTag(ServerLevel level, RecipeHolder<?> holder, String tag) {
+        RegistryOps<JsonElement> ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        JsonElement json = Recipe.CODEC.encodeStart(ops, holder.value()).getOrThrow();
+        JsonElement ingredients = json.getAsJsonObject().get("ingredients");
+        if (ingredients == null || !ingredients.isJsonArray() || ingredients.getAsJsonArray().isEmpty()) {
+            return false;
+        }
+        for (JsonElement ingredient : ingredients.getAsJsonArray()) {
+            if (!ingredient.isJsonPrimitive() || !ingredient.getAsString().equals("#" + tag)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static Optional<String> checkGrid(ServerLevel level, CraftingRecipe recipe) {
