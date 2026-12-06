@@ -16,11 +16,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.DoubleSupplier;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.test.PlaytestDrugs;
+import moriz.orangesunshine.test.PlaytestDrugs.Channel;
+import moriz.orangesunshine.test.PlaytestDrugs.State;
 import moriz.orangesunshine.test.PlaytestDrugs.Tier;
 import moriz.orangesunshine.test.PlaytestResults;
 import moriz.orangesunshine.test.PlaytestSubstances;
@@ -63,8 +66,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Client playtest in a singleplayer world (Plan 1b Task 4): a flat creative world, every drug at
- * the light and the heavy tier, a substance dose (Plan 3 Task 4), every machine screen, every block entity renderer, and the
+ * Client playtest in a singleplayer world (Plan 1b Task 4): a flat creative world, every drug
+ * channel (game-only state and substance, Plan 3 Task 16) at the light and the heavy tier, a
+ * substance dose (Plan 3 Task 4), every machine screen, every block entity renderer, and the
  * in-game check of art batches 2 and 3 (every block, crop and fluid). Each part takes its cases
  * from the registries of the {@code orangesunshine} namespace. Last, Dr. Fleur (Plan 3 Task 14)
  * stands beside a vanilla farmer. Screenshots and
@@ -103,7 +107,7 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
                     ClientPlaytests.prepareWorld(context, singleplayer);
                     clearArea(server);
                     singleplayer.getClientWorld().waitForChunksRender();
-                    drugs(context, results);
+                    drugs(context, server, results);
                     substance(context, server, results);
                     machines(context, server, results);
                     blockEntities(context, server, results);
@@ -121,36 +125,46 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
     // Drugs
 
     /**
-     * Each drug at the light and at the heavy tier ({@link Tier}): the player doses with
-     * {@code /drug @s set}, the shot is taken at the peak of the active value on the client, and
-     * the dose is then set to 0 until the active value is 0 again.
+     * Each drug channel ({@link PlaytestDrugs#all}: every game-only state and every substance) at
+     * the light and at the heavy tier ({@link Tier}). The player doses with {@code /drug @s dose}
+     * (a substance) or {@code /drug @s set} (a state). A substance is then put at its peak on the
+     * server ({@link PlaytestDrugs#toPeak}); a state peaks on its own. The shot is taken at the
+     * peak of the active value on the client, and the dose is then cleared until the active value
+     * is 0 again.
      */
-    private static void drugs(ClientGameTestContext context, PlaytestResults results) {
+    private static void drugs(ClientGameTestContext context, TestServerContext server, PlaytestResults results) {
         setHideGui(context, false);
-        for (DrugType type : PlaytestDrugs.all()) {
+        for (Channel channel : PlaytestDrugs.all()) {
             for (Tier tier : List.of(Tier.LIGHT, Tier.HEAVY)) {
-                String name = "drug_" + type.id().getPath() + "_" + tier.label();
-                results.run(name, () -> doseAndShoot(context, results, type, tier, name));
+                String name = "drug_" + channel.name() + "_" + tier.label();
+                results.run(name, () -> doseAndShoot(context, server, results, channel, tier, name));
             }
         }
     }
 
-    private static List<String> doseAndShoot(ClientGameTestContext context, PlaytestResults results, DrugType type, Tier tier, String name) {
+    private static List<String> doseAndShoot(ClientGameTestContext context, TestServerContext server, PlaytestResults results, Channel channel,
+            Tier tier, String name) {
         List<String> problems = new ArrayList<>();
         // Some drugs turn the camera (alcohol sways it), so every dose starts from the horizon view.
         lookAt(context, HORIZON);
-        sendCommand(context, PlaytestDrugs.setCommand("@s", type, tier.value));
+        sendCommand(context, PlaytestDrugs.doseCommand("@s", channel, tier));
         try {
-            int synced = Ticks.until(context, PlaytestDrugs.SYNC_TICKS, "the client receives the " + type.id() + " dose", () -> clientState(context, type).dose() > 0);
-            int peak = waitForPeak(context, type);
+            int synced = Ticks.until(context, PlaytestDrugs.SYNC_TICKS, "the client receives the " + channel + " dose",
+                    () -> clientState(context, channel).dose() > 0);
+            server.runOnServer(minecraftServer -> PlaytestDrugs.toPeak(onlyPlayer(minecraftServer), channel));
+            int peak = waitForPeak(context, channel);
+            State atPeak = clientState(context, channel);
+            if (channel.isSubstance() && atPeak.active() < 1 - PlaytestDrugs.ACTIVE_TOLERANCE) {
+                problems.add(channel + " is not at its peak on the client: " + atPeak);
+            }
             Shot shot = Screenshots.take(context, results.dir(), name);
             problems.addAll(shot.luminanceProblems());
             OrangeSunshine.LOGGER.info("[playtest] {}: dose arrived after {} ticks, peak after {} more ticks, client {}",
-                    name, synced, peak, clientState(context, type));
+                    name, synced, peak, atPeak);
         } finally {
-            sendCommand(context, PlaytestDrugs.setCommand("@s", type, 0));
+            sendCommand(context, PlaytestDrugs.clearCommand("@s", channel));
         }
-        Ticks.until(context, PlaytestDrugs.CLEAR_TICKS, type.id() + " clears on the client", () -> clientState(context, type).active() == 0);
+        Ticks.until(context, PlaytestDrugs.CLEAR_TICKS, channel + " clears on the client", () -> clientState(context, channel).active() == 0);
         return problems;
     }
 
@@ -183,18 +197,27 @@ public class SingleplayerPlaytest implements FabricClientGameTest {
         });
     }
 
-    /** Ticks until the client's active value stops rising and returns the ticks waited. */
+    /** Ticks until the client's active value of the old drug {@code type} stops rising and returns the ticks waited. */
     private static int waitForPeak(ClientGameTestContext context, DrugType type) {
+        return waitForPeak(type.id().toString(), () -> clientState(context, type).active(), context);
+    }
+
+    /** Ticks until the client's active value of {@code channel} stops rising and returns the ticks waited. */
+    private static int waitForPeak(ClientGameTestContext context, Channel channel) {
+        return waitForPeak(channel.toString(), () -> clientState(context, channel).active(), context);
+    }
+
+    private static int waitForPeak(String what, DoubleSupplier activeValue, ClientGameTestContext context) {
         double previous = -1;
         for (int tick = 0; tick <= PlaytestDrugs.PEAK_TICKS; tick++) {
-            double active = clientState(context, type).active();
+            double active = activeValue.getAsDouble();
             if (active > 0 && active <= previous) {
                 return tick;
             }
             previous = active;
             context.waitTick();
         }
-        throw new AssertionError("the active value of " + type.id() + " still rose after " + PlaytestDrugs.PEAK_TICKS + " ticks");
+        throw new AssertionError("the active value of " + what + " still rose after " + PlaytestDrugs.PEAK_TICKS + " ticks");
     }
 
     // Machines

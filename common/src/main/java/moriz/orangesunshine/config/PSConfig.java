@@ -26,6 +26,7 @@ public class PSConfig {
         public FluidProperties fluidAttributes = new FluidProperties();
         public MessageDistortion messageDistortion = new MessageDistortion();
         public SubstanceConfig substances = new SubstanceConfig();
+        public SeizureConfig seizure = new SeizureConfig();
 
         public static class MessageDistortion {
             public boolean incoming = true;

@@ -15,8 +15,8 @@ import java.util.Map;
 import com.mojang.blaze3d.platform.Window;
 
 import moriz.orangesunshine.OrangeSunshine;
-import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.test.PlaytestDrugs;
+import moriz.orangesunshine.test.PlaytestDrugs.Channel;
 import moriz.orangesunshine.test.PlaytestDrugs.State;
 import moriz.orangesunshine.test.PlaytestDrugs.Tier;
 import moriz.orangesunshine.test.PlaytestResults;
@@ -88,7 +88,8 @@ public class CommonModsPlaytest implements FabricClientGameTest {
     }
 
     /**
-     * The server runs {@code /drug @s set all} at the heavy tier for the player. Every drug must
+     * The server runs {@code /drug @s set all} at the heavy tier for the player: every game-only
+     * state at level 1 and every substance at heavy (Plan 3 Task 16). Every drug channel must
      * have a dose right after the command, and the client must match the server within 40 ticks.
      * After 200 more ticks the client must still be in the world with a live player, still match
      * the server, and the shot {@code all_drugs_heavy} must not be black. Some doses fall in that
@@ -99,7 +100,7 @@ public class CommonModsPlaytest implements FabricClientGameTest {
         List<String> problems = new ArrayList<>();
         lookAt(context, HORIZON);
         // Command and read in one server task, so no drug ticks between them.
-        Map<DrugType, State> dosed = server.computeOnServer(minecraftServer -> {
+        Map<Channel, State> dosed = server.computeOnServer(minecraftServer -> {
             ServerPlayer player = onlyPlayer(minecraftServer);
             minecraftServer.getCommands().performPrefixedCommand(player.createCommandSourceStack(),
                     PlaytestDrugs.setAllCommand("@s", Tier.HEAVY.value));
@@ -107,7 +108,7 @@ public class CommonModsPlaytest implements FabricClientGameTest {
         });
         dosed.forEach((type, state) -> {
             if (state.dose() <= 0) {
-                problems.add(type.id().getPath() + " has no dose after the command: " + state);
+                problems.add(type.name() + " has no dose after the command: " + state);
             }
         });
         try {
@@ -143,7 +144,7 @@ public class CommonModsPlaytest implements FabricClientGameTest {
 
     /** The drugs whose client state does not match the server state. */
     private static List<String> mismatches(ClientGameTestContext context, TestServerContext server) {
-        Map<DrugType, State> serverStates = server.computeOnServer(minecraftServer -> PlaytestDrugs.states(onlyPlayer(minecraftServer)));
+        Map<Channel, State> serverStates = server.computeOnServer(minecraftServer -> PlaytestDrugs.states(onlyPlayer(minecraftServer)));
         return PlaytestDrugs.mismatches(serverStates, context.computeOnClient(client -> PlaytestDrugs.states(client.player)));
     }
 

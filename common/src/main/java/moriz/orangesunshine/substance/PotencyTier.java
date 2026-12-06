@@ -56,6 +56,22 @@ public enum PotencyTier implements StringRepresentable {
         return Optional.empty();
     }
 
+    /**
+     * The tier whose units per dose are nearest to {@code units}; a tie goes to the lower tier
+     * (ruling P3-R56, {@code /drug set} on a substance). Below the threshold units it is the
+     * threshold, above the heavy units it is heavy.
+     */
+    public static PotencyTier nearest(float units) {
+        PotencyTier best = VALUES[0];
+        for (int i = 1; i < VALUES.length; i++) {
+            // Float arithmetic: a value a rounding error from the midpoint is a tie.
+            if (Math.abs(units - VALUES[i].units) < Math.abs(units - best.units) - 1e-4f) {
+                best = VALUES[i];
+            }
+        }
+        return best;
+    }
+
     /** The lang key of the tier word, the argument of the tooltip line {@code Potency: <tier>} ({@link PotencyTooltip#POTENCY}). */
     public String tooltipKey() {
         return "tooltip.orangesunshine.potency." + name;

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Locale;
 
 import moriz.orangesunshine.entity.drug.DrugType;
+import moriz.orangesunshine.test.PlaytestDrugs.Channel;
 import moriz.orangesunshine.test.PlaytestDrugs.State;
 import moriz.orangesunshine.test.PlaytestResults;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -88,9 +89,14 @@ final class ClientPlaytests {
         return players.getFirst();
     }
 
-    /** The client player's state of drug {@code type}. */
+    /** The client player's state of the old drug {@code type} (a game-only state, or an old drug the legacy bridge drives). */
     static State clientState(ClientGameTestContext context, DrugType type) {
         return context.computeOnClient(client -> State.of(client.player, type));
+    }
+
+    /** The client player's state of drug channel {@code channel}. */
+    static State clientState(ClientGameTestContext context, Channel channel) {
+        return context.computeOnClient(client -> State.of(client.player, channel));
     }
 
     /** Sends {@code command} as the client player, as typed in the chat. */

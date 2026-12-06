@@ -14,6 +14,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.StreamSupport;
@@ -23,6 +24,7 @@ import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.test.MissingArtChecks;
 import moriz.orangesunshine.test.PlaytestDrugs;
+import moriz.orangesunshine.test.PlaytestDrugs.Channel;
 import moriz.orangesunshine.test.PlaytestDrugs.State;
 import moriz.orangesunshine.test.PlaytestDrugs.Tier;
 import moriz.orangesunshine.test.PlaytestResults;
@@ -222,10 +224,10 @@ public final class ClientTestDriver {
         MinecraftServer server = onClient(Minecraft::getSingleplayerServer);
         prepareWorld(server);
         results.record("common_mods_profile", commonModsProblems());
-        for (DrugType type : PlaytestDrugs.all()) {
+        for (Channel channel : PlaytestDrugs.all()) {
             for (Tier tier : List.of(Tier.LIGHT, Tier.HEAVY)) {
-                String name = "drug_" + type.id().getPath() + "_" + tier.label();
-                results.run(name, () -> doseAndShoot(server, results, type, tier, name));
+                String name = "drug_" + channel.name() + "_" + tier.label();
+                results.run(name, () -> doseAndShoot(server, results, channel, tier, name));
             }
         }
         results.run(PlaytestSubstances.CASE, () -> substance(server, results));
@@ -315,28 +317,38 @@ public final class ClientTestDriver {
     }
 
     /**
-     * Doses {@code type} at {@code tier} from the integrated server's command dispatcher, waits
-     * for the dose on the client and for the client's peak (the active value stops rising), takes
-     * the shot {@code name}, then sets the dose to 0 and waits until the client's active value is 0.
-     * The player then loses every effect: heavy ketamine gives darkness, which outlasts the drug
-     * by up to 60 ticks and would darken the next shot.
+     * Doses {@code channel} at {@code tier} from the integrated server's command dispatcher
+     * ({@code /drug @s dose} for a substance, {@code /drug @s set} for a game-only state), waits
+     * for the dose on the client, puts a substance at its peak on the server
+     * ({@link PlaytestDrugs#toPeak}; a state peaks on its own), waits for the client's peak (the
+     * active value stops rising), takes the shot {@code name}, then clears the dose and waits
+     * until the client's active value is 0. The player then loses every effect: heavy ketamine
+     * gives darkness, which outlasts the drug by up to 60 ticks and would darken the next shot.
      */
-    private List<String> doseAndShoot(MinecraftServer server, PlaytestResults results, DrugType type, Tier tier, String name) {
+    private List<String> doseAndShoot(MinecraftServer server, PlaytestResults results, Channel channel, Tier tier, String name) {
         List<String> problems = new ArrayList<>();
         // Some drugs turn the camera (alcohol sways it), so every dose starts from the horizon view.
         lookAt(HORIZON);
-        runCommand(server, PlaytestDrugs.setCommand("@s", type, tier.value));
+        runCommand(server, PlaytestDrugs.doseCommand("@s", channel, tier));
         try {
-            int synced = waitFor("the client receives the " + type.id() + " dose", PlaytestDrugs.SYNC_TICKS,
-                    client -> State.of(client.player, type).dose() > 0);
-            int peak = waitForPeak(type);
+            int synced = waitFor("the client receives the " + channel + " dose", PlaytestDrugs.SYNC_TICKS,
+                    client -> State.of(client.player, channel).dose() > 0);
+            onServer(server, minecraftServer -> {
+                PlaytestDrugs.toPeak(onlyPlayer(minecraftServer), channel);
+                return null;
+            });
+            int peak = waitForPeak(channel.toString(), () -> onClient(client -> State.of(client.player, channel).active()));
+            State atPeak = onClient(client -> State.of(client.player, channel));
+            if (channel.isSubstance() && atPeak.active() < 1 - PlaytestDrugs.ACTIVE_TOLERANCE) {
+                problems.add(channel + " is not at its peak on the client: " + atPeak);
+            }
             problems.addAll(screenshot(results, name).luminanceProblems());
             OrangeSunshine.LOGGER.info("[playtest] {}: dose arrived after {} ticks, peak after {} more ticks, client {}",
-                    name, synced, peak, onClient(client -> State.of(client.player, type)));
+                    name, synced, peak, atPeak);
         } finally {
-            runCommand(server, PlaytestDrugs.setCommand("@s", type, 0));
+            runCommand(server, PlaytestDrugs.clearCommand("@s", channel));
         }
-        waitFor(type.id() + " clears on the client", PlaytestDrugs.CLEAR_TICKS, client -> State.of(client.player, type).active() == 0);
+        waitFor(channel + " clears on the client", PlaytestDrugs.CLEAR_TICKS, client -> State.of(client.player, channel).active() == 0);
         onServer(server, minecraftServer -> onlyPlayer(minecraftServer).removeAllEffects());
         return problems;
     }
@@ -372,18 +384,23 @@ public final class ClientTestDriver {
         return problems;
     }
 
-    /** Ticks until the client's active value of {@code type} stops rising and returns the ticks waited. */
+    /** Ticks until the client's active value of the old drug {@code type} stops rising and returns the ticks waited. */
     private int waitForPeak(DrugType type) {
+        return waitForPeak(type.id().toString(), () -> onClient(client -> State.of(client.player, type).active()));
+    }
+
+    /** Ticks until {@code activeValue} (read on the client) stops rising and returns the ticks waited. */
+    private int waitForPeak(String what, DoubleSupplier activeValue) {
         double previous = -1;
         for (int tick = 0; tick <= PlaytestDrugs.PEAK_TICKS; tick++) {
-            double active = onClient(client -> State.of(client.player, type).active());
+            double active = activeValue.getAsDouble();
             if (active > 0 && active <= previous) {
                 return tick;
             }
             previous = active;
             waitTicks(1);
         }
-        throw new AssertionError("the active value of " + type.id() + " still rose after " + PlaytestDrugs.PEAK_TICKS + " ticks");
+        throw new AssertionError("the active value of " + what + " still rose after " + PlaytestDrugs.PEAK_TICKS + " ticks");
     }
 
     /** Every mod fluid as a source block in place of {@link #GROUND}, without the HUD. */

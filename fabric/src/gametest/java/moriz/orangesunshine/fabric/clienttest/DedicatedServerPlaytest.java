@@ -10,8 +10,8 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 import moriz.orangesunshine.OrangeSunshine;
-import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.test.PlaytestDrugs;
+import moriz.orangesunshine.test.PlaytestDrugs.Channel;
 import moriz.orangesunshine.test.PlaytestDrugs.State;
 import moriz.orangesunshine.test.PlaytestDrugs.Tier;
 import moriz.orangesunshine.test.PlaytestResults;
@@ -52,8 +52,13 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
     private static final int DEATH_SCREEN_BUTTON_DELAY = 20;
     /** The client must still match the server this many ticks after the respawn. */
     private static final int HOLD_TICKS = 20;
-    /** How much of the LSD dose may decay while the test runs (0.00009 per tick, so about 550 ticks). */
+    /**
+     * How much of the LSD dose (its units) may fall while the test runs. The units of a substance
+     * stay until its timeline ends (FS 3.1), so the allowance only absorbs float noise.
+     */
     private static final double DOSE_DECAY_ALLOWANCE = 0.05;
+    /** The substance the test doses (Plan 3 Task 16: {@code /drug dose}, not the old LSD drug). */
+    private static final Channel LSD = Channel.substance("lsd");
     /** An exit portal on an obsidian floor in the End, away from the main island's centre. */
     private static final BlockPos END_EXIT = new BlockPos(100, 50, 0);
 
@@ -66,7 +71,7 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
                 try (TestServerConnection connection = server.connect()) {
                     connection.getClientWorld().waitForChunksRender();
                     results.run("syncs", () -> syncs(context, server, results));
-                    beforeDisconnect = serverState(server, DrugType.LSD);
+                    beforeDisconnect = serverState(server, LSD);
                 }
                 try (TestServerConnection connection = server.connect()) {
                     connection.getClientWorld().waitForChunksRender();
@@ -77,12 +82,12 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
         });
     }
 
-    /** The server doses the player with LSD at the common tier, and the client state matches within 40 ticks. */
+    /** The server doses the player with LSD at the common tier ({@code /drug @a dose}), and the client state matches within 40 ticks. */
     private static List<String> syncs(ClientGameTestContext context, TestDedicatedServerContext server, PlaytestResults results) {
-        server.runCommand(PlaytestDrugs.setCommand("@a", DrugType.LSD, Tier.COMMON.value));
+        server.runCommand(PlaytestDrugs.doseCommand("@a", LSD, Tier.COMMON));
         int ticks = waitUntilClientMatches(context, server, "the client's LSD dose matches the server",
-                () -> serverState(server, DrugType.LSD).dose() > 0);
-        OrangeSunshine.LOGGER.info("[playtest] syncs: client matched the server after {} ticks, server LSD {}", ticks, serverState(server, DrugType.LSD));
+                () -> serverState(server, LSD).dose() > 0);
+        OrangeSunshine.LOGGER.info("[playtest] syncs: client matched the server after {} ticks, server LSD {}", ticks, serverState(server, LSD));
         context.waitTicks(PlaytestDrugs.SYNC_TICKS);
         return Screenshots.take(context, results.dir(), "ds_lsd_common").luminanceProblems();
     }
@@ -93,7 +98,7 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
      */
     private static List<String> reconnectResumes(ClientGameTestContext context, TestDedicatedServerContext server, PlaytestResults results, State before) {
         List<String> problems = new ArrayList<>();
-        State after = serverState(server, DrugType.LSD);
+        State after = serverState(server, LSD);
         if (before.dose() <= 0) {
             problems.add("no LSD dose before the disconnect (" + before + ")");
         }
@@ -101,9 +106,9 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
             problems.add("the server's LSD dose changed over the reconnect: before " + before + ", after " + after);
         }
         int ticks = waitUntilClientMatches(context, server, "the client's drug state matches the server after the reconnect",
-                () -> clientState(context, DrugType.LSD).active() > 0);
+                () -> clientState(context, LSD).active() > 0);
         OrangeSunshine.LOGGER.info("[playtest] reconnectResumes: client matched after {} ticks: server {}, client {}",
-                ticks, serverState(server, DrugType.LSD), clientState(context, DrugType.LSD));
+                ticks, serverState(server, LSD), clientState(context, LSD));
         problems.addAll(Screenshots.take(context, results.dir(), "ds_lsd_reconnected").luminanceProblems());
         return problems;
     }
@@ -117,7 +122,7 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
 
         // Leave the End through the exit portal: the credits roll, closing them respawns the
         // player with all data kept (PlayerList.respawn with keepAllPlayerData).
-        State beforeEnd = serverState(server, DrugType.LSD);
+        State beforeEnd = serverState(server, LSD);
         server.runOnServer(minecraftServer -> {
             ServerLevel end = minecraftServer.getLevel(Level.END);
             for (BlockPos pos : BlockPos.betweenClosed(END_EXIT.offset(-2, -1, -2), END_EXIT.offset(2, 2, 2))) {
@@ -132,7 +137,7 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
         context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
         context.waitFor(client -> client.screen == null && client.level != null && client.level.dimension() == Level.OVERWORLD
                 && client.player != null && client.player.isAlive(), SCREEN_TICKS);
-        State afterEnd = serverState(server, DrugType.LSD);
+        State afterEnd = serverState(server, LSD);
         if (afterEnd.dose() <= 0 || afterEnd.dose() < beforeEnd.dose() - DOSE_DECAY_ALLOWANCE) {
             problems.add("leaving the End did not keep the LSD dose: before " + beforeEnd + ", after " + afterEnd);
         }
@@ -147,7 +152,7 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
         context.waitFor(client -> client.screen == null && client.player != null && client.player.isAlive(), SCREEN_TICKS);
         List<String> notCleared = server.computeOnServer(minecraftServer -> PlaytestDrugs.states(onlyPlayer(minecraftServer))).entrySet().stream()
                 .filter(entry -> entry.getValue().dose() != 0 || entry.getValue().active() != 0)
-                .map(entry -> entry.getKey().id().getPath() + " " + entry.getValue())
+                .map(entry -> entry.getKey().name() + " " + entry.getValue())
                 .toList();
         if (!notCleared.isEmpty()) {
             problems.add("the respawn after death kept drugs on the server: " + String.join(", ", notCleared));
@@ -187,7 +192,7 @@ public class DedicatedServerPlaytest implements FabricClientGameTest {
                 context.computeOnClient(client -> PlaytestDrugs.states(client.player)));
     }
 
-    private static State serverState(TestDedicatedServerContext server, DrugType type) {
-        return server.computeOnServer(minecraftServer -> State.of(onlyPlayer(minecraftServer), type));
+    private static State serverState(TestDedicatedServerContext server, Channel channel) {
+        return server.computeOnServer(minecraftServer -> State.of(onlyPlayer(minecraftServer), channel));
     }
 }

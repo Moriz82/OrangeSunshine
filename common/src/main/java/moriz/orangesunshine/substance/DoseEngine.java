@@ -125,6 +125,6 @@ public final class DoseEngine {
             properties.markDirty();
         }
         ConsequenceTicker.tick(player, state, index, config);
-        SeizureTrigger.tick(player, state, index, config);
+        SeizureTrigger.tick(player, state, index, OrangeSunshine.getConfig().balancing.seizure);
     }
 }

@@ -8,7 +8,7 @@ import com.mojang.authlib.GameProfile;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.PSDamageTypes;
-import moriz.orangesunshine.config.SubstanceConfig;
+import moriz.orangesunshine.config.SeizureConfig;
 import moriz.orangesunshine.effect.Effects;
 import moriz.orangesunshine.effect.MutableEffectIntensities;
 import moriz.orangesunshine.entity.drug.DrugProperties;
@@ -317,9 +317,9 @@ final class ConsequenceTests {
      * cooldown, and heavy LSD never triggers one.
      */
     static void seizureTriggersAtHeavyFlakka(GameTestHelper helper) {
-        SubstanceConfig config = OrangeSunshine.getConfig().balancing.substances;
-        float chance = config.seizure.chancePerSecond;
-        config.seizure.chancePerSecond = 1f;
+        SeizureConfig config = OrangeSunshine.getConfig().balancing.seizure;
+        float chance = config.chancePerSecond;
+        config.chancePerSecond = 1f;
         try (RegistryCoverageTests.MockServerPlayer mock = joined(helper)) {
             ServerPlayer player = mock.player();
             ConsequenceState consequences = consequences(player);
@@ -328,7 +328,7 @@ final class ConsequenceTests {
             helper.assertValueEqual(1f, serverFrame(player).get(Effects.SEIZURE), "physical/seizure after 40 ticks");
             helper.assertValueEqual(player.getMaxHealth(), player.getHealth(), "a seizure deals no damage");
 
-            engineTicks(player, config.seizure.collapseTicks);
+            engineTicks(player, config.collapseTicks);
             MutableEffectIntensities dazed = serverFrame(player);
             helper.assertValueEqual(0f, dazed.get(Effects.SEIZURE), "physical/seizure after the collapse");
             helper.assertTrue(player.hasEffect(MobEffects.SLOWNESS), "slowness after the collapse");
@@ -346,7 +346,7 @@ final class ConsequenceTests {
                 helper.assertValueEqual(0f, consequences(player).value(Channel.SEIZURE), "heavy lsd never triggers, tick " + i);
             }
         } finally {
-            config.seizure.chancePerSecond = chance;
+            config.chancePerSecond = chance;
         }
         helper.succeed();
     }

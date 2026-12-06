@@ -21,8 +21,9 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * The substance case of the client playtests of both loaders (Plan 3 Task 4): a substance dose
- * drives the client effect source and, through the legacy bridge, the old post shaders. Until
- * Plan 3 Task 16 adds {@code /drug @s dose}, the case doses through the dose engine.
+ * drives the client effect source and, through the legacy bridge, the old post shaders. It doses
+ * through the dose engine directly, so it can put the dose at its peak in the same server task. The
+ * drug cases ({@link PlaytestDrugs}) dose through {@code /drug @s dose} since Plan 3 Task 16.
  */
 public final class PlaytestSubstances {
     /** The check name of the case. */

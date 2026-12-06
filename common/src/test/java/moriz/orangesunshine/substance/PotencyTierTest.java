@@ -47,6 +47,29 @@ class PotencyTierTest {
         assertEquals(10f, HEAVY.units());
     }
 
+    /**
+     * Ruling P3-R56: {@code /drug set} on a substance doses the tier whose units are nearest; a tie
+     * goes to the lower tier.
+     */
+    @Test
+    void nearestTierByUnitsTiesGoToTheLowerTier() {
+        assertEquals(THRESHOLD, PotencyTier.nearest(0.1f));
+        assertEquals(THRESHOLD, PotencyTier.nearest(0.5f));
+        assertEquals(THRESHOLD, PotencyTier.nearest(0.75f));
+        assertEquals(LIGHT, PotencyTier.nearest(0.76f));
+        assertEquals(LIGHT, PotencyTier.nearest(2f));
+        assertEquals(COMMON, PotencyTier.nearest(2.5f));
+        assertEquals(COMMON, PotencyTier.nearest(4.5f));
+        assertEquals(STRONG, PotencyTier.nearest(5f));
+        assertEquals(STRONG, PotencyTier.nearest(8f));
+        assertEquals(HEAVY, PotencyTier.nearest(8.01f));
+        assertEquals(HEAVY, PotencyTier.nearest(30f));
+        // The /drug set value 0 to 1 times the heavy units, as float arithmetic gives it.
+        assertEquals(LIGHT, PotencyTier.nearest((float) 0.2 * HEAVY.units()));
+        assertEquals(STRONG, PotencyTier.nearest((float) 0.5 * HEAVY.units()));
+        assertEquals(COMMON, PotencyTier.nearest((float) 0.3 * HEAVY.units()));
+    }
+
     @Test
     void tooltipKeyAndCodecUseLowerCaseNames() {
         assertEquals("tooltip.orangesunshine.potency.threshold", THRESHOLD.tooltipKey());

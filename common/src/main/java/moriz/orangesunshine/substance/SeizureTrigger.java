@@ -3,7 +3,7 @@ package moriz.orangesunshine.substance;
 import java.util.Optional;
 
 import moriz.orangesunshine.OrangeSunshine;
-import moriz.orangesunshine.config.SubstanceConfig;
+import moriz.orangesunshine.config.SeizureConfig;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.substance.ConsequenceState.Channel;
 import net.minecraft.resources.Identifier;
@@ -42,11 +42,11 @@ public final class SeizureTrigger {
      * @param roll a uniform random value in [0, 1)
      */
     public static boolean shouldTrigger(Substance s, PotencyTier tier, boolean overdoseLineCrossed, long ticksSinceLast, float roll,
-            SubstanceConfig cfg) {
+            SeizureConfig cfg) {
         if (!canTrigger(s, tier, overdoseLineCrossed)) {
             return false;
         }
-        return ticksSinceLast >= cfg.seizure.cooldownTicks && roll < cfg.seizure.chancePerSecond;
+        return ticksSinceLast >= cfg.cooldownTicks && roll < cfg.chancePerSecond;
     }
 
     /** True when {@code s} lists {@code physical/seizure} and is at heavy or over its overdose line. */
@@ -68,7 +68,7 @@ public final class SeizureTrigger {
      * One engine tick, after {@link ConsequenceState#tick}: a seizure that ended starts the dazed
      * after-effect, and once per second the player rolls once while no seizure runs.
      */
-    public static void tick(ServerPlayer player, SubstanceState state, SubstanceIndex index, SubstanceConfig cfg) {
+    public static void tick(ServerPlayer player, SubstanceState state, SubstanceIndex index, SeizureConfig cfg) {
         DrugProperties properties = DrugProperties.of(player);
         ConsequenceState consequences = properties.getConsequences();
         if (consequences.endedThisTick(Channel.SEIZURE)) {
@@ -84,7 +84,7 @@ public final class SeizureTrigger {
             return;
         }
         if (roll(state, index, consequences.ticksSinceSeizure, player.getRandom(), cfg)) {
-            consequences.start(Channel.SEIZURE, 1f, cfg.seizure.collapseTicks);
+            consequences.start(Channel.SEIZURE, 1f, cfg.collapseTicks);
             consequences.ticksSinceSeizure = 0;
             properties.markDirty();
         }
@@ -95,7 +95,7 @@ public final class SeizureTrigger {
      * rolls once, so a second seizure substance does not raise the chance. Draws from
      * {@code random} only when a substance can trigger.
      */
-    static boolean roll(SubstanceState state, SubstanceIndex index, long ticksSinceLast, RandomSource random, SubstanceConfig cfg) {
+    static boolean roll(SubstanceState state, SubstanceIndex index, long ticksSinceLast, RandomSource random, SeizureConfig cfg) {
         for (int s = 0; s < index.size(); s++) {
             Optional<PotencyTier> tier = state.tier(s);
             if (tier.isEmpty()) {

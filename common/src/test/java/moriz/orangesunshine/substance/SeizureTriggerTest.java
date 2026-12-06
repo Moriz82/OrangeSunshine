@@ -11,7 +11,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import moriz.orangesunshine.config.SubstanceConfig;
+import moriz.orangesunshine.config.SeizureConfig;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 
@@ -25,8 +25,8 @@ class SeizureTriggerTest {
         return TestSubstances.file("lsd");
     }
 
-    private static SubstanceConfig cfg() {
-        return new SubstanceConfig();
+    private static SeizureConfig cfg() {
+        return new SeizureConfig();
     }
 
     @Test
@@ -39,7 +39,7 @@ class SeizureTriggerTest {
     @Test
     void seizureRespectsCooldown() {
         assertFalse(SeizureTrigger.shouldTrigger(flakka(), HEAVY, false, 100, 0f, cfg()));
-        assertTrue(SeizureTrigger.shouldTrigger(flakka(), HEAVY, false, cfg().seizure.cooldownTicks, 0f, cfg()));
+        assertTrue(SeizureTrigger.shouldTrigger(flakka(), HEAVY, false, cfg().cooldownTicks, 0f, cfg()));
     }
 
     @Test
@@ -95,8 +95,8 @@ class SeizureTriggerTest {
         assertFalse(SeizureTrigger.roll(state, index, 9999, RandomSource.create(0), cfg()));
         state = TestSubstances.sober(index);
         TestSubstances.dose(state, index, "flakka", HEAVY, Phase.PEAK, 0);
-        SubstanceConfig always = cfg();
-        always.seizure.chancePerSecond = 1f;
+        SeizureConfig always = cfg();
+        always.chancePerSecond = 1f;
         assertTrue(SeizureTrigger.roll(state, index, 9999, RandomSource.create(0), always));
     }
 }

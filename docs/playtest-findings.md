@@ -20,16 +20,16 @@ art batches). Plan 4 is render (drug visuals, shaders, overlays, screen effects)
 that needs new textures or models. Plan 6 is compat (Sodium, Iris, JEI, Jade, Create, other mods).
 "Owner decision, then Plan N" means the fix depends on a design choice that the owner has not made yet.
 
-Count of the 10 findings (RC-8, RC-22 to RC-24, RC-26 to RC-29, RC-31 and RC-33; RC-34 was fixed by Plan 3 Task 10, the village house templates by Plan 3 Task 13, RC-1, RC-30 and RC-32 by Plan 3 Task 15). A finding with an open
+Count of the 7 findings (RC-8, RC-26 to RC-29, RC-31 and RC-33; RC-34 was fixed by Plan 3 Task 10, the village house templates by Plan 3 Task 13, RC-1, RC-30 and RC-32 by Plan 3 Task 15, RC-22 to RC-24 by Plan 3 Task 16). A finding with an open
 owner decision counts under the plan that acts on it.
 
 | Owner plan | high | medium | low | Total | Findings |
 |---|---|---|---|---|---|
-| Plan 3 | 1 | 2 | 3 | 6 | RC-8, RC-22 to RC-24, RC-26, RC-27 |
+| Plan 3 | 0 | 2 | 1 | 3 | RC-8, RC-26, RC-27 |
 | Plan 4 | 0 | 1 | 2 | 3 | RC-28, RC-29, RC-33 |
 | Plan 5 | 0 | 0 | 0 | 0 | none yet |
 | Plan 6 | 0 | 0 | 1 | 1 | RC-31 |
-| Total | 1 | 3 | 6 | 10 | |
+| Total | 0 | 3 | 4 | 7 | |
 
 Owner decisions (2026-12-04): RC-25, a barrel always places facing sideways (Plan 3). Plan 3 Task 7
 (2026-12-05) built it, so RC-25 left the list. RC-29 and
@@ -47,6 +47,7 @@ It also restored the fridge, the compound extractor and the compound compressor 
 For RC-16 and RC-17 the declared fluid stages now follow the machines and feature spec 5.1: a drink ferments
 in the mash tub first, then distills and matures. A fully fermented drink turns into vinegar after
 `ticksUntilAcetification` and keeps its fermentation.
+Plan 3 Task 16 (2026-12-05) fixed RC-22 to RC-24, so they left the list. `/drug` passes only strings, numbers and components as message arguments, a bad argument throws a translated error (the command fails), and every message key it sends is in `en_us.json`. `CommandTests` has no known gaps on either loader now.
 Plan 3 Task 15 (2026-12-05) fixed RC-1, RC-30 and RC-32, so they left the list. It also fixed RC-26 and RC-27 in the code. They stay open until the NeoForge client confirms them.
 RC-1: the item definitions of the last 10 items select their state models. The five drink
 containers test `minecraft:custom_data` (it holds the fluid and an empty container has none), the
@@ -175,14 +176,15 @@ Reproduce any finding with the same commands:
 3. Run the same command again. The test fails and prints each problem key with what it found.
 
 Severity uses the scale at the top of this file. The machine and crop gaps are the same on both
-loaders. The command gaps differ by loader because of RC-22: Fabric has 70 new known gaps and
-NeoForge has 187 (137 and 254 with the registry gaps, after Task 3 fix round 1, 2026-12-03).
+loaders. The command gaps differed by loader because of RC-22: Fabric had 70 new known gaps and
+NeoForge 187 (137 and 254 with the registry gaps, after Task 3 fix round 1, 2026-12-03). Plan 3
+Task 16 (2026-12-05) fixed RC-22 to RC-24, so `CommandTests` has no known gaps on either loader.
 
 | Id | Class, test | Finding | Problem keys | Owner plan | Severity | Status (Task 6 run, 2026-12-04) |
 |---|---|---|---|---|---|---|
-| RC-22 | `CommandTests`, `drug_set_add_lock_unlock` and `drug_commands_reject_bad_input` (NeoForge only) | `DrugCommand` passes the drug `Identifier` as a translatable component argument for `lock`, `unlock` and every unknown-drug message. NeoForge checks the arguments and throws `IllegalArgumentException` ("TranslatableContents' arguments must be either a Component, Number, Boolean, or a String. Was given orangesunshine:lsd for commands.drug.success.lock.self"). The command fails with "An unexpected error occurred". On Fabric the same message shows `orangesunshine:lsd`. | NeoForge: `<sender>/<drug>/lock/threw` and `/unlock/threw` for every drug type and both senders, `<sender>/unknown_drug/{set,add,lock,get}/threw`. A command gets the `/threw` key only when it throws with this exception text (`CommandTests.RC_22_EXCEPTION`). Any other exception is `<case>/threw_other`, which is never a known gap. | Plan 3 | high | reproduces: known-gap lines tagged `[RC-22]` in `task-6-logs/REPORT.md`, Fabric 0, NeoForge 128. Reproduces on NeoForge only, as the finding says (Fabric has no `threw` line). |
-| RC-23 | `CommandTests`, `drug_commands_reject_bad_input` (Fabric; on NeoForge RC-22 hides it) | `/drug` with an unknown drug sends its "not a valid drug type" message through `sendSuccess` and returns normally, so the result is a success (for example for `execute store success`). The `.other` message puts the target's name where the drug name belongs: "test-mock-player is not a valid drug type". | `<sender>/unknown_drug/{set,add,lock,get}/result` | Plan 3 | low | reproduces: known-gap lines tagged `[RC-23]` in `task-6-logs/REPORT.md`, Fabric 8, NeoForge 0. Reproduces on Fabric only: on NeoForge RC-22 throws first. |
-| RC-24 | `CommandTests`, `drug_set_add_lock_unlock` and `drug_commands_reject_bad_input` | `/drug` sends message keys that `en_us.json` does not have. `DrugCommand.sendFeedback` derives `commands.drug.<key>.changed`, but the file has `lock.all.changed` and `unlock.changed` only, so `lock.changed` and `unlock.all.changed` are missing. `lockDrugs` uses the key `none` for an unknown drug, so `fail.none.self` and `fail.none.other` are missing. On NeoForge only `unlock.all.changed` shows: RC-22 throws before the other keys. | `lang/commands.drug.lock.changed`, `lang/commands.drug.unlock.all.changed`, `lang/commands.drug.fail.none.self`, `lang/commands.drug.fail.none.other` | Plan 3 | low | reproduces: known-gap lines tagged `[RC-24]` in `task-6-logs/REPORT.md`, Fabric 4, NeoForge 1. NeoForge shows 1 line because RC-22 throws first. |
+| RC-22 | `CommandTests`, `drug_set_add_lock_unlock` and `drug_commands_reject_bad_input` (NeoForge only) | `DrugCommand` passes the drug `Identifier` as a translatable component argument for `lock`, `unlock` and every unknown-drug message. NeoForge checks the arguments and throws `IllegalArgumentException` ("TranslatableContents' arguments must be either a Component, Number, Boolean, or a String. Was given orangesunshine:lsd for commands.drug.success.lock.self"). The command fails with "An unexpected error occurred". On Fabric the same message shows `orangesunshine:lsd`. | NeoForge: `<sender>/<drug>/lock/threw` and `/unlock/threw` for every drug type and both senders, `<sender>/unknown_drug/{set,add,lock,get}/threw`. A command gets the `/threw` key only when it throws with this exception text (`CommandTests.RC_22_EXCEPTION`). Any other exception is `<case>/threw_other`, which is never a known gap. | Plan 3 | high | fixed (Plan 3 Task 16, 2026-12-05): every `/drug` message argument is a string, number or component. The NeoForge `threw` keys left `KNOWN_GAPS`, and `drug_set_add_lock_unlock` and `drug_commands_reject_bad_input` pass on NeoForge with no known gaps. Task 6 run: Fabric 0, NeoForge 128 lines. |
+| RC-23 | `CommandTests`, `drug_commands_reject_bad_input` (Fabric; on NeoForge RC-22 hides it) | `/drug` with an unknown drug sends its "not a valid drug type" message through `sendSuccess` and returns normally, so the result is a success (for example for `execute store success`). The `.other` message puts the target's name where the drug name belongs: "test-mock-player is not a valid drug type". | `<sender>/unknown_drug/{set,add,lock,get}/result` | Plan 3 | low | fixed (Plan 3 Task 16, 2026-12-05): an unknown drug throws `commands.drug.fail.unknown` with the drug id, so the command fails on both loaders. Task 6 run: Fabric 8, NeoForge 0 lines. |
+| RC-24 | `CommandTests`, `drug_set_add_lock_unlock` and `drug_commands_reject_bad_input` | `/drug` sends message keys that `en_us.json` does not have. `DrugCommand.sendFeedback` derives `commands.drug.<key>.changed`, but the file has `lock.all.changed` and `unlock.changed` only, so `lock.changed` and `unlock.all.changed` are missing. `lockDrugs` uses the key `none` for an unknown drug, so `fail.none.self` and `fail.none.other` are missing. On NeoForge only `unlock.all.changed` shows: RC-22 throws before the other keys. | `lang/commands.drug.lock.changed`, `lang/commands.drug.unlock.all.changed`, `lang/commands.drug.fail.none.self`, `lang/commands.drug.fail.none.other` | Plan 3 | low | fixed (Plan 3 Task 16, 2026-12-05): `en_us.json` has `lock.changed` and `unlock.all.changed`, and the `fail.none` keys are gone (an unknown drug now throws). Task 6 run: Fabric 4, NeoForge 1 lines. |
 
 Intended exceptions and test choices:
 
