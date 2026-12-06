@@ -332,6 +332,11 @@ public class DrugProperties implements NbtSerialisable {
         }
     }
 
+    /** The value the substances give the old drug {@code type} on this side ({@link LegacyDrugBridge#drive}). */
+    public float legacyDrive(DrugType type) {
+        return LegacyDrugBridge.drive(getSubstances(), substanceIndex(), type);
+    }
+
     /** Drives the old drugs from the substances through {@link LegacyDrugBridge}. Client side, each tick and after each payload. */
     public void applyLegacyBridge() {
         legacyBridge.apply(getSubstances(), substanceIndex(), this);

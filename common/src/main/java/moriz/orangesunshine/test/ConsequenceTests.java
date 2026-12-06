@@ -12,6 +12,8 @@ import moriz.orangesunshine.config.SeizureConfig;
 import moriz.orangesunshine.effect.Effects;
 import moriz.orangesunshine.effect.MutableEffectIntensities;
 import moriz.orangesunshine.entity.drug.DrugProperties;
+import moriz.orangesunshine.entity.drug.DrugType;
+import moriz.orangesunshine.entity.drug.type.SimpleDrug;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.substance.ConsequenceState;
 import moriz.orangesunshine.substance.ConsequenceState.Channel;
@@ -54,6 +56,7 @@ final class ConsequenceTests {
     static final String FUROSEMIDE = "furosemide_flushes_stomach";
     static final String UNSAFE_VOMITS = "unsafe_pair_vomits_never_kill";
     static final String REAL_TICKS = "dangerous_pair_hurts_on_server_ticks";
+    static final String STIMULANT_WAKES = "stimulant_clears_sleep_deprivation_on_server";
 
     /** An upper bound for running a timeline to its end in an engine loop. */
     private static final int MAX_ENGINE_TICKS = 200_000;
@@ -212,6 +215,31 @@ final class ConsequenceTests {
                 helper.assertTrue(player.isAlive(), "alive after vomit " + (v + 1));
             }
             helper.assertValueEqual(player.getMaxHealth(), player.getHealth(), "health after " + vomits + " unsafe vomits");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * FS 4.8: sleep deprivation keeps its existing behaviour, where caffeine or cocaine above 0.1
+     * resets it to 0. Only the client drives the old caffeine and cocaine drugs from the substances
+     * ({@code LegacyDrugBridge}, ruling P3-R14), so the server must read the substances itself, or
+     * the client clears the state and the server keeps it (the Task 17 common-mods playtest found
+     * that mismatch). Without a stimulant the state stays (the game rule is off).
+     */
+    static void stimulantClearsSleepDeprivationOnServer(GameTestHelper helper) {
+        for (String substance : List.of("caffeine", "cocaine")) {
+            ServerPlayer player = player(helper);
+            DrugProperties properties = DrugProperties.of(player);
+            SimpleDrug sleep = (SimpleDrug) properties.getDrug(DrugType.SLEEP_DEPRIVATION);
+            sleep.setDesiredValue(1);
+            sleep.setActiveValue(1);
+            sleep.update(properties);
+            helper.assertTrue(sleep.getDesiredValue() == 1, "sleep deprivation without a stimulant: expected 1, got " + sleep.getDesiredValue());
+            dose(player, substance, PotencyTier.HEAVY);
+            state(player).setPhaseForTest(index(substance), Phase.PEAK, 0);
+            sleep.update(properties);
+            helper.assertTrue(sleep.getDesiredValue() == 0, "sleep deprivation on the server at the " + substance
+                    + " peak: expected 0, got " + sleep.getDesiredValue());
         }
         helper.succeed();
     }

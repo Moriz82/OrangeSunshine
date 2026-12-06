@@ -23,7 +23,9 @@ public class SleepDeprivationDrug extends SimpleDrug {
     public void update(DrugProperties drugProperties) {
         super.update(drugProperties);
 
-        float caffiene = drugProperties.getDrugValue(DrugType.CAFFEINE) + drugProperties.getDrugValue(DrugType.COCAINE);
+        // From the substances, not the old drugs: only the client drives those (LegacyDrugBridge),
+        // and the server must reset the state too (FS 4.8).
+        float caffiene = drugProperties.legacyDrive(DrugType.CAFFEINE) + drugProperties.legacyDrive(DrugType.COCAINE);
 
         storedEnergy = MathUtils.approach(storedEnergy, Math.min(1, caffiene * 10F), 0.02F);
 

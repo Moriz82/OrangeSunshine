@@ -105,9 +105,7 @@ public final class LegacyDrugBridge {
                 Arrays.fill(rest, Float.NaN);
                 driven = new boolean[rest.length];
             }
-            Optional<PotencyTier> tier = state.tier(s);
-            float tierFraction = tier.isPresent() ? (tier.get().ordinal() + 1) / TIERS : 0f;
-            float value = channel.factor() * Timeline.curve(phase, state.ticksInPhase(s), state.phaseTicks(s)) * tierFraction;
+            float value = value(state, s, phase, channel);
             int id = DrugType.REGISTRY.getId(channel.type());
             rest[id] = (Float.isNaN(rest[id]) ? 1f : rest[id]) * (1f - value);
         }
@@ -121,6 +119,30 @@ public final class LegacyDrugBridge {
             }
             driven[id] = drives;
         }
+    }
+
+    /**
+     * The value that {@link #apply} gives the old drug {@code type} for {@code state}, without
+     * changing any drug. The server does not run the bridge (ruling P3-R14), so old drug code that
+     * must act on the server (sleep deprivation reset by caffeine and cocaine, FS 4.8) reads this.
+     */
+    public static float drive(SubstanceState state, SubstanceIndex index, DrugType type) {
+        state.resize(index);
+        float rest = 1f;
+        for (int s = 0; s < index.size(); s++) {
+            Phase phase = state.phase(s);
+            Channel channel = phase == Phase.NONE ? null : CHANNELS.get(index.get(s).id());
+            if (channel != null && channel.type() == type) {
+                rest *= 1f - value(state, s, phase, channel);
+            }
+        }
+        return 1f - rest;
+    }
+
+    private static float value(SubstanceState state, int s, Phase phase, Channel channel) {
+        Optional<PotencyTier> tier = state.tier(s);
+        float tierFraction = tier.isPresent() ? (tier.get().ordinal() + 1) / TIERS : 0f;
+        return channel.factor() * Timeline.curve(phase, state.ticksInPhase(s), state.phaseTicks(s)) * tierFraction;
     }
 
     private static void set(Drug drug, float value) {
