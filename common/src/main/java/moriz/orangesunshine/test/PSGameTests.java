@@ -191,6 +191,8 @@ public final class PSGameTests {
     public static final int CROP_MAX_TICKS = 400;
     /** The limit of the {@link ConsequenceTests} test that runs on real server ticks: one dangerous damage interval with a margin. */
     public static final int CONSEQUENCE_MAX_TICKS = 300;
+    /** The dealer restock test retries until vanilla WorkAtPoi may start (at most every 300 game ticks). */
+    public static final int RESTOCK_MAX_TICKS = 400;
 
     /** The LSD dose (desired value) the drug state tests apply. */
     private static final double LSD_DOSE = 0.75;
@@ -441,6 +443,7 @@ public final class PSGameTests {
             new Entry(AdvancementTests.VILLAGER, AdvancementTests::feedingVillagerGrantsAdvancement),
             new Entry(AdvancementTests.HANGOVER, AdvancementTests::hangoverGrantsAdvancement),
             new Entry(AdvancementTests.DRINK_ICONS, AdvancementTests::drinkIconsGrantTheirAdvancement),
+            new Entry(AdvancementTests.DRYING, AdvancementTests::dryingAdvancementsNeedDriedItems),
             new Entry(VillagerTests.SHMOKESTACKZ_POI, VillagerTests::shmokestackzPoiIsDryingTable),
             new Entry(VillagerTests.DR_FLEUR_POI, VillagerTests::drFleurPoiIsCompoundExtractor),
             new Entry(VillagerTests.SHMOKESTACKZ_ALIAS, VillagerTests::shmokeStackzProfessionAliasResolves),
@@ -451,6 +454,8 @@ public final class PSGameTests {
             new Entry(VillagerTests.PROFESSION_TEXTURES, VillagerTests::everyModProfessionHasVillagerAndZombieTextures),
             new Entry(VillagerTests.DRYING_WORK, VillagerTests::shmokestackzWorksTheDryingTable),
             new Entry(VillagerTests.WORK_PACKAGES, VillagerTests::dryingTableWorkBelongsToShmokestackz),
+            new Entry(VillagerTests.DEALER_RESTOCK, VillagerTests::dealerRestocksAtMixingTable, RESTOCK_MAX_TICKS),
+            new Entry(VillagerTests.STALE_POI, VillagerTests::staleModPoiRecordsRepairOnSectionLoad),
             new Entry(HowToBookTests.TITLE_AND_PAGES, HowToBookTests::howToBookHasTitleAndPages),
             new Entry(HowToBookTests.DEALER_BOOKS, HowToBookTests::dealerSellsHowToBooks),
             new Entry(HowToBookTests.LOOT_TABLES, HowToBookTests::howToBookLootTablesGiveTheBook),

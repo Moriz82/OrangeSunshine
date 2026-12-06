@@ -17,15 +17,19 @@ import moriz.orangesunshine.mixin.GateBehaviorAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.behavior.GateBehavior;
 import net.minecraft.world.entity.ai.behavior.UseBonemeal;
 import net.minecraft.world.entity.ai.behavior.VillagerGoalPackages;
+import net.minecraft.world.entity.ai.behavior.WorkAtPoi;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -56,6 +60,8 @@ final class VillagerTests {
     static final String PROFESSION_TEXTURES = "every_mod_profession_has_villager_and_zombie_textures";
     static final String DRYING_WORK = "shmokestackz_works_the_drying_table";
     static final String WORK_PACKAGES = "drying_table_work_belongs_to_shmokestackz";
+    static final String DEALER_RESTOCK = "dealer_restocks_at_mixing_table";
+    static final String STALE_POI = "stale_mod_poi_records_repair_on_section_load";
 
     /** {@code maxUses} and villager XP of every L16 trade (FS 10.1). */
     private static final int L16_MAX_USES = 10;
@@ -254,6 +260,69 @@ final class VillagerTests {
                 "the dealer work package holds no DryingTableWorkTask, got " + names(dealer));
         helper.assertTrue(dealer.stream().anyMatch(UseBonemeal.class::isInstance),
                 "the dealer work package keeps UseBonemeal, got " + names(dealer));
+        helper.assertTrue(dealer.stream().anyMatch(behavior -> behavior.getClass() == WorkAtPoi.class),
+                "the dealer work package holds a plain vanilla WorkAtPoi (ruling P3-R51 corrected), got " + names(dealer));
+        helper.succeed();
+    }
+
+    /**
+     * Final review C-1, ruling P3-R51 corrected: a drug dealer whose offers are all used up restocks
+     * when the plain WorkAtPoi of its work package starts at its mixing table. The villager has no AI,
+     * so only the test starts the behaviour. WorkAtPoi starts on a coin flip, and at most every 300
+     * game ticks, so the test retries each tick.
+     */
+    static void dealerRestocksAtMixingTable(GameTestHelper helper) {
+        helper.setBlock(TABLE, PSBlocks.MIXING_TABLE);
+        Villager villager = helper.spawn(EntityType.VILLAGER, WORKER);
+        villager.setNoAi(true);
+        villager.setVillagerData(villager.getVillagerData().withProfession(helper.getLevel().registryAccess(), PSTradeOffers.DRUG_DEALER_PROFESSION));
+        villager.getBrain().setMemory(MemoryModuleType.JOB_SITE, GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(TABLE)));
+        helper.assertFalse(villager.getOffers().isEmpty(), "the dealer has offers");
+        villager.getOffers().forEach(MerchantOffer::setToOutOfStock);
+        @SuppressWarnings("unchecked")
+        Optional<BehaviorControl<Villager>> work = workBehaviors(PSTradeOffers.DRUG_DEALER_PROFESSION).stream()
+                .filter(behavior -> behavior.getClass() == WorkAtPoi.class)
+                .map(behavior -> (BehaviorControl<Villager>) behavior)
+                .findFirst();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(work.isPresent(), "the dealer work package holds a WorkAtPoi");
+            for (int i = 0; i < 16; i++) {
+                work.get().tryStart(helper.getLevel(), villager, helper.getLevel().getGameTime());
+            }
+            for (MerchantOffer offer : villager.getOffers()) {
+                helper.assertValueEqual(0, offer.getUses(), "uses of the dealer offer " + offer.getResult() + " after work at the mixing table");
+            }
+        });
+    }
+
+    /**
+     * Final review C, Task 14 M-3: a world saved before Plan 3 keeps a drying table under the
+     * {@code drug_dealer} POI and gives a mixing table no record. Vanilla rebuilds only invalid POI
+     * sections, so the mod repairs mod POI records when a section loads
+     * ({@code PoiManager.checkConsistencyWithBlocks}). The test writes both stale states into a
+     * loaded section and runs that check.
+     */
+    static void staleModPoiRecordsRepairOnSectionLoad(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        PoiManager pois = level.getPoiManager();
+        BlockPos dryingTable = helper.absolutePos(TABLE);
+        BlockPos mixingTable = helper.absolutePos(WORKER);
+        helper.setBlock(TABLE, PSBlocks.DRYING_TABLE);
+        helper.setBlock(WORKER, PSBlocks.MIXING_TABLE);
+        pois.remove(dryingTable);
+        pois.add(dryingTable, BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(PSTradeOffers.DRUG_DEALER_POI));
+        pois.remove(mixingTable);
+        helper.assertTrue(pois.getType(dryingTable).filter(type -> type.is(PSTradeOffers.DRUG_DEALER_POI)).isPresent(), "the drying table starts under drug_dealer");
+        helper.assertTrue(pois.getType(mixingTable).isEmpty(), "the mixing table starts without a record");
+        for (BlockPos pos : List.of(dryingTable, mixingTable)) {
+            pois.checkConsistencyWithBlocks(SectionPos.of(pos), level.getChunkAt(pos).getSection(level.getSectionIndex(pos.getY())));
+        }
+        helper.assertTrue(pois.getType(dryingTable).filter(type -> type.is(PSTradeOffers.SHMOKESTACKZ_POI)).isPresent(),
+                "the drying table record after the section check is shmokestackz, got " + pois.getType(dryingTable).map(Holder::getRegisteredName));
+        helper.assertTrue(pois.getType(mixingTable).filter(type -> type.is(PSTradeOffers.DRUG_DEALER_POI)).isPresent(),
+                "the mixing table record after the section check is drug_dealer, got " + pois.getType(mixingTable).map(Holder::getRegisteredName));
+        helper.setBlock(TABLE, net.minecraft.world.level.block.Blocks.AIR);
+        helper.setBlock(WORKER, net.minecraft.world.level.block.Blocks.AIR);
         helper.succeed();
     }
 

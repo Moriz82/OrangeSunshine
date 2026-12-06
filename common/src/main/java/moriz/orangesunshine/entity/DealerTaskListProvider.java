@@ -28,6 +28,7 @@ import net.minecraft.world.entity.ai.behavior.StrollToPoi;
 import net.minecraft.world.entity.ai.behavior.StrollToPoiList;
 import net.minecraft.world.entity.ai.behavior.UpdateActivityFromSchedule;
 import net.minecraft.world.entity.ai.behavior.UseBonemeal;
+import net.minecraft.world.entity.ai.behavior.WorkAtPoi;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
@@ -43,9 +44,9 @@ import net.minecraft.world.level.gamerules.GameRules;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The work package of the drug dealer: strolls at its mixing table, planting and harvesting drug
- * crops ({@link DealerVillagerTask}) and bone meal. The drying table work moved to ShmokeStackz
- * ({@link DryingTableWorkTask}, ruling P3-R51).
+ * The work package of the drug dealer: vanilla work at its mixing table (which restocks its
+ * trades), strolls, planting and harvesting drug crops ({@link DealerVillagerTask}) and bone meal.
+ * The drying table work moved to ShmokeStackz ({@link DryingTableWorkTask}, ruling P3-R51).
  */
 public class DealerTaskListProvider {
     private static final ResourceKey<VillagerProfession> DRUG_DEALER_PROFESSION =
@@ -58,6 +59,9 @@ public class DealerTaskListProvider {
         return ImmutableList.<Pair<Integer, ? extends BehaviorControl<? super Villager>>>of(
                 busyFollowTasks,
                 Pair.of(5, new RunOne<Villager>(ImmutableList.<Pair<? extends BehaviorControl<? super Villager>, Integer>>of(
+                        // Vanilla work at the job site: WorkAtPoi.start is the only caller of
+                        // Villager.restock (ruling P3-R51 corrected), so the dealer restocks here.
+                        Pair.of(new WorkAtPoi(), 7),
                         Pair.of(StrollAroundPoi.create(MemoryModuleType.JOB_SITE, 0.4F, 4), 2),
                         Pair.of(StrollToPoi.create(MemoryModuleType.JOB_SITE, 0.4F, 1, 10), 5),
                         Pair.of(StrollToPoiList.create(MemoryModuleType.SECONDARY_JOB_SITE, speed, 1, 6, MemoryModuleType.JOB_SITE), 5),

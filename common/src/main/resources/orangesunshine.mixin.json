@@ -18,6 +18,7 @@
       "MixinLivingEntity",
       "MixinLoseJobOnSiteLossTask",
       "MixinPlayerEntity",
+      "MixinPoiManager",
       "MixinShearsItem",
       "MixinStructurePool",
       "MixinVillagerEntity",

@@ -17,11 +17,13 @@
   },
   "criteria": {
     "consumed_the_thing": {
-      "trigger": "minecraft:consume_item",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
-        "item": {
-          "items": "orangesunshine:dried_weed_bud"
-        }
+        "items": [
+          {
+            "items": "orangesunshine:dried_weed_bud"
+          }
+        ]
       }
     }
   },

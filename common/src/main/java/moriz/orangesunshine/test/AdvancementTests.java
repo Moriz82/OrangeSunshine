@@ -53,6 +53,7 @@ final class AdvancementTests {
     static final String VILLAGER = "feeding_villager_grants_advancement";
     static final String HANGOVER = "hangover_grants_advancement";
     static final String DRINK_ICONS = "drink_icons_grant_their_advancement";
+    static final String DRYING = "drying_advancements_need_dried_items";
 
     /** The dose-able substances of {@code all_drugs} (ruling P3-R43 Q2). */
     private static final List<String> ALL_DRUGS = List.of(
@@ -245,6 +246,30 @@ final class AdvancementTests {
 
     private static boolean done(ServerPlayer player, AdvancementHolder holder) {
         return player.getAdvancements().getOrStartProgress(holder).isDone();
+    }
+
+    /**
+     * Final review C M-1: the three drying advancements ("Dry cannabis buds", "Dry red/brown magic
+     * mushrooms") trigger when the dried item enters the inventory. The cannabis one used
+     * {@code consume_item} of an item nobody can eat, and the shroom ones fired on the fresh shroom.
+     */
+    static void dryingAdvancementsNeedDriedItems(GameTestHelper helper) {
+        java.util.Map<String, String> expected = java.util.Map.of(
+                "dry_cannabis_buds", "orangesunshine:dried_weed_bud",
+                "dry_red_mushroom", "orangesunshine:dried_red_shrooms",
+                "dry_brown_mushroom", "orangesunshine:dried_brown_shrooms");
+        expected.forEach((advancement, item) -> {
+            com.google.gson.JsonObject criteria = RegistryCoverageTests.readModJson("data/orangesunshine/advancement/" + advancement + ".json")
+                    .orElseThrow(() -> helper.assertionException("no advancement " + advancement))
+                    .getAsJsonObject().getAsJsonObject("criteria");
+            for (var criterion : criteria.entrySet()) {
+                com.google.gson.JsonObject value = criterion.getValue().getAsJsonObject();
+                helper.assertValueEqual("minecraft:inventory_changed", value.get("trigger").getAsString(), advancement + " trigger");
+                String items = value.getAsJsonObject("conditions").getAsJsonArray("items").get(0).getAsJsonObject().get("items").getAsString();
+                helper.assertValueEqual(item, items, advancement + " item");
+            }
+        });
+        helper.succeed();
     }
 
     private static void revoke(ServerPlayer player, AdvancementHolder holder) {

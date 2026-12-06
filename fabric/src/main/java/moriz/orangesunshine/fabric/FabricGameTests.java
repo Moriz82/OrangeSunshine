@@ -731,6 +731,10 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void dryingAdvancementsNeedDriedItems(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void shmokestackzPoiIsDryingTable(GameTestHelper helper) {
     }
 
@@ -768,6 +772,14 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void dryingTableWorkBelongsToShmokestackz(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.RESTOCK_MAX_TICKS)
+    public void dealerRestocksAtMixingTable(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void staleModPoiRecordsRepairOnSectionLoad(GameTestHelper helper) {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
