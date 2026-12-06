@@ -815,6 +815,10 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     }
 
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void sunshineSpiritYieldPerBucket(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void filledSpritesKeyOnFluidContents(GameTestHelper helper) {
     }
 }

@@ -62,6 +62,7 @@ final class SyntheticChainTests {
     static final String RIFT = "closing_rift_drops_salt";
     static final String NBOME_TOOLTIP = "nbome_blotter_tooltip_is_bitter";
     static final String DISTILLED_SPIRIT = "distilled_wheat_makes_sunshine_spirit";
+    static final String SPIRIT_YIELD = "sunshine_spirit_yield_per_bucket";
 
     /** Where the distillery stands; the flask it pours into is east of it. */
     private static final BlockPos DISTILLERY_POS = new BlockPos(1, 2, 1);
@@ -258,6 +259,39 @@ final class SyntheticChainTests {
     }
 
     /** A wooden mug filled from {@code source}, keeping its fluid attributes. */
+    /**
+     * Final review B I-1: every sunshine_spirit recipe takes one glass bottle of distilled mash
+     * ({@link FluidVolumes#GLASS_BOTTLE}), so one bucket gives 8 spirits, and each craft drains that
+     * much from the container.
+     */
+    static void sunshineSpiritYieldPerBucket(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int expected = FluidVolumes.BUCKET / FluidVolumes.GLASS_BOTTLE;
+        for (SimpleFluid fluid : List.of(PSFluids.WHEAT, PSFluids.POTATO, PSFluids.SUGAR_CANE)) {
+            MutableFluidContainer mash = MutableFluidContainer.of(new ItemStack(Items.BUCKET)).withFluid(fluid).withLevel(FluidVolumes.BUCKET);
+            AlcoholicFluid.FERMENTATION.set(mash, AlcoholicFluid.FERMENTATION_STEPS);
+            AlcoholicFluid.DISTILLATION.set(mash, 1);
+            ItemStack bucket = mash.asStack();
+            int crafted = 0;
+            for (int i = 0; i <= FluidVolumes.BUCKET; i++) {
+                CraftingInput input = CraftingInput.of(2, 1, List.of(new ItemStack(Items.GLASS_BOTTLE), bucket));
+                var recipe = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
+                if (recipe.isEmpty()) {
+                    break;
+                }
+                int before = FluidContainer.of(bucket).getLevel(bucket);
+                ItemStack result = recipe.get().value().assemble(input, level.registryAccess());
+                helper.assertTrue(result.is(item(helper, "sunshine_spirit")), fluid.getId() + ": the recipe assembles sunshine_spirit, got " + result);
+                bucket = recipe.get().value().getRemainingItems(input).get(1);
+                int after = bucket.isEmpty() ? 0 : FluidContainer.of(bucket).getLevel(bucket);
+                helper.assertValueEqual(FluidVolumes.GLASS_BOTTLE, before - after, fluid.getId() + ": fluid drained by craft " + (crafted + 1));
+                crafted++;
+            }
+            helper.assertValueEqual(expected, crafted, fluid.getId() + ": sunshine_spirit from one bucket");
+        }
+        helper.succeed();
+    }
+
     private static ItemStack mug(ItemStack source) {
         MutableFluidContainer from = MutableFluidContainer.of(source);
         return MutableFluidContainer.of(new ItemStack(PSItems.WOODEN_MUG)).withFluid(from.getFluid())

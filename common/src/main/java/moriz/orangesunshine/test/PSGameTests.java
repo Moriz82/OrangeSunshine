@@ -414,6 +414,7 @@ public final class PSGameTests {
             new Entry(SyntheticChainTests.RIFT, SyntheticChainTests::closingRiftDropsSalt),
             new Entry(SyntheticChainTests.NBOME_TOOLTIP, SyntheticChainTests::nbomeBlotterTooltipIsBitter),
             new Entry(SyntheticChainTests.DISTILLED_SPIRIT, SyntheticChainTests::distilledWheatMakesSunshineSpirit),
+            new Entry(SyntheticChainTests.SPIRIT_YIELD, SyntheticChainTests::sunshineSpiritYieldPerBucket),
             new Entry(BlotterSheetTests.TEAR, BlotterSheetTests::tearingTabLowersCount),
             new Entry(BlotterSheetTests.MODEL_STAGE, BlotterSheetTests::sheetModelStageMatchesCount),
             new Entry(BlotterSheetTests.LAST_TAB, BlotterSheetTests::lastTabRemovesSheet),
@@ -1596,7 +1597,7 @@ public final class PSGameTests {
             return ingredient.receptical().map(receptical -> new ItemStack(firstItem(receptical))).orElse(ItemStack.EMPTY);
         }
         FluidIngredient fluid = ingredient.fluid().get();
-        ItemStack container = new ItemStack(firstContainer(ingredient.receptical().orElseGet(RecipeUtils::fluidContainers)));
+        ItemStack container = new ItemStack(firstContainer(ingredient.receptical().orElseGet(RecipeUtils::fluidContainers), fluid.level()));
         return FluidContainer.of(container).toMutable(container)
                 .withFluid(fluid.fluid())
                 .withLevel(Integer.MAX_VALUE)
@@ -1612,8 +1613,16 @@ public final class PSGameTests {
 
     /** The first item of the ingredient that holds fluids, or the first item if none does. */
     private static Item firstContainer(Ingredient ingredient) {
+        return firstContainer(ingredient, 0);
+    }
+
+    /**
+     * The first item of the ingredient that holds at least {@code level} fluid (a recipe that takes
+     * a glass bottle of fluid needs more than a shot glass), or the first item if none does.
+     */
+    private static Item firstContainer(Ingredient ingredient, int level) {
         return items(ingredient).stream()
-                .filter(item -> FluidContainer.of(item, null) != null)
+                .filter(item -> FluidContainer.of(item, null) != null && FluidContainer.of(item, null).getMaxCapacity() >= level)
                 .findFirst()
                 .orElseGet(() -> firstItem(ingredient));
     }

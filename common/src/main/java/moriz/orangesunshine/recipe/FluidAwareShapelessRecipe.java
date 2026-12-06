@@ -86,21 +86,21 @@ public class FluidAwareShapelessRecipe extends ShapelessRecipe {
 
         for (int i = 0; i < remaining.size(); ++i) {
             ItemStack stack = inventory.getItem(i);
-            ItemStack remainder = stack.getItem().getCraftingRemainder();
-            if (!remainder.isEmpty()) {
-                remaining.set(i, remainder.copy());
-                continue;
-            }
-
-            ItemStack fluidRemainder = fluidRestrictions.stream()
+            // A container that supplies a fluid ingredient loses only that fluid, before its own
+            // crafting remainder (a filled bucket would otherwise come back empty).
+            Optional<ItemStack> fluidRemainder = fluidRestrictions.stream()
                     .filter(ingredient -> ingredient.test(stack))
                     .findFirst()
                     .flatMap(OptionalFluidIngredient::fluid)
                     .map(fluid -> MutableFluidContainer.of(stack.copy()).decrement(fluid.level()))
-                    .map(MutableFluidContainer::asStack)
-                    .orElse(ItemStack.EMPTY);
+                    .map(MutableFluidContainer::asStack);
+            if (fluidRemainder.isPresent()) {
+                remaining.set(i, fluidRemainder.get());
+                continue;
+            }
 
-            remaining.set(i, fluidRemainder);
+            ItemStack remainder = stack.getItem().getCraftingRemainder();
+            remaining.set(i, remainder.isEmpty() ? ItemStack.EMPTY : remainder.copy());
         }
 
         return remaining;
