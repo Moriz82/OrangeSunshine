@@ -15,6 +15,7 @@ import java.util.Map;
 import com.mojang.blaze3d.platform.Window;
 
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.test.PlaytestDrugs;
 import moriz.orangesunshine.test.PlaytestDrugs.Channel;
 import moriz.orangesunshine.test.PlaytestDrugs.State;
@@ -42,8 +43,9 @@ import net.minecraft.world.item.Items;
  * of {@link SingleplayerPlaytest} already runs with that profile (ruling P10), so this suite adds
  * two checks in a flat creative world:
  * <ul>
- * <li>{@code allDrugsHeavyWithCommonMods}: every drug at the heavy tier at once for 200 ticks.
- * The client keeps the world and matches the server, and the shot is not black.</li>
+ * <li>{@code allDrugsHeavyWithCommonMods}: every drug at the heavy tier at once for 200 ticks,
+ * with overdose and interaction damage switched off for the scenario. The client keeps the world
+ * and matches the server, the player keeps full health, and the shot is not black.</li>
  * <li>{@code jeiRecipeScreen}: JEI's recipe screen for one item of the mod, opened as a player
  * does it (hover the item in the inventory, press JEI's key). The shot is evidence only: the
  * JEI integration comes in Plan 6.</li>
@@ -89,17 +91,31 @@ public class CommonModsPlaytest implements FabricClientGameTest {
 
     /**
      * The server runs {@code /drug @s set all} at the heavy tier for the player: every game-only
-     * state at level 1 and every substance at heavy (Plan 3 Task 16). Every drug channel must
-     * have a dose right after the command, and the client must match the server within 40 ticks.
-     * After 200 more ticks the client must still be in the world with a live player, still match
-     * the server, and the shot {@code all_drugs_heavy} must not be black. Some doses fall in that
-     * time by design: power loses 5 % per tick, and caffeine with cocaine above 0.1 sets sleep
-     * deprivation to 0. The frame rate and the tick times are logged as evidence, not checked.
+     * state at level 1 and every substance at heavy (Plan 3 Task 16). That dose is a visual stress
+     * test, not a survival case: for the scenario the server turns off the config switches
+     * {@code balancing.substances.overdose}, {@code interactionDamage} and
+     * {@code lethalInteractions} (FS 13), so no overdose line and no dangerous pair hurts or kills
+     * the player, and restores them afterwards (Plan 3 Task 17). Every drug channel must have a
+     * dose right after the command, and the client must match the server within 40 ticks. After
+     * 200 more ticks the client must still be in the world with a live player at full health,
+     * still match the server, and the shot {@code all_drugs_heavy} must not be black. Some doses
+     * fall in that time by design: power loses 5 % per tick, and heavy caffeine and cocaine reset
+     * sleep deprivation to 0 (FS 4.8, existing behaviour). So only the match with the server is
+     * checked then, not each dose. Since Task 17 the server resets sleep deprivation as the client
+     * does ({@code LegacyDrugBridge.drive}). Before, only the client reset it, and the match check
+     * failed. The frame rate and the tick times are logged as evidence, not checked.
      */
     private static List<String> allDrugsHeavy(ClientGameTestContext context, TestServerContext server, PlaytestResults results) {
         List<String> problems = new ArrayList<>();
         lookAt(context, HORIZON);
         // Command and read in one server task, so no drug ticks between them.
+        SubstanceConfig substances = OrangeSunshine.getConfig().balancing.substances;
+        boolean[] switches = {substances.overdose, substances.interactionDamage, substances.lethalInteractions};
+        server.runOnServer(minecraftServer -> {
+            substances.overdose = false;
+            substances.interactionDamage = false;
+            substances.lethalInteractions = false;
+        });
         Map<Channel, State> dosed = server.computeOnServer(minecraftServer -> {
             ServerPlayer player = onlyPlayer(minecraftServer);
             minecraftServer.getCommands().performPrefixedCommand(player.createCommandSourceStack(),
@@ -117,6 +133,7 @@ public class CommonModsPlaytest implements FabricClientGameTest {
             context.waitTicks(ALL_HEAVY_TICKS);
             String lost = context.computeOnClient(client -> client.level == null || client.player == null ? "the client left the world"
                     : !client.player.isAlive() ? "the player died"
+                    : client.player.getHealth() < client.player.getMaxHealth() ? "the player took damage (health " + client.player.getHealth() + ")"
                     : client.screen != null ? "the screen " + client.screen.getClass().getName() + " opened"
                     : null);
             if (lost != null) {
@@ -134,6 +151,11 @@ public class CommonModsPlaytest implements FabricClientGameTest {
                     synced, ALL_HEAVY_TICKS, active, dosed.size(), frames, String.format(Locale.ROOT, "%.2f", serverTickMs));
         } finally {
             sendCommand(context, PlaytestDrugs.setAllCommand("@s", 0));
+            server.runOnServer(minecraftServer -> {
+                substances.overdose = switches[0];
+                substances.interactionDamage = switches[1];
+                substances.lethalInteractions = switches[2];
+            });
         }
         Ticks.until(context, PlaytestDrugs.CLEAR_TICKS, "every drug clears on the client", () -> context.computeOnClient(client ->
                 PlaytestDrugs.states(client.player).values().stream().allMatch(state -> state.active() == 0)));
