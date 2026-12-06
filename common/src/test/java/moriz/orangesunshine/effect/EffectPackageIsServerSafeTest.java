@@ -18,7 +18,8 @@ class EffectPackageIsServerSafeTest {
     void effectPackageImportsNoClientOrLoaderClasses() throws IOException {
         Path dir = Path.of("src/main/java/moriz/orangesunshine/effect");
         List<Path> files;
-        try (Stream<Path> stream = Files.list(dir)) {
+        // Final review D M-4: walk the subpackages too (effect/legacy).
+        try (Stream<Path> stream = Files.walk(dir)) {
             files = stream.filter(p -> p.toString().endsWith(".java")).toList();
         }
         assertTrue(files.size() >= 9, "effect sources not found in " + dir.toAbsolutePath());

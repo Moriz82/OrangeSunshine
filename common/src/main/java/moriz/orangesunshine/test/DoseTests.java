@@ -9,6 +9,7 @@ import com.mojang.authlib.GameProfile;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.entity.drug.DrugProperties;
+import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.network.MsgDrugProperties;
 import moriz.orangesunshine.platform.NetworkHelper;
@@ -238,7 +239,8 @@ final class DoseTests {
      * Review Focus 1: an R save holds the drug map {@code Drugs} and no substance state. Each active
      * drug id becomes one common dose of its substance through the FS 14 substance aliases
      * ({@code coccaine} is cocaine, the L16 id {@code weed} is cannabis). An inactive drug and a
-     * game-only state dose nothing. The migrated state saves as substances and does not migrate twice.
+     * game-only state dose nothing. A migrated old drug (mdma) stops; a game-only state (warmth)
+     * keeps its value. The migrated state saves as substances and does not migrate twice.
      */
     static void legacyDrugStateMigrates(GameTestHelper helper) {
         CompoundTag drugs = new CompoundTag();
@@ -246,6 +248,7 @@ final class DoseTests {
         drugs.put("orangesunshine:weed", legacyDrug(0.5));
         drugs.put("orangesunshine:lsd", legacyDrug(0));
         drugs.put("orangesunshine:warmth", legacyDrug(0.5));
+        drugs.put("orangesunshine:mdma", legacyDrug(0.5));
         CompoundTag drugState = new CompoundTag();
         drugState.put("Drugs", drugs);
 
@@ -254,10 +257,13 @@ final class DoseTests {
         helper.assertValueEqual(Phase.ONSET, state.phase(index("cocaine")), "cocaine phase from coccaine");
         helper.assertValueEqual(Optional.of(PotencyTier.COMMON), state.tier(index("cannabis")), "cannabis tier from weed");
         helper.assertValueEqual(Phase.NONE, state.phase(index("lsd")), "lsd phase from an inactive drug");
-        helper.assertValueEqual(2, activeSubstances(state), "active substances after the migration");
+        helper.assertValueEqual(3, activeSubstances(state), "active substances after the migration");
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         DrugProperties.of(player).fromNbt(drugState);
+        // Final review A M-2: the migrated old drug stops, so its old effects do not run next to the dose.
+        helper.assertValueEqual(0d, DrugProperties.of(player).getDrug(DrugType.MDMA).getActiveValue(), "the old mdma drug after the migration");
+        helper.assertValueEqual(0.5d, DrugProperties.of(player).getDrug(DrugType.WARMTH).getActiveValue(), "the game-only warmth state after the migration");
         CompoundTag saved = DrugProperties.of(player).toNbt();
         helper.assertTrue(saved.contains("substances"), "the migrated state saves as substances");
         SubstanceState reloaded = state(load(helper, saved));

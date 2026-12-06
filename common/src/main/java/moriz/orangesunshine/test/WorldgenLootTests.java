@@ -150,14 +150,18 @@ final class WorldgenLootTests {
      */
     static void untilledPatchesPlacePlants(GameTestHelper helper) {
         List<String> problems = new ArrayList<>();
+        int[] patches = {0};
         helper.getLevel().registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).listElements()
                 .filter(feature -> RegistryCoverageTests.isOurs(feature.key().identifier()))
                 .filter(feature -> feature.value().feature() == Feature.RANDOM_PATCH)
                 .forEach(feature -> {
+                    patches[0]++;
                     if (placedBlocks(helper, feature.value(), UNTILLED_HEIGHT, SOILS).isEmpty()) {
                         problems.add(feature.key().identifier().getPath() + " placed nothing on " + SOILS + " in " + SEEDS + " tries each");
                     }
                 });
+        // Final review D M-5: the test must check something.
+        helper.assertTrue(patches[0] > 0, "the mod has random patch features to check");
         helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
         helper.succeed();
     }
@@ -221,9 +225,11 @@ final class WorldgenLootTests {
      */
     static void modChestTablesAreInjected(GameTestHelper helper) {
         List<String> problems = new ArrayList<>();
+        int[] chestTables = {0};
         helper.getLevel().getServer().reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds()
                 .map(ResourceKey::identifier)
                 .filter(id -> RegistryCoverageTests.isOurs(id) && id.getPath().startsWith("chests/") && !id.equals(PHARMACY))
+                .peek(id -> chestTables[0]++)
                 .forEach(id -> {
                     Identifier target = Identifier.withDefaultNamespace(id.getPath());
                     if (!nestedTables(helper, target).contains(id)) {
@@ -232,6 +238,8 @@ final class WorldgenLootTests {
                 });
         PHARMACY_TARGETS.stream().filter(target -> !nestedTables(helper, target).contains(PHARMACY))
                 .forEach(target -> problems.add(target + " does not nest " + PHARMACY));
+        // Final review D M-5: the nesting check must see the mod's chest tables.
+        helper.assertTrue(chestTables[0] > 0, "the mod has chests/* tables besides the pharmacy");
         Set<Item> pharmacy = new RegistryCoverageTests.LootWalker(helper.getLevel().getServer())
                 .items(ResourceKey.create(Registries.LOOT_TABLE, PHARMACY)).items();
         Set<Item> drugs = Set.of(PSItems.OXYCODONE, PSItems.PERC_30, PSItems.VALIUM, PSItems.XANAX, PSItems.STEROIDS);

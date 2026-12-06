@@ -1,5 +1,7 @@
 package moriz.orangesunshine.entity.drug;
 
+import moriz.orangesunshine.entity.drug.type.SimpleDrug;
+
 import moriz.orangesunshine.*;
 import moriz.orangesunshine.entity.*;
 import moriz.orangesunshine.entity.drug.hallucination.HallucinationManager;
@@ -424,7 +426,7 @@ public class DrugProperties implements NbtSerialisable {
      * active drug becomes one common dose of its substance on the substance's first route. Its id
      * resolves through the FS 14 substance aliases ({@code coccaine} is cocaine), and ids that name
      * one substance dose it once. Inactive drugs and drugs with no substance (game-only states) dose
-     * nothing.
+     * nothing. A migrated drug's old value goes to 0.
      */
     private void migrateLegacyDrugs(CompoundTag drugData, SubstanceIndex index) {
         boolean[] migrated = new boolean[index.size()];
@@ -438,6 +440,15 @@ public class DrugProperties implements NbtSerialisable {
             if (Math.max(drug.getDoubleOr("effect", 0), drug.getDoubleOr("effectActive", 0)) > Mth.EPSILON) {
                 migrated[substance] = true;
                 substances.dose(substance, index.get(substance).routes().get(0).route(), PotencyTier.COMMON, SubstanceState.MAX_UNITS);
+                // Final review A M-2: the old drug of the same id stops, so its old effects do not
+                // run next to the new dose. Game-only states have no substance and keep their value.
+                DrugType.REGISTRY.getOptional(id).ifPresent(type -> {
+                    Drug old = getDrug(type);
+                    old.setDesiredValue(0);
+                    if (old instanceof SimpleDrug simple) {
+                        simple.setActiveValue(0);
+                    }
+                });
             }
         }
     }

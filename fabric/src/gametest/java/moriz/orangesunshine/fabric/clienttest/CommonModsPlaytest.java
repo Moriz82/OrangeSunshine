@@ -111,23 +111,24 @@ public class CommonModsPlaytest implements FabricClientGameTest {
         // Command and read in one server task, so no drug ticks between them.
         SubstanceConfig substances = OrangeSunshine.getConfig().balancing.substances;
         boolean[] switches = {substances.overdose, substances.interactionDamage, substances.lethalInteractions};
-        server.runOnServer(minecraftServer -> {
-            substances.overdose = false;
-            substances.interactionDamage = false;
-            substances.lethalInteractions = false;
-        });
-        Map<Channel, State> dosed = server.computeOnServer(minecraftServer -> {
-            ServerPlayer player = onlyPlayer(minecraftServer);
-            minecraftServer.getCommands().performPrefixedCommand(player.createCommandSourceStack(),
-                    PlaytestDrugs.setAllCommand("@s", Tier.HEAVY.value));
-            return PlaytestDrugs.states(player);
-        });
-        dosed.forEach((type, state) -> {
-            if (state.dose() <= 0) {
-                problems.add(type.name() + " has no dose after the command: " + state);
-            }
-        });
+        // Final review D M-3: the switches go off inside the try, so the finally restores them if the dose fails.
         try {
+            server.runOnServer(minecraftServer -> {
+                substances.overdose = false;
+                substances.interactionDamage = false;
+                substances.lethalInteractions = false;
+            });
+            Map<Channel, State> dosed = server.computeOnServer(minecraftServer -> {
+                ServerPlayer player = onlyPlayer(minecraftServer);
+                minecraftServer.getCommands().performPrefixedCommand(player.createCommandSourceStack(),
+                        PlaytestDrugs.setAllCommand("@s", Tier.HEAVY.value));
+                return PlaytestDrugs.states(player);
+            });
+            dosed.forEach((type, state) -> {
+                if (state.dose() <= 0) {
+                    problems.add(type.name() + " has no dose after the command: " + state);
+                }
+            });
             int synced = Ticks.until(context, PlaytestDrugs.SYNC_TICKS, "the client matches every heavy dose of the server",
                     () -> mismatches(context, server).isEmpty());
             context.waitTicks(ALL_HEAVY_TICKS);
