@@ -17,17 +17,25 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.config.SubstanceConfig;
+import moriz.orangesunshine.effect.BreakthroughStyle;
+import moriz.orangesunshine.effect.Effects;
+import moriz.orangesunshine.effect.MutableEffectIntensities;
+import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.network.MsgSubstanceDefinitions;
 import moriz.orangesunshine.platform.NetworkHelper;
 import moriz.orangesunshine.platform.Services;
+import moriz.orangesunshine.substance.DoseEngine;
 import moriz.orangesunshine.substance.DoseLookup;
+import moriz.orangesunshine.substance.Phase;
 import moriz.orangesunshine.substance.PotencyTier;
 import moriz.orangesunshine.substance.Route;
 import moriz.orangesunshine.substance.SecondaryLookup;
 import moriz.orangesunshine.substance.Substance;
 import moriz.orangesunshine.substance.SubstanceIndex;
 import moriz.orangesunshine.substance.SubstanceManager;
+import moriz.orangesunshine.substance.SubstanceState;
+import moriz.orangesunshine.substance.effect.SubstanceServerSource;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -55,6 +63,7 @@ final class SubstanceTests {
     static final String SENT_ON_JOIN = "definitions_sent_on_join";
     static final String SOURIN_AIR = "sourin_air_also_doses_caffeine";
     static final String PEYOTE_JOINT = "peyote_joint_also_doses_nicotine";
+    static final String BREAKTHROUGH_SWITCH = "server_evaluator_honours_switch";
 
     /** {@code ClientboundCustomPayloadPacket.MAX_PAYLOAD_SIZE}: a larger payload cannot reach the client. */
     private static final int MAX_PAYLOAD_SIZE = 1_048_576;
@@ -154,7 +163,7 @@ final class SubstanceTests {
     @SuppressWarnings("deprecation")
     static void definitionsPayloadRoundTrip(GameTestHelper helper) {
         List<Substance> all = SubstanceManager.current().substances();
-        MsgSubstanceDefinitions message = new MsgSubstanceDefinitions(all, 2.5f, 600);
+        MsgSubstanceDefinitions message = new MsgSubstanceDefinitions(all, 2.5f, 600, false);
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
         MsgSubstanceDefinitions.STREAM_CODEC.encode(buf, message);
         int size = buf.readableBytes();
@@ -172,14 +181,17 @@ final class SubstanceTests {
 
         helper.assertValueEqual(2.5f, decoded.timeScale(), "time scale after the round trip");
         helper.assertValueEqual(600, decoded.minActiveTicks(), "minimum active ticks after the round trip");
+        helper.assertValueEqual(false, decoded.breakthroughs(), "breakthrough switch after the round trip");
+        helper.assertTrue(decodedIndex.get(index("dmt")).breakthrough().isPresent(), "dmt breakthrough style after the round trip");
 
         try {
-            SubstanceManager.acceptFromServer(decoded.substances(), decoded.timeScale(), decoded.minActiveTicks());
+            SubstanceManager.acceptFromServer(decoded.substances(), decoded.timeScale(), decoded.minActiveTicks(), decoded.breakthroughs());
             SubstanceIndex client = SubstanceManager.client();
             helper.assertValueEqual(all, client.substances(), "client substances");
             helper.assertValueEqual(index("cocaine"), client.indexOf(OrangeSunshine.id("coccaine")), "client alias");
             helper.assertValueEqual(2.5f, SubstanceManager.clientTiming().clampedTimeScale(), "client time scale");
             helper.assertValueEqual(600, SubstanceManager.clientTiming().minActiveTicks, "client minimum active ticks");
+            helper.assertValueEqual(false, SubstanceManager.clientTiming().breakthroughs, "client breakthrough switch");
         } finally {
             // The client copy is static. A server test must not leave its definitions behind.
             SubstanceManager.resetClient();
@@ -215,10 +227,52 @@ final class SubstanceTests {
             SubstanceConfig config = OrangeSunshine.getConfig().balancing.substances;
             helper.assertValueEqual(config.clampedTimeScale(), sent.get(0).timeScale(), "time scale in the payload");
             helper.assertValueEqual(config.minActiveTicks, sent.get(0).minActiveTicks(), "minimum active ticks in the payload");
+            // Owner decision P4-R6: the server's breakthrough switch reaches the client with the definitions.
+            helper.assertValueEqual(config.breakthroughs, sent.get(0).breakthroughs(), "breakthrough switch in the payload");
         } finally {
             server.getPlayerList().remove(player);
         }
         helper.succeed();
+    }
+
+    /**
+     * Owner decision P4-R6: the server source honours {@code breakthroughs}. A heavy dmt dose runs on
+     * server ticks into its peak, where it writes {@code visual/breakthrough} and the DMT style; with
+     * the switch off the same state writes neither. The mock player is not in the player list, so the
+     * test ticks it with {@link DoseEngine#tickPlayer}. The limit is
+     * {@link PSGameTests#BREAKTHROUGH_MAX_TICKS}.
+     */
+    static void serverEvaluatorHonoursSwitch(GameTestHelper helper) {
+        ServerPlayer player = DoseTests.mockPlayer(helper);
+        SubstanceState state = DrugProperties.of(player).getSubstances();
+        int dmt = index("dmt");
+        Route route = SubstanceManager.current().get(dmt).routes().get(0).route();
+        DoseEngine.applyDose(player, new DoseLookup(dmt, route, PotencyTier.HEAVY, List.of()));
+        SubstanceServerSource source = new SubstanceServerSource();
+        TickSteps.run(helper, List.of(() -> {
+            DoseEngine.tickPlayer(player);
+            return state.phase(dmt) == Phase.PEAK;
+        }), () -> {
+            SubstanceConfig config = OrangeSunshine.getConfig().balancing.substances;
+            boolean saved = config.breakthroughs;
+            try {
+                MutableEffectIntensities out = new MutableEffectIntensities();
+                config.breakthroughs = true;
+                source.write(player, out);
+                helper.assertTrue(out.get(Effects.BREAKTHROUGH) > 0f, "visual/breakthrough at the heavy dmt peak, got " + out.get(Effects.BREAKTHROUGH));
+                helper.assertValueEqual(BreakthroughStyle.DMT.ordinal(), out.breakthroughStyle(), "breakthrough style with the switch on");
+
+                config.breakthroughs = false;
+                out.clear();
+                source.write(player, out);
+                helper.assertValueEqual(0f, out.get(Effects.BREAKTHROUGH), "visual/breakthrough with the switch off");
+                helper.assertValueEqual(-1, out.breakthroughStyle(), "breakthrough style with the switch off");
+                helper.assertTrue(out.get(Effects.COLOUR_ENHANCEMENT) > 0f, "the other dmt effects still act with the switch off");
+            } finally {
+                config.breakthroughs = saved;
+            }
+            helper.succeed();
+        });
     }
 
     private static Resource text(PackResources pack, String content) {

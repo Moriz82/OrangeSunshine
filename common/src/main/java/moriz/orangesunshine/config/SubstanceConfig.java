@@ -24,6 +24,11 @@ public class SubstanceConfig {
     public float riftSaltDropChance = 0.25f;
     /** FS 13 {@code smokersCough}: heavy smoking adds a cough and a short slowness (judgment call 20). */
     public boolean smokersCough = true;
+    /**
+     * FS 13 and owner decision P4-R6: the designed heavy-tier breakthrough of DMT, 5-MeO-DMT, ayahuasca, ketamine,
+     * salvia and PCP. False: those six behave like every other substance at heavy.
+     */
+    public boolean breakthroughs = true;
 
     /** {@link #timeScale} in its FS 3.2 range, 0.1 to 10. NaN gives the minimum. */
     public float clampedTimeScale() {

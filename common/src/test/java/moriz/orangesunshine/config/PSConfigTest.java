@@ -98,4 +98,21 @@ class PSConfigTest {
         assertEquals(100, balancing.seizure.collapseTicks);
         assertEquals(8, balancing.bongWaterUses);
     }
+
+    /** FS 13, owner decision P4-R6: the designed breakthrough is on by default. */
+    @Test
+    void breakthroughsDefaultTrue() {
+        assertTrue(new PSConfig().balancing.substances.breakthroughs);
+    }
+
+    /** A config written before the switch existed loads with the switch on and without a backup. */
+    @Test
+    void configWithoutBreakthroughsKeyLoads(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve("orangesunshine.json");
+        Files.writeString(file, "{ \"balancing\": { \"substances\": { \"timeScale\": 2.0 } } }");
+        PSConfig config = new JsonConfig.Loader<>(file, PSConfig::new).getData();
+        assertEquals(2.0f, config.balancing.substances.timeScale);
+        assertTrue(config.balancing.substances.breakthroughs);
+        assertFalse(Files.exists(dir.resolve("orangesunshine.json.bak")));
+    }
 }

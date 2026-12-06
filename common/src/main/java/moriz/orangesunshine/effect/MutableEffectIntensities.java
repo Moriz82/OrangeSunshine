@@ -6,6 +6,7 @@ public final class MutableEffectIntensities implements EffectIntensities, Effect
     private int nonZero;
     private int tintRgb;
     private int geometryStyle;
+    private int breakthroughStyle = -1;
 
     @Override
     public float get(EffectKey key) {
@@ -30,6 +31,11 @@ public final class MutableEffectIntensities implements EffectIntensities, Effect
     @Override
     public int geometryStyle() {
         return geometryStyle;
+    }
+
+    @Override
+    public int breakthroughStyle() {
+        return breakthroughStyle;
     }
 
     /** Probabilistic OR. Values that are not above 0 (including NaN) are ignored. The sum clamps to 1. */
@@ -73,11 +79,17 @@ public final class MutableEffectIntensities implements EffectIntensities, Effect
         geometryStyle = style;
     }
 
+    @Override
+    public void setBreakthroughStyle(int style) {
+        breakthroughStyle = style;
+    }
+
     public void clear() {
         java.util.Arrays.fill(values, 0f);
         nonZero = 0;
         tintRgb = 0;
         geometryStyle = 0;
+        breakthroughStyle = -1;
     }
 
     public void copyFrom(EffectIntensities other) {
@@ -86,10 +98,11 @@ public final class MutableEffectIntensities implements EffectIntensities, Effect
         }
         tintRgb = other.tintRgb();
         geometryStyle = other.geometryStyle();
+        breakthroughStyle = other.breakthroughStyle();
     }
 
     /**
-     * Sets this to {@code a + (b - a) * t} per effect. The tint colour and geometry style come from {@code b} when
+     * Sets this to {@code a + (b - a) * t} per effect. The tint colour, geometry style and breakthrough style come from {@code b} when
      * {@code t >= 0.5} and from {@code a} otherwise, because they do not interpolate.
      */
     public void lerp(EffectIntensities a, EffectIntensities b, float t) {
@@ -100,5 +113,6 @@ public final class MutableEffectIntensities implements EffectIntensities, Effect
         EffectIntensities style = t >= 0.5f ? b : a;
         tintRgb = style.tintRgb();
         geometryStyle = style.geometryStyle();
+        breakthroughStyle = style.breakthroughStyle();
     }
 }

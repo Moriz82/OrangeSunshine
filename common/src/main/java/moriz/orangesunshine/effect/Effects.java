@@ -21,6 +21,7 @@ public final class Effects {
 
     public static final EffectKey AFTER_IMAGES = key("visual/after_images", EffectCategory.VISUAL);
     public static final EffectKey AUTONOMOUS_ENTITIES = key("visual/autonomous_entities", EffectCategory.VISUAL);
+    public static final EffectKey BREAKTHROUGH = key("visual/breakthrough", EffectCategory.VISUAL);
     public static final EffectKey BRIGHTNESS_ALTERATION = key("visual/brightness_alteration", EffectCategory.VISUAL);
     public static final EffectKey COLOUR_ENHANCEMENT = key("visual/colour_enhancement", EffectCategory.VISUAL);
     public static final EffectKey COLOUR_REPLACEMENT = key("visual/colour_replacement", EffectCategory.VISUAL);

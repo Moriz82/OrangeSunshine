@@ -19,6 +19,7 @@
     {"with": "#stimulant", "level": "caution"},
     {"with": "cannabis", "level": "caution"}
   ],
+  "breakthrough": "5_meo_dmt",
   "effects": [
     {"effect": "orangesunshine:visual/visual_acuity_enhancement", "start": "light"},
     {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "light"},

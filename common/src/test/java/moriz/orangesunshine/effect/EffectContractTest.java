@@ -78,6 +78,63 @@ class EffectContractTest {
         assertTrue(s.isEmpty());
     }
 
+    /** Owner decision P4-R5: the game-only breakthrough module is a key of the library (amendment A1). */
+    @Test
+    void breakthroughKeyRegistered() {
+        assertSame(Effects.BREAKTHROUGH, Effects.resolve(id("visual/breakthrough")).orElseThrow());
+        assertEquals(66, Effects.COUNT);
+    }
+
+    @Test
+    void styleDefaultsToNone() {
+        assertEquals(-1, s.breakthroughStyle());
+        s.setBreakthroughStyle(3);
+        assertEquals(3, s.breakthroughStyle());
+        s.clear();
+        assertEquals(-1, s.breakthroughStyle());
+    }
+
+    /** The breakthrough style does not interpolate: it comes from {@code b} at {@code t >= 0.5}, as the geometry style does. */
+    @Test
+    void styleLerpFollowsGeometryRule() {
+        MutableEffectIntensities a = new MutableEffectIntensities();
+        MutableEffectIntensities b = new MutableEffectIntensities();
+        a.setBreakthroughStyle(0);
+        b.setBreakthroughStyle(5);
+        s.lerp(a, b, 0.49f);
+        assertEquals(0, s.breakthroughStyle());
+        s.lerp(a, b, 0.5f);
+        assertEquals(5, s.breakthroughStyle());
+        s.copyFrom(a);
+        assertEquals(0, s.breakthroughStyle());
+        s.copyFrom(new MutableEffectIntensities());
+        assertEquals(-1, s.breakthroughStyle());
+    }
+
+    /** Library section 4.3 fixes the serialized names and the ordinals. */
+    @Test
+    void styleNamesAndOrdinalsFixed() {
+        assertEquals("5_meo_dmt", BreakthroughStyle.FIVE_MEO_DMT.getSerializedName());
+        assertEquals(5, BreakthroughStyle.PCP.ordinal());
+        assertEquals(BreakthroughStyle.KETAMINE, BreakthroughStyle.byOrdinal(3));
+        String[] names = {"dmt", "5_meo_dmt", "ayahuasca", "ketamine", "salvia", "pcp"};
+        assertEquals(names.length, BreakthroughStyle.values().length);
+        for (int i = 0; i < names.length; i++) {
+            assertEquals(names[i], BreakthroughStyle.byOrdinal(i).getSerializedName());
+            assertEquals(i, BreakthroughStyle.byOrdinal(i).ordinal());
+        }
+    }
+
+    @Tag("alloc")
+    @Test
+    void styleSinkDoesNotAllocate() {
+        AllocationProbe.assertNoAllocation("style", () -> {
+            s.clear();
+            s.setBreakthroughStyle(2);
+            s.breakthroughStyle();
+        }, 20_000, 100_000);
+    }
+
     @Test
     void indicesAreDenseAndStable() {
         for (int i = 0; i < Effects.COUNT; i++) {

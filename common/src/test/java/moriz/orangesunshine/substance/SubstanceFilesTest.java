@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -250,8 +251,26 @@ class SubstanceFilesTest {
         state.dose(s, index.get(s).routes().get(0).route(), tier, SubstanceState.MAX_UNITS);
         state.setPhaseForTest(s, Phase.PEAK, 0);
         MutableEffectIntensities out = new MutableEffectIntensities();
-        EffectEvaluator.evaluate(state, index, 0f, out);
+        EffectEvaluator.evaluate(state, index, 0f, true, out);
         return out.get(Effects.NAUSEA);
+    }
+
+    /** FS 4.9, owner decisions P4-R5 and P4-R6: exactly the six breakthrough substances carry the field, each with its own style. */
+    @Test
+    void exactlySixFilesCarryBreakthrough() {
+        Map<String, String> found = new TreeMap<>();
+        decodeAll().forEach((name, substance) -> substance.breakthrough().ifPresent(style -> found.put(name, style.getSerializedName())));
+        assertEquals(Map.of("dmt", "dmt", "5_meo_dmt", "5_meo_dmt", "ayahuasca", "ayahuasca", "ketamine", "ketamine",
+                "salvia", "salvia", "pcp", "pcp"), found);
+    }
+
+    @Test
+    void substanceCodecRoundTripsBreakthrough() {
+        Substance dmt = decodeAll().get("dmt");
+        assertTrue(dmt.breakthrough().isPresent());
+        JsonElement json = Substance.CODEC.encodeStart(JsonOps.INSTANCE, dmt).getOrThrow();
+        assertEquals("dmt", json.getAsJsonObject().get("breakthrough").getAsString());
+        assertEquals(dmt, Substance.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
     }
 
     /** FS 4.6, ruling R24: classic psychedelics have no overdose entry. */

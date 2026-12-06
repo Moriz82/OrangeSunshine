@@ -422,6 +422,10 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     public void sourinAirAlsoDosesCaffeine(GameTestHelper helper) {
     }
 
+    @GameTest(maxTicks = PSGameTests.BREAKTHROUGH_MAX_TICKS)
+    public void serverEvaluatorHonoursSwitch(GameTestHelper helper) {
+    }
+
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void peyoteJointAlsoDosesNicotine(GameTestHelper helper) {
     }

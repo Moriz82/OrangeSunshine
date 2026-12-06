@@ -51,10 +51,11 @@ public final class SubstanceManager extends SimpleJsonResourceReloadListener<Sub
         Services.events().onDatapackSync(player -> Channel.sendToPlayer(player, definitionsPayload()));
     }
 
-    /** The definitions payload: the server's substances and the FS 3.2 timing of its config. */
+    /** The definitions payload: the server's substances, the FS 3.2 timing and the FS 13 breakthrough switch of its config. */
     public static MsgSubstanceDefinitions definitionsPayload() {
         SubstanceConfig config = OrangeSunshine.getConfig().balancing.substances;
-        return new MsgSubstanceDefinitions(current().substances(), config.clampedTimeScale(), config.minActiveTicks);
+        return new MsgSubstanceDefinitions(current().substances(), config.clampedTimeScale(), config.minActiveTicks,
+                config.breakthroughs);
     }
 
     @Override
@@ -92,25 +93,29 @@ public final class SubstanceManager extends SimpleJsonResourceReloadListener<Sub
     }
 
     /**
-     * The FS 3.2 timing that the server sent: {@code timeScale} and {@code minActiveTicks}. The client
-     * ticks its substance states with it. Its other fields keep their defaults and mean nothing here.
+     * The FS 3.2 timing that the server sent, {@code timeScale} and {@code minActiveTicks}, and its FS 13
+     * {@code breakthroughs} switch (owner decision P4-R6). The client ticks its substance states with
+     * the timing and evaluates breakthroughs only when the switch is on. Its other fields keep their
+     * defaults and mean nothing here.
      */
     public static SubstanceConfig clientTiming() {
         return clientTiming;
     }
 
-    /** Client side: replaces the client index and timing with those of a {@link MsgSubstanceDefinitions}. */
-    public static void acceptFromServer(List<Substance> substances, float timeScale, int minActiveTicks) {
+    /** Client side: replaces the client index, timing and breakthrough switch with those of a {@link MsgSubstanceDefinitions}. */
+    public static void acceptFromServer(List<Substance> substances, float timeScale, int minActiveTicks, boolean breakthroughs) {
         SubstanceConfig timing = new SubstanceConfig();
         timing.timeScale = timeScale;
         timing.minActiveTicks = minActiveTicks;
+        timing.breakthroughs = breakthroughs;
         clientTiming = timing;
         client = SubstanceIndex.of(substances);
     }
 
     /**
-     * Client side: forgets the server's definitions and timing when the client disconnects, so the
-     * next server starts from no definitions until its own payload arrives.
+     * Client side: forgets the server's definitions, timing and breakthrough switch when the client
+     * disconnects, so the next server starts from no definitions and the default timing and switch
+     * (on) until its own payload arrives.
      */
     public static void resetClient() {
         client = SubstanceIndex.EMPTY;

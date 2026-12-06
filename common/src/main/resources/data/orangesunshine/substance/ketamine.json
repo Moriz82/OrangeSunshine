@@ -19,6 +19,7 @@
     {"with": "#stimulant", "level": "caution"}
   ],
   "geometry_style": "mechanical",
+  "breakthrough": "ketamine",
   "effects": [
     {"effect": "orangesunshine:visual/double_vision", "start": "common"},
     {"effect": "orangesunshine:visual/pattern_recognition_suppression", "start": "light"},

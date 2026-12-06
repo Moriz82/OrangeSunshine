@@ -397,6 +397,8 @@ These keep their current code. They emit intensities through the same `EffectFra
 
 Every effect on each substance's PsychonautWiki page, as effect ids without the `orangesunshine:` prefix. Marks: † closest equivalent (the library maps the effect to another module as an alias), ‡ after-effect phase only. Omitted effects are listed with the reason code from 4.10. Start tiers come from 4.10. Default weight is 1.0. The substance JSON may tune weights. `physical/seizure` is listed as a module only for the seven trigger substances of judgment call 25. The classic psychedelics keep it in their omitted list (R24).
 
+**Breakthrough (owner decisions P4-R5, P4-R6).** The optional substance-file field `breakthrough` names one of six styles (`dmt`, `5_meo_dmt`, `ayahuasca`, `ketamine`, `salvia`, `pcp`). Only the six substances of the same name carry it. At the heavy tier only, the substance writes `visual/breakthrough`. Stacking is the way to reach heavy for ayahuasca, salvia, ketamine and PCP. The look is in `docs/effect-library.md` section 4.3.
+
 **cannabis** (Cannabis)
 
 - visual: `visual/colour_enhancement`, `visual/visual_acuity_suppression`, `visual/brightness_alteration`, `visual/pattern_recognition_enhancement`†, `visual/tracers`, `visual/geometry`, `visual/internal_hallucination`, `visual/peripheral_information_misinterpretation`, `visual/visual_disconnection`
@@ -474,7 +476,7 @@ Every effect on each substance's PsychonautWiki page, as effect ids without the 
 - cognitive: `cognitive/thought_acceleration`†, `cognitive/wakefulness`†, `cognitive/time_distortion`, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`†
 - omitted: `physical/mouth_numbing`, `physical/spontaneous_bodily_sensations`, `physical/vasoconstriction`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/immersion_enhancement`, `cognitive/analysis_enhancement`, `cognitive/novelty_enhancement`, `cognitive/conceptual_thinking`, `cognitive/thought_connectivity`, `cognitive/emotion_enhancement`, `cognitive/personal_bias_suppression`, `cognitive/increased_libido`
 
-**dmt** (DMT)
+**dmt** (DMT), `breakthrough: dmt`
 
 - visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/visual_acuity_enhancement`, `visual/magnification`, `visual/visual_drifting`, `visual/colour_replacement`, `visual/colour_shifting`, `visual/colour_tinting`, `visual/after_images`, `visual/recursion`, `visual/scenery_slicing`, `visual/symmetrical_texture_repetition`, `visual/environmental_patterning`, `visual/geometry`, `visual/machinescapes`†, `visual/transformations`, `visual/internal_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`, `visual/external_hallucination`, `visual/scenarios_and_plots`†
 - auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
@@ -482,7 +484,7 @@ Every effect on each substance's PsychonautWiki page, as effect ids without the 
 - cognitive: `cognitive/synaesthesia`, `cognitive/anxiety`†, `cognitive/feelings_of_impending_doom`†, `cognitive/deja_vu`†, `cognitive/delusion`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`†, `cognitive/autonomous_voice_communication`†, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`†, `cognitive/perceived_exposure_to_inner_mechanics_of_consciousness`†
 - omitted: `physical/changes_in_felt_bodily_form`, `physical/increased_blood_pressure`, `physical/physical_autonomy`, `physical/spatial_disorientation`, `physical/spontaneous_bodily_sensations`, `physical/seizure`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/immersion_enhancement`, `cognitive/cognitive_euphoria`, `cognitive/near_death_experience`, `physical/neurogenesis`, `physical/neuroplasticity`, `cognitive/increased_libido`, `cognitive/ego_replacement`, `cognitive/emotion_enhancement`, `cognitive/euthymia`, `cognitive/catharsis`, `cognitive/analysis_enhancement`, `cognitive/creativity_enhancement`, `cognitive/memory_formation_enhancement`, `cognitive/mindfulness`, `cognitive/multiple_thought_streams`, `cognitive/novelty_enhancement`, `cognitive/personal_bias_suppression`, `cognitive/suggestibility_enhancement`, `cognitive/rejuvenation`, `cognitive/decreased_libido`, `cognitive/conceptual_thinking`, `cognitive/thought_connectivity`, `cognitive/thought_organization`, `cognitive/spirituality_enhancement`, `cognitive/existential_self_realization`, `cognitive/feelings_of_eternalism`, `cognitive/feelings_of_self_design`, `cognitive/unity_and_interconnectedness`
 
-**5_meo_dmt** (5-MeO-DMT)
+**5_meo_dmt** (5-MeO-DMT), `breakthrough: 5_meo_dmt`
 
 - visual: `visual/visual_acuity_enhancement`, `visual/visual_acuity_suppression`, `visual/visual_drifting`, `visual/colour_shifting`, `visual/environmental_orbism`, `visual/recursion`, `visual/geometry`
 - auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
@@ -490,7 +492,7 @@ Every effect on each substance's PsychonautWiki page, as effect ids without the 
 - cognitive: `cognitive/amnesia`†, `cognitive/anxiety`†, `cognitive/confusion`†, `cognitive/delusion`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`†, `cognitive/autonomous_voice_communication`†, `cognitive/time_distortion`, `cognitive/wakefulness`†, `cognitive/perceived_exposure_to_inner_mechanics_of_consciousness`†
 - omitted: `physical/spontaneous_bodily_sensations`, `physical/tactile_enhancement`, `physical/bodily_control_enhancement`, `physical/changes_in_felt_bodily_form`, `physical/physical_autonomy`, `physical/spatial_disorientation`, `cognitive/addiction_suppression`, `physical/bodily_pressures`, `physical/skin_flushing`, `cognitive/analysis_enhancement`, `cognitive/conceptual_thinking`, `cognitive/catharsis`, `cognitive/emotion_enhancement`, `cognitive/mindfulness`, `cognitive/rejuvenation`, `cognitive/thought_connectivity`, `cognitive/feelings_of_eternalism`, `cognitive/feelings_of_self_design`, `cognitive/feelings_of_predeterminism`, `cognitive/unity_and_interconnectedness`
 
-**ayahuasca** (Ayahuasca)
+**ayahuasca** (Ayahuasca), `breakthrough: ayahuasca`
 
 - visual: `visual/colour_enhancement`, `visual/pattern_recognition_enhancement`†, `visual/visual_acuity_enhancement`, `visual/magnification`, `visual/visual_drifting`, `visual/tracers`, `visual/after_images`, `visual/colour_shifting`, `visual/colour_tinting`, `visual/scenery_slicing`, `visual/symmetrical_texture_repetition`, `visual/geometry`, `visual/machinescapes`†, `visual/transformations`, `visual/internal_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`, `visual/external_hallucination`, `visual/scenarios_and_plots`†
 - auditory: `auditory/auditory_enhancement`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
@@ -498,7 +500,7 @@ Every effect on each substance's PsychonautWiki page, as effect ids without the 
 - cognitive: `cognitive/synaesthesia`, `cognitive/language_suppression`, `cognitive/delusion`†, `cognitive/deja_vu`†, `cognitive/autonomous_voice_communication`†, `cognitive/perceived_exposure_to_inner_mechanics_of_consciousness`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/ego_death`†, `cognitive/thought_acceleration`†, `cognitive/time_distortion`, `cognitive/wakefulness`†
 - omitted: `physical/spontaneous_bodily_sensations`, `physical/changes_in_felt_bodily_form`, `physical/muscle_relaxation`, `physical/muscle_tension`, `physical/physical_autonomy`, `physical/sudden_loss_of_consciousness_when_walking`, `physical/stomach_cramps`, `physical/dehydration`, `cognitive/addiction_suppression`, `cognitive/empathy_affection_and_sociability_enhancement`, `cognitive/enhancement_and_suppression_cycles`, `cognitive/immersion_enhancement`, `cognitive/increased_sense_of_humor`, `cognitive/laughter_fits`, `physical/diarrhea`, `cognitive/mindfulness`, `cognitive/analysis_enhancement`, `cognitive/catharsis`, `cognitive/conceptual_thinking`, `cognitive/creativity_enhancement`, `cognitive/ego_replacement`, `cognitive/personality_regression`, `cognitive/emotion_enhancement`, `cognitive/euthymia`, `cognitive/decreased_libido`, `cognitive/personal_meaning_enhancement`, `cognitive/novelty_enhancement`, `cognitive/personal_bias_suppression`, `cognitive/suggestibility_enhancement`, `cognitive/rejuvenation`, `cognitive/multiple_thought_streams`, `cognitive/thought_connectivity`, `cognitive/thought_organization`, `cognitive/existential_self_realization`, `cognitive/spirituality_enhancement`, `cognitive/feelings_of_self_design`, `cognitive/feelings_of_eternalism`, `cognitive/feelings_of_interdependent_opposites`, `cognitive/unity_and_interconnectedness`
 
-**salvia** (Salvinorin A)
+**salvia** (Salvinorin A), `breakthrough: salvia`
 
 - visual: `visual/depth_perception_distortions`, `visual/visual_drifting`, `visual/perspective_distortions`, `visual/environmental_cubism`, `visual/scenery_slicing`, `visual/visual_disconnection`, `visual/machinescapes`†, `visual/transformations`, `visual/internal_hallucination`
 - auditory: `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
@@ -636,7 +638,7 @@ Every effect on each substance's PsychonautWiki page, as effect ids without the 
 - cognitive: `cognitive/anxiety`†, `cognitive/time_distortion`, `cognitive/wakefulness`†
 - omitted: `physical/neurotoxicity`, `physical/abnormal_heartbeat`, `physical/dehydration`, `physical/increased_blood_pressure`, `physical/rapid_breathing`, `physical/teeth_grinding`, `physical/vasoconstriction`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`, `cognitive/cognitive_dysphoria`, `physical/temporary_erectile_dysfunction`, `cognitive/dream_suppression`
 
-**ketamine** (Ketamine)
+**ketamine** (Ketamine), `breakthrough: ketamine`
 
 - visual: `visual/double_vision`, `visual/pattern_recognition_suppression`†, `visual/visual_acuity_suppression`, `visual/frame_rate_suppression`, `visual/perspective_distortions`, `visual/environmental_cubism`, `visual/environmental_orbism`, `visual/scenery_slicing`, `visual/machinescapes`†, `visual/internal_hallucination`, `visual/autonomous_entities`, `visual/settings_sceneries_and_landscapes`†, `visual/perspective_hallucinations`, `visual/external_hallucination`, `visual/visual_disconnection`, `visual/scenarios_and_plots`†
 - auditory: `auditory/auditory_suppression`, `auditory/auditory_distortion`, `auditory/auditory_hallucinations`
@@ -644,7 +646,7 @@ Every effect on each substance's PsychonautWiki page, as effect ids without the 
 - cognitive: `cognitive/synaesthesia`, `cognitive/deja_vu`†, `cognitive/delusion`†, `cognitive/dream_potentiation`†, `cognitive/increased_music_appreciation`, `cognitive/memory_suppression`, `cognitive/amnesia`†, `cognitive/psychosis`†, `cognitive/thought_deceleration`†, `cognitive/time_distortion`, `cognitive/cognitive_disconnection`†
 - omitted: `physical/spontaneous_bodily_sensations`, `physical/changes_in_felt_bodily_form`, `physical/increased_blood_pressure`, `physical/dehydration`, `physical/tactile_suppression`, `physical/physical_autonomy`, `physical/spatial_disorientation`, `cognitive/anxiety_suppression`, `cognitive/cognitive_euphoria`, `cognitive/compulsive_redosing`, `cognitive/depersonalization`, `cognitive/derealization`, `cognitive/depression_reduction`, `cognitive/focus_suppression`, `cognitive/immersion_enhancement`, `cognitive/mania`, `cognitive/addiction_suppression`, `cognitive/near_death_experience`, `physical/increased_salivation`, `physical/gustatory_hallucination`, `physical/difficulty_urinating`, `cognitive/decreased_libido`, `physical/orgasm_suppression`, `cognitive/analysis_suppression`, `cognitive/conceptual_thinking`, `cognitive/disinhibition`, `cognitive/ego_inflation`, `cognitive/introspection`, `cognitive/personal_bias_suppression`, `cognitive/suggestibility_enhancement`, `cognitive/existential_self_realization`, `cognitive/identity_alteration`, `cognitive/spirituality_enhancement`
 
-**pcp** (PCP)
+**pcp** (PCP), `breakthrough: pcp`
 
 - visual: `visual/double_vision`, `visual/frame_rate_suppression`, `visual/pattern_recognition_suppression`†, `visual/visual_acuity_suppression`, `visual/environmental_orbism`, `visual/perspective_distortions`, `visual/geometry`, `visual/internal_hallucination`, `visual/external_hallucination`
 - auditory: `auditory/auditory_distortion`, `auditory/auditory_hallucinations`, `auditory/auditory_suppression`
@@ -665,6 +667,27 @@ Every effect on each substance's PsychonautWiki page, as effect ids without the 
 - physical: `physical/strength_enhancement`, `physical/appetite_enhancement`
 
 Overrides to the global start tier: cannabis `visual/geometry`, `visual/internal_hallucination`, `cognitive/psychosis`† and `visual/visual_disconnection` start at heavy. Nicotine `physical/stimulation` starts at threshold. Alcohol `physical/delirium_tremens` is after-effect only and needs 3 heavy days in a row. Psilocybin, LSD and ALD-52 `visual/geometry` starts at threshold.
+
+
+#### A1 modules (checked 2026-12-06)
+
+The four amendment A1 modules of `docs/effect-library.md` have an Effect Index page. Only `texture_liquidation` also has a PsychonautWiki page. Each module goes to the substances that its pages name, from the start tier below. Plan 4 Task 3b adds these entries to the substance files in the same commit as the keys.
+
+| Module | Start tier | Substances | Pages |
+|---|---|---|---|
+| `visual/chromatic_aberration` | common | `lsd`, `psilocybin`, `mescaline` | https://www.effectindex.com/effects/chromatic-aberration |
+| `visual/field_of_view_alteration` | common | `lsd`, `psilocybin`, `mescaline` | https://www.effectindex.com/effects/field-of-view-alteration |
+| `visual/texture_liquidation` | strong | `lsd`, `psilocybin`, `mescaline` | https://www.effectindex.com/effects/texture-liquidation, https://psychonautwiki.org/wiki/Texture_liquidation |
+| `visual/visual_twisting` | strong | none | https://www.effectindex.com/effects/visual-twisting |
+
+- Each page names substances only in its summary sentence: "LSD, psilocybin, and mescaline". The PsychonautWiki substance list of `texture_liquidation` is empty, and its one experience report is about DXM, which is not a mod substance.
+- `visual/visual_twisting` names only drug classes ("psychedelics, dissociatives, and deliriants"), so no substance file lists it. The ketamine and PCP breakthroughs still drive the twist warp through `visual/breakthrough` (library section 4.3).
+- Dropped from the A1 draft list because no page names them:
+  - `chromatic_aberration`: `ald52`, `two_cb`, `25b_nbome`, `dmt`, `lsa`.
+  - `field_of_view_alteration`: `ketamine`, `pcp`, `5_meo_dmt`, `salvia`, `alcohol`.
+  - `texture_liquidation`: `atropine`, `ketamine`.
+  - `visual_twisting`: `ketamine`, `pcp`, `salvia`, `dmt`, `psilocybin`.
+- Added to the A1 draft list because the page names them: `field_of_view_alteration` for `lsd`, `psilocybin` and `mescaline`.
 
 ### 4.10 Effect catalog
 
@@ -1608,9 +1631,11 @@ Example page (How to DMT, page 2): `Logs + Strainer -> Root Bark (crafting)`, `R
 | `/drug <targets> lock`, `set`, `add` | kept for the game-only states; `set` on a substance maps to the nearest tier | changed |
 | `/hallucinate`, `/vomit` | existing | existing |
 | game rule `orangesunshine:do_sleep_deprivation` | existing | existing |
-| `PSConfig.balancing.substances` | `timeScale` 1.0, `minActiveTicks` 1200, `interactionDamage` true, `lethalInteractions` true, `overdose` true, `counterfeitLaceChance` 0.3, `ergotDropChance` 0.05, `riftSaltDropChance` 0.25, `smokersCough` true | new |
+| `PSConfig.balancing.substances` | `timeScale` 1.0, `minActiveTicks` 1200, `interactionDamage` true, `lethalInteractions` true, `overdose` true, `counterfeitLaceChance` 0.3, `ergotDropChance` 0.05, `riftSaltDropChance` 0.25, `smokersCough` true, `breakthroughs` true | new |
 | `PSConfig.balancing.seizure` | `chancePerSecond` 0.04, `cooldownTicks` 2400, `collapseTicks` 100 (added in Plan 3 pre-flight, Claude's call, owner may change) | new |
 | `PSConfig.balancing` | remove `ironDryingTableTickDuration`, `disableMolotovs`; add worldgen toggles from section 11 | changed |
+
+`breakthroughs` false: the six breakthrough substances behave like every other substance at heavy, and the world stays visible (P4-R6). The server sends the value with the substance definitions, so a change reaches clients at the next join or `/reload`.
 
 All commands need permission level 2. Substance arguments suggest ids and accept aliases.
 

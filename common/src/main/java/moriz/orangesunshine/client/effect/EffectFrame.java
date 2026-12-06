@@ -50,6 +50,11 @@ public final class EffectFrame implements EffectIntensities {
         return intensities.geometryStyle();
     }
 
+    @Override
+    public int breakthroughStyle() {
+        return intensities.breakthroughStyle();
+    }
+
     /** Interpolation value between the last and the next tick (0 to 1). Not the frame delta. */
     public float partialTick() {
         return partialTick;

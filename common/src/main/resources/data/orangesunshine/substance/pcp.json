@@ -23,6 +23,7 @@
     {"with": "methamphetamine", "level": "unsafe"},
     {"with": "caffeine", "level": "caution"}
   ],
+  "breakthrough": "pcp",
   "effects": [
     {"effect": "orangesunshine:visual/double_vision", "start": "common"},
     {"effect": "orangesunshine:visual/frame_rate_suppression", "start": "light"},

@@ -7,4 +7,11 @@ public interface EffectSink {
     void setTintRgb(int rgb);
 
     void setGeometryStyle(int style);
+
+    /**
+     * The {@link BreakthroughStyle} ordinal of the strongest breakthrough substance (owner decision P4-R5).
+     * A default no-op, so a sink that does not draw breakthroughs ignores it.
+     */
+    default void setBreakthroughStyle(int style) {
+    }
 }

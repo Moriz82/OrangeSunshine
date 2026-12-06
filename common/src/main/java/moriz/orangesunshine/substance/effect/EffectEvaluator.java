@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 
+import moriz.orangesunshine.effect.BreakthroughStyle;
 import moriz.orangesunshine.effect.EffectKey;
 import moriz.orangesunshine.effect.EffectSink;
 import moriz.orangesunshine.effect.Effects;
@@ -32,13 +33,22 @@ import moriz.orangesunshine.substance.Timeline;
  * substance with the highest {@code visual/colour_tinting} intensity sets the tint colour, and the
  * one with the highest {@code visual/geometry} intensity sets the geometry style, each only when
  * that substance has one. A tie keeps the first substance in index order.
+ *
+ * <p>Breakthrough (FS 4.9, owner decisions P4-R5 and P4-R6): when {@code breakthroughs} (the FS 13
+ * switch) is on, a substance with the {@code breakthrough} field whose effective units reach the
+ * heavy tier writes {@code visual/breakthrough} at its timeline curve, and the substance with the
+ * highest breakthrough intensity sets the breakthrough style (a tie keeps the first substance in
+ * index order). Only this gate writes the key: an effect entry that names it is skipped. With the
+ * switch off neither is written, and every other effect is written as before.
  */
 public final class EffectEvaluator {
     private EffectEvaluator() {
     }
 
-    public static void evaluate(SubstanceState state, SubstanceIndex index, float partialTick, EffectSink out) {
+    public static void evaluate(SubstanceState state, SubstanceIndex index, float partialTick, boolean breakthroughs, EffectSink out) {
         state.resize(index);
+        float bestBreakthrough = 0f;
+        int breakthroughSubstance = -1;
         float bestTint = 0f;
         int tintSubstance = -1;
         float bestGeometry = 0f;
@@ -60,7 +70,7 @@ public final class EffectEvaluator {
             EffectKey[] keys = index.effectKeys(s);
             for (int e = 0; e < keys.length; e++) {
                 EffectKey key = keys[e];
-                if (key == null || key == Effects.SEIZURE) {
+                if (key == null || key == Effects.SEIZURE || key == Effects.BREAKTHROUGH) {
                     continue;
                 }
                 EffectEntry entry = entries.get(e);
@@ -77,6 +87,13 @@ public final class EffectEvaluator {
                     geometrySubstance = s;
                 }
             }
+            if (breakthroughs && curve > 0f && units >= PotencyTier.HEAVY.units() && index.get(s).breakthrough().isPresent()) {
+                out.add(Effects.BREAKTHROUGH, curve);
+                if (curve > bestBreakthrough) {
+                    bestBreakthrough = curve;
+                    breakthroughSubstance = s;
+                }
+            }
         }
         if (tintSubstance >= 0) {
             OptionalInt tint = index.get(tintSubstance).tintRgb();
@@ -89,6 +106,10 @@ public final class EffectEvaluator {
             if (style.isPresent()) {
                 out.setGeometryStyle(style.get().ordinal());
             }
+        }
+        if (breakthroughSubstance >= 0) {
+            BreakthroughStyle style = index.get(breakthroughSubstance).breakthrough().orElseThrow();
+            out.setBreakthroughStyle(style.ordinal());
         }
     }
 

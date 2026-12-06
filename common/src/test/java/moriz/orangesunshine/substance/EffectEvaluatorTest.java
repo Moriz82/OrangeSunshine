@@ -4,6 +4,7 @@ import static moriz.orangesunshine.substance.TestSubstances.dose;
 import static moriz.orangesunshine.substance.TestSubstances.effect;
 import static moriz.orangesunshine.substance.TestSubstances.sober;
 import static moriz.orangesunshine.substance.TestSubstances.substance;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -12,6 +13,8 @@ import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import moriz.orangesunshine.effect.BreakthroughStyle;
+import moriz.orangesunshine.effect.EffectKey;
 import moriz.orangesunshine.effect.Effects;
 import moriz.orangesunshine.effect.MutableEffectIntensities;
 import moriz.orangesunshine.substance.effect.EffectEvaluator;
@@ -39,12 +42,28 @@ class EffectEvaluatorTest {
             substance("lattice_free", "", effect("visual/geometry", "threshold", 0.8f)),
             substance("hangover", "", String.join(",",
                     effect("visual/visual_drifting", "light", 1f),
-                    "{\"effect\": \"orangesunshine:physical/respiratory_depression\", \"start\": \"light\", \"after_only\": true}"))));
+                    "{\"effect\": \"orangesunshine:physical/respiratory_depression\", \"start\": \"light\", \"after_only\": true}")),
+            TestSubstances.ketamineLike(),
+            TestSubstances.dmtLike(),
+            TestSubstances.plainLike()));
 
     private static MutableEffectIntensities evaluate(SubstanceState state, float partialTick) {
+        return evaluate(state, partialTick, true);
+    }
+
+    private static MutableEffectIntensities evaluate(SubstanceState state, float partialTick, boolean breakthroughs) {
         MutableEffectIntensities out = new MutableEffectIntensities();
-        EffectEvaluator.evaluate(state, INDEX, partialTick, out);
+        EffectEvaluator.evaluate(state, INDEX, partialTick, breakthroughs, out);
         return out;
+    }
+
+    /** Every intensity except {@code skip}. */
+    private static float[] valuesExcept(MutableEffectIntensities out, EffectKey skip) {
+        float[] values = new float[Effects.COUNT];
+        for (int i = 0; i < values.length; i++) {
+            values[i] = i == skip.index() ? 0f : out.get(i);
+        }
+        return values;
     }
 
     @Test
@@ -118,10 +137,11 @@ class EffectEvaluatorTest {
     @Test
     void soberFrameIsSober() {
         MutableEffectIntensities out = new MutableEffectIntensities();
-        EffectEvaluator.evaluate(sober(INDEX), INDEX, 0f, out);
+        EffectEvaluator.evaluate(sober(INDEX), INDEX, 0f, true, out);
         assertTrue(out.isEmpty());
         assertEquals(0, out.tintRgb());
         assertEquals(0, out.geometryStyle());
+        assertEquals(-1, out.breakthroughStyle());
     }
 
     @Test
@@ -155,7 +175,7 @@ class EffectEvaluatorTest {
         SubstanceState unstyledWins = sober(INDEX);
         dose(unstyledWins, INDEX, "machine", PotencyTier.COMMON, Phase.OFFSET, 900);
         dose(unstyledWins, INDEX, "lattice_free", PotencyTier.COMMON, Phase.PEAK, 0);
-        EffectEvaluator.evaluate(unstyledWins, INDEX, 0f, styled);
+        EffectEvaluator.evaluate(unstyledWins, INDEX, 0f, true, styled);
         assertEquals(GeometryStyle.ORGANIC.ordinal(), styled.geometryStyle(), "the winner has no style, so the sink keeps its style");
     }
 
@@ -184,6 +204,83 @@ class EffectEvaluatorTest {
         assertEquals(0.5f, evaluate(late, 0f).get(Effects.RESPIRATORY_DEPRESSION), EPSILON);
     }
 
+    /** Owner decision P4-R6: only the heavy tier breaks through. Two strong doses (6 + 6 units) reach heavy by stacking. */
+    @Test
+    void breakthroughOnlyAtHeavy() {
+        SubstanceState state = sober(INDEX);
+        dose(state, INDEX, "dmt_like", PotencyTier.STRONG, Phase.PEAK, 0);
+        MutableEffectIntensities strong = evaluate(state, 0f, true);
+        assertEquals(0f, strong.get(Effects.BREAKTHROUGH), "6 units are strong, not heavy");
+        assertEquals(-1, strong.breakthroughStyle());
+        assertEquals(0.6f, strong.get(Effects.TRACERS), EPSILON, "the other effects still act below heavy");
+
+        dose(state, INDEX, "dmt_like", PotencyTier.STRONG, Phase.PEAK, 0);
+        MutableEffectIntensities heavy = evaluate(state, 0f, true);
+        assertEquals(1f, heavy.get(Effects.BREAKTHROUGH), EPSILON, "6 + 6 units: heavy by stacking");
+        assertEquals(BreakthroughStyle.DMT.ordinal(), heavy.breakthroughStyle());
+    }
+
+    @Test
+    void breakthroughFollowsTheCurve() {
+        SubstanceState state = sober(INDEX);
+        dose(state, INDEX, "ketamine_like", PotencyTier.HEAVY, Phase.COMEUP, 50);
+        float expected = Timeline.curve(Phase.COMEUP, 50.5f, TestSubstances.TICKS);
+        assertEquals(0.7525f, expected, EPSILON, "half way through the come-up");
+        MutableEffectIntensities out = evaluate(state, 0.5f, true);
+        assertEquals(expected, out.get(Effects.BREAKTHROUGH), EPSILON);
+        assertEquals(BreakthroughStyle.KETAMINE.ordinal(), out.breakthroughStyle());
+    }
+
+    /** The substance with the highest breakthrough intensity sets the style, whatever its index. */
+    @Test
+    void breakthroughStyleFromStrongest() {
+        SubstanceState dmtStronger = sober(INDEX);
+        dose(dmtStronger, INDEX, "dmt_like", PotencyTier.HEAVY, Phase.PEAK, 0);
+        dose(dmtStronger, INDEX, "ketamine_like", PotencyTier.HEAVY, Phase.COMEUP, 0);
+        MutableEffectIntensities out = evaluate(dmtStronger, 0f, true);
+        assertEquals(BreakthroughStyle.DMT.ordinal(), out.breakthroughStyle(), "dmt at 1, ketamine at 0.5");
+        assertEquals(1f, out.get(Effects.BREAKTHROUGH), EPSILON);
+
+        SubstanceState ketamineStronger = sober(INDEX);
+        dose(ketamineStronger, INDEX, "dmt_like", PotencyTier.HEAVY, Phase.OFFSET, 500);
+        dose(ketamineStronger, INDEX, "ketamine_like", PotencyTier.HEAVY, Phase.PEAK, 0);
+        assertEquals(BreakthroughStyle.KETAMINE.ordinal(), evaluate(ketamineStronger, 0f, true).breakthroughStyle(),
+                "ketamine at 1, dmt at 0.5");
+
+        // SubstanceIndex sorts by id, so dmt_like comes before ketamine_like.
+        assertTrue(INDEX.indexOf(TestSubstances.id("dmt_like")) < INDEX.indexOf(TestSubstances.id("ketamine_like")));
+        SubstanceState tie = sober(INDEX);
+        dose(tie, INDEX, "dmt_like", PotencyTier.HEAVY, Phase.PEAK, 0);
+        dose(tie, INDEX, "ketamine_like", PotencyTier.HEAVY, Phase.PEAK, 0);
+        assertEquals(BreakthroughStyle.DMT.ordinal(), evaluate(tie, 0f, true).breakthroughStyle(),
+                "a tie keeps the first substance in index order");
+    }
+
+    @Test
+    void nonBreakthroughSubstanceNeverWritesIt() {
+        SubstanceState state = sober(INDEX);
+        dose(state, INDEX, "plain_like", PotencyTier.HEAVY, Phase.PEAK, 0);
+        MutableEffectIntensities out = evaluate(state, 0f, true);
+        assertEquals(1f, out.get(Effects.TRACERS));
+        assertEquals(0f, out.get(Effects.BREAKTHROUGH));
+        assertEquals(-1, out.breakthroughStyle());
+    }
+
+    /** Owner decision P4-R6: with the switch off the six substances behave like every other substance at heavy. */
+    @Test
+    void breakthroughSwitchOffWritesNothing() {
+        SubstanceState state = sober(INDEX);
+        dose(state, INDEX, "dmt_like", PotencyTier.HEAVY, Phase.PEAK, 0);
+        dose(state, INDEX, "lsd", PotencyTier.HEAVY, Phase.PEAK, 0);
+        MutableEffectIntensities on = evaluate(state, 0f, true);
+        assertEquals(1f, on.get(Effects.BREAKTHROUGH));
+        MutableEffectIntensities off = evaluate(state, 0f, false);
+        assertEquals(0f, off.get(Effects.BREAKTHROUGH));
+        assertEquals(-1, off.breakthroughStyle());
+        assertEquals(1f, off.get(Effects.TRACERS), "every other effect is unchanged");
+        assertArrayEquals(valuesExcept(on, Effects.BREAKTHROUGH), valuesExcept(off, Effects.BREAKTHROUGH), 0f);
+    }
+
     @Tag("alloc")
     @Test
     void evaluateDoesNotAllocate() {
@@ -192,10 +289,11 @@ class EffectEvaluatorTest {
         dose(state, INDEX, "amber", PotencyTier.COMMON, Phase.COMEUP, 20);
         dose(state, INDEX, "machine", PotencyTier.STRONG, Phase.OFFSET, 300);
         dose(state, INDEX, "hangover", PotencyTier.HEAVY, Phase.AFTER, 10);
+        dose(state, INDEX, "dmt_like", PotencyTier.HEAVY, Phase.PEAK, 0);
         MutableEffectIntensities out = new MutableEffectIntensities();
         AllocationProbe.assertNoAllocation("evaluate", () -> {
             out.clear();
-            EffectEvaluator.evaluate(state, INDEX, 0.5f, out);
+            EffectEvaluator.evaluate(state, INDEX, 0.5f, true, out);
         }, 20_000, 100_000);
     }
 }

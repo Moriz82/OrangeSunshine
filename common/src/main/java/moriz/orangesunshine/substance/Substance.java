@@ -11,6 +11,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.effect.BreakthroughStyle;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -24,6 +25,8 @@ import net.minecraft.resources.Identifier;
  *       They are separate from the tolerance group.</li>
  *   <li>{@code tintRgb} feeds {@code EffectSink.setTintRgb}. {@code geometryStyle} feeds
  *       {@code EffectSink.setGeometryStyle} as its ordinal.</li>
+ *   <li>{@code breakthrough} (FS 4.9, owner decisions P4-R5 and P4-R6): the style of the designed
+ *       heavy-tier breakthrough. Only DMT, 5-MeO-DMT, ayahuasca, ketamine, salvia and PCP carry it.</li>
  * </ul>
  *
  * A file leaves {@code id} out: the reload listener sets it from the file path ({@link #withId}).
@@ -31,7 +34,8 @@ import net.minecraft.resources.Identifier;
  */
 public record Substance(Identifier id, Optional<String> wikiPage, List<String> aliases, List<String> groups,
         List<SubstanceRoute> routes, ToleranceSpec tolerance, List<InteractionSpec> interactions,
-        Optional<OverdoseSpec> overdose, List<EffectEntry> effects, OptionalInt tintRgb, Optional<GeometryStyle> geometryStyle) {
+        Optional<OverdoseSpec> overdose, List<EffectEntry> effects, OptionalInt tintRgb, Optional<GeometryStyle> geometryStyle,
+        Optional<BreakthroughStyle> breakthrough) {
     /** The id of a decoded file before the reload listener sets the id from the file path. */
     public static final Identifier UNBOUND_ID = Identifier.fromNamespaceAndPath(OrangeSunshine.MOD_ID, "unbound");
 
@@ -52,7 +56,8 @@ public record Substance(Identifier id, Optional<String> wikiPage, List<String> a
             EffectEntry.CODEC.listOf().optionalFieldOf("effects", List.of()).forGetter(Substance::effects),
             RGB.optionalFieldOf("tint").forGetter(substance -> substance.tintRgb().isPresent()
                     ? Optional.of(substance.tintRgb().getAsInt()) : Optional.empty()),
-            GeometryStyle.CODEC.optionalFieldOf("geometry_style").forGetter(Substance::geometryStyle)
+            GeometryStyle.CODEC.optionalFieldOf("geometry_style").forGetter(Substance::geometryStyle),
+            BreakthroughStyle.CODEC.optionalFieldOf("breakthrough").forGetter(Substance::breakthrough)
     ).apply(instance, Substance::decoded)).validate(Substance::validate);
 
     public Substance {
@@ -65,9 +70,10 @@ public record Substance(Identifier id, Optional<String> wikiPage, List<String> a
 
     private static Substance decoded(Identifier id, Optional<String> wikiPage, List<String> aliases, List<String> groups,
             List<SubstanceRoute> routes, ToleranceSpec tolerance, List<InteractionSpec> interactions,
-            Optional<OverdoseSpec> overdose, List<EffectEntry> effects, Optional<Integer> tint, Optional<GeometryStyle> geometryStyle) {
+            Optional<OverdoseSpec> overdose, List<EffectEntry> effects, Optional<Integer> tint, Optional<GeometryStyle> geometryStyle,
+            Optional<BreakthroughStyle> breakthrough) {
         return new Substance(id, wikiPage, aliases, groups, routes, tolerance, interactions, overdose, effects,
-                tint.map(OptionalInt::of).orElseGet(OptionalInt::empty), geometryStyle);
+                tint.map(OptionalInt::of).orElseGet(OptionalInt::empty), geometryStyle, breakthrough);
     }
 
     private static DataResult<Substance> validate(Substance substance) {
@@ -85,6 +91,7 @@ public record Substance(Identifier id, Optional<String> wikiPage, List<String> a
 
     /** This substance with another id. The reload listener sets the id from the file path. */
     public Substance withId(Identifier newId) {
-        return new Substance(newId, wikiPage, aliases, groups, routes, tolerance, interactions, overdose, effects, tintRgb, geometryStyle);
+        return new Substance(newId, wikiPage, aliases, groups, routes, tolerance, interactions, overdose, effects, tintRgb, geometryStyle,
+                breakthrough);
     }
 }

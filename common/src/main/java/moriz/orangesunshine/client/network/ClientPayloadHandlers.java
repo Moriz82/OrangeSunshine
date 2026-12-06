@@ -39,7 +39,8 @@ public final class ClientPayloadHandlers {
     }
 
     public static void onSubstanceDefinitions(MsgSubstanceDefinitions message) {
-        SubstanceManager.acceptFromServer(message.substances(), message.timeScale(), message.minActiveTicks());
+        SubstanceManager.acceptFromServer(message.substances(), message.timeScale(), message.minActiveTicks(),
+                message.breakthroughs());
         OrangeSunshine.LOGGER.debug("[OrangeSunshine] S2C substance definitions ({} substances)", message.substances().size());
     }
 

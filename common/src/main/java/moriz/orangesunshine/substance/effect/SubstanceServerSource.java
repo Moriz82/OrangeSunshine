@@ -1,5 +1,6 @@
 package moriz.orangesunshine.substance.effect;
 
+import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.effect.EffectSink;
 import moriz.orangesunshine.effect.ServerEffectSource;
 import moriz.orangesunshine.effect.legacy.LegacyInputs;
@@ -26,7 +27,8 @@ public final class SubstanceServerSource implements ServerEffectSource {
     public void write(ServerPlayer player, EffectSink sink) {
         DrugProperties properties = DrugProperties.of(player);
         GameOnlyEffects.write(properties, new LegacyInputs(), sink);
-        EffectEvaluator.evaluate(properties.getSubstances(), SubstanceManager.current(), 0f, sink);
+        EffectEvaluator.evaluate(properties.getSubstances(), SubstanceManager.current(), 0f,
+                OrangeSunshine.getConfig().balancing.substances.breakthroughs, sink);
         properties.getConsequences().write(sink);
     }
 }

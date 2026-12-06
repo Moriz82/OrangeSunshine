@@ -191,6 +191,12 @@ public final class PSGameTests {
     public static final int CROP_MAX_TICKS = 400;
     /** The limit of the {@link ConsequenceTests} test that runs on real server ticks: one dangerous damage interval with a margin. */
     public static final int CONSEQUENCE_MAX_TICKS = 300;
+    /**
+     * The limit of {@link SubstanceTests#serverEvaluatorHonoursSwitch}: a heavy smoked dmt dose reaches its
+     * peak after its onset and come-up, 273 ticks at time scale 1 (2.5 of 11 active wiki minutes, scaled
+     * up to the 1200 minimum active ticks), with a margin.
+     */
+    public static final int BREAKTHROUGH_MAX_TICKS = 600;
     /** The dealer restock test retries until vanilla WorkAtPoi may start (at most every 300 game ticks). */
     public static final int RESTOCK_MAX_TICKS = 400;
 
@@ -363,6 +369,7 @@ public final class PSGameTests {
             new Entry(SubstanceTests.SENT_ON_JOIN, SubstanceTests::definitionsSentOnJoin),
             new Entry(SubstanceTests.SOURIN_AIR, SubstanceTests::sourinAirAlsoDosesCaffeine),
             new Entry(SubstanceTests.PEYOTE_JOINT, SubstanceTests::peyoteJointAlsoDosesNicotine),
+            new Entry(SubstanceTests.BREAKTHROUGH_SWITCH, SubstanceTests::serverEvaluatorHonoursSwitch, BREAKTHROUGH_MAX_TICKS),
             new Entry(DoseTests.SYNC_ON_CHANGE, DoseTests::doseSyncsOnlyOnChange),
             new Entry(DoseTests.RAPID_REDOSE, DoseTests::rapidRedoseSendsOnlyTierChanges),
             new Entry(DoseTests.RESPAWN, DoseTests::respawnClearsDosesKeepsTolerance),

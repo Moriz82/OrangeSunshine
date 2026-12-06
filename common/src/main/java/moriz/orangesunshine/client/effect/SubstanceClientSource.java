@@ -69,7 +69,8 @@ public final class SubstanceClientSource implements ClientEffectSource {
             writeLocal(properties.getSubstances(), SubstanceManager.client(), partialTick, sink);
         } else {
             GameOnlyEffects.write(properties, new LegacyInputs(), sink);
-            EffectEvaluator.evaluate(properties.getSubstances(), SubstanceManager.client(), partialTick, sink);
+            EffectEvaluator.evaluate(properties.getSubstances(), SubstanceManager.client(), partialTick,
+                    SubstanceManager.clientTiming().breakthroughs, sink);
         }
         properties.getConsequences().write(sink);
     }
@@ -91,6 +92,6 @@ public final class SubstanceClientSource implements ClientEffectSource {
         if (blended.get(Effects.COLOUR_TINTING) > 0f) {
             sink.setTintRgb(blended.tintRgb());
         }
-        EffectEvaluator.evaluate(state, index, partialTick, sink);
+        EffectEvaluator.evaluate(state, index, partialTick, SubstanceManager.clientTiming().breakthroughs, sink);
     }
 }

@@ -63,6 +63,21 @@ public final class TestSubstances {
         return Substance.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow().withId(id(path));
     }
 
+    /** A breakthrough substance of style DMT with one visual effect at weight 1 (owner decision P4-R5). */
+    public static Substance dmtLike() {
+        return substance("dmt_like", "\"breakthrough\": \"dmt\",", effect("visual/tracers", "threshold", 1f));
+    }
+
+    /** A breakthrough substance of style KETAMINE with one visual effect at weight 1. */
+    public static Substance ketamineLike() {
+        return substance("ketamine_like", "\"breakthrough\": \"ketamine\",", effect("visual/tracers", "threshold", 1f));
+    }
+
+    /** A substance without the {@code breakthrough} field with one visual effect at weight 1. */
+    public static Substance plainLike() {
+        return substance("plain_like", "", effect("visual/tracers", "threshold", 1f));
+    }
+
     /** One effect entry as JSON. */
     public static String effect(String effect, String start, float weight) {
         return "{\"effect\": \"orangesunshine:%s\", \"start\": \"%s\", \"weight\": %s}".formatted(effect, start, weight);
