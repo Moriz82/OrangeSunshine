@@ -30,7 +30,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * The mixing table: {@link #INPUT_SLOTS} input slots (0 to 2) and the output slot
- * {@link #OUTPUT_SLOT}. A recipe takes one item from every filled input slot.
+ * {@link #OUTPUT_SLOT}. A recipe takes one item per ingredient.
  */
 public class MixingTableBlockEntity extends SyncedBlockEntity
         implements MenuProvider, ImplementedInventory, WorldlyContainer {
@@ -95,7 +95,7 @@ public class MixingTableBlockEntity extends SyncedBlockEntity
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction direction) {
-        return slot != OUTPUT_SLOT && direction != Direction.DOWN;
+        return slot != OUTPUT_SLOT && direction != Direction.DOWN && MachineInput.acceptsAutomated(inventory.subList(0, INPUT_SLOTS), slot, stack);
     }
 
     @Override
@@ -113,7 +113,7 @@ public class MixingTableBlockEntity extends SyncedBlockEntity
 
     @Override
     public Component getDisplayName() {
-        return Component.literal("Mixing Table");
+        return getBlockState().getBlock().getName();
     }
 
     @Override
@@ -165,7 +165,8 @@ public class MixingTableBlockEntity extends SyncedBlockEntity
             } else {
                 resetProgress();
             }
-        } else {
+        } else if (progress != 0) {
+            // A full output stops the table. Mark it changed once, not on every stalled tick.
             resetProgress();
             setChanged();
         }
@@ -181,11 +182,14 @@ public class MixingTableBlockEntity extends SyncedBlockEntity
             return;
         }
 
-        ItemStack result = recipe.get().value().assemble(input(), level.registryAccess());
-        for (int slot = 0; slot < INPUT_SLOTS; slot++) {
-            if (!getItem(slot).isEmpty()) {
-                removeItem(slot, 1);
-            }
+        MachineInput input = input();
+        Optional<int[]> slots = recipe.get().value().matchingSlots(input);
+        if (slots.isEmpty()) {
+            return;
+        }
+        ItemStack result = recipe.get().value().assemble(input, level.registryAccess());
+        for (int slot : slots.get()) {
+            removeItem(slot, 1);
         }
         setItem(OUTPUT_SLOT, result.copyWithCount(getItem(OUTPUT_SLOT).getCount() + result.getCount()));
     }

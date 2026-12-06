@@ -11,13 +11,16 @@ import java.util.TreeMap;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.block.PSBlocks;
+import moriz.orangesunshine.block.entity.MixingTableBlockEntity;
 import moriz.orangesunshine.block.entity.ProcessingMachineBlockEntity;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.recipe.MachineRecipe;
+import moriz.orangesunshine.recipe.MixingTableRecipe;
 import moriz.orangesunshine.recipe.PSRecipes;
 import moriz.orangesunshine.screen.PSScreenHandlers;
 import moriz.orangesunshine.screen.ProcessingMachineMenu;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -31,7 +34,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 
@@ -53,6 +60,7 @@ final class ProcessingMachineTests {
     static final String RECIPE_CHANGE = "machine_restarts_on_recipe_change";
     static final String BUNSEN_BURNER = "bunsen_burner_processes_one_recipe";
     static final String TRAY = "tray_processes_one_recipe";
+    static final String HOPPER_JAM = "hopper_fed_machines_never_jam";
 
     private static final BlockPos MACHINE = new BlockPos(0, 1, 0);
     /** The recipes of the three machines take 1000 ticks (the original machines' constant). */
@@ -322,6 +330,91 @@ final class ProcessingMachineTests {
         extractor.setItem(0, new ItemStack(PSItems.DRIED_WEED_BUD));
         helper.succeedWhen(() -> helper.assertTrue(extractor.getItem(extractor.getOutputSlot()).is(PSItems.WEED_EXTRACT),
                 "the recovered extractor made no weed extract yet, progress " + extractor.getProgress()));
+    }
+
+    /**
+     * Final review B I-2: hopper feeding never jams a machine. For every mixing table recipe and the
+     * bunsen burner black_tar recipe, and for each ingredient in turn, a hopper (vanilla
+     * {@link HopperBlockEntity#addItem}, one item per transfer) feeds one of each ingredient plus
+     * extras of the chosen one, the machine crafts once, the hopper then overfeeds the chosen
+     * ingredient by more than a stack while the others are used up, then feeds one of each other
+     * ingredient. The machine must craft a second time.
+     */
+    static void hopperFedMachinesNeverJam(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        int mixingRecipes = 0;
+        for (RecipeHolder<?> holder : helper.getLevel().getServer().getRecipeManager().getRecipes()) {
+            if (holder.value() instanceof MixingTableRecipe mixing) {
+                mixingRecipes++;
+                for (int k = 0; k < mixing.getIngredients().size(); k++) {
+                    helper.setBlock(MACHINE, Blocks.AIR);
+                    helper.setBlock(MACHINE, PSBlocks.MIXING_TABLE);
+                    MixingTableBlockEntity table = helper.getBlockEntity(MACHINE, MixingTableBlockEntity.class);
+                    String label = holder.id().identifier() + " overfed with ingredient " + k;
+                    hopperRun(table, mixing.getIngredients(), k, mixing.getResult().getItem(), MixingTableBlockEntity.OUTPUT_SLOT, problems, label,
+                            () -> {
+                                for (int t = 0; t < MIXING_TICKS; t++) {
+                                    table.tick(helper.getLevel(), table.getBlockPos(), table.getBlockState());
+                                }
+                            });
+                }
+            }
+        }
+        helper.assertValueEqual(8, mixingRecipes, "mixing table recipes");
+        MachineRecipe blackTar = (MachineRecipe) recipe(helper, "bunsen_burner/black_tar").orElseThrow().value();
+        for (int k = 0; k < blackTar.getIngredients().size(); k++) {
+            helper.setBlock(MACHINE, Blocks.AIR);
+            ProcessingMachineBlockEntity burner = place(helper, PSBlocks.BUNSEN_BURNER);
+            hopperRun(burner, blackTar.getIngredients(), k, blackTar.getResult().getItem(), burner.getOutputSlot(), problems,
+                    "bunsen_burner/black_tar overfed with ingredient " + k, () -> tick(helper, burner, blackTar.getProcessingTime() + 5));
+            helper.assertTrue(burner.getBlockState().getAnalogOutputSignal(helper.getLevel(), burner.getBlockPos(), Direction.UP) > 0,
+                    "a comparator reads the filled bunsen burner (final review B m-5)");
+        }
+        helper.setBlock(MACHINE, Blocks.AIR);
+        helper.assertTrue(problems.isEmpty(), "hopper-fed machines jammed:\n" + String.join("\n", problems));
+        helper.succeed();
+    }
+
+    /** Mixing takes 72 ticks; a few more do no harm, because the inputs for a further result are missing. */
+    private static final int MIXING_TICKS = 80;
+
+    private static void hopperRun(Container machine, List<Ingredient> ingredients, int overfed, Item result, int outputSlot,
+            List<String> problems, String label, Runnable process) {
+        Item extra = PSGameTests.firstItem(ingredients.get(overfed));
+        for (Ingredient ingredient : ingredients) {
+            feed(machine, PSGameTests.firstItem(ingredient), 1);
+        }
+        feed(machine, extra, 3);
+        process.run();
+        if (machine.getItem(outputSlot).getCount() != 1 || !machine.getItem(outputSlot).is(result)) {
+            problems.add(label + ": first result missing, output " + machine.getItem(outputSlot) + ", inputs " + inputs(machine, outputSlot));
+            return;
+        }
+        feed(machine, extra, 70);
+        for (int i = 0; i < ingredients.size(); i++) {
+            if (i != overfed) {
+                feed(machine, PSGameTests.firstItem(ingredients.get(i)), 1);
+            }
+        }
+        process.run();
+        if (machine.getItem(outputSlot).getCount() != 2) {
+            problems.add(label + ": jammed, output " + machine.getItem(outputSlot) + ", inputs " + inputs(machine, outputSlot));
+        }
+    }
+
+    /** Pushes {@code count} items into the machine from above, one per transfer, as a hopper does. Refused items stay out. */
+    private static void feed(Container machine, Item item, int count) {
+        for (int i = 0; i < count; i++) {
+            HopperBlockEntity.addItem(null, machine, new ItemStack(item), Direction.UP);
+        }
+    }
+
+    private static List<String> inputs(Container machine, int outputSlot) {
+        List<String> inputs = new ArrayList<>();
+        for (int slot = 0; slot < outputSlot; slot++) {
+            inputs.add(machine.getItem(slot).toString());
+        }
+        return inputs;
     }
 
     /** Runs the machine's ticker {@code TICKS - 1} times (no output), then once more (one output, inputs used). */

@@ -330,6 +330,7 @@ public final class PSGameTests {
             new Entry(ProcessingMachineTests.RECIPE_CHANGE, ProcessingMachineTests::machineRestartsOnRecipeChange),
             new Entry(ProcessingMachineTests.BUNSEN_BURNER, ProcessingMachineTests::bunsenBurnerProcessesOneRecipe),
             new Entry(ProcessingMachineTests.TRAY, ProcessingMachineTests::trayProcessesOneRecipe),
+            new Entry(ProcessingMachineTests.HOPPER_JAM, ProcessingMachineTests::hopperFedMachinesNeverJam),
             new Entry(MashTubTests.HOPPER_EXTRA, MashTubTests::mashTubHopperKeepsExtraIngredient, MASH_TUB_MAX_TICKS),
             new Entry(MashTubTests.PARTIAL_ANY_ORDER, MashTubTests::mashingRecipeMatchesPartialSupplyInAnyOrder),
             new Entry(DryingTableTests.CONFIG_TIME, DryingTableTests::dryingTableTakesConfigTime, DRYING_MAX_TICKS),

@@ -18,10 +18,12 @@ import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A mixing table recipe: 1 to {@link #MAX_INGREDIENTS} ingredients, one item each, in any slot
- * order. The input slots must hold exactly the ingredients: no ingredient missing and no other item.
+ * order. The L16 rule of feature spec 8 applies: every ingredient is in some input slot, and an
+ * item that matches no ingredient blocks the match. A second stack of an ingredient does not.
  */
 public class MixingTableRecipe implements Recipe<MachineInput> {
     /** The mixing table has 3 input slots. */
@@ -35,30 +37,15 @@ public class MixingTableRecipe implements Recipe<MachineInput> {
         this.recipeItems = List.copyOf(ingredients);
     }
 
+    /** The L16 rule of {@link MachineRecipe#matchingSlots(List, MachineInput)}. */
     @Override
     public boolean matches(MachineInput input, Level level) {
-        if (level.isClientSide()) {
-            return false;
-        }
-        List<ItemStack> stacks = RecipeUtils.stacks(input).toList();
-        return stacks.size() == recipeItems.size() && matchesInAnyOrder(stacks, 0, new boolean[recipeItems.size()]);
+        return !level.isClientSide() && matchingSlots(input).isPresent();
     }
 
-    /** True when the stacks from {@code index} on each match a different ingredient that {@code used} leaves free. */
-    private boolean matchesInAnyOrder(List<ItemStack> stacks, int index, boolean[] used) {
-        if (index == stacks.size()) {
-            return true;
-        }
-        for (int i = 0; i < recipeItems.size(); i++) {
-            if (!used[i] && recipeItems.get(i).test(stacks.get(index))) {
-                used[i] = true;
-                if (matchesInAnyOrder(stacks, index + 1, used)) {
-                    return true;
-                }
-                used[i] = false;
-            }
-        }
-        return false;
+    /** The input slot that each ingredient takes its item from, in ingredient order, or empty when the recipe does not match. */
+    public Optional<int[]> matchingSlots(MachineInput input) {
+        return MachineRecipe.matchingSlots(recipeItems, input);
     }
 
     @Override

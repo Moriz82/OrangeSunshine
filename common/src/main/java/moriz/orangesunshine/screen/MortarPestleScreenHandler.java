@@ -24,7 +24,13 @@ public class MortarPestleScreenHandler extends AbstractContainerMenu {
         this.blockEntity = blockEntity;
 
         this.addSlot(new Slot(inventory, 0, 80, 11));
-        this.addSlot(new Slot(inventory, 1, 80, 59));
+        // Only the mortar fills its output slot; shift-click must not overflow into it (final review B m-1).
+        this.addSlot(new Slot(inventory, 1, 80, 59) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return false;
+            }
+        });
 
 
         addPlayerInventory(playerInventory);

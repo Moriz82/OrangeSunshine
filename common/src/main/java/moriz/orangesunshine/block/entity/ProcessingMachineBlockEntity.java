@@ -249,7 +249,7 @@ public abstract class ProcessingMachineBlockEntity extends SyncedBlockEntity imp
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction direction) {
-        return slot != getOutputSlot() && direction != Direction.DOWN;
+        return slot != getOutputSlot() && direction != Direction.DOWN && MachineInput.acceptsAutomated(items.subList(0, inputSlots), slot, stack);
     }
 
     @Override

@@ -17,12 +17,14 @@ import moriz.orangesunshine.block.entity.TrayBlockEntity;
 import moriz.orangesunshine.platform.Services;
 import moriz.orangesunshine.screen.PSScreenHandlers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -49,6 +51,17 @@ public class ProcessingMachineBlock extends BaseEntityBlock {
     public ProcessingMachineBlock(Machine machine, Properties properties) {
         super(properties);
         this.machine = machine;
+    }
+
+    /** Comparators read how full the machine is, as on a furnace (final review B m-5). */
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
     }
 
     @Override

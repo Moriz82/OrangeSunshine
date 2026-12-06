@@ -59,6 +59,16 @@ public class MachineRecipe implements Recipe<MachineInput> {
      * each of them, so a hopper can stack two equal ingredients in one slot.
      */
     public Optional<int[]> matchingSlots(MachineInput input) {
+        return matchingSlots(ingredients, input);
+    }
+
+    /**
+     * The L16 rule for any machine recipe (the mixing table too): the input slot that each of
+     * {@code ingredients} takes its item from, in ingredient order, or empty when an item matches no
+     * ingredient or an ingredient finds no item. Two ingredients share a slot only when its stack has
+     * an item for each of them. A second stack of an ingredient does not block the match.
+     */
+    public static Optional<int[]> matchingSlots(List<Ingredient> ingredients, MachineInput input) {
         List<Integer> filled = new ArrayList<>();
         for (int slot = 0; slot < input.size(); slot++) {
             ItemStack stack = input.getItem(slot);
@@ -70,11 +80,11 @@ public class MachineRecipe implements Recipe<MachineInput> {
             }
         }
         int[] slots = new int[ingredients.size()];
-        return assign(input, filled, 0, new int[input.size()], slots) ? Optional.of(slots) : Optional.empty();
+        return assign(ingredients, input, filled, 0, new int[input.size()], slots) ? Optional.of(slots) : Optional.empty();
     }
 
     /** Assigns a filled slot with an unused item to each ingredient from {@code index} on. */
-    private boolean assign(MachineInput input, List<Integer> filled, int index, int[] used, int[] slots) {
+    private static boolean assign(List<Ingredient> ingredients, MachineInput input, List<Integer> filled, int index, int[] used, int[] slots) {
         if (index == ingredients.size()) {
             return true;
         }
@@ -83,7 +93,7 @@ public class MachineRecipe implements Recipe<MachineInput> {
             if (used[slot] < stack.getCount() && ingredients.get(index).test(stack)) {
                 used[slot]++;
                 slots[index] = slot;
-                if (assign(input, filled, index + 1, used, slots)) {
+                if (assign(ingredients, input, filled, index + 1, used, slots)) {
                     return true;
                 }
                 used[slot]--;
