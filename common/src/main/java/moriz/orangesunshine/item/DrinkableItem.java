@@ -1,5 +1,6 @@
 package moriz.orangesunshine.item;
 
+import moriz.orangesunshine.fluid.container.FillLevel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -97,7 +98,7 @@ public class DrinkableItem extends Item implements FluidContainer {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> consumer, TooltipFlag flag) {
         List<Component> tooltip = new ArrayList<>();
-        tooltip.add(Component.translatable("orangesunshine.drink.levels", getLevel(stack), getMaxCapacity(stack)).withStyle(ChatFormatting.GRAY));
+        tooltip.add(FillLevel.of(getLevel(stack), getMaxCapacity(stack)).text().copy().withStyle(ChatFormatting.GRAY));
 
         SimpleFluid fluid = getFluid(stack);
         fluid.appendTooltip(stack, null, tooltip, context);

@@ -282,16 +282,19 @@ public class AlcoholicFluid extends DrugFluid implements Processable {
         int maturation = MATURATION.get(stack);
         int fermentation = FERMENTATION.get(stack);
 
+        // Ruling P3-R62: words only. Strength from the distillations, the fermentation stage, and the age.
         if (distillation > 0) {
-            tooltip.add(Component.translatable("orangesunshine.alcohol.distillations", distillation).withStyle(ChatFormatting.GRAY));
+            String strength = distillation == 1 ? "distilled" : distillation == 2 ? "twice" : "many";
+            tooltip.add(Component.translatable("orangesunshine.alcohol.strength." + strength).withStyle(ChatFormatting.GRAY));
         }
 
         if (fermentation > 0) {
-            tooltip.add(Component.translatable("orangesunshine.alcohol.fermentations", fermentation).withStyle(ChatFormatting.GRAY));
+            String stage = fermentation >= FERMENTATION_STEPS ? "full" : "partial";
+            tooltip.add(Component.translatable("orangesunshine.alcohol.fermentation." + stage).withStyle(ChatFormatting.GRAY));
         }
 
         if (maturation > 0) {
-            tooltip.add(Component.translatable("orangesunshine.alcohol.maturations", maturation, Maturity.getMaturity(maturation).getName()).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("orangesunshine.alcohol.age", Maturity.getMaturity(maturation).getName()).withStyle(ChatFormatting.GRAY));
         }
 
         //if (distillation > 0 || maturation > 0 || fermentation > 0) {

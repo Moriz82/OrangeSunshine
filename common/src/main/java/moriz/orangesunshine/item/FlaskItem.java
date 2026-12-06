@@ -1,5 +1,7 @@
 package moriz.orangesunshine.item;
 
+import moriz.orangesunshine.fluid.container.FillLevel;
+import net.minecraft.ChatFormatting;
 import java.util.function.Consumer;
 
 import moriz.orangesunshine.fluid.container.FluidContainer;
@@ -35,7 +37,7 @@ public class FlaskItem extends BlockItem implements FluidContainer {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> consumer, TooltipFlag flag) {
         if (flag.isAdvanced()) {
-            consumer.accept(Component.literal(getLevel(stack) + "/" + getMaxCapacity(stack)));
+            consumer.accept(FillLevel.of(getLevel(stack), getMaxCapacity(stack)).text().copy().withStyle(ChatFormatting.GRAY));
         }
     }
 

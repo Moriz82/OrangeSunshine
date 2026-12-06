@@ -1,5 +1,6 @@
 package moriz.orangesunshine.client.screen;
 
+import moriz.orangesunshine.fluid.container.FillLevel;
 import moriz.orangesunshine.client.render.FluidBoxRenderer;
 import moriz.orangesunshine.client.render.RenderUtil;
 import moriz.orangesunshine.fluid.*;
@@ -63,7 +64,7 @@ public abstract class AbstractFluidContraptionScreen<T extends FluidContraptionS
             List<Component> tooltip = new ArrayList<>();
             tooltip.add(fluid.getName(tank.getStack()));
             if (!fluid.isEmpty()) {
-                tooltip.add(Component.literal("Amount: " + level).withStyle(ChatFormatting.GRAY));
+                tooltip.add(FillLevel.of(level, tank.getCapacity()).text().copy().withStyle(ChatFormatting.GRAY));
             }
             fluid.appendTooltip(tank.getStack(), null, tooltip, Item.TooltipContext.EMPTY);
             tooltip.addAll(details);

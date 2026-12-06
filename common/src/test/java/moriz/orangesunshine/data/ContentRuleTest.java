@@ -36,6 +36,31 @@ class ContentRuleTest {
     private static final Path RESOURCES = Path.of("src/main/resources");
     private static final Path LANG = RESOURCES.resolve("assets/orangesunshine/lang/en_us.json");
     private static final Path RECIPES = RESOURCES.resolve("data/orangesunshine/recipe");
+    private static final Path SOURCES = Path.of("src/main/java");
+
+    /**
+     * Lang key prefixes that {@link #playerTextContainsNoAmounts} skips: display names (an item,
+     * block, fluid, entity, tag or creative tab name is a name, not an amount), operator commands,
+     * death messages, config screen options, and the how-to books, which {@link #bookPagesContainNoAmounts}
+     * checks with its own name list.
+     */
+    private static final List<String> NOT_PLAYER_TEXT = List.of("item.", "block.", "fluid.", "entity.", "tag.", "itemGroup.",
+            "commands.", "death.", "gui.", "book.");
+
+    /** A numeric format argument ({@code %d}, {@code %1$d}): the text shows a number. */
+    private static final Pattern NUMBER_ARGUMENT = Pattern.compile("%(\\d+\\$)?d");
+    /** A text format argument, removed before {@link #AMOUNT} because its index digit is no amount. */
+    private static final Pattern TEXT_ARGUMENT = Pattern.compile("%(\\d+\\$)?s");
+
+    /** Code in a tooltip literal that puts a number on screen: a digit, a fluid level or capacity, or a count. */
+    private static final Pattern NUMBER_CODE = Pattern.compile("\\d|getLevel|getMaxCapacity|getCapacity|\\blevel\\b|count\\(\\)");
+
+    /**
+     * Tooltip literals that {@link #tooltipCodeBuildsNoNumbers} accepts, by file name and argument.
+     * The paper bag lists the stack count of the one item it holds, a game count (FS 1.4) as in a
+     * vanilla bundle, not a real-world amount.
+     */
+    private static final Set<String> ACCEPTED_LITERALS = Set.of("PaperBagItem.java: contents.count() + \" x \"");
 
     /** The brief's pattern of an amount, a temperature, a time or a condition. */
     private static final Pattern AMOUNT = Pattern.compile(
@@ -163,6 +188,78 @@ class ContentRuleTest {
         assertEquals(Map.of(), amounts(tooltips), "tooltips with an amount, temperature, time or condition");
     }
 
+    /**
+     * Final review B I-3, ruling P3-R62: every lang value a player reads outside names, commands,
+     * death messages, config options and the books (tooltips, drink and fluid lines, messages,
+     * advancements, subtitles, recipe viewer categories) holds no amount and no number argument.
+     */
+    @Test
+    void playerTextContainsNoAmounts() {
+        Map<String, String> text = new TreeMap<>();
+        lang().entrySet().stream()
+                .filter(entry -> NOT_PLAYER_TEXT.stream().noneMatch(prefix -> entry.getKey().startsWith(prefix)))
+                .forEach(entry -> text.put(entry.getKey(), entry.getValue().getAsString()));
+        assertTrue(text.containsKey("orangesunshine.alcohol.maturity.young"), "the scan reaches the drink lines");
+        Map<String, String> found = new TreeMap<>(amounts(text));
+        text.forEach((key, value) -> {
+            if (NUMBER_ARGUMENT.matcher(value).find()) {
+                found.put(key, value);
+            }
+        });
+        assertEquals(Map.of(), found, "player text with an amount, a number argument, a temperature, a time or a condition");
+    }
+
+    /**
+     * Final review B I-3: tooltip code builds no literal text with a number. The test reads every
+     * main source file with tooltip code ({@code appendHoverText}, {@code appendTooltip} or a
+     * screen tooltip) and checks each {@code Component.literal} argument against {@link #NUMBER_CODE}.
+     */
+    @Test
+    void tooltipCodeBuildsNoNumbers() throws IOException {
+        List<String> found = new ArrayList<>();
+        int files = 0;
+        try (var paths = Files.walk(SOURCES)) {
+            for (Path file : paths.filter(path -> path.toString().endsWith(".java")).sorted().toList()) {
+                String code = Files.readString(file);
+                if (!code.contains("appendHoverText(") && !code.contains("appendTooltip(") && !code.contains("TooltipForNextFrame(")) {
+                    continue;
+                }
+                files++;
+                for (String argument : literalArguments(code)) {
+                    String entry = file.getFileName() + ": " + argument;
+                    if (NUMBER_CODE.matcher(argument).find() && !ACCEPTED_LITERALS.contains(entry)) {
+                        found.add(entry);
+                    }
+                }
+            }
+        }
+        assertTrue(files >= 10, "the scan reads the tooltip code, got " + files + " files");
+        assertEquals(List.of(), found, "tooltip literals that show a number");
+    }
+
+    /** The argument text of every {@code Component.literal(...)} call in {@code code}, up to its closing parenthesis. */
+    private static List<String> literalArguments(String code) {
+        List<String> arguments = new ArrayList<>();
+        String call = "Component.literal(";
+        for (int start = code.indexOf(call); start >= 0; start = code.indexOf(call, start + 1)) {
+            int depth = 1;
+            int i = start + call.length();
+            boolean quoted = false;
+            for (; i < code.length() && depth > 0; i++) {
+                char c = code.charAt(i);
+                if (c == '"' && code.charAt(i - 1) != '\\') {
+                    quoted = !quoted;
+                } else if (!quoted && c == '(') {
+                    depth++;
+                } else if (!quoted && c == ')') {
+                    depth--;
+                }
+            }
+            arguments.add(code.substring(start + call.length(), i - 1).strip());
+        }
+        return arguments;
+    }
+
     @Test
     void fifteenBooks() {
         assertEquals(15, HowToBooks.KEYS.size());
@@ -282,7 +379,7 @@ class ContentRuleTest {
         List<String> names = names();
         Map<String, String> found = new TreeMap<>();
         values.forEach((key, value) -> {
-            String text = value;
+            String text = TEXT_ARGUMENT.matcher(value).replaceAll("");
             for (String name : names) {
                 text = text.replace(name, "");
             }
