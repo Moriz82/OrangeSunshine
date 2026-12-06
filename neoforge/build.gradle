@@ -164,6 +164,39 @@ tasks.matching { it.name == 'runClientPlaytest' }.configureEach {
     }
 }
 
+// Fail fast when the client cannot open a window (Plan 3 Task 15 harness minor). With the display
+// asleep, FML's early display logs "Failed to find a primary monitor" and then shows a modal dialog
+// that waits for a click, so the run would hang until an outer time limit. For the first
+// primaryMonitorWatchdogSeconds of a client run, a watchdog reads run/logs/latest.log once a second.
+// On that line it logs the cause and stops the client JVM (the java process this task started),
+// so the task fails with a non-zero exit within about a minute. Run the client under `caffeinate -u`
+// to wake the display.
+def primaryMonitorWatchdogSeconds = 90
+def clientGameLog = file('run/logs/latest.log')
+tasks.matching { it.name in ['runClient', 'runClientPlaytest'] }.configureEach { task ->
+    doFirst {
+        long start = System.currentTimeMillis()
+        def log = task.logger
+        Thread.startDaemon("${task.name}-primary-monitor-watchdog") {
+            long deadline = start + primaryMonitorWatchdogSeconds * 1000L
+            while (System.currentTimeMillis() < deadline) {
+                sleep(1000)
+                if (!clientGameLog.isFile() || clientGameLog.lastModified() < start || !clientGameLog.text.contains('Failed to find a primary monitor')) {
+                    continue
+                }
+                def clients = ProcessHandle.current().descendants().filter { process ->
+                    process.info().command().orElse('').endsWith('java')
+                            && process.info().startInstant().map { it.toEpochMilli() >= start - 1000 }.orElse(false)
+                }.toList()
+                log.error("${task.path}: the client found no primary monitor (display asleep or unavailable, see ${clientGameLog}). "
+                        + "Stopping the client (pids ${clients*.pid()}) instead of waiting at the FML error dialog. Run it under `caffeinate -u`.")
+                clients.each { it.destroyForcibly() }
+                return
+            }
+        }
+    }
+}
+
 // Release-jar checks (moriz.build.JarVerifier), part of check.
 def verifyReleaseJar = tasks.register('verifyReleaseJar', moriz.build.VerifyReleaseJar) {
     group = 'verification'
