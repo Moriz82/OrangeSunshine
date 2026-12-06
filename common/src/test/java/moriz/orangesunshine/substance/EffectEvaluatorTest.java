@@ -266,6 +266,24 @@ class EffectEvaluatorTest {
         assertEquals(-1, out.breakthroughStyle());
     }
 
+    /**
+     * Only the {@code breakthrough} field drives {@code visual/breakthrough}. An {@code effects} entry that names the key
+     * is skipped, so a data file cannot write it without the field, even at heavy with the switch on.
+     */
+    @Test
+    void breakthroughEffectEntryWithoutFieldWritesNothing() {
+        SubstanceIndex index = SubstanceIndex.of(List.of(substance("listed_only", "", String.join(",",
+                effect("visual/breakthrough", "heavy", 1f),
+                effect("visual/tracers", "threshold", 1f)))));
+        SubstanceState state = sober(index);
+        dose(state, index, "listed_only", PotencyTier.HEAVY, Phase.PEAK, 0);
+        MutableEffectIntensities out = new MutableEffectIntensities();
+        EffectEvaluator.evaluate(state, index, 0f, true, out);
+        assertEquals(1f, out.get(Effects.TRACERS), "the substance is at its heavy peak");
+        assertEquals(0f, out.get(Effects.BREAKTHROUGH));
+        assertEquals(-1, out.breakthroughStyle());
+    }
+
     /** Owner decision P4-R6: with the switch off the six substances behave like every other substance at heavy. */
     @Test
     void breakthroughSwitchOffWritesNothing() {

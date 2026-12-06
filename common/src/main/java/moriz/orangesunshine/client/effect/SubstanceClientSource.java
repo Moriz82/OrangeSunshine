@@ -69,8 +69,7 @@ public final class SubstanceClientSource implements ClientEffectSource {
             writeLocal(properties.getSubstances(), SubstanceManager.client(), partialTick, sink);
         } else {
             GameOnlyEffects.write(properties, new LegacyInputs(), sink);
-            EffectEvaluator.evaluate(properties.getSubstances(), SubstanceManager.client(), partialTick,
-                    SubstanceManager.clientTiming().breakthroughs, sink);
+            evaluateSubstances(properties.getSubstances(), SubstanceManager.client(), partialTick, sink);
         }
         properties.getConsequences().write(sink);
     }
@@ -92,6 +91,14 @@ public final class SubstanceClientSource implements ClientEffectSource {
         if (blended.get(Effects.COLOUR_TINTING) > 0f) {
             sink.setTintRgb(blended.tintRgb());
         }
+        evaluateSubstances(state, index, partialTick, sink);
+    }
+
+    /**
+     * The substance intensities of the local and of remote players, with the server's breakthrough switch
+     * ({@link SubstanceManager#clientTiming()}, FS 13). Does not allocate.
+     */
+    static void evaluateSubstances(SubstanceState state, SubstanceIndex index, float partialTick, EffectSink sink) {
         EffectEvaluator.evaluate(state, index, partialTick, SubstanceManager.clientTiming().breakthroughs, sink);
     }
 }

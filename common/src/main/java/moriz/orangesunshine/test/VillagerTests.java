@@ -338,13 +338,13 @@ final class VillagerTests {
         PoiManager pois = level.getPoiManager();
         BlockPos mixingTable = helper.absolutePos(WORKER);
         helper.setBlock(WORKER, PSBlocks.MIXING_TABLE);
-        pois.remove(mixingTable);
-        pois.add(mixingTable, BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(PSTradeOffers.DRUG_DEALER_POI));
-        java.util.function.Predicate<Holder<PoiType>> dealer = type -> type.is(PSTradeOffers.DRUG_DEALER_POI);
-        helper.assertValueEqual(Optional.of(mixingTable), pois.take(dealer, (type, pos) -> pos.equals(mixingTable), mixingTable, 1),
-                "a dealer takes the mixing table ticket");
-        PoiRecord before = pois.getInRange(dealer, mixingTable, 0, PoiManager.Occupancy.ANY).findFirst().orElseThrow();
         try {
+            pois.remove(mixingTable);
+            pois.add(mixingTable, BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(PSTradeOffers.DRUG_DEALER_POI));
+            java.util.function.Predicate<Holder<PoiType>> dealer = type -> type.is(PSTradeOffers.DRUG_DEALER_POI);
+            helper.assertValueEqual(Optional.of(mixingTable), pois.take(dealer, (type, pos) -> pos.equals(mixingTable), mixingTable, 1),
+                    "a dealer takes the mixing table ticket");
+            PoiRecord before = pois.getInRange(dealer, mixingTable, 0, PoiManager.Occupancy.ANY).findFirst().orElseThrow();
             pois.checkConsistencyWithBlocks(SectionPos.of(mixingTable),
                     level.getChunkAt(mixingTable).getSection(level.getSectionIndex(mixingTable.getY())));
             Optional<PoiRecord> after = pois.getInRange(dealer, mixingTable, 0, PoiManager.Occupancy.ANY).findFirst();
@@ -352,7 +352,10 @@ final class VillagerTests {
             helper.assertValueEqual(0L, pois.getCountInRange(dealer, mixingTable, 0, PoiManager.Occupancy.HAS_SPACE),
                     "free drug_dealer tickets at the mixing table after the section check");
         } finally {
-            pois.release(mixingTable);
+            // PoiManager.release throws without a record (a failure between remove and add), so release only a record.
+            if (pois.getType(mixingTable).isPresent()) {
+                pois.release(mixingTable);
+            }
             helper.setBlock(WORKER, net.minecraft.world.level.block.Blocks.AIR);
         }
         helper.succeed();
