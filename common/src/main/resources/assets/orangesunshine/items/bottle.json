@@ -1,15 +1,33 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "orangesunshine:item/bottle",
-    "tints": [
-      {
-        "type": "minecraft:dye",
-        "default": -1
-      },
-      {
-        "type": "orangesunshine:fluid"
-      }
-    ]
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "minecraft:custom_data",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "orangesunshine:item/bottle_filled",
+      "tints": [
+        {
+          "type": "minecraft:dye",
+          "default": -1
+        },
+        {
+          "type": "orangesunshine:fluid"
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "orangesunshine:item/bottle",
+      "tints": [
+        {
+          "type": "minecraft:dye",
+          "default": -1
+        },
+        {
+          "type": "orangesunshine:fluid"
+        }
+      ]
+    }
   }
 }

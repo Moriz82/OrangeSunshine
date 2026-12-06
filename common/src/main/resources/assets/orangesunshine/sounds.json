@@ -280,6 +280,42 @@
       }
     ]
   },
+  "drug.salvia": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "orangesunshine:drugs/generic",
+        "stream": true
+      }
+    ]
+  },
+  "drug.kratom": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "orangesunshine:drugs/generic",
+        "stream": true
+      }
+    ]
+  },
+  "drug.ketamine": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "orangesunshine:drugs/generic",
+        "stream": true
+      }
+    ]
+  },
+  "drug.two_cb": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "orangesunshine:drugs/generic",
+        "stream": true
+      }
+    ]
+  },
   "drug.zero": {
     "category": "player",
     "sounds": [

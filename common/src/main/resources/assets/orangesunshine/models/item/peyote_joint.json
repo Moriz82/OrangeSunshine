@@ -2,13 +2,5 @@
     "parent": "orangesunshine:item/weed_joint",
     "textures": {
         "layer0": "orangesunshine:item/peyote_joint"
-    },
-    "overrides": [
-        {
-            "predicate": {
-                "orangesunshine:using": 1
-            },
-            "model": "orangesunshine:item/peyote_joint_using"
-        }
-    ]
+    }
 }

@@ -432,7 +432,13 @@ public final class PSGameTests {
             new Entry(VillagerTests.KAVA, VillagerTests::dealerSellsKavaBowl),
             new Entry(VillagerTests.PROFESSION_TEXTURES, VillagerTests::everyModProfessionHasVillagerAndZombieTextures),
             new Entry(VillagerTests.DRYING_WORK, VillagerTests::shmokestackzWorksTheDryingTable),
-            new Entry(VillagerTests.WORK_PACKAGES, VillagerTests::dryingTableWorkBelongsToShmokestackz));
+            new Entry(VillagerTests.WORK_PACKAGES, VillagerTests::dryingTableWorkBelongsToShmokestackz),
+            new Entry(HowToBookTests.TITLE_AND_PAGES, HowToBookTests::howToBookHasTitleAndPages),
+            new Entry(HowToBookTests.DEALER_BOOKS, HowToBookTests::dealerSellsHowToBooks),
+            new Entry(HowToBookTests.LOOT_TABLES, HowToBookTests::howToBookLootTablesGiveTheBook),
+            new Entry(HowToBookTests.LOOT_CHESTS, HowToBookTests::howToBooksAreInTheirChests),
+            new Entry(HowToBookTests.PAPER_BAG_MODEL, HowToBookTests::paperBagModelDataFollowsContents),
+            new Entry(HowToBookTests.FLUID_MODEL, HowToBookTests::fluidContainersHoldCustomDataOnlyWhenFilled));
 
     private PSGameTests() {
     }

@@ -89,6 +89,8 @@ public interface PSRenderers {
         Map<Block, ChunkSectionLayer> layers = new LinkedHashMap<>();
         layers.put(PSBlocks.DISTILLERY, ChunkSectionLayer.TRANSLUCENT);
         layers.put(PSBlocks.FLASK, ChunkSectionLayer.TRANSLUCENT);
+        // Art batch 3 change 2 (RC-27): the beaker panes of the mixing table are translucent glass.
+        layers.put(PSBlocks.MIXING_TABLE, ChunkSectionLayer.TRANSLUCENT);
         List.of(
                 PSBlocks.JUNIPER_SAPLING,
                 PSBlocks.JUNIPER_LEAVES,

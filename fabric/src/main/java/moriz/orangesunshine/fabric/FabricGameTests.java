@@ -737,4 +737,28 @@ public final class FabricGameTests implements CustomTestMethodInvoker {
     @GameTest(maxTicks = PSGameTests.MAX_TICKS)
     public void dryingTableWorkBelongsToShmokestackz(GameTestHelper helper) {
     }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void howToBookHasTitleAndPages(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void dealerSellsHowToBooks(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void howToBookLootTablesGiveTheBook(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void howToBooksAreInTheirChests(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void paperBagModelDataFollowsContents(GameTestHelper helper) {
+    }
+
+    @GameTest(maxTicks = PSGameTests.MAX_TICKS)
+    public void fluidContainersHoldCustomDataOnlyWhenFilled(GameTestHelper helper) {
+    }
 }

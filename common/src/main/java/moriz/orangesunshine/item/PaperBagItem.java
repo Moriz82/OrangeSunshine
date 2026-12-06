@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import moriz.orangesunshine.PSTags;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -26,12 +27,14 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.phys.AABB;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 public class PaperBagItem extends Item {
@@ -245,11 +248,21 @@ public class PaperBagItem extends Item {
         return stack.getOrDefault(PSDataComponents.PAPER_BAG_CONTENTS, Contents.EMPTY);
     }
 
+    /** More items than this show the overflowing sprite (the 1.20.1 {@code orangesunshine:filled} predicate). */
+    public static final int OVERFLOWING_COUNT = 16000;
+
+    /**
+     * Stores the contents and the model state that the item definition selects (RC-1): custom
+     * model data 1 for a filled bag, 2 for an overflowing one, none for an empty bag.
+     */
     public static void setContents(ItemStack stack, Contents contents) {
         if (contents.isEmpty()) {
             stack.remove(PSDataComponents.PAPER_BAG_CONTENTS);
+            stack.remove(DataComponents.CUSTOM_MODEL_DATA);
         } else {
             stack.set(PSDataComponents.PAPER_BAG_CONTENTS, contents);
+            float state = contents.count() > OVERFLOWING_COUNT ? 2F : 1F;
+            stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(state), List.of(), List.of(), List.of()));
         }
     }
 

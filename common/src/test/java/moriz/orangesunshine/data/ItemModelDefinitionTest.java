@@ -36,7 +36,7 @@ class ItemModelDefinitionTest {
      * Vanilla {@code minecraft:using_item} tests the same.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"weed_joint", "peyote_joint", "cigarette"})
+    @ValueSource(strings = {"weed_joint", "peyote_joint", "cigarette", "obsidian_dust"})
     void usingStateShowsTheLitModel(String id) {
         JsonObject model = read(ASSETS.resolve("items/" + id + ".json")).getAsJsonObject("model");
         assertEquals("minecraft:condition", model.get("type").getAsString(), id + " type");
@@ -59,6 +59,78 @@ class ItemModelDefinitionTest {
         assertEquals("orangesunshine:water_charges", model.has("component") ? model.get("component").getAsString() : null, id + " component");
         assertEquals("orangesunshine:item/filled_" + id, plainModel(model.getAsJsonObject("on_true")), id + " on_true");
         assertEquals("orangesunshine:item/empty_" + id, plainModel(model.getAsJsonObject("on_false")), id + " on_false");
+    }
+
+    /**
+     * RC-1: a drink container shows its filled sprite while it holds a fluid. The fluid lives in
+     * {@code minecraft:custom_data}, which an empty container does not have
+     * ({@code MutableFluidContainer.asStack}). Both models keep the fluid tint.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"bottle", "glass_chalice", "shot_glass", "stone_cup", "wooden_mug"})
+    void fluidSelectsTheFilledModel(String id) {
+        JsonObject model = read(ASSETS.resolve("items/" + id + ".json")).getAsJsonObject("model");
+        assertEquals("minecraft:condition", model.get("type").getAsString(), id + " type");
+        assertEquals("minecraft:has_component", model.has("property") ? model.get("property").getAsString() : null, id + " property");
+        assertEquals("minecraft:custom_data", model.has("component") ? model.get("component").getAsString() : null, id + " component");
+        JsonObject filled = model.getAsJsonObject("on_true");
+        JsonObject empty = model.getAsJsonObject("on_false");
+        assertEquals("orangesunshine:item/" + id + "_filled", plainModel(filled), id + " on_true");
+        assertEquals("orangesunshine:item/" + id, plainModel(empty), id + " on_false");
+        assertTrue(filled.has("tints") && filled.get("tints").toString().contains("\"orangesunshine:fluid\""), id + " filled model has the fluid tint");
+    }
+
+    /**
+     * RC-1: the creative lattice crop items show the growth of their {@code age} block state
+     * (the {@code minecraft:block_state} component, which also places that age).
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"morning_glory_lattice", "wine_grape_lattice"})
+    void blockStateAgeSelectsTheGrowthModel(String id) {
+        JsonObject model = read(ASSETS.resolve("items/" + id + ".json")).getAsJsonObject("model");
+        assertEquals("minecraft:select", model.get("type").getAsString(), id + " type");
+        assertEquals("minecraft:block_state", model.get("property").getAsString(), id + " property");
+        assertEquals("age", model.get("block_state_property").getAsString(), id + " block state property");
+        List<String> cases = new ArrayList<>();
+        for (JsonElement entry : model.getAsJsonArray("cases")) {
+            JsonObject selectCase = entry.getAsJsonObject();
+            cases.add(selectCase.get("when").getAsString() + "=" + plainModel(selectCase.getAsJsonObject("model")));
+        }
+        assertEquals(List.of("1=orangesunshine:item/" + id + "_1", "2=orangesunshine:item/" + id + "_2", "3=orangesunshine:item/" + id + "_3"),
+                cases, id + " cases");
+        assertEquals("orangesunshine:item/" + id + "_0", plainModel(model.getAsJsonObject("fallback")), id + " fallback");
+    }
+
+    /**
+     * RC-1: the paper bag shows its contents. {@code PaperBagItem.setContents} sets custom model
+     * data 1 (filled) or 2 (overflowing) and removes it for an empty bag.
+     */
+    @Test
+    void customModelDataSelectsThePaperBagFill() {
+        JsonObject model = read(ASSETS.resolve("items/paper_bag.json")).getAsJsonObject("model");
+        assertEquals("minecraft:range_dispatch", model.get("type").getAsString(), "paper_bag type");
+        assertEquals("minecraft:custom_model_data", model.get("property").getAsString(), "paper_bag property");
+        List<String> entries = new ArrayList<>();
+        for (JsonElement entry : model.getAsJsonArray("entries")) {
+            JsonObject threshold = entry.getAsJsonObject();
+            entries.add(threshold.get("threshold").getAsFloat() + "=" + plainModel(threshold.getAsJsonObject("model")));
+        }
+        assertEquals(List.of("1.0=orangesunshine:item/paper_bag_filled", "2.0=orangesunshine:item/paper_bag_overflowing"), entries, "paper_bag entries");
+        assertEquals("orangesunshine:item/paper_bag", plainModel(model.getAsJsonObject("fallback")), "paper_bag fallback");
+    }
+
+    /** RC-1: no model keeps a legacy {@code overrides} list, which the game ignores since 1.21.4. */
+    @Test
+    void noModelHasLegacyOverrides() throws IOException {
+        List<String> withOverrides = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(ASSETS.resolve("models"))) {
+            for (Path file : files.filter(path -> path.toString().endsWith(".json")).sorted().toList()) {
+                if (read(file).has("overrides")) {
+                    withOverrides.add(ASSETS.resolve("models").relativize(file).toString());
+                }
+            }
+        }
+        assertEquals(List.of(), withOverrides, "models with legacy overrides");
     }
 
     @Test

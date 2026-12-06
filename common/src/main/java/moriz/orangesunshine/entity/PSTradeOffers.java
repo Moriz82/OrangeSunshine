@@ -11,6 +11,7 @@ import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.config.PSConfig;
 import moriz.orangesunshine.fluid.PSFluids;
+import moriz.orangesunshine.item.HowToBooks;
 import moriz.orangesunshine.item.PSDataComponents;
 import moriz.orangesunshine.item.PSItems;
 import moriz.orangesunshine.platform.GameplayRegistryHelper;
@@ -117,8 +118,7 @@ public interface PSTradeOffers {
 
     /**
      * Adds the trades of FS 10.1: the drug dealer, the drug addict, ShmokeStackz, Dr. Fleur, and the
-     * farmer's extra trades if the config enables them. The dealer's how-to books come with the
-     * books (Plan 3 Task 15). Called by {@code PSGameplay.bootstrap()}.
+     * farmer's extra trades if the config enables them. Called by {@code PSGameplay.bootstrap()}.
      */
     static void registerTrades(GameplayRegistryHelper gameplay) {
         PSConfig.Balancing balancing = OrangeSunshine.getConfig().balancing;
@@ -151,8 +151,11 @@ public interface PSTradeOffers {
         }
         gameplay.addVillagerTrades(DRUG_DEALER_PROFESSION, 3, dealerLevel3);
         // Judgment call 19: the dealer's PERC-30 is counterfeit, its contents are rolled at the first use.
-        gameplay.addVillagerTrades(DRUG_DEALER_PROFESSION, 4, List.of(
+        List<VillagerTrades.ItemListing> dealerLevel4 = new ArrayList<>(List.of(
                 sellStack(2, PSTradeOffers::counterfeitPerc30, 4, 15, 0.2f)));
+        dealerLevel4.addAll(howToBooks(4));
+        gameplay.addVillagerTrades(DRUG_DEALER_PROFESSION, 4, dealerLevel4);
+        gameplay.addVillagerTrades(DRUG_DEALER_PROFESSION, 5, howToBooks(5));
         gameplay.addVillagerTrades(DRUG_ADDICT_PROFESSION, 1, List.of(
                 buy(5, PSItems.BROWN_SHROOMS, 8, 3, 3, 0.5f),
                 buy(2, PSItems.RED_SHROOMS, 8, 3, 3, 0.5f),
@@ -212,6 +215,28 @@ public interface PSTradeOffers {
                 l16Sell(4, PSItems.PERC_30), l16Sell(4, PSItems.STEROIDS)));
         gameplay.addVillagerTrades(DR_FLEUR_PROFESSION, 5, List.of(
                 l16Sell(1, PSItems.LSD_BOTTLE), l16Sell(1, PSItems.ORANGESUNSHINE_BOTTLE)));
+    }
+
+    /** FS 10.1: emerald price of a how-to book at dealer level 4 and 5. */
+    int BOOK_PRICE_LEVEL_4 = 3;
+    int BOOK_PRICE_LEVEL_5 = 5;
+
+    /**
+     * FS 10.1: the dealer sells the how-to books of {@code level} for emeralds plus a book, as a
+     * librarian sells enchanted books.
+     */
+    private static List<VillagerTrades.ItemListing> howToBooks(int level) {
+        int price = level == 4 ? BOOK_PRICE_LEVEL_4 : BOOK_PRICE_LEVEL_5;
+        int experience = level == 4 ? 15 : 30;
+        return HowToBooks.BOOKS.stream().filter(book -> book.dealerLevel() == level)
+                .map(book -> (VillagerTrades.ItemListing) (world, entity, random) -> new MerchantOffer(
+                        new ItemCost(Items.EMERALD, price),
+                        Optional.of(new ItemCost(Items.BOOK)),
+                        HowToBooks.create(book.key()),
+                        4,
+                        experience,
+                        0.2F))
+                .toList();
     }
 
     private static ItemStack counterfeitPerc30() {

@@ -389,7 +389,7 @@ final class WorldgenLootTests {
     }
 
     /** The loot tables that the pools of {@code table} nest by key, at any depth of their entries. */
-    private static Set<Identifier> nestedTables(GameTestHelper helper, Identifier table) {
+    static Set<Identifier> nestedTables(GameTestHelper helper, Identifier table) {
         ServerLevel level = helper.getLevel();
         LootTable loot = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, table));
         RegistryOps<JsonElement> ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);

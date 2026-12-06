@@ -21,7 +21,7 @@ public interface PSFluids {
                     .add(DrinkType.BEER, StatePredicate.Standard.MATURED)
                     .add(DrinkType.HALF_WASH.withVariation(DrinkType.Variation.BITTER), StatePredicate.Standard.FERMENTED_1)
                     .add(DrinkType.BEER.withVariation("green").withAppearance(FluidAppearance.RUM_MATURE), StatePredicate.Standard.FERMENTED_2))
-            .color(0xaafeaa08)
+            .color(0xaad6a43a)
     );
     AlcoholicFluid WHEAT = new AlcoholicFluid(OrangeSunshine.id("wheat"), new AlcoholicFluid.Settings()
             .alcohol(0.25, 1.7, 0.1)
@@ -34,7 +34,7 @@ public interface PSFluids {
                     .add(DrinkType.WASH, StatePredicate.Standard.MATURED)
                     .add(DrinkType.HALF_WASH, StatePredicate.Standard.FERMENTED_1)
                     .add(DrinkType.WASH, StatePredicate.Standard.FERMENTED_2))
-            .color(0xaafeaa08)
+            .color(0xaae3c56b)
     );
     AlcoholicFluid POTATO = new AlcoholicFluid(OrangeSunshine.id("potato"), new AlcoholicFluid.Settings()
             .alcohol(0.45, 1.9, 0.15)
@@ -47,7 +47,7 @@ public interface PSFluids {
                     .add(DrinkType.BEER, StatePredicate.Standard.MATURED)
                     .add(DrinkType.HALF_WASH, StatePredicate.Standard.FERMENTED_1)
                     .add(DrinkType.BEER.withAppearance(FluidAppearance.RUM_MATURE), StatePredicate.Standard.FERMENTED_2))
-            .color(0xaafeaa08)
+            .color(0xaac8bd98)
             .viscocity(2)
     );
     AlcoholicFluid TOMATO = new AlcoholicFluid(OrangeSunshine.id("tomato"), new AlcoholicFluid.Settings()
@@ -63,7 +63,7 @@ public interface PSFluids {
                     .add(DrinkType.VINEGAR, StatePredicate.Standard.VINEGAR)
                     .add(DrinkType.VODKA, StatePredicate.Standard.DISTILLED)
                     .add(DrinkType.JUICE.withAppearance(FluidAppearance.TOMATO_JUICE), StatePredicate.Standard.ANY))
-            .color(0xaaffaa08)
+            .color(0xaab8281c)
             .viscocity(1)
     );
     AlcoholicFluid RED_GRAPES = new AlcoholicFluid(OrangeSunshine.id("red_grapes"), new AlcoholicFluid.Settings()
@@ -82,7 +82,7 @@ public interface PSFluids {
                     .add(DrinkType.WINE.withVariation(DrinkType.Variation.YOUNG), StatePredicate.Standard.MATURED)
                     .add(DrinkType.HALF_WASH.withVariation(DrinkType.Variation.WINE).withAppearance(FluidAppearance.WINE), StatePredicate.Standard.FERMENTED_1)
                     .add(DrinkType.WASH.withVariation(DrinkType.Variation.WINE).withAppearance(FluidAppearance.WINE), StatePredicate.Standard.FERMENTED_2))
-            .color(0xaafeaa08)
+            .color(0xaa5a0f1c)
     );
     AlcoholicFluid RICE = new AlcoholicFluid(OrangeSunshine.id("rice"), new AlcoholicFluid.Settings()
             .alcohol(0.25, 1.7, 0.1)
@@ -135,7 +135,7 @@ public interface PSFluids {
                     .add(DrinkType.HALF_WASH, StatePredicate.Standard.FERMENTED_1)
                     .add(DrinkType.BASI.withVariation(DrinkType.Variation.YOUNG), StatePredicate.Standard.FERMENTED_2))
             .tickRate(() -> OrangeSunshine.getConfig().balancing.fluidAttributes.alcInfoSugarCane)
-            .color(0xaafeaa08)
+            .color(0xaab9c46a)
     );
     AlcoholicFluid CORN = new AlcoholicFluid(OrangeSunshine.id("corn"), new AlcoholicFluid.Settings()
             .alcohol(0.25, 1.7, 0.1)
@@ -148,7 +148,7 @@ public interface PSFluids {
                     .add(DrinkType.BEER, StatePredicate.Standard.MATURED)
                     .add(DrinkType.HALF_WASH, StatePredicate.Standard.FERMENTED_1)
                     .add(DrinkType.BEER.withVariation(DrinkType.Variation.GREEN), StatePredicate.Standard.FERMENTED_2))
-            .color(0xaafeaa08)
+            .color(0xaae8d36a)
     );
     AlcoholicFluid APPLE = new AlcoholicFluid(OrangeSunshine.id("apple"), new AlcoholicFluid.Settings()
             .alcohol(0.35, 1.7, 0.1)

@@ -145,12 +145,6 @@ public final class RegistryCoverageTests {
      * every entry that no longer fails (remove it when Plan 3 fixes it), so the list stays exact.
      */
     static final Map<String, Map<String, String>> KNOWN_GAPS = Map.of(
-            ITEM_ASSETS, new KnownGaps.Builder()
-                    .add("RC-1: legacy model overrides, ignored since 1.21.4",
-                            "bottle/overrides", "glass_chalice/overrides", "morning_glory_lattice/overrides",
-                            "obsidian_dust/overrides", "paper_bag/overrides", "peyote_joint/overrides",
-                            "shot_glass/overrides", "stone_cup/overrides", "wine_grape_lattice/overrides", "wooden_mug/overrides")
-                    .build(),
             RECIPES, new KnownGaps.Builder()
                     .add("RC-8: mash table recipe ingredient is an empty c: tag",
                             "fluids/mash_table_with_banana/placement", "fluids/mash_table_with_corn/placement",

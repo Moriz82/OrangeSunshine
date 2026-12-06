@@ -6,6 +6,7 @@ import java.util.List;
 import moriz.orangesunshine.block.PSBlocks;
 import moriz.orangesunshine.config.PSConfig;
 import moriz.orangesunshine.entity.PSTradeOffers;
+import moriz.orangesunshine.item.HowToBooks;
 import moriz.orangesunshine.platform.GameplayRegistryHelper;
 import moriz.orangesunshine.platform.Services;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -98,28 +99,43 @@ public final class PSGameplay {
 
     /** The pharmacy table (prescription drugs) and the chance that each target chest rolls it. */
     public static final ResourceKey<LootTable> PHARMACY = lootTable(OrangeSunshine.id("chests/pharmacy"));
+    /** The vanilla desert house chest, FS 12 "village (desert)". */
+    public static final String DESERT_HOUSE_CHEST = "chests/village/village_desert_house";
+    /** The chance that a target chest rolls one how-to book table (FS 12). */
+    public static final float BOOK_CHANCE = 0.05F;
+
     /** The rye seed that short and tall grass drop (ruling P3-R32), like the vanilla wheat seed. */
     public static final ResourceKey<LootTable> GRASS_RYE_SEED = lootTable(OrangeSunshine.id("gameplay/grass_rye_seed"));
 
     /**
      * The loot injections for the current config. The {@code villageChests} and {@code dungeonChests}
-     * toggles remove the mod chest tables and the pharmacy rolls in those chests.
+     * toggles remove the mod chest tables, the pharmacy rolls and the how-to books (FS 12) in those chests.
      */
     public static List<LootInjection> lootInjections(PSConfig.Balancing.Generation genConf) {
         List<LootInjection> injections = new ArrayList<>();
         if (genConf.villageChests) {
             VILLAGE_CHESTS.forEach(path -> injections.add(sameTable(path)));
             injections.add(new LootInjection(vanilla("chests/village/village_temple"), PHARMACY, 0.5F));
+            books(injections, HowToBooks.Chest.VILLAGE, VILLAGE_CHESTS);
+            books(injections, HowToBooks.Chest.DESERT_VILLAGE, List.of(DESERT_HOUSE_CHEST));
         }
         if (genConf.dungeonChests) {
             DUNGEON_CHESTS.forEach(path -> injections.add(sameTable(path)));
             injections.add(new LootInjection(vanilla("chests/simple_dungeon"), PHARMACY, 0.1F));
             injections.add(new LootInjection(vanilla("chests/abandoned_mineshaft"), PHARMACY, 0.1F));
+            books(injections, HowToBooks.Chest.DUNGEON, List.of("chests/simple_dungeon"));
+            books(injections, HowToBooks.Chest.MINESHAFT, List.of("chests/abandoned_mineshaft"));
         }
         for (Block grass : List.of(Blocks.SHORT_GRASS, Blocks.TALL_GRASS)) {
             grass.getLootTable().ifPresent(table -> injections.add(new LootInjection(table, GRASS_RYE_SEED, 0.125F)));
         }
         return injections;
+    }
+
+    /** Each how-to book of {@code chest} rolls with {@link #BOOK_CHANCE} in each of the vanilla tables {@code paths}. */
+    private static void books(List<LootInjection> injections, HowToBooks.Chest chest, List<String> paths) {
+        HowToBooks.BOOKS.stream().filter(book -> book.chests().contains(chest)).forEach(book -> paths.forEach(path ->
+                injections.add(new LootInjection(vanilla(path), HowToBooks.lootTable(book.key()), BOOK_CHANCE))));
     }
 
     private static LootInjection sameTable(String path) {
