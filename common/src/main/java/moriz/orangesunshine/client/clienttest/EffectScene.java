@@ -1,0 +1,295 @@
+package moriz.orangesunshine.client.clienttest;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import moriz.orangesunshine.client.effect.EffectOverrides;
+import net.minecraft.client.CloudStatus;
+import net.minecraft.client.Options;
+import net.minecraft.server.level.ParticleStatus;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The fixed test scene of the effect screenshots (Plan 4 Task 6). It expects a flat world with commands and builds
+ * everything by command, so both loaders get the same scene: a grass floor at y 4 under the camera, a 9 x 9
+ * structure of varied blocks with a water pool, clear weather at time 6000 with ticks frozen, the player at
+ * (0, 5, 0) looking south and 10 degrees down, the GUI hidden, FOV 70, no clouds, minimal particles and
+ * {@code EffectOverrides.seed(42)}. {@link #tearDown} removes the scene and restores the options.
+ */
+public final class EffectScene {
+    /** The seed every scenario forces ({@code EffectOverrides.seed}). */
+    public static final int SEED = 42;
+    /** Ticks for the client to show a teleport or block change and for its chunk sections to rebuild. */
+    static final int RENDER_TICKS = 200;
+    /** Settle ticks after the sections report rendered, so the last section uploads are drawn. */
+    static final int SETTLE_TICKS = 10;
+    /** The {@link Variant#MOTION} armour stand speed: 3 blocks per second. */
+    static final double MOTION_BLOCKS_PER_TICK = 3.0 / 20.0;
+    private static final String MOTION_TAG = "os_effect_motion";
+
+    /** The far floor of {@link Variant#SURFACES_FAR} and its strip across the 60-block wraps at x 2040 and 2100. */
+    private static final int FAR_X = 2000;
+    private static final int FAR_Y = 64;
+    private static final int FAR_Z = -1500;
+    private static final int FAR_STRIP_END_X = 2110;
+
+    /** The palette of the 9 x 9 structure, row by row from the camera. */
+    private static final String[] STRUCTURE_BLOCKS = {"stone_bricks", "oak_planks", "bricks", "white_wool", "cobblestone",
+            "red_wool", "spruce_planks", "blue_wool", "sandstone", "yellow_wool", "andesite", "green_wool", "mossy_cobblestone",
+            "orange_wool", "polished_granite", "black_wool"};
+    /** The floor palette of {@link Variant#SURFACES} (grass, gravel, moss, podzol and log faces). */
+    private static final String[] SURFACE_BLOCKS = {"grass_block", "gravel", "moss_block", "podzol", "oak_log[axis=x]"};
+
+    /** The scene variants. {@link #DAY} is the default and the baseline of the existing checks. */
+    public enum Variant {
+        DAY,
+        /** Adds a 9 x 9 floor of grass, gravel, moss, podzol and log faces and looks down 45 degrees. */
+        SURFACES,
+        /**
+         * The {@link #SURFACES} floor at (2000, 64, -1500) with a 3-block strip of it along +x to x 2110 (across the
+         * 60-block wraps at 2040 and 2100), the camera at (2000.5, 70, -1500.5) looking down 45 degrees.
+         */
+        SURFACES_FAR,
+        /** Time 18000, glowstone, lanterns and torches behind leaves. */
+        NIGHT_LIGHTS,
+        /** Ticks run, and a no-AI armour stand crosses the view at 3 blocks per second ({@link #advanceMotion}). */
+        MOTION,
+        /**
+         * The test hallucination ({@code /hallucinate orangesunshine:single_entity}) in front of the camera. The
+         * legacy hallucination renderer draws it only while drugged, so the sober baseline shows the plain scene.
+         * Task 12 draws it through entity render state from the effect intensities.
+         */
+        ENTITIES
+    }
+
+    private static Saved saved;
+
+    private EffectScene() {
+    }
+
+    /** Builds the scene for {@code variant}, moves the camera and waits until the world is drawn. */
+    public static void setUp(ScenarioHost host, Variant variant) {
+        applyOptions(host);
+        host.onClient(client -> {
+            EffectOverrides.clear();
+            EffectOverrides.seed(SEED);
+            return null;
+        });
+        List<String> commands = new ArrayList<>();
+        commands.add("tick unfreeze");
+        commands.add("weather clear");
+        commands.add("time set " + (variant == Variant.NIGHT_LIGHTS ? 18000 : 6000));
+        commands.add("kill @e[tag=" + MOTION_TAG + "]");
+        commands.add("kill @e[type=minecraft:item]");
+        clearVolumes(commands);
+        buildBase(commands);
+        Vec3 camera = new Vec3(0.5, 5, 0.5);
+        float pitch = 10f;
+        switch (variant) {
+            case DAY, ENTITIES -> {
+            }
+            case SURFACES -> {
+                surfaceFloor(commands, -4, 4, 0, 8, 4);
+                pitch = 45f;
+            }
+            case SURFACES_FAR -> {
+                camera = new Vec3(FAR_X + 0.5, FAR_Y + 6, FAR_Z + 0.5);
+                pitch = 45f;
+            }
+            case NIGHT_LIGHTS -> nightLights(commands);
+            case MOTION -> commands.add(String.format(Locale.ROOT,
+                    "summon minecraft:armor_stand -3.5 5 9.5 {NoAI:1b,NoGravity:1b,Invulnerable:1b,ShowArms:1b,Tags:[\"%s\"]}", MOTION_TAG));
+        }
+        for (String command : commands) {
+            host.command(command);
+        }
+        // The camera of SURFACES_FAR hangs in the air: the player flies, so it does not fall.
+        host.onClient(client -> {
+            client.player.getAbilities().flying = true;
+            client.player.onUpdateAbilities();
+            return null;
+        });
+        teleport(host, camera, pitch);
+        if (variant == Variant.SURFACES_FAR) {
+            // The far chunks load once the player is there. Forceload keeps the strip loaded for the fills.
+            host.command(String.format(Locale.ROOT, "forceload add %d %d %d %d", FAR_X - 8, FAR_Z - 8, FAR_STRIP_END_X + 8, FAR_Z + 16));
+            host.waitTicks(20);
+            // A stone layer under the floor, so the gravel does not fall.
+            host.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:stone", FAR_X - 4, FAR_Y - 1, FAR_Z, FAR_X + 4, FAR_Y - 1, FAR_Z + 8));
+            host.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:stone", FAR_X + 5, FAR_Y - 1, FAR_Z + 3, FAR_STRIP_END_X, FAR_Y - 1, FAR_Z + 5));
+            surfaceFloor(host, FAR_X - 4, FAR_X + 4, FAR_Z, FAR_Z + 8, FAR_Y);
+            surfaceFloor(host, FAR_X + 5, FAR_STRIP_END_X, FAR_Z + 3, FAR_Z + 5, FAR_Y);
+        }
+        if (variant == Variant.ENTITIES) {
+            host.command("hallucinate orangesunshine:single_entity 0 5 5");
+            // The client adds the hallucination on its next drug update, before the ticks freeze.
+            host.waitTicks(10);
+        }
+        host.command("tick freeze");
+        if (variant == Variant.MOTION) {
+            host.command("tick unfreeze");
+        }
+        waitForWorld(host, camera);
+    }
+
+    /** {@link Variant#MOTION}: moves the armour stand by command each tick for {@code ticks} ticks, back and forth over x -3.5 to 4.5. */
+    public static void advanceMotion(ScenarioHost host, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            host.command(String.format(Locale.ROOT, "execute as @e[tag=%s,limit=1] at @s run tp @s %s ~ ~",
+                    MOTION_TAG, "~" + MOTION_BLOCKS_PER_TICK));
+            host.command(String.format(Locale.ROOT, "execute as @e[tag=%s,limit=1] at @s if entity @s[x=4.5,dx=100] run tp @s -3.5 ~ ~", MOTION_TAG));
+            host.waitTicks(1);
+        }
+    }
+
+    /** Turns the camera to {@code yaw} degrees (south is 0) at {@code pitch} and waits until the client has it. */
+    public static void look(ScenarioHost host, float yaw, float pitch) {
+        host.command(String.format(Locale.ROOT, "tp @s ~ ~ ~ %s %s", yaw, pitch));
+        host.waitUntil(() -> host.onClient(client -> Math.abs(client.player.getYRot() - yaw) < 1e-3f
+                && Math.abs(client.player.getXRot() - pitch) < 1e-3f), RENDER_TICKS);
+        host.waitTicks(2);
+    }
+
+    /** Removes the scene, unfreezes ticks, sets noon, clears the overrides and restores the client options. */
+    public static void tearDown(ScenarioHost host) {
+        List<String> commands = new ArrayList<>();
+        commands.add("kill @e[tag=" + MOTION_TAG + "]");
+        clearVolumes(commands);
+        commands.add(String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:air", FAR_X - 4, FAR_Y - 1, FAR_Z, FAR_X + 4, FAR_Y, FAR_Z + 8));
+        commands.add(String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:air", FAR_X + 5, FAR_Y - 1, FAR_Z + 3, FAR_STRIP_END_X, FAR_Y, FAR_Z + 5));
+        commands.add("tick unfreeze");
+        commands.add("time set noon");
+        commands.add("forceload remove all");
+        for (String command : commands) {
+            host.command(command);
+        }
+        host.onClient(client -> {
+            EffectOverrides.clear();
+            return null;
+        });
+        restoreOptions(host);
+    }
+
+    // Building
+
+    private static void clearVolumes(List<String> commands) {
+        commands.add("fill -12 3 -4 12 12 24 minecraft:air");
+    }
+
+    private static void buildBase(List<String> commands) {
+        // Two layers, so the water pool holds.
+        commands.add("fill -12 3 -4 12 3 24 minecraft:stone");
+        commands.add("fill -12 4 -4 12 4 24 minecraft:grass_block");
+        // The 9 x 9 structure in front of the camera: a patterned floor and pillars of varied blocks and heights.
+        for (int dz = 0; dz < 9; dz++) {
+            for (int dx = 0; dx < 9; dx++) {
+                String block = STRUCTURE_BLOCKS[(dx * 7 + dz * 3) % STRUCTURE_BLOCKS.length];
+                commands.add(String.format(Locale.ROOT, "setblock %d 4 %d minecraft:%s", dx - 4, dz + 6, block));
+            }
+        }
+        commands.add("fill -1 4 9 1 4 11 minecraft:water");
+        for (int dx = 0; dx < 9; dx += 2) {
+            int height = 1 + (dx * 5) % 4;
+            String block = STRUCTURE_BLOCKS[(dx + 3) % STRUCTURE_BLOCKS.length];
+            commands.add(String.format(Locale.ROOT, "fill %d 5 14 %d %d 14 minecraft:%s", dx - 4, dx - 4, 4 + height, block));
+        }
+        commands.add("fill -3 5 12 -2 6 12 minecraft:glass");
+        commands.add("fill 2 5 12 3 6 12 minecraft:oak_leaves[persistent=true]");
+        commands.add("setblock 2 5 7 minecraft:gold_block");
+        commands.add("setblock -4 5 6 minecraft:oak_log");
+        commands.add("setblock 4 5 6 minecraft:birch_log");
+    }
+
+    private static void surfaceFloor(List<String> commands, int x0, int x1, int z0, int z1, int y) {
+        for (int z = z0; z <= z1; z++) {
+            for (int x = x0; x <= x1; x++) {
+                commands.add(String.format(Locale.ROOT, "setblock %d %d %d minecraft:%s", x, y, z, surfaceBlock(x, z)));
+            }
+        }
+    }
+
+    private static void surfaceFloor(ScenarioHost host, int x0, int x1, int z0, int z1, int y) {
+        List<String> commands = new ArrayList<>();
+        surfaceFloor(commands, x0, x1, z0, z1, y);
+        for (String command : commands) {
+            host.command(command);
+        }
+    }
+
+    /** A fixed irregular pattern, so the floor has no 60-block period of its own. */
+    private static String surfaceBlock(int x, int z) {
+        int h = Math.floorMod(x * 73856093 ^ z * 19349663, 1000);
+        return SURFACE_BLOCKS[h % SURFACE_BLOCKS.length];
+    }
+
+    private static void nightLights(List<String> commands) {
+        // A leaf screen with gaps: the lights behind it show through.
+        for (int y = 5; y <= 7; y++) {
+            for (int x = -4; x <= 4; x++) {
+                if ((x + y) % 2 == 0) {
+                    commands.add(String.format(Locale.ROOT, "setblock %d %d 11 minecraft:oak_leaves[persistent=true]", x, y));
+                }
+            }
+        }
+        commands.add("fill -4 5 12 4 7 12 minecraft:air");
+        commands.add("setblock -3 6 12 minecraft:glowstone");
+        commands.add("setblock 3 6 12 minecraft:glowstone");
+        commands.add("setblock -1 5 12 minecraft:lantern");
+        commands.add("setblock 1 5 12 minecraft:lantern");
+        commands.add("setblock 0 5 12 minecraft:torch");
+        commands.add("setblock 0 5 5 minecraft:torch");
+        commands.add("setblock -2 5 6 minecraft:lantern");
+    }
+
+    private static void teleport(ScenarioHost host, Vec3 camera, float pitch) {
+        host.command(String.format(Locale.ROOT, "tp @s %s %s %s 0 %s", camera.x, camera.y, camera.z, pitch));
+        host.waitUntil(() -> host.onClient(client -> client.player.position().distanceTo(camera) < 0.01
+                && Math.abs(client.player.getXRot() - pitch) < 1e-3f && Math.abs(client.player.getYRot()) < 1e-3f), RENDER_TICKS);
+    }
+
+    private static void waitForWorld(ScenarioHost host, Vec3 camera) {
+        int cx = (int) Math.floor(camera.x) >> 4;
+        int cz = (int) Math.floor(camera.z) >> 4;
+        host.waitUntil(() -> host.onClient(client -> client.level != null && client.level.hasChunk(cx, cz)
+                && client.levelRenderer.hasRenderedAllSections()), RENDER_TICKS * 3);
+        host.waitTicks(SETTLE_TICKS);
+        host.waitUntil(() -> host.onClient(client -> client.levelRenderer.hasRenderedAllSections()), RENDER_TICKS);
+        host.waitFrames(3);
+    }
+
+    // Options
+
+    private record Saved(boolean hideGui, int fov, CloudStatus clouds, ParticleStatus particles) {
+    }
+
+    private static void applyOptions(ScenarioHost host) {
+        host.onClient(client -> {
+            Options options = client.options;
+            if (saved == null) {
+                saved = new Saved(options.hideGui, options.fov().get(), options.cloudStatus().get(), options.particles().get());
+            }
+            options.hideGui = true;
+            options.fov().set(70);
+            options.cloudStatus().set(CloudStatus.OFF);
+            options.particles().set(ParticleStatus.MINIMAL);
+            return null;
+        });
+    }
+
+    private static void restoreOptions(ScenarioHost host) {
+        Saved s = saved;
+        if (s == null) {
+            return;
+        }
+        host.onClient(client -> {
+            Options options = client.options;
+            options.hideGui = s.hideGui();
+            options.fov().set(s.fov());
+            options.cloudStatus().set(s.clouds());
+            options.particles().set(s.particles());
+            return null;
+        });
+        saved = null;
+    }
+}

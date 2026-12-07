@@ -28,6 +28,7 @@ public final class JarVerifier {
      */
     public static final List<String> TEST_CODE = List.of(
             "moriz/orangesunshine/test/",
+            "moriz/orangesunshine/client/clienttest/",
             "moriz/orangesunshine/fabric/FabricGameTests",
             "moriz/orangesunshine/fabric/clienttest/",
             "moriz/orangesunshine/neoforge/NeoForgeGameTests",

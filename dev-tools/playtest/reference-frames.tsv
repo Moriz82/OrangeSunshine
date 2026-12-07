@@ -1,0 +1,38 @@
+# Reference frames for the Plan 4 Task 6 reference sheets (ReferenceFrames). Paths only, never media.
+# Paths are relative to the local reference root .superpowers/research/references/psychonautwiki/ (git-ignored),
+# from research R1 (.superpowers/research/psychonautwiki-replications.md). Columns, tab-separated:
+# module	variant	reference	level	style
+visual/after_images	MOTION	after_images/gfy_PepperyMedicalAfghanhound/frames/f004.png		
+visual/autonomous_entities	ENTITIES	autonomous_entities/ei_external_entity/frames/f013.png		
+visual/brightness_alteration	DAY	brightness_alteration/Brightness_alteration/frames/f001.png		
+visual/colour_enhancement	DAY	colour_enhancement/Enhancement_of_colour_rose/frames/f001.png		
+visual/colour_shifting	SURFACES	colour_shifting/ei_autumn_trees/frames/f013.png		
+visual/colour_suppression	DAY	colour_suppression/Colour_suppression/frames/f001.png		
+visual/diffraction	NIGHT_LIGHTS	diffraction/Diffraction/frames/f001.png		
+visual/double_vision	NIGHT_LIGHTS	double_vision/Double_vision/frames/f001.png		
+visual/environmental_cubism	DAY	environmental_cubism/gfy_RectangularYellowKingbird/frames/f008.png		
+visual/environmental_orbism	DAY	environmental_orbism/Coloured_Dreams_by_Bonnie_rychlak/frames/f001.png		
+visual/environmental_patterning	SURFACES	environmental_patterning/gfy_WigglyPhysicalDodo/frames/f004.png		
+visual/external_hallucination	ENTITIES	external_hallucination/ei_The_Fog_-_Deliriant_Replication/frames/f012.png		
+visual/geometry	DAY	geometry/Lake_on_LSD_by_Mrmedicman/frames/f001.png		
+visual/internal_hallucination	DAY	internal_hallucination/ei_A_thing_I_made./frames/f015.png		
+visual/magnification	DAY	magnification/ei_daisy_day/frames/f010.png		
+visual/object_alteration	DAY	object_alteration/ei_Tooooo_much/frames/f010.png		
+visual/perspective_distortions	DAY	perspective_distortions/gfy_AdorableAggravatingGalago/frames/f014.png		
+visual/recursion	DAY	recursion/Recursion3/frames/f008.png		
+visual/scenery_slicing	MOTION	scenery_slicing/Scenery_Slicing_by_Xanny/frames/f011.png		
+visual/shadow_people	NIGHT_LIGHTS	shadow_people/ei_Deliriant_DPH_Benadryl_Datura_Dramamine_Replication_-_Stas_Constantine/frames/f009.png		
+visual/symmetrical_texture_repetition	SURFACES	symmetrical_texture_repetition/gfy_DizzyInexperiencedEuropeanpolecat/frames/f008.png		
+visual/tracers	MOTION	tracers/ei_High_Dose_Tracers_Effect_Video/frames/f010.png		
+visual/transformations	ENTITIES	transformations/ei_Frodo_morphing_into_Potter/frames/f008.png		
+visual/vibrating_vision	DAY	vibrating_vision/Vibrating_vision_2/frames/f016.png		
+visual/visual_acuity_enhancement	SURFACES	visual_acuity_enhancement/ei_Acuity_Enhancement_on_Tree_Bark/frames/f013.png		
+visual/visual_acuity_suppression	DAY	visual_acuity_suppression/ei_Reducing_the_detail_of_vision_with_a_help_from_some_Dissociatives/frames/f010.png		
+visual/visual_disconnection	DAY	visual_disconnection/ei_Looking_through_that_K-Hole/frames/f009.png	4	
+visual/visual_disconnection	DAY	visual_disconnection/ei_Looking_through_that_K-Hole/frames/f004.png	2	
+visual/visual_drifting	SURFACES	visual_drifting/Wood/frames/f008.png		
+visual/visual_haze	DAY	visual_haze/ei_45_minutes_in_feeling_this_way/frames/f015.png		
+visual/breakthrough	DAY	geometry/ei_Shipibo_Snake_Tunnel/frames/f009.png		dmt
+visual/breakthrough	DAY	geometry/ei_Circular_Neon_Mandala/frames/f007.png		dmt
+visual/breakthrough	DAY	environmental_orbism/5-MeO-DMT_Visualization/frames/f001.png		5_meo_dmt
+visual/breakthrough	DAY	visual_disconnection/ei_Looking_through_that_K-Hole/frames/f010.png		ketamine

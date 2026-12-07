@@ -11,15 +11,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.StreamSupport;
 
 import moriz.orangesunshine.OrangeSunshine;
+import moriz.orangesunshine.client.clienttest.EffectScreenshotScenarios;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.test.MissingArtChecks;
@@ -98,6 +96,12 @@ import net.neoforged.neoforge.common.NeoForge;
  * that fails ({@link AssertionError}) fails alone. Any other exception stops the scenario and is
  * recorded as the failed check {@code run_completes}.
  *
+ * <p>The scenario {@code effects} ({@code =effects}, run {@code clientEffects}, task
+ * {@code :neoforge:runClientEffects}, Plan 4 Task 6) joins and prepares the same world and runs the shared effect
+ * screenshot scenarios ({@link EffectScreenshotScenarios}) through {@link ThreadedScenarioHost}. They write
+ * {@code build/playtest/effects-neoforge/results.json}, the shots under {@code build/playtest/effects/neoforge/},
+ * {@code build/playtest/calibration.json} and, with {@code -Dorangesunshine.referenceDir}, the reference sheets.
+ *
  * <p>This class is test code (ruling P2): the release jar leaves its package out
  * ({@code moriz.build.JarVerifier.TEST_CODE}), and FML finds {@code @Mod} classes by scanning the
  * mod jar, so production never loads it. In dev it registers nothing unless
@@ -133,14 +137,11 @@ public final class ClientTestDriver {
     private static final int LOAD_TICKS = 6000;
     /** Ticks for the client to show a block change or a teleport and for its chunk sections to rebuild. */
     private static final int RENDER_TICKS = 100;
-    /** The client must tick, and the client and server threads must run a step, within this. */
-    private static final long STALL_SECONDS = 120;
-
-    private final Object tickLock = new Object();
     /** The scenario, or {@code null} when the driver is off. */
     private final String scenario;
     private final boolean worldExisted;
-    private long ticks;
+    /** Client ticks, client steps and server steps of the scenario thread (shared with the effect scenarios). */
+    private final ThreadedScenarioHost host = new ThreadedScenarioHost();
     private Thread thread;
     /** The client's option before the driver turned it off on the first client tick. */
     private boolean pauseOnLostFocus;
@@ -165,10 +166,7 @@ public final class ClientTestDriver {
      * world, it turns off {@code pauseOnLostFocus} and starts the scenario thread.
      */
     private void onClientTick(ClientTickEvent.Post event) {
-        synchronized (tickLock) {
-            ticks++;
-            tickLock.notifyAll();
-        }
+        host.onClientTick();
         if (thread == null) {
             // GameRenderer opens the pause screen 500 ms after the window loses focus, which also
             // pauses the integrated server. People switch windows while the game loads.
@@ -183,11 +181,14 @@ public final class ClientTestDriver {
         Minecraft minecraft = Minecraft.getInstance();
         PlaytestResults results = null;
         try {
-            results = new PlaytestResults(SUITE, KNOWN_GAPS);
-            if (!scenario.equals("drugs")) {
-                throw new IllegalArgumentException("unknown scenario " + scenario + " in " + SCENARIO_PROPERTY + " (known: drugs)");
+            switch (scenario) {
+                case "drugs" -> {
+                    results = new PlaytestResults(SUITE, KNOWN_GAPS);
+                    drugs(results);
+                }
+                case "effects" -> effects();
+                default -> throw new IllegalArgumentException("unknown scenario " + scenario + " in " + SCENARIO_PROPERTY + " (known: drugs, effects)");
             }
-            drugs(results);
         } catch (Throwable e) {
             OrangeSunshine.LOGGER.error("[playtest] the client playtest stopped", e);
             if (results != null) {
@@ -215,6 +216,19 @@ public final class ClientTestDriver {
                 minecraft.execute(minecraft::stop);
             }
         }
+    }
+
+    // The scenario effects
+
+    /**
+     * The effect screenshot harness (Plan 4 Task 6): the shared {@link EffectScreenshotScenarios} in the prepared
+     * world. They write {@code build/playtest/effects-neoforge/results.json} themselves.
+     */
+    private void effects() {
+        joinWorld();
+        MinecraftServer server = onClient(Minecraft::getSingleplayerServer);
+        prepareWorld(server);
+        EffectScreenshotScenarios.run(host);
     }
 
     // The scenario drugs
@@ -559,54 +573,18 @@ public final class ClientTestDriver {
 
     /** Waits until the client has ticked {@code count} more times. */
     private void waitTicks(int count) {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(STALL_SECONDS);
-        synchronized (tickLock) {
-            long target = ticks + count;
-            while (ticks < target) {
-                long left = deadline - System.nanoTime();
-                if (left <= 0) {
-                    throw new IllegalStateException("the client did not tick for " + STALL_SECONDS + " s");
-                }
-                try {
-                    tickLock.wait(TimeUnit.NANOSECONDS.toMillis(left) + 1);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    throw new IllegalStateException("interrupted while waiting for client ticks", e);
-                }
-            }
-        }
+        host.waitTicks(count);
     }
 
     private <T> T onClient(Function<Minecraft, T> action) {
-        Minecraft minecraft = Minecraft.getInstance();
-        return get(minecraft.submit(() -> action.apply(minecraft)), "the client thread runs a playtest step");
+        return host.onClient(action);
     }
 
     private static <T> T onServer(MinecraftServer server, Function<MinecraftServer, T> action) {
-        return get(server.submit(() -> action.apply(server)), "the server thread runs a playtest step");
+        return ThreadedScenarioHost.onServer(server, action);
     }
 
-    /**
-     * The result of {@code future}. An exception of the step is thrown again as it is, so an
-     * {@link AssertionError} fails only its check. A step that does not finish within
-     * {@link #STALL_SECONDS} stops the scenario.
-     */
     private static <T> T get(CompletableFuture<T> future, String what) {
-        try {
-            return future.get(STALL_SECONDS, TimeUnit.SECONDS);
-        } catch (ExecutionException e) {
-            if (e.getCause() instanceof Error error) {
-                throw error;
-            }
-            if (e.getCause() instanceof RuntimeException runtime) {
-                throw runtime;
-            }
-            throw new IllegalStateException(what + " failed", e.getCause());
-        } catch (TimeoutException e) {
-            throw new IllegalStateException("timed out after " + STALL_SECONDS + " s waiting until " + what, e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("interrupted while waiting until " + what, e);
-        }
+        return ThreadedScenarioHost.get(future, what);
     }
 }

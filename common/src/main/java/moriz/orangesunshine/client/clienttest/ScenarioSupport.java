@@ -1,0 +1,146 @@
+package moriz.orangesunshine.client.clienttest;
+
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+
+import moriz.orangesunshine.client.clienttest.EffectExpectations.Kind;
+import moriz.orangesunshine.client.clienttest.EffectScene.Variant;
+import moriz.orangesunshine.client.effect.ClientEffects;
+import moriz.orangesunshine.client.effect.EffectOverrides;
+import moriz.orangesunshine.effect.EffectKey;
+import moriz.orangesunshine.effect.Effects;
+
+/**
+ * Shots of the effect screenshot scenarios (Plan 4 Task 6). It forces intensities through {@link EffectOverrides}
+ * (always with seed {@value EffectScene#SEED}) and names each shot {@code <dir>/<id>_<intensity>.png}, with
+ * {@code <id>} the key path with {@code /} as {@code _}. After any override change it waits until
+ * {@value #SETTLE_SECONDS} s of {@code frameSeconds} have passed in real time before the next shot, so size levels
+ * and fade-ins settle while the tick count is frozen (ruling P4-R9 C12).
+ */
+public final class ScenarioSupport {
+    public static final double SETTLE_SECONDS = 3.5;
+    /** {@code frameSeconds} is clamped to 0.25 s per frame, so 3.5 s of it needs at least this many frames. */
+    static final int SETTLE_MIN_FRAMES = 14;
+    private static final int SETTLE_MAX_TICKS = 2000;
+
+    private final ScenarioHost host;
+    private final String dir;
+    private final Map<String, Integer> shotCounts = new HashMap<>();
+    /** The overrides now applied (key path to intensity), or {@code null} after a scene change. */
+    private Map<String, Float> applied;
+    private Variant variant = Variant.DAY;
+
+    /** {@code dir} is the shot folder relative to {@link ScenarioHost#outputDir()}. */
+    public ScenarioSupport(ScenarioHost host, String dir) {
+        this.host = host;
+        this.dir = dir;
+    }
+
+    public ScenarioHost host() {
+        return host;
+    }
+
+    /** Builds the scene for {@code variant} ({@link EffectScene#setUp}), with no override. */
+    public void setUp(Variant variant) {
+        EffectScene.setUp(host, variant);
+        this.variant = variant;
+        this.applied = null;
+    }
+
+    public Variant variant() {
+        return variant;
+    }
+
+    /** Every {@link Kind#SCREEN} key at {@code intensity}. */
+    public void overrideAllScreen(float intensity) {
+        Map<EffectKey, Float> values = new HashMap<>();
+        for (EffectKey key : Effects.all()) {
+            if (EffectExpectations.kind(key) == Kind.SCREEN) {
+                values.put(key, intensity);
+            }
+        }
+        override(values);
+    }
+
+    /** Exactly {@code values}: every other key has no override. */
+    public void override(Map<EffectKey, Float> values) {
+        Map<String, Float> wanted = new TreeMap<>();
+        values.forEach((key, value) -> wanted.put(key.id().getPath(), value));
+        if (wanted.equals(applied)) {
+            return;
+        }
+        host.onClient(client -> {
+            EffectOverrides.clear();
+            EffectOverrides.seed(EffectScene.SEED);
+            values.forEach(EffectOverrides::set);
+            return null;
+        });
+        applied = null;
+        settle();
+        applied = wanted;
+    }
+
+    public void clearOverrides() {
+        override(Map.of());
+    }
+
+    /** {@code key} alone at {@code intensity}, shot as {@code <id>_<intensity>}. */
+    public Image shot(EffectKey key, float intensity) {
+        override(Map.of(key, intensity));
+        return shot(key.id().getPath().replace('/', '_') + "_" + format(intensity));
+    }
+
+    /** The sober scene, shot as {@code baseline_<variant>}. */
+    public Image baseline() {
+        clearOverrides();
+        return shot("baseline_" + variant.name().toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * The current state, shot as {@code <dir>/<name>.png}. A name already shot by this instance gets the suffix
+     * {@code _2}, {@code _3} and so on, so repeated shots stay as evidence. An open screen (a pause menu after outside
+     * input, for example) stops the scenario, so no shot measures a menu instead of the scene.
+     */
+    public Image shot(String name) {
+        if (applied == null) {
+            settle();
+            applied = Map.of();
+        }
+        String screen = host.onClient(client -> client.screen == null ? null : client.screen.getClass().getName());
+        if (screen != null) {
+            throw new IllegalStateException("a screen is open before the shot " + name + ": " + screen);
+        }
+        int n = shotCounts.merge(name, 1, Integer::sum);
+        return host.screenshot(dir + "/" + (n == 1 ? name : name + "_" + n));
+    }
+
+    /** The path relative to the output folder of the shot {@code name}. */
+    public String shotPath(String name) {
+        return dir + "/" + name + ".png";
+    }
+
+    /**
+     * Waits until {@value #SETTLE_SECONDS} s have passed in real time and at least {@value #SETTLE_MIN_FRAMES} frames
+     * were drawn. Each frame adds its real duration to {@code frameSeconds}, capped at 0.25 s, so this is at least
+     * {@value #SETTLE_SECONDS} s of {@code frameSeconds} unless a single frame took longer than 0.25 s.
+     */
+    public void settle() {
+        long start = System.nanoTime();
+        long firstFrame = frameIndex();
+        host.waitUntil(() -> (System.nanoTime() - start) / 1e9 >= SETTLE_SECONDS && frameIndex() - firstFrame >= SETTLE_MIN_FRAMES,
+                SETTLE_MAX_TICKS);
+    }
+
+    private long frameIndex() {
+        return host.onClient(client -> ClientEffects.frame().frameIndex());
+    }
+
+    /** {@code 0.25} as {@code 0.25}, {@code 1} as {@code 1}, at most 4 decimals. */
+    public static String format(float intensity) {
+        String s = new BigDecimal(String.format(Locale.ROOT, "%.4f", intensity)).stripTrailingZeros().toPlainString();
+        return s.equals("-0") ? "0" : s;
+    }
+}

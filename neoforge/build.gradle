@@ -6,6 +6,9 @@ plugins {
 // Common-mods dev profile: -PcommonMods=true loads popular mods beside ours in dev runs. Versions
 // are pinned in gradle.properties (cm_*). Nothing here reaches the release jar or POM.
 def commonMods = providers.gradleProperty('commonMods').getOrElse('false') == 'true'
+// Plan 4 Task 6 reference sheets: the local, git-ignored PsychonautWiki reference frames. Without the folder the
+// sheets skip with one log line.
+def referenceDir = rootProject.file('.superpowers/research/references/psychonautwiki')
 
 repositories {
     exclusiveContent {
@@ -55,6 +58,19 @@ neoForge {
             systemProperty 'orangesunshine.clientTest', 'drugs'
             systemProperty 'orangesunshine.playtest.dir', project.layout.buildDirectory.dir('playtest').get().asFile.absolutePath
             systemProperty 'orangesunshine.playtest.commonMods', commonMods.toString()
+            programArguments.addAll('--quickPlaySingleplayer', 'os_playtest')
+        }
+        // Effect screenshot harness (Plan 4 Task 6, task runClientEffects): the same driver runs the scenario
+        // effects in os_playtest and writes build/playtest/effects-neoforge/results.json (-common-mods with the
+        // profile), the shots under build/playtest/effects/neoforge/ and build/playtest/calibration.json.
+        clientEffects {
+            client()
+            systemProperty 'orangesunshine.clientTest', 'effects'
+            systemProperty 'orangesunshine.playtest.dir', project.layout.buildDirectory.dir('playtest').get().asFile.absolutePath
+            systemProperty 'orangesunshine.playtest.commonMods', commonMods.toString()
+            if (referenceDir.isDirectory()) {
+                systemProperty 'orangesunshine.referenceDir', referenceDir.absolutePath
+            }
             programArguments.addAll('--quickPlaySingleplayer', 'os_playtest')
         }
     }
@@ -122,7 +138,7 @@ def prepareClientConfig = tasks.register('prepareClientConfig') {
 def finishClientConfig = tasks.register('finishClientConfig') {
     doLast { restoreClientConfig() }
 }
-tasks.matching { it.name in ['runClient', 'runClientPlaytest'] }.configureEach {
+tasks.matching { it.name in ['runClient', 'runClientPlaytest', 'runClientEffects'] }.configureEach {
     dependsOn prepareClientConfig
     finalizedBy finishClientConfig
 }
@@ -164,6 +180,29 @@ tasks.matching { it.name == 'runClientPlaytest' }.configureEach {
     }
 }
 
+// The effect screenshot run reads its results the same way and clears its own outputs first.
+def clientEffectsSuite = layout.buildDirectory.dir(commonMods ? 'playtest/effects-neoforge-common-mods' : 'playtest/effects-neoforge')
+def clientEffectsOutputs = [layout.buildDirectory.dir('playtest/effects/neoforge').get().asFile,
+                            layout.buildDirectory.dir('playtest/reference/neoforge').get().asFile,
+                            layout.buildDirectory.file('playtest/calibration.json').get().asFile]
+tasks.matching { it.name == 'runClientEffects' }.configureEach {
+    doFirst {
+        project.delete(clientEffectsSuite)
+        project.delete(clientEffectsOutputs)
+    }
+    doLast {
+        def file = clientEffectsSuite.get().file('results.json').asFile
+        if (!file.isFile()) {
+            throw new GradleException("The effect screenshot run wrote no ${file}: the client stopped before the end (see run/logs/latest.log).")
+        }
+        def results = new groovy.json.JsonSlurper().parse(file)
+        if (results.failed != 0) {
+            throw new GradleException("Effect screenshots ${results.suite}: ${results.failed} failed: "
+                    + results.failures.collect { "${it.test}: ${it.message}" }.join('; '))
+        }
+    }
+}
+
 // Fail fast when the client cannot open a window (Plan 3 Task 15 harness minor). With the display
 // asleep, FML's early display logs "Failed to find a primary monitor" and then shows a modal dialog
 // that waits for a click, so the run would hang until an outer time limit. For the first
@@ -173,7 +212,7 @@ tasks.matching { it.name == 'runClientPlaytest' }.configureEach {
 // to wake the display.
 def primaryMonitorWatchdogSeconds = 90
 def clientGameLog = file('run/logs/latest.log')
-tasks.matching { it.name in ['runClient', 'runClientPlaytest'] }.configureEach { task ->
+tasks.matching { it.name in ['runClient', 'runClientPlaytest', 'runClientEffects'] }.configureEach { task ->
     doFirst {
         long start = System.currentTimeMillis()
         def log = task.logger

@@ -103,6 +103,7 @@ fabricApi {
 }
 
 def playtestDir = layout.buildDirectory.dir('playtest')
+def referenceDir = rootProject.file('.superpowers/research/references/psychonautwiki')
 
 // A server GameTest run that stops early (crash, kill, timeout) must not leave the JUnit report
 // and the known gaps of an earlier run behind: dev-tools/playtest/report.py would show them as
@@ -136,6 +137,11 @@ loom.runs.named('clientGameTest') {
     // its limits are in docs/playtest-findings.md ("Client GameTest harness issue"). The playtests
     // wait for conditions with timeouts. Turn the synchronizer back on when Fabric API fixes it.
     property 'fabric.client.gametest.disableNetworkSynchronizer', 'true'
+    // Plan 4 Task 6 reference sheets: the local, git-ignored PsychonautWiki reference frames. Without the folder the
+    // sheets skip with one log line.
+    if (referenceDir.isDirectory()) {
+        property 'orangesunshine.referenceDir', referenceDir.absolutePath
+    }
 }
 
 tasks.matching { it.name == 'runClientGameTest' }.configureEach {
@@ -143,8 +149,10 @@ tasks.matching { it.name == 'runClientGameTest' }.configureEach {
     // clears only its own suites (PlaytestResults adds -common-mods), so both can be reported.
     doFirst {
         playtestDir.get().asFile.listFiles()?.findAll {
-            it.name.startsWith('fabric-client-') && it.name.endsWith('-common-mods') == commonMods
+            (it.name.startsWith('fabric-client-') || it.name.startsWith('effects-fabric')) && it.name.endsWith('-common-mods') == commonMods
         }?.each { project.delete(it) }
+        // The effect screenshot harness (Plan 4 Task 6): its shots, reference sheets and calibration.
+        project.delete(playtestDir.get().dir('effects/fabric'), playtestDir.get().dir('reference/fabric'), playtestDir.get().file('calibration.json'))
     }
 }
 

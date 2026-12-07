@@ -1,0 +1,87 @@
+package moriz.orangesunshine.client.clienttest;
+
+import java.util.Set;
+
+import moriz.orangesunshine.effect.EffectKey;
+import moriz.orangesunshine.effect.Effects;
+
+/**
+ * What the effect screenshot harness may expect of each key (Plan 4 Task 6). {@link #kind} follows the library
+ * pass column ({@code EffectExpectationsTest} checks the rule). A key is {@link #implemented} once its module task
+ * (Tasks 8 to 17, 15b) has landed: each of those tasks adds its keys to {@link #IMPLEMENTED} in its own commit.
+ */
+public final class EffectExpectations {
+    /** How a key shows in a screenshot. */
+    public enum Kind {
+        /** A full-screen pass (F1, F2, L) that a still shot shows. */
+        SCREEN,
+        /** The temporal pass (F3): it shows only under motion. */
+        SCREEN_TEMPORAL,
+        /** A camera, FOV or hand transform. */
+        CAMERA,
+        /** Entity render state. */
+        ENTITY,
+        /** Sound, HUD or server modules: nothing on the screen. */
+        NON_SCREEN,
+        /** {@code visual/breakthrough}: forced through {@code EffectOverrides.breakthrough}. */
+        BREAKTHROUGH
+    }
+
+    /** Keys whose module has landed on R2. Empty until Task 8. */
+    private static final Set<EffectKey> IMPLEMENTED = Set.of();
+
+    private EffectExpectations() {
+    }
+
+    public static boolean implemented(EffectKey key) {
+        return IMPLEMENTED.contains(key);
+    }
+
+    public static Kind kind(EffectKey key) {
+        if (key.equals(Effects.BREAKTHROUGH)) {
+            return Kind.BREAKTHROUGH;
+        }
+        // Library section 4 to 7 pass columns.
+        return switch (key.id().getPath()) {
+            case "visual/frame_rate_suppression", "visual/scenery_slicing", "visual/tracers" -> Kind.SCREEN_TEMPORAL;
+            case "visual/magnification", "visual/perspective_distortions", "visual/perspective_hallucinations",
+                    "physical/motor_control_loss", "physical/nausea", "physical/pain_relief",
+                    "physical/increased_perspiration", "physical/dizziness", "physical/seizure" -> Kind.CAMERA;
+            case "visual/autonomous_entities", "visual/external_hallucination", "visual/object_activation",
+                    "visual/object_alteration", "visual/peripheral_information_misinterpretation",
+                    "visual/shadow_people", "visual/transformations" -> Kind.ENTITY;
+            case "physical/sedation", "physical/increased_bodily_temperature", "physical/increased_heart_rate",
+                    "physical/pupil_dilation", "cognitive/synaesthesia" -> Kind.SCREEN;
+            default -> key.id().getPath().startsWith("visual/") ? Kind.SCREEN : Kind.NON_SCREEN;
+        };
+    }
+
+    /** The number of wiki levels {@code N} of the library mapping {@code L = ceil(N i)}, 0 for a key without levels. */
+    public static int levels(EffectKey key) {
+        return switch (key.id().getPath()) {
+            case "visual/double_vision", "auditory/auditory_hallucinations" -> 3;
+            case "visual/external_hallucination", "visual/tracers", "visual/visual_disconnection", "visual/visual_drifting" -> 4;
+            case "visual/autonomous_entities", "visual/internal_hallucination" -> 5;
+            case "visual/geometry" -> 8;
+            default -> 0;
+        };
+    }
+
+    /**
+     * The intensities a {@link Kind#SCREEN} key is shot at: 0, 0.25, 0.5, 1 and, for a key with levels, each level
+     * midpoint {@code (L - 0.5) / N}. Sorted, no repeats.
+     */
+    public static float[] screenIntensities(EffectKey key) {
+        int n = levels(key);
+        java.util.TreeSet<Float> values = new java.util.TreeSet<>(java.util.List.of(0f, 0.25f, 0.5f, 1f));
+        for (int l = 1; l <= n; l++) {
+            values.add((l - 0.5f) / n);
+        }
+        float[] out = new float[values.size()];
+        int i = 0;
+        for (float v : values) {
+            out[i++] = v;
+        }
+        return out;
+    }
+}

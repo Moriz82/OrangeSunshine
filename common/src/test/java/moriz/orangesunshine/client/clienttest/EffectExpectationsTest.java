@@ -1,0 +1,86 @@
+package moriz.orangesunshine.client.clienttest;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import moriz.orangesunshine.client.clienttest.EffectExpectations.Kind;
+import moriz.orangesunshine.effect.EffectKey;
+import moriz.orangesunshine.effect.Effects;
+import org.junit.jupiter.api.Test;
+
+/** The screenshot kind and the wiki level count of each key follow the library rows (Plan 4 Task 6). */
+class EffectExpectationsTest {
+    private static final Path DOC = Path.of("../docs/effect-library.md");
+    private static final Pattern ROW = Pattern.compile("^\\| `orangesunshine:([a-z_]+/[a-z0-9_]+)` \\|");
+    private static final Pattern LEVELS = Pattern.compile("L = ceil\\((\\d+)i\\)");
+
+    @Test
+    void breakthroughIsItsOwnKindAndNotImplemented() {
+        assertEquals(Kind.BREAKTHROUGH, EffectExpectations.kind(Effects.BREAKTHROUGH));
+        assertFalse(EffectExpectations.implemented(Effects.BREAKTHROUGH));
+    }
+
+    @Test
+    void kindFollowsTheLibraryPassColumn() throws IOException {
+        Map<String, String> passes = new HashMap<>();
+        for (String line : Files.readAllLines(DOC)) {
+            Matcher m = ROW.matcher(line);
+            if (m.find()) {
+                String[] cells = line.split("\\|");
+                passes.put(m.group(1), cells[4].trim());
+            }
+        }
+        for (EffectKey key : Effects.all()) {
+            String pass = passes.get(key.id().getPath());
+            assertEquals(expectedKind(key, List.of(pass.split(",\\s*"))), EffectExpectations.kind(key), key.id() + " (" + pass + ")");
+        }
+    }
+
+    @Test
+    void levelsFollowTheLibraryMapping() throws IOException {
+        Map<String, Integer> levels = new HashMap<>();
+        for (String line : Files.readAllLines(DOC)) {
+            Matcher row = ROW.matcher(line);
+            Matcher l = LEVELS.matcher(line);
+            if (row.find() && l.find()) {
+                levels.put(row.group(1), Integer.parseInt(l.group(1)));
+            }
+        }
+        for (EffectKey key : Effects.all()) {
+            assertEquals(levels.getOrDefault(key.id().getPath(), 0), EffectExpectations.levels(key), key.id().toString());
+        }
+    }
+
+    /**
+     * The rule the harness uses: the breakthrough module is BREAKTHROUGH, a temporal pass (F3) is SCREEN_TEMPORAL, a
+     * module whose first pass is CAM or ENT is CAMERA or ENTITY, any other module with a screen pass (F1, F2, L) is
+     * SCREEN, and the rest are NON_SCREEN.
+     */
+    private static Kind expectedKind(EffectKey key, List<String> passes) {
+        if (key.equals(Effects.BREAKTHROUGH)) {
+            return Kind.BREAKTHROUGH;
+        }
+        if (passes.contains("F3")) {
+            return Kind.SCREEN_TEMPORAL;
+        }
+        if (passes.getFirst().equals("CAM")) {
+            return Kind.CAMERA;
+        }
+        if (passes.getFirst().equals("ENT")) {
+            return Kind.ENTITY;
+        }
+        if (passes.contains("F1") || passes.contains("F2") || passes.contains("L")) {
+            return Kind.SCREEN;
+        }
+        return Kind.NON_SCREEN;
+    }
+}
