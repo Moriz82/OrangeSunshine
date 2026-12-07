@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -160,7 +161,7 @@ class SubstanceFilesTest {
         }
         int geometry = position(entries, "visual/geometry");
         assertSame(Effects.GEOMETRY, index.effectKeys(lsd)[geometry]);
-        assertEquals(PotencyTier.THRESHOLD, entries.get(geometry).start(), "FS 4.9 override: LSD geometry starts at threshold");
+        assertEquals(PotencyTier.COMMON, entries.get(geometry).start(), "R2 audit (lsd geometry, EP-named moderate, P4-R11): LSD geometry starts at common");
         assertSame(Effects.GEOMETRY, index.effectKeys(lsd)[position(entries, "visual/machinescapes")], "alias writes to its target");
     }
 
@@ -321,5 +322,56 @@ class SubstanceFilesTest {
             }
         }
         throw new AssertionError(effect + " not listed");
+    }
+
+    /**
+     * FS 4.9 "Effects per substance" lists, per substance, the same visual effect ids in the same order as the substance file
+     * (the owner rule P4-R10: what the documentation says exists is what the file carries). Omitted lists do not count.
+     */
+    @Test
+    void featureSpecSection49MatchesTheSubstanceFiles() throws IOException {
+        List<String> lines = Files.readAllLines(Path.of("../docs/feature-spec.md"));
+        int from = lines.indexOf("### 4.9 Effects per substance");
+        int to = lines.indexOf("### 4.10 Effect catalog");
+        assertTrue(from >= 0 && to > from, "FS 4.9 not found");
+        Pattern heading = Pattern.compile("^\\*\\*([a-z0-9_]+)\\*\\* \\(.*$");
+        Pattern listed = Pattern.compile("^- (visual|auditory|physical|cognitive): (.*)$");
+        Pattern token = Pattern.compile("`((?:visual|auditory|physical|cognitive)/[a-z0-9_]+)`");
+        Map<String, List<String>> spec = new LinkedHashMap<>();
+        String current = null;
+        for (String line : lines.subList(from, to)) {
+            Matcher h = heading.matcher(line);
+            if (h.matches()) {
+                current = h.group(1);
+                spec.put(current, new ArrayList<>());
+                continue;
+            }
+            Matcher l = listed.matcher(line);
+            if (current != null && l.matches()) {
+                Matcher t = token.matcher(l.group(2));
+                while (t.find()) {
+                    spec.get(current).add(t.group(1));
+                }
+            }
+        }
+        Map<String, List<String>> files = new LinkedHashMap<>();
+        decodeAll().forEach((name, substance) -> {
+            List<String> ids = new ArrayList<>();
+            for (EffectEntry entry : substance.effects()) {
+                ids.add(entry.effect().getPath());
+            }
+            files.put(name, ids);
+        });
+        assertEquals(new TreeMap<>(files).keySet(), new TreeMap<>(spec).keySet());
+        List<String> differences = new ArrayList<>();
+        files.forEach((name, ids) -> {
+            // Only the visual modules are pinned here (R2 audit). The other categories carry older, separate differences.
+            List<String> inFile = ids.stream().filter(id -> id.startsWith("visual/")).toList();
+            List<String> inSpec = spec.get(name).stream().filter(id -> id.startsWith("visual/")).toList();
+            if (!inFile.equals(inSpec)) {
+                differences.add(name + ": file " + inFile + " but FS 4.9 " + inSpec);
+            }
+        });
+        assertEquals(List.of(), differences);
     }
 }

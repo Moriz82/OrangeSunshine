@@ -24,8 +24,8 @@
   ],
   "overdose": {"line_units": 15, "damage": "orangesunshine:respiratory_failure"},
   "effects": [
-    {"effect": "orangesunshine:visual/double_vision", "start": "common"},
-    {"effect": "orangesunshine:visual/internal_hallucination", "start": "light"},
+    {"effect": "orangesunshine:visual/double_vision", "start": "strong"},
+    {"effect": "orangesunshine:visual/internal_hallucination", "start": "heavy"},
     {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
     {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},
     {"effect": "orangesunshine:physical/nausea", "start": "common", "weight": 1.4},

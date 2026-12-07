@@ -15,10 +15,10 @@
     {"with": "#benzodiazepine", "level": "unsafe"}
   ],
   "effects": [
-    {"effect": "orangesunshine:visual/colour_enhancement", "start": "threshold"},
-    {"effect": "orangesunshine:visual/vibrating_vision", "start": "light"},
-    {"effect": "orangesunshine:visual/after_images", "start": "common"},
-    {"effect": "orangesunshine:visual/visual_haze", "start": "light"},
+    {"effect": "orangesunshine:visual/colour_enhancement", "start": "strong"},
+    {"effect": "orangesunshine:visual/vibrating_vision", "start": "strong"},
+    {"effect": "orangesunshine:visual/after_images", "start": "strong"},
+    {"effect": "orangesunshine:visual/visual_haze", "start": "strong"},
     {"effect": "orangesunshine:physical/motor_control_loss", "start": "common"},
     {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
     {"effect": "orangesunshine:physical/pain_relief", "start": "threshold"},

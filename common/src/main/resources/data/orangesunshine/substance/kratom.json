@@ -23,7 +23,7 @@
     {"effect": "orangesunshine:visual/visual_disconnection", "start": "strong"},
     {"effect": "orangesunshine:visual/double_vision", "start": "common"},
     {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "light"},
-    {"effect": "orangesunshine:visual/internal_hallucination", "start": "light"},
+    {"effect": "orangesunshine:visual/internal_hallucination", "start": "strong"},
     {"effect": "orangesunshine:physical/stimulation", "start": "threshold"},
     {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
     {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},

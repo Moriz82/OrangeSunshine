@@ -18,7 +18,7 @@
   ],
   "overdose": {"line_units": 18, "damage": "orangesunshine:respiratory_failure"},
   "effects": [
-    {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "light"},
+    {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "strong"},
     {"effect": "orangesunshine:physical/sedation", "start": "threshold"},
     {"effect": "orangesunshine:physical/motor_control_loss", "start": "common"},
     {"effect": "orangesunshine:physical/respiratory_depression", "start": "strong"},

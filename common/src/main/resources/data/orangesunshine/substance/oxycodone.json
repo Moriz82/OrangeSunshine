@@ -21,7 +21,7 @@
   ],
   "overdose": {"line_units": 15, "damage": "orangesunshine:respiratory_failure"},
   "effects": [
-    {"effect": "orangesunshine:visual/internal_hallucination", "start": "light"},
+    {"effect": "orangesunshine:visual/internal_hallucination", "start": "heavy"},
     {"effect": "orangesunshine:physical/pain_relief", "start": "threshold"},
     {"effect": "orangesunshine:physical/physical_euphoria", "start": "threshold"},
     {"effect": "orangesunshine:physical/respiratory_depression", "start": "strong"},
