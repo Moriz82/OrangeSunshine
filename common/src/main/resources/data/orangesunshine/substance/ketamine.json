@@ -23,10 +23,10 @@
   "effects": [
     {"effect": "orangesunshine:visual/double_vision", "start": "common"},
     {"effect": "orangesunshine:visual/pattern_recognition_suppression", "start": "strong"},
-    {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "common"},
+    {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "light"},
     {"effect": "orangesunshine:visual/frame_rate_suppression", "start": "strong"},
-    {"effect": "orangesunshine:visual/perspective_distortions", "start": "common"},
-    {"effect": "orangesunshine:visual/environmental_cubism", "start": "heavy"},
+    {"effect": "orangesunshine:visual/perspective_distortions", "start": "light"},
+    {"effect": "orangesunshine:visual/environmental_cubism", "start": "common"},
     {"effect": "orangesunshine:visual/environmental_orbism", "start": "common"},
     {"effect": "orangesunshine:visual/scenery_slicing", "start": "common"},
     {"effect": "orangesunshine:visual/machinescapes", "start": "heavy"},

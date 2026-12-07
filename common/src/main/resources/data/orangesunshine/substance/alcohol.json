@@ -67,7 +67,7 @@
   ],
   "overdose": {"line_units": 15, "damage": "orangesunshine:alcohol_poisoning"},
   "effects": [
-    {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "common"},
+    {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "light"},
     {"effect": "orangesunshine:visual/double_vision", "start": "common"},
     {"effect": "orangesunshine:visual/pattern_recognition_suppression", "start": "light"},
     {"effect": "orangesunshine:visual/after_images", "start": "strong"},

@@ -161,7 +161,7 @@ class SubstanceFilesTest {
         }
         int geometry = position(entries, "visual/geometry");
         assertSame(Effects.GEOMETRY, index.effectKeys(lsd)[geometry]);
-        assertEquals(PotencyTier.COMMON, entries.get(geometry).start(), "R2 audit (lsd geometry, EP-named moderate, P4-R11): LSD geometry starts at common");
+        assertEquals(PotencyTier.THRESHOLD, entries.get(geometry).start(), "FS 4.9 override: LSD geometry starts at threshold");
         assertSame(Effects.GEOMETRY, index.effectKeys(lsd)[position(entries, "visual/machinescapes")], "alias writes to its target");
     }
 
