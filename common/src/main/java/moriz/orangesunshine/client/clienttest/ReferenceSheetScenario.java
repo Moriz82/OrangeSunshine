@@ -14,7 +14,6 @@ import com.google.gson.JsonObject;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.client.clienttest.ReferenceFrames.Entry;
-import moriz.orangesunshine.client.effect.EffectOverrides;
 import moriz.orangesunshine.effect.BreakthroughStyle;
 import moriz.orangesunshine.effect.Effects;
 
@@ -106,10 +105,7 @@ public final class ReferenceSheetScenario {
             } catch (RuntimeException | AssertionError e) {
                 problems.add(sheetName(entry) + ": " + e);
             } finally {
-                host.onClient(client -> {
-                    EffectOverrides.breakthrough(-1, 0, 0f);
-                    return null;
-                });
+                support.releaseBreakthrough();
             }
         }
         if (!entries.isEmpty()) {
@@ -148,12 +144,7 @@ public final class ReferenceSheetScenario {
             int style = entry.style();
             BreakthroughStyle s = BreakthroughStyle.byOrdinal(style);
             int immersed = s == BreakthroughStyle.DMT || s == BreakthroughStyle.AYAHUASCA ? 3 : 2;
-            support.clearOverrides();
-            support.host().onClient(client -> {
-                EffectOverrides.breakthrough(style, panel == 0 ? 1 : immersed, 0.5f);
-                return null;
-            });
-            support.settle();
+            support.breakthrough(style, panel == 0 ? 1 : immersed, 0.5f);
             return support.shot("visual_breakthrough_" + s.getSerializedName() + (panel == 0 ? "_enter" : "_immersed"));
         }
         return support.shot(entry.key(), intensities(entry)[panel]);

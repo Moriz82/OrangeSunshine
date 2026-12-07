@@ -31,6 +31,8 @@ public final class ScenarioSupport {
     private final Map<String, Integer> shotCounts = new HashMap<>();
     /** The overrides now applied (key path to intensity), or {@code null} after a scene change. */
     private Map<String, Float> applied;
+    /** A breakthrough phase forced by {@link #breakthrough} and not yet released. */
+    private boolean breakthroughForced;
     private Variant variant = Variant.DAY;
 
     /** {@code dir} is the shot folder relative to {@link ScenarioHost#outputDir()}. */
@@ -69,7 +71,7 @@ public final class ScenarioSupport {
     public void override(Map<EffectKey, Float> values) {
         Map<String, Float> wanted = new TreeMap<>();
         values.forEach((key, value) -> wanted.put(key.id().getPath(), value));
-        if (wanted.equals(applied)) {
+        if (wanted.equals(applied) && !breakthroughForced) {
             return;
         }
         host.onClient(client -> {
@@ -79,12 +81,45 @@ public final class ScenarioSupport {
             return null;
         });
         applied = null;
+        breakthroughForced = false;
         settle();
         applied = wanted;
     }
 
     public void clearOverrides() {
         override(Map.of());
+    }
+
+    /**
+     * Forces the breakthrough director ({@link EffectOverrides#breakthrough}) with no other override, then settles.
+     * Any later override change, {@link #clearOverrides()} included, releases it and settles again.
+     */
+    public void breakthrough(int style, int phase, float phaseT) {
+        host.onClient(client -> {
+            EffectOverrides.clear();
+            EffectOverrides.seed(EffectScene.SEED);
+            EffectOverrides.breakthrough(style, phase, phaseT);
+            return null;
+        });
+        applied = null;
+        breakthroughForced = true;
+        settle();
+        applied = Map.of();
+    }
+
+    /**
+     * Releases a phase forced by {@link #breakthrough}. The next shot settles first, so the director's return to
+     * IDLE never reaches a baseline. Safe to call when nothing is forced.
+     */
+    public void releaseBreakthrough() {
+        host.onClient(client -> {
+            EffectOverrides.breakthrough(-1, 0, 0f);
+            return null;
+        });
+        if (breakthroughForced) {
+            breakthroughForced = false;
+            applied = null;
+        }
     }
 
     /** {@code key} alone at {@code intensity}, shot as {@code <id>_<intensity>}. */
