@@ -40,6 +40,8 @@ public final class WarpModules {
     static final float[] DRIFT_AMPS = {0.006f, 0.012f, 0.025f, 0.045f};
     /** Double-vision distance in h at wiki level 1 to 3 (library section 4.1, a level row). */
     static final float[] DOUBLE_DISTS = {0.008f, 0.02f, 0.05f};
+    /** The drifting wiki level as a level row: the coverage blends with it (library section 4.1). */
+    static final float[] DRIFT_LEVELS = {1f, 2f, 3f, 4f};
     /** Drifting octaves in blocks (library section 4.2: 100 cells of 0.6 and 15 cells of 4 over the 60-block wrap). */
     static final float DRIFT_SMALL = 0.6f;
     static final float DRIFT_LARGE = 4f;
@@ -92,7 +94,7 @@ public final class WarpModules {
         @Override
         public void pack(float i, EffectFrame f, UniformTarget out) {
             out.set(W, Warp.DOUBLE_ALPHA, tune(i, 0.38f, 0.45f, 0.50f));
-            out.set(W, Warp.DOUBLE_DIST, DOUBLE_DISTS[Levels.level(i, DOUBLE_DISTS.length) - 1]);
+            out.set(W, Warp.DOUBLE_DIST, Levels.levelRow(i, DOUBLE_DISTS));
             out.set(W, Warp.DOUBLE_ANGLE, radians(shape(i, 8f, 10f, 12f)));
         }
     }
@@ -224,7 +226,8 @@ public final class WarpModules {
     }
 
     /**
-     * Two world-anchored octaves of flow noise. The amplitude and the coverage follow the wiki level, the large
+     * Two world-anchored octaves of flow noise. The amplitude and the coverage are level rows (blended at band starts,
+     * ruling P4-R13), the large
      * octave fades in across level 2, and under water (unless switched off) the flow map adds the same amplitude.
      */
     static final class VisualDrifting extends KeyedModule {
@@ -234,10 +237,9 @@ public final class WarpModules {
 
         @Override
         public void pack(float i, EffectFrame f, UniformTarget out) {
-            int level = Levels.level(i, DRIFT_AMPS.length);
-            float amp = DRIFT_AMPS[level - 1];
+            float amp = Levels.levelRow(i, DRIFT_AMPS);
             out.set(W, Warp.DRIFT_AMP, amp);
-            out.set(W, Warp.DRIFT_LEVEL, level);
+            out.set(W, Warp.DRIFT_LEVEL, Levels.levelRow(i, DRIFT_LEVELS));
             out.set(W, Warp.DRIFT_SMALL, DRIFT_SMALL);
             out.set(W, Warp.DRIFT_LARGE, DRIFT_LARGE);
             out.set(W, Warp.DRIFT_LARGE_MIX, Math.max(0f, Math.min(1f, (i - 0.25f) * 4f)));

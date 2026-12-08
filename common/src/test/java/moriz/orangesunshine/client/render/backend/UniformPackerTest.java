@@ -375,6 +375,27 @@ class UniformPackerTest {
         assertEquals(0.5f, warp(DOUBLE_ALPHA), 1e-6f);
     }
 
+    /** Ruling P4-R13 (library section 1): the packed level rows do not step at a band edge. */
+    @Test
+    void levelRowsDoNotStepAtBandEdges() {
+        float[] edges = {0f, 0.25f, 1f / 3f, 0.5f, 2f / 3f, 0.75f};
+        int[] offsets = {DRIFT_AMP, DRIFT_LEVEL, DOUBLE_DIST};
+        EffectKey[] keys = {Effects.VISUAL_DRIFTING, Effects.VISUAL_DRIFTING, Effects.DOUBLE_VISION};
+        float[] bounds = {0.02f * 0.02f * 1.01f, 1f * 0.02f * 1.01f, 0.03f * 0.02f * 1.01f};
+        for (int r = 0; r < offsets.length; r++) {
+            for (float edge : edges) {
+                // A sober frame runs no pass and packs nothing, so the packed rows start above 0.
+                for (float i = Math.max(0.0005f, edge - 0.002f); i <= edge + 0.002f; i += 0.0005f) {
+                    packOnly(keys[r], i);
+                    float before = warp(offsets[r]);
+                    packOnly(keys[r], i + 0.001f);
+                    float jump = Math.abs(warp(offsets[r]) - before);
+                    assertTrue(jump <= bounds[r] + 1e-6f, keys[r].id() + " offset " + offsets[r] + " jumps " + jump + " at " + i);
+                }
+            }
+        }
+    }
+
     @Test
     void symmetryIsWorldTiling() {
         settleLevels();

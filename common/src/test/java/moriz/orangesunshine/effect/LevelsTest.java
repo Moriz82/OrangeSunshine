@@ -1,6 +1,7 @@
 package moriz.orangesunshine.effect;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -42,5 +43,41 @@ class LevelsTest {
         assertEquals(0f, Levels.sizeLevel(-1f));
         assertEquals(0f, Levels.sizeLevel(Float.NaN));
         assertEquals(2f, Levels.sizeLevel(4f));
+    }
+
+    /** Ruling P4-R13: a level row holds its value inside a band and blends from the previous level over 0.05. */
+    @Test
+    void levelRowHoldsAndBlendsAtBandStarts() {
+        float[] row = {0.006f, 0.012f, 0.025f, 0.045f};
+        assertEquals(0f, Levels.levelRow(0f, row));
+        assertEquals(0f, Levels.levelRow(Float.NaN, row));
+        assertEquals(0.003f, Levels.levelRow(0.025f, row), 1e-6f);
+        assertEquals(0.006f, Levels.levelRow(0.05f, row), 1e-6f);
+        assertEquals(0.006f, Levels.levelRow(0.25f, row), 1e-6f);
+        assertEquals(0.009f, Levels.levelRow(0.275f, row), 1e-6f);
+        assertEquals(0.012f, Levels.levelRow(0.5f, row), 1e-6f);
+        assertEquals(0.045f, Levels.levelRow(0.8f, row), 1e-6f);
+        assertEquals(0.045f, Levels.levelRow(1f, row), 1e-6f);
+        assertEquals(0.045f, Levels.levelRow(3f, row), 1e-6f);
+    }
+
+    /** Library section 1: no visible step at a band edge. A 0.001 step moves a row by at most 0.001 / 0.05 of a level change. */
+    @Test
+    void levelRowsAreContinuousAcrossEveryBandEdge() {
+        float[][] rows = {{0.006f, 0.012f, 0.025f, 0.045f}, {0.008f, 0.02f, 0.05f}, {1f, 2f, 3f, 4f}};
+        for (float[] row : rows) {
+            float maxChange = row[0];
+            for (int k = 1; k < row.length; k++) {
+                maxChange = Math.max(maxChange, Math.abs(row[k] - row[k - 1]));
+            }
+            float bound = maxChange * (0.001f / Levels.LEVEL_BLEND) * 1.01f + 1e-6f;
+            for (int k = 0; k < row.length; k++) {
+                float edge = (float) k / row.length;
+                for (float i = Math.max(0f, edge - 0.002f); i <= edge + 0.002f; i += 0.0005f) {
+                    float jump = Math.abs(Levels.levelRow(i + 0.001f, row) - Levels.levelRow(i, row));
+                    assertTrue(jump <= bound, "row " + java.util.Arrays.toString(row) + " jumps " + jump + " at " + i);
+                }
+            }
+        }
     }
 }

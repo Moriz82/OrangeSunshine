@@ -16,6 +16,25 @@ public final class Levels {
         return Math.min(levels, (int) Math.ceil(i * levels));
     }
 
+    /** The intensity over which a level row blends from the previous level at the start of each band. */
+    public static final float LEVEL_BLEND = 0.05f;
+
+    /**
+     * A level row of library section 4.1 (ruling P4-R13): {@code values[L - 1]} inside band {@code L} of
+     * {@code L = ceil(i N)}, blended linearly from the previous level's value (0 before level 1) over the first
+     * {@link #LEVEL_BLEND} of intensity of each band, so no band edge shows a step. 0 for {@code i <= 0}.
+     */
+    public static float levelRow(float i, float[] values) {
+        int n = values.length;
+        int level = level(i, n);
+        if (level == 0) {
+            return 0f;
+        }
+        float from = level == 1 ? 0f : values[level - 2];
+        float t = Math.min(1f, (Math.min(i, 1f) - (float) (level - 1) / n) / LEVEL_BLEND);
+        return from + (values[level - 1] - from) * Math.max(0f, t);
+    }
+
     /**
      * Linear between the band-end points {@code (k / n, bandEndValues[k - 1])}, starting at {@code (0, 0)}.
      * The input clamps to 0 to 1.

@@ -26,7 +26,8 @@ float fx_drift_texture(vec2 uv, sampler2D tex, vec2 invSize) {
 }
 
 // visual_drifting, library visual/visual_drifting (F1): two octaves of flow noise at the world position. octaves = (DriftSmall, DriftLarge, DriftLargeMix, DriftPhase), flow = FlowAmount.
-// amp and flow are in h. Coverage by wiki level: 1 periphery and texture, 2 and 3 texture, 4 the full field. Flat areas
+// amp and flow are in h. Coverage by wiki level: 1 periphery and texture, 2 and 3 texture, 4 the full field. level is the
+// blended level row (P4-R13): the periphery mask fades out from level 1 to 2 and the full field fades in from 3 to 4. Flat areas
 // keep 0.15 of the motion. keepMask is 1 on pixels the surface term leaves alone (hand and sky). The underwater flow
 // map is a screen term (scroll rates are multiples of 1/64 Hz).
 vec2 fx_visual_drifting(
@@ -50,10 +51,8 @@ vec2 fx_visual_drifting(
         if (octaves.z > 0.0) {
             field += fx_drift_octave(worldPos, octaves.y, octaves.w, 41.0) * octaves.z;
         }
-        float coverage = level >= 4.0 ? 1.0 : mix(0.15, 1.0, fx_drift_texture(uv, tex, invSize));
-        if (level < 1.5) {
-            coverage *= smoothstep(0.35, 0.7, length(uv - 0.5));
-        }
+        float coverage = mix(mix(0.15, 1.0, fx_drift_texture(uv, tex, invSize)), 1.0, clamp(level - 3.0, 0.0, 1.0));
+        coverage *= mix(smoothstep(0.35, 0.7, length(uv - 0.5)), 1.0, clamp(level - 1.0, 0.0, 1.0));
         d += field / weight * amp * coverage * (1.0 - keepMask);
     }
     if (flow > 0.0) {
