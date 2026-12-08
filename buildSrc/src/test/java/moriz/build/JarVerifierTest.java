@@ -172,6 +172,16 @@ class JarVerifierTest {
     }
 
     @Test
+    void fabricPlaytestMixinConfigIsRejected(@TempDir Path d) {
+        // Plan 4 Task 8 (P4-R13): the client playtest mixins have their own config in the gametest source set.
+        var entries = completeFabricEntries();
+        entries.put("orangesunshine-test.mixins.json", "{}");
+        var jar = zip(d, "x.jar", entries);
+        assertEquals(List.of("orangesunshine-test.mixins.json is test code (dev runs only)"),
+                JarVerifier.verify(jar, FABRIC));
+    }
+
+    @Test
     void classThatRefersToTestCodeIsRejected(@TempDir Path d) {
         // The JVM resolves the reference only when it runs, so the jar loads and fails later.
         var entries = completeNeoForgeEntries();

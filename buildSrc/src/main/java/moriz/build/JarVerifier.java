@@ -32,7 +32,9 @@ public final class JarVerifier {
             "moriz/orangesunshine/fabric/FabricGameTests",
             "moriz/orangesunshine/fabric/clienttest/",
             "moriz/orangesunshine/neoforge/NeoForgeGameTests",
-            "moriz/orangesunshine/neoforge/clienttest/");
+            "moriz/orangesunshine/neoforge/clienttest/",
+            // The Fabric client playtest mixin config (source set gametest, ruling P4-R13).
+            "orangesunshine-test.mixins.json");
 
     /** A Mojang class name. Remapped Fabric jars use intermediary names (net/minecraft/class_1937). */
     static final String MOJANG_LEVEL = "net/minecraft/world/level/Level";

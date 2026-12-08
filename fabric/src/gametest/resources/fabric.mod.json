@@ -16,6 +16,9 @@
       "moriz.orangesunshine.fabric.clienttest.PlaytestVerdict"
     ]
   },
+  "mixins": [
+    "orangesunshine-test.mixins.json"
+  ],
   "depends": {
     "orangesunshine": "*",
     "fabric-client-gametest-api-v1": "*"
