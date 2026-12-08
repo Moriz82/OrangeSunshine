@@ -43,6 +43,28 @@ class EffectExpectationsTest {
         }
     }
 
+    /** Ruling P4-R13: keys that act on near geometry or depth are shot in SURFACES, the rest in their reference scene. */
+    @Test
+    void screenKeysAreShotInTheirScene() {
+        for (EffectKey key : List.of(Effects.DEPTH_PERCEPTION_DISTORTIONS, Effects.OBJECT_ACTIVATION, Effects.OBJECT_ALTERATION,
+                Effects.FIELD_OF_VIEW_ALTERATION, Effects.SYMMETRICAL_TEXTURE_REPETITION, Effects.PERSPECTIVE_DISTORTIONS,
+                Effects.VISUAL_DRIFTING)) {
+            assertEquals(EffectScene.Variant.SURFACES, EffectExpectations.scene(key), key.id().toString());
+        }
+        assertEquals(EffectScene.Variant.NIGHT_LIGHTS, EffectExpectations.scene(Effects.DOUBLE_VISION));
+        assertEquals(EffectScene.Variant.DAY, EffectExpectations.scene(Effects.ENVIRONMENTAL_CUBISM));
+    }
+
+    /** Ruling P4-R13: a key whose visible term oscillates in shader time names the period of that term. */
+    @Test
+    void oscillatingKeysNameTheirPeriod() {
+        assertEquals(16f, EffectExpectations.oscillationPeriod(Effects.DEPTH_PERCEPTION_DISTORTIONS));
+        assertEquals(4f, EffectExpectations.oscillationPeriod(Effects.OBJECT_ACTIVATION));
+        assertEquals(16f, EffectExpectations.oscillationPeriod(Effects.VISUAL_TWISTING));
+        assertEquals(4f, EffectExpectations.oscillationPeriod(Effects.OBJECT_ALTERATION));
+        assertEquals(0f, EffectExpectations.oscillationPeriod(Effects.ENVIRONMENTAL_CUBISM));
+    }
+
     @Test
     void kindFollowsTheLibraryPassColumn() throws IOException {
         Map<String, String> passes = new HashMap<>();

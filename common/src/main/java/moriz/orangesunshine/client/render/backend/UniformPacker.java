@@ -143,7 +143,11 @@ public final class UniformPacker {
         WorldVisibilityLimits.apply(f, out);
         PhotosensitivityLimits.apply(f, photosensitivitySafe, out);
         PhaseClocks clocks = out.clocks();
-        clocks.advanceAll(f.shaderStepSeconds());
+        if (f.timeFixed()) {
+            clocks.setAllAt(f.timeSeconds());
+        } else {
+            clocks.advanceAll(f.shaderStepSeconds());
+        }
         for (int clock = 0; clock < PhaseClocks.COUNT; clock++) {
             int block = PHASE_BLOCK[clock];
             if (block < 0 || !clocks.wasRequested(clock) || !(block == UniformTarget.WARP ? warp : composite)) {

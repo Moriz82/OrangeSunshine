@@ -28,6 +28,7 @@ public final class EffectFrame implements EffectIntensities {
     float timePartial;
     float frameSeconds;
     float shaderStepSeconds;
+    boolean timeFixed;
 
     // View state. One instance each, filled at the depth capture (Plan 4 Task 7). Identity or 0 until then.
     private final Matrix4f viewProj = new Matrix4f();
@@ -132,6 +133,14 @@ public final class EffectFrame implements EffectIntensities {
      */
     public float shaderStepSeconds() {
         return shaderStepSeconds;
+    }
+
+    /**
+     * True while {@link EffectOverrides#shaderTime} fixes {@link #timeSeconds()} (tests only). The step is then 0 and
+     * the phase clocks sit at their rate times that time.
+     */
+    public boolean timeFixed() {
+        return timeFixed;
     }
 
     /** View-projection matrix the level was drawn with, camera-relative. A reused instance. Identity until filled. */

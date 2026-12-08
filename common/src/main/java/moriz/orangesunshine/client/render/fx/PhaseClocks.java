@@ -123,6 +123,26 @@ public final class PhaseClocks {
         }
     }
 
+    /**
+     * {@link #advanceAll} at a fixed shader time (ruling P4-R13, tests only): every requested clock sits at its rate
+     * times {@code seconds}, wrapped, whatever ran before. A clock without a request holds its phase.
+     */
+    public void setAllAt(float seconds) {
+        for (int clock = 0; clock < COUNT; clock++) {
+            float rate = requests[clock];
+            rates[clock] = rate;
+            wasRequested[clock] = requested[clock];
+            if (requested[clock]) {
+                double period = PERIODS[clock];
+                double phase = (double) rate * seconds;
+                phase -= Math.floor(phase / period) * period;
+                phases[clock] = phase >= period ? 0.0 : phase;
+            }
+            requests[clock] = 0f;
+            requested[clock] = false;
+        }
+    }
+
     /** The wrapped phase of {@code clock}, 0 up to its period. */
     public float phase(int clock) {
         return (float) phases[clock];

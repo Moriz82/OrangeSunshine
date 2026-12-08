@@ -27,6 +27,20 @@ class PhaseClocksTest {
         assertEquals(0.125f, clocks.phase(PhaseClocks.SHIFT), 1e-6f);
     }
 
+    /** Ruling P4-R13: at a fixed shader time every clock sits at its rate times that time, whatever ran before. */
+    @Test
+    void fixedTimeSetsEveryPhaseFromTheRate() {
+        clocks.request(PhaseClocks.SHIFT, 0.125f);
+        clocks.advanceAll(3.7f);
+        clocks.request(PhaseClocks.SHIFT, 0.125f);
+        clocks.setAllAt(2f);
+        assertEquals(0.25f, clocks.phase(PhaseClocks.SHIFT), 1e-6f);
+        assertEquals(0.125f, clocks.rate(PhaseClocks.SHIFT), 1e-6f);
+        assertTrue(clocks.wasRequested(PhaseClocks.SHIFT));
+        clocks.setAllAt(2f);
+        assertEquals(0.25f, clocks.phase(PhaseClocks.SHIFT), 1e-6f, "a clock without a request holds its phase");
+    }
+
     @Test
     void rateChangeNeverJumps() {
         clocks.request(PhaseClocks.SHIFT, 1 / 16f);

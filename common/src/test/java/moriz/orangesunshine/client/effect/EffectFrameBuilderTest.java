@@ -271,6 +271,24 @@ class EffectFrameBuilderTest {
         assertEquals(0f, frame.shaderStepSeconds());
     }
 
+    /** Ruling P4-R13: the screenshot harness fixes shader time, so a shot does not depend on the run. */
+    @Test
+    void shaderTimeOverrideFixesTimeAndStopsTheStep() {
+        inputs.shaderTicks = 200L;
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertFalse(frame.timeFixed());
+        EffectOverrides.shaderTime(2.5f);
+        inputs.shaderTicks = 230L;
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(2.5f, frame.timeSeconds());
+        assertEquals(0f, frame.shaderStepSeconds());
+        assertTrue(frame.timeFixed());
+        EffectOverrides.clear();
+        EffectFrameBuilder.fill(frame, inputs, inactive());
+        assertEquals(EffectClock.timeSeconds(230L, 0.5f), frame.timeSeconds());
+        assertFalse(frame.timeFixed());
+    }
+
     /** Task 7 fills the view fields at depth capture. Until then they are identity or 0. */
     @Test
     void viewFieldsDefaultToIdentityOrZero() {

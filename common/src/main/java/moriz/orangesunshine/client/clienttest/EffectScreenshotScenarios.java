@@ -20,7 +20,9 @@ import moriz.orangesunshine.test.PlaytestResults;
  * {@code <outputDir>/effects/<loader>/<id>_<intensity>.png} and the results to
  * {@code <outputDir>/effects-<loader>/results.json} ({@link PlaytestResults}, Plan 1b format). It checks the sober
  * {@code DAY} baseline, every {@link EffectExpectations#implemented} {@link Kind#SCREEN} key at 0, 0.25, 0.5, 1 and
- * its level midpoints (zero equals the baseline, deterministic, visible at full, monotonic), every implemented
+ * its level midpoints (zero equals the baseline, deterministic, visible at full, monotonic) in its
+ * {@link EffectExpectations#scene} against that scene's baseline, at shader time {@value #SHOT_TIME} s (ruling
+ * P4-R13), every implemented
  * {@link Kind#SCREEN_TEMPORAL} key under a scripted camera turn, the structure calibration and the reference sheets.
  * A failed check fails alone. Any other exception stops the suite as the failed check {@code run_completes}.
  */
@@ -32,6 +34,13 @@ public final class EffectScreenshotScenarios {
     /** The {@code SCREEN_TEMPORAL} camera turn: 2 degrees per frame for 10 frames. */
     static final float TURN_DEGREES_PER_FRAME = 2f;
     static final int TURN_FRAMES = 10;
+    /**
+     * The fixed shader time of every key shot (ruling P4-R13), so a shot does not depend on the run. A key with an
+     * {@link EffectExpectations#oscillationPeriod} is also shot at 1 a quarter, a half and three quarters of its
+     * period later, and its visibility is the largest of the 4.
+     */
+    static final float SHOT_TIME = 1f;
+    static final int OSCILLATION_SHOTS = 4;
     /** A shot at or below this mean luminance is black (as {@code ScreenshotChecks.MIN_LUMINANCE}). */
     static final double MIN_LUMINANCE = 0.05;
 
@@ -63,16 +72,33 @@ public final class EffectScreenshotScenarios {
                 return mse < DETERMINISTIC ? List.of() : List.of(String.format(Locale.ROOT, "two sober baselines differ: mse %.3g >= %.0e", mse, DETERMINISTIC));
             });
             results.run("variantBaselines", () -> variantBaselines(support));
-            support.setUp(Variant.DAY);
-            // A fresh baseline of the rebuilt scene (Task 6 review minor 2): the keys compare against this scene.
-            Image dayBaseline = support.baseline();
-            for (EffectKey key : Effects.all()) {
-                if (!EffectExpectations.implemented(key)) {
+            // Each key in its scene against a fresh baseline of that scene (Task 6 review minor 2, ruling P4-R13).
+            support.fixShaderTime(SHOT_TIME);
+            for (Variant scene : Variant.values()) {
+                List<EffectKey> keys = new ArrayList<>();
+                for (EffectKey key : Effects.all()) {
+                    if (EffectExpectations.implemented(key) && EffectExpectations.kind(key) == Kind.SCREEN
+                            && EffectExpectations.scene(key) == scene) {
+                        keys.add(key);
+                    }
+                }
+                if (keys.isEmpty()) {
                     continue;
                 }
-                if (EffectExpectations.kind(key) == Kind.SCREEN) {
-                    screenChecks(results, support, dayBaseline, key);
-                } else if (EffectExpectations.kind(key) == Kind.SCREEN_TEMPORAL) {
+                support.setUp(scene);
+                Image sceneBaseline = support.baseline();
+                for (EffectKey key : keys) {
+                    screenChecks(results, support, sceneBaseline, key);
+                }
+            }
+            support.fixShaderTime(Float.NaN);
+            boolean dayBuilt = false;
+            for (EffectKey key : Effects.all()) {
+                if (EffectExpectations.implemented(key) && EffectExpectations.kind(key) == Kind.SCREEN_TEMPORAL) {
+                    if (!dayBuilt) {
+                        support.setUp(Variant.DAY);
+                        dayBuilt = true;
+                    }
                     temporalCheck(results, support, key);
                 }
             }
@@ -157,6 +183,10 @@ public final class EffectScreenshotScenarios {
         return problems;
     }
 
+    private static String format(float t) {
+        return new java.math.BigDecimal(Float.toString(t)).stripTrailingZeros().toPlainString();
+    }
+
     private static void screenChecks(PlaytestResults results, ScenarioSupport support, Image baseline, EffectKey key) {
         String id = key.id().getPath();
         Map<Float, Double> mse = new TreeMap<>();
@@ -174,17 +204,39 @@ public final class EffectScreenshotScenarios {
         if (full[0] == null) {
             return;
         }
-        // Shader time is frozen with the ticks: an oscillating term shows the phase of this time in every shot.
+        // Shader time is fixed at SHOT_TIME (ruling P4-R13): the frame reports it, so the log shows the time of the shots.
         float time = support.host().onClient(client -> moriz.orangesunshine.client.effect.ClientEffects.frame().timeSeconds());
-        moriz.orangesunshine.OrangeSunshine.LOGGER.info("[playtest] {} mse by intensity {} at shader time {}", id, mse, time);
+        moriz.orangesunshine.OrangeSunshine.LOGGER.info("[playtest] {} in {} mse by intensity {} at shader time {}", id,
+                EffectExpectations.scene(key), mse, time);
         results.run(id + "/zeroEqualsBaseline", () -> mse.get(0f) < ZERO_EQUALS_BASELINE ? List.of()
                 : List.of(String.format(Locale.ROOT, "mse at 0 is %.3g >= %.0e", mse.get(0f), ZERO_EQUALS_BASELINE)));
         results.run(id + "/deterministic", () -> {
             double d = ImageMetrics.mse(full[0], support.shot(key, 1f));
             return d < DETERMINISTIC ? List.of() : List.of(String.format(Locale.ROOT, "two shots at 1 differ: mse %.3g", d));
         });
-        results.run(id + "/visibleAtFull", () -> mse.get(1f) > VISIBLE_AT_FULL ? List.of()
-                : List.of(String.format(Locale.ROOT, "mse at 1 is %.3g <= %.0e", mse.get(1f), VISIBLE_AT_FULL)));
+        results.run(id + "/visibleAtFull", () -> {
+            double visible = mse.get(1f);
+            float period = EffectExpectations.oscillationPeriod(key);
+            if (period > 0f) {
+                // The largest of 4 shots a quarter period apart, so the phase at SHOT_TIME does not decide the check.
+                Map<Float, Double> byTime = new TreeMap<>();
+                byTime.put(SHOT_TIME, visible);
+                try {
+                    for (int k = 1; k < OSCILLATION_SHOTS; k++) {
+                        float t = SHOT_TIME + k * period / OSCILLATION_SHOTS;
+                        support.fixShaderTime(t);
+                        double m = ImageMetrics.mse(support.shot(key, 1f, id.replace('/', '_') + "_1_t" + format(t)), baseline);
+                        byTime.put(t, m);
+                        visible = Math.max(visible, m);
+                    }
+                } finally {
+                    support.fixShaderTime(SHOT_TIME);
+                }
+                moriz.orangesunshine.OrangeSunshine.LOGGER.info("[playtest] {} mse at 1 by shader time {}", id, byTime);
+            }
+            return visible > VISIBLE_AT_FULL ? List.of()
+                    : List.of(String.format(Locale.ROOT, "mse at 1 is %.3g <= %.0e in %s", visible, VISIBLE_AT_FULL, EffectExpectations.scene(key)));
+        });
         results.run(id + "/monotonic", () -> mse.get(0.25f) <= mse.get(0.5f) + MONOTONIC_SLACK && mse.get(0.5f) <= mse.get(1f) + MONOTONIC_SLACK
                 ? List.of() : List.of("mse by intensity " + mse));
     }

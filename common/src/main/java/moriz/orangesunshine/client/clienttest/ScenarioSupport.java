@@ -34,6 +34,10 @@ public final class ScenarioSupport {
     /** A breakthrough phase forced by {@link #breakthrough} and not yet released. */
     private boolean breakthroughForced;
     private Variant variant = Variant.DAY;
+    /** The shader time {@link #override} fixes, NaN while shader time runs (ruling P4-R13). */
+    private float fixedTime = Float.NaN;
+    /** The camera of the last {@link #baseline()} of this scene, {@code null} before one. */
+    private String baselineCamera;
 
     /** {@code dir} is the shot folder relative to {@link ScenarioHost#outputDir()}. */
     public ScenarioSupport(ScenarioHost host, String dir) {
@@ -50,6 +54,18 @@ public final class ScenarioSupport {
         EffectScene.setUp(host, variant);
         this.variant = variant;
         this.applied = null;
+        this.baselineCamera = null;
+    }
+
+    /**
+     * Fixes shader time at {@code seconds} for every later override (NaN lets it run again). The next override applies
+     * and settles even when its values are unchanged. Ruling P4-R13: a still shot then does not depend on the run.
+     */
+    public void fixShaderTime(float seconds) {
+        if (Float.compare(seconds, fixedTime) != 0) {
+            fixedTime = seconds;
+            applied = null;
+        }
     }
 
     public Variant variant() {
@@ -77,6 +93,7 @@ public final class ScenarioSupport {
         host.onClient(client -> {
             EffectOverrides.clear();
             EffectOverrides.seed(EffectScene.SEED);
+            EffectOverrides.shaderTime(fixedTime);
             values.forEach(EffectOverrides::set);
             return null;
         });
@@ -106,6 +123,7 @@ public final class ScenarioSupport {
         host.onClient(client -> {
             EffectOverrides.clear();
             EffectOverrides.seed(EffectScene.SEED);
+            EffectOverrides.shaderTime(fixedTime);
             EffectOverrides.breakthrough(style, phase, phaseT);
             return null;
         });
@@ -132,14 +150,40 @@ public final class ScenarioSupport {
 
     /** {@code key} alone at {@code intensity}, shot as {@code <id>_<intensity>}. */
     public Image shot(EffectKey key, float intensity) {
-        override(Map.of(key, intensity));
-        return shot(key.id().getPath().replace('/', '_') + "_" + format(intensity));
+        return shot(key, intensity, key.id().getPath().replace('/', '_') + "_" + format(intensity));
     }
 
-    /** The sober scene, shot as {@code baseline_<variant>}. */
+    /**
+     * {@code key} alone at {@code intensity}, shot as {@code name}. Fails when the camera differs from the last
+     * baseline of this scene (position, rotation, flying, FOV modifier), so a camera change never counts as the
+     * effect (Task 8 fix round, ruling P4-R13: a NeoForge shot once came out zoomed by the flying FOV factor).
+     */
+    public Image shot(EffectKey key, float intensity, String name) {
+        override(Map.of(key, intensity));
+        Image image = shot(name);
+        if (baselineCamera != null) {
+            String camera = camera();
+            if (!camera.equals(baselineCamera)) {
+                throw new AssertionError("the camera of " + name + " differs from the baseline: " + camera + " against " + baselineCamera);
+            }
+        }
+        return image;
+    }
+
+    /** The sober scene, shot as {@code baseline_<variant>}. Records the camera the key shots must keep. */
     public Image baseline() {
         clearOverrides();
-        return shot("baseline_" + variant.name().toLowerCase(Locale.ROOT));
+        Image image = shot("baseline_" + variant.name().toLowerCase(Locale.ROOT));
+        baselineCamera = camera();
+        return image;
+    }
+
+    /** The client player's camera state: position, rotation, flying and FOV modifier. {@code null} without a player. */
+    private String camera() {
+        return host.onClient(client -> client == null || client.player == null ? "none" : String.format(Locale.ROOT,
+                "pos (%.3f, %.3f, %.3f) yaw %.2f pitch %.2f flying %s fov modifier %.4f",
+                client.player.getX(), client.player.getY(), client.player.getZ(), client.player.getYRot(), client.player.getXRot(),
+                client.player.getAbilities().flying, client.player.getFieldOfViewModifier(true, 1f)));
     }
 
     /**

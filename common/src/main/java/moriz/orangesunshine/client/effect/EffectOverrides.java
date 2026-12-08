@@ -7,7 +7,7 @@ import moriz.orangesunshine.effect.Effects;
 import moriz.orangesunshine.effect.MutableEffectIntensities;
 
 /**
- * Forced intensities, a forced seed and a forced breakthrough phase for development and tests only (screenshot scenes,
+ * Forced intensities, a forced seed, a fixed shader time and a forced breakthrough phase for development and tests only (screenshot scenes,
  * debug commands, the benchmark). An intensity override replaces the source value of its key. Intensity and
  * breakthrough overrides apply only while a player is in a world.
  */
@@ -22,6 +22,8 @@ public final class EffectOverrides {
     private static int btPhase;
     private static float btPhaseT;
     private static volatile boolean breakthroughAudioMuted;
+    /** The fixed shader time in seconds, NaN when shader time runs. */
+    private static volatile float shaderTime = Float.NaN;
 
     private EffectOverrides() {
     }
@@ -47,6 +49,7 @@ public final class EffectOverrides {
         btPhase = 0;
         btPhaseT = 0f;
         breakthroughAudioMuted = false;
+        shaderTime = Float.NaN;
     }
 
     /**
@@ -88,6 +91,19 @@ public final class EffectOverrides {
     public static synchronized void seed(int seed) {
         seedValue = seed;
         seeded = true;
+    }
+
+    /**
+     * Fixes {@link EffectFrame#timeSeconds()} at {@code seconds} until {@link #clear()} or NaN (ruling P4-R13: the
+     * screenshot harness shoots every key at one documented time, so a shot does not depend on the run).
+     */
+    public static void shaderTime(float seconds) {
+        shaderTime = seconds;
+    }
+
+    static float shaderTimeOr(float fallback) {
+        float t = shaderTime;
+        return Float.isNaN(t) ? fallback : t;
     }
 
     /** True when at least one intensity override is set. */

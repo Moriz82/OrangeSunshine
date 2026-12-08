@@ -32,6 +32,12 @@ public final class EffectFrameBuilder {
         float frameSeconds = in.frameSeconds;
         out.frameSeconds = frameSeconds > 0f ? Math.min(frameSeconds, MAX_FRAME_SECONDS) : 0f;
         out.timeSeconds = EffectClock.timeSeconds(out.timeTicks, out.timePartial);
+        float fixedTime = EffectOverrides.shaderTimeOr(Float.NaN);
+        out.timeFixed = !Float.isNaN(fixedTime);
+        if (out.timeFixed) {
+            out.timeSeconds = fixedTime;
+            out.shaderStepSeconds = 0f;
+        }
         out.width = in.width;
         out.height = in.height;
         out.flags = (in.eyesClosed ? EffectFrame.FLAG_EYES_CLOSED : 0) | (in.inWater ? EffectFrame.FLAG_IN_WATER : 0);

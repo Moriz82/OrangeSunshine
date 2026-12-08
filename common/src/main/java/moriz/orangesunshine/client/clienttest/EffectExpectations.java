@@ -73,6 +73,35 @@ public final class EffectExpectations {
         };
     }
 
+    /**
+     * The scene a {@link Kind#SCREEN} key is shot in (ruling P4-R13): {@code SURFACES} for keys that act on near
+     * geometry or depth and for drifting (its reference row), {@code NIGHT_LIGHTS} for double vision (its reference
+     * row), {@code DAY} otherwise.
+     */
+    public static EffectScene.Variant scene(EffectKey key) {
+        return switch (key.id().getPath()) {
+            case "visual/depth_perception_distortions", "visual/object_activation", "visual/object_alteration",
+                    "visual/field_of_view_alteration", "visual/symmetrical_texture_repetition",
+                    "visual/perspective_distortions", "visual/visual_drifting" -> EffectScene.Variant.SURFACES;
+            case "visual/double_vision" -> EffectScene.Variant.NIGHT_LIGHTS;
+            default -> EffectScene.Variant.DAY;
+        };
+    }
+
+    /**
+     * The period in seconds of shader time of a key's visible term when that term oscillates, 0 otherwise (ruling
+     * P4-R13). Its visibility is the largest of 4 shots a quarter period apart. Depth parallax and twisting use
+     * {@code sin(2 pi t / 16)}, block breathing {@code sin(2 pi t / 4)}, the object-alteration bend the drifting clock
+     * at 1 / 4 Hz (library section 4.1).
+     */
+    public static float oscillationPeriod(EffectKey key) {
+        return switch (key.id().getPath()) {
+            case "visual/depth_perception_distortions", "visual/visual_twisting" -> 16f;
+            case "visual/object_activation", "visual/object_alteration" -> 4f;
+            default -> 0f;
+        };
+    }
+
     /** The number of wiki levels {@code N} of the library mapping {@code L = ceil(N i)}, 0 for a key without levels. */
     public static int levels(EffectKey key) {
         return switch (key.id().getPath()) {
