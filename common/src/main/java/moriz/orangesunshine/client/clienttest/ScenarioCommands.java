@@ -19,7 +19,8 @@ import net.minecraft.server.level.ServerPlayer;
 public final class ScenarioCommands {
     /** Translation keys of failures that only mean "nothing to do". */
     static final Set<String> NO_OP_FAILURES = Set.of("commands.fill.failed", "commands.setblock.failed",
-            "argument.entity.notfound.entity", "commands.forceload.added.failure", "commands.forceload.removed.failure");
+            "argument.entity.notfound.entity", "commands.forceload.added.failure", "commands.forceload.removed.failure",
+            "commands.effect.clear.everything.failed");
 
     private ScenarioCommands() {
     }

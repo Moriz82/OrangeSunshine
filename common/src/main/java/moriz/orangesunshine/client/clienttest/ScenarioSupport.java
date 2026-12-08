@@ -12,6 +12,7 @@ import moriz.orangesunshine.client.effect.ClientEffects;
 import moriz.orangesunshine.client.effect.EffectOverrides;
 import moriz.orangesunshine.effect.EffectKey;
 import moriz.orangesunshine.effect.Effects;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
  * Shots of the effect screenshot scenarios (Plan 4 Task 6). It forces intensities through {@link EffectOverrides}
@@ -178,12 +179,17 @@ public final class ScenarioSupport {
         return image;
     }
 
-    /** The client player's camera state: position, rotation, flying and FOV modifier. {@code null} without a player. */
+    /**
+     * The client player's camera state: position, rotation, flying and FOV modifier, with the movement speed and its
+     * modifiers that feed the FOV modifier. {@code "none"} without a player.
+     */
     private String camera() {
         return host.onClient(client -> client == null || client.player == null ? "none" : String.format(Locale.ROOT,
-                "pos (%.3f, %.3f, %.3f) yaw %.2f pitch %.2f flying %s fov modifier %.4f",
+                "pos (%.3f, %.3f, %.3f) yaw %.2f pitch %.2f flying %s fov modifier %.4f (movement speed %.4f, modifiers %s)",
                 client.player.getX(), client.player.getY(), client.player.getZ(), client.player.getYRot(), client.player.getXRot(),
-                client.player.getAbilities().flying, client.player.getFieldOfViewModifier(true, 1f)));
+                client.player.getAbilities().flying, client.player.getFieldOfViewModifier(true, 1f),
+                client.player.getAttributeValue(Attributes.MOVEMENT_SPEED),
+                client.player.getAttribute(Attributes.MOVEMENT_SPEED).getModifiers()));
     }
 
     /**

@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.client.effect.EffectOverrides;
+import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Options;
@@ -82,6 +84,9 @@ public final class EffectScene {
         loadOrigin(host);
         List<String> commands = new ArrayList<>();
         commands.add("tick unfreeze");
+        // P4-R13: a status effect left on the player (the smoker's cough Slowness from a world reused across runs)
+        // changes the FOV modifier and so the camera of every shot.
+        commands.add("effect clear @s");
         commands.add("weather clear");
         commands.add("time set " + (variant == Variant.NIGHT_LIGHTS ? 18000 : 6000));
         commands.add("kill @e[tag=" + MOTION_TAG + "]");
@@ -304,15 +309,24 @@ public final class EffectScene {
 
     // Options
 
-    private record Saved(boolean hideGui, int fov, CloudStatus clouds, ParticleStatus particles) {
+    private record Saved(boolean hideGui, int fov, CloudStatus clouds, ParticleStatus particles, boolean smokersCough) {
+    }
+
+    /** The substance config the integrated or in-process server reads. The scene client and server share one JVM. */
+    private static SubstanceConfig substances() {
+        return OrangeSunshine.getConfig().balancing.substances;
     }
 
     private static void applyOptions(ScenarioHost host) {
         host.onClient(client -> {
             Options options = client.options;
             if (saved == null) {
-                saved = new Saved(options.hideGui, options.fov().get(), options.cloudStatus().get(), options.particles().get());
+                saved = new Saved(options.hideGui, options.fov().get(), options.cloudStatus().get(), options.particles().get(),
+                        substances().smokersCough);
             }
+            // P4-R13: a smoking history saved in the test world makes the smoker's cough add a random Slowness, which
+            // zooms the camera. The cough is off while the scene is up, as in DoseTests.
+            substances().smokersCough = false;
             options.hideGui = true;
             options.fov().set(70);
             options.cloudStatus().set(CloudStatus.OFF);
@@ -332,6 +346,7 @@ public final class EffectScene {
             options.fov().set(s.fov());
             options.cloudStatus().set(s.clouds());
             options.particles().set(s.particles());
+            substances().smokersCough = s.smokersCough();
             return null;
         });
         saved = null;
