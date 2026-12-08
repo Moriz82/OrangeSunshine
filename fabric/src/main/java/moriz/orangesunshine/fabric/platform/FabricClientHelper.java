@@ -1,6 +1,5 @@
 package moriz.orangesunshine.fabric.platform;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -16,6 +15,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.v1.reloader.ResourceReloaderKeys;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -81,9 +81,11 @@ public final class FabricClientHelper implements ClientHelper {
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloader(id, listener);
     }
 
-    /** Fabric has no pipeline registry: the device compiles a pipeline at its first use. */
     @Override
-    public void registerRenderPipeline(RenderPipeline pipeline) {
+    public void registerShaderReloadListener(Identifier id, PreparableReloadListener listener) {
+        ResourceLoader loader = ResourceLoader.get(PackType.CLIENT_RESOURCES);
+        loader.registerReloader(id, listener);
+        loader.addReloaderOrdering(ResourceReloaderKeys.Client.SHADERS, id);
     }
 
     @Override

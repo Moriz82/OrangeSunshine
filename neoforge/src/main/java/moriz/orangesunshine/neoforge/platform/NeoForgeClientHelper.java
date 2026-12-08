@@ -1,7 +1,5 @@
 package moriz.orangesunshine.neoforge.platform;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -48,6 +46,7 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.resources.VanillaClientListeners;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
@@ -69,14 +68,12 @@ public final class NeoForgeClientHelper implements ClientHelper {
             new ReplayQueue<>("RegisterMenuScreensEvent");
     private static final ReplayQueue<AddClientReloadListenersEvent> RELOAD_LISTENERS =
             new ReplayQueue<>("AddClientReloadListenersEvent");
-    private static final ReplayQueue<RegisterRenderPipelinesEvent> RENDER_PIPELINES =
-            new ReplayQueue<>("RegisterRenderPipelinesEvent");
     private static final ReplayQueue<EntityRenderersEvent.RegisterRenderers> RENDERERS =
             new ReplayQueue<>("EntityRenderersEvent.RegisterRenderers");
     private static final ReplayQueue<EntityRenderersEvent.RegisterLayerDefinitions> LAYER_DEFINITIONS =
             new ReplayQueue<>("EntityRenderersEvent.RegisterLayerDefinitions");
     private static final List<ReplayQueue<?>> QUEUES =
-            List.of(TINT_SOURCES, CONDITIONAL_PROPERTIES, PARTICLE_PROVIDERS, MENU_SCREENS, RELOAD_LISTENERS, RENDER_PIPELINES, RENDERERS,
+            List.of(TINT_SOURCES, CONDITIONAL_PROPERTIES, PARTICLE_PROVIDERS, MENU_SCREENS, RELOAD_LISTENERS, RENDERERS,
                     LAYER_DEFINITIONS);
     /**
      * The villager layers. {@link EntityRenderersEvent.AddLayers} fires at every resource reload,
@@ -100,7 +97,6 @@ public final class NeoForgeClientHelper implements ClientHelper {
         listen(modEventBus, RegisterParticleProvidersEvent.class, PARTICLE_PROVIDERS);
         listen(modEventBus, RegisterMenuScreensEvent.class, MENU_SCREENS);
         listen(modEventBus, AddClientReloadListenersEvent.class, RELOAD_LISTENERS);
-        listen(modEventBus, RegisterRenderPipelinesEvent.class, RENDER_PIPELINES);
         listen(modEventBus, EntityRenderersEvent.RegisterRenderers.class, RENDERERS);
         listen(modEventBus, EntityRenderersEvent.RegisterLayerDefinitions.class, LAYER_DEFINITIONS);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, NeoForgeClientHelper::addVillagerLayers);
@@ -173,8 +169,11 @@ public final class NeoForgeClientHelper implements ClientHelper {
     }
 
     @Override
-    public void registerRenderPipeline(RenderPipeline pipeline) {
-        RENDER_PIPELINES.add(event -> event.registerPipeline(pipeline));
+    public void registerShaderReloadListener(Identifier id, PreparableReloadListener listener) {
+        RELOAD_LISTENERS.add(event -> {
+            event.addListener(id, listener);
+            event.addDependency(VanillaClientListeners.SHADERS, id);
+        });
     }
 
     /**

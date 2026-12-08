@@ -1,11 +1,18 @@
 package moriz.orangesunshine.client.clienttest;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.client.clienttest.EffectScene.Variant;
@@ -17,12 +24,15 @@ import moriz.orangesunshine.effect.EffectKey;
 import moriz.orangesunshine.effect.Effects;
 import moriz.orangesunshine.test.PlaytestResults;
 import net.minecraft.client.CameraType;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.packs.repository.PackRepository;
 import org.joml.Matrix4f;
 
 /**
  * The R2 backend scenarios of both loaders (Plan 4 Task 7): pipeline compile, zero GPU work while sober, the pass
- * budget, no black frame, window resize and resource reload while active, the view capture and the hand mask. Shots
+ * budget, no black frame, window resize and resource reload while active, a broken shader override, the view
+ * capture and the hand mask. Shots
  * go to {@code <outputDir>/render/<loader>/} and the results to {@code <outputDir>/render-<loader>/results.json}. A
  * failed check fails alone. Any other exception stops the suite as the failed check {@code run_completes}.
  */
@@ -39,6 +49,11 @@ public final class RenderBackendScenarios {
     /** Above this share the readback saw the first-person hand (or held item), so the mask is not always empty. */
     static final float HAND_DRAWN_SHARE = 0.001f;
     static final double SYMMETRY_VISIBLE = 1e-4;
+    /** The temporary folder pack of {@link #brokenShaderOverrideSwitchesOff}. Nothing ships it. */
+    static final String BROKEN_PACK = "orangesunshine_test_broken_shader";
+    static final String BROKEN_PACK_ID = "file/" + BROKEN_PACK;
+    /** The {@code os_*} fragment shader the pack replaces with invalid GLSL. Only {@code R2Pipelines.BLUR} uses it. */
+    static final String BROKEN_SHADER = "os_blur";
 
     private RenderBackendScenarios() {
     }
@@ -56,6 +71,7 @@ public final class RenderBackendScenarios {
             results.run("viewCapturedWhenDepthUsed", () -> viewCapturedWhenDepthUsed(support));
             results.run("resizeWhileActive", () -> resizeWhileActive(support));
             results.run("reloadWhileActive", () -> reloadWhileActive(support));
+            results.run("brokenShaderOverrideSwitchesOff", () -> brokenShaderOverrideSwitchesOff(support));
             results.run("handMaskOnlyInFirstPerson", () -> handMaskOnlyInFirstPerson(support));
         } catch (RuntimeException | AssertionError e) {
             results.record("run_completes", List.of("the render scenarios stopped: " + e));
@@ -212,13 +228,8 @@ public final class RenderBackendScenarios {
     static List<String> reloadWhileActive(ScenarioSupport support) {
         ScenarioHost host = support.host();
         support.overrideAllScreen(1f);
-        CompletableFuture<Void> reload = host.onClient(Minecraft::reloadResourcePacks);
-        host.waitUntil(reload::isDone, RELOAD_TICKS);
-        host.waitFrames(5);
         List<String> problems = new ArrayList<>();
-        if (reload.isCompletedExceptionally()) {
-            problems.add("the reload failed: " + reload);
-        }
+        reloadAndWait(host, "while active", problems);
         int valid = validCount(host);
         if (valid != R2Pipelines.COUNT) {
             problems.add(valid + " of " + R2Pipelines.COUNT + " pipelines valid after the reload");
@@ -228,6 +239,102 @@ public final class RenderBackendScenarios {
             problems.add(String.format(Locale.ROOT, "frame after the reload is black: mean luminance %.4f", luminance));
         }
         return problems;
+    }
+
+    /**
+     * A resource pack that overrides one {@code os_*} fragment shader with invalid GLSL (ruling P4-R12). The reload
+     * completes without a rollback, one pipeline is invalid, and the backend switches off with an empty plan while a
+     * screen override is active, so the frame stays the vanilla frame. Without the pack the next reload brings all
+     * pipelines and the plan back. The pack is deselected and deleted in every case.
+     */
+    static List<String> brokenShaderOverrideSwitchesOff(ScenarioSupport support) {
+        ScenarioHost host = support.host();
+        Path dir = host.onClient(Minecraft::getResourcePackDirectory).resolve(BROKEN_PACK);
+        List<String> problems = new ArrayList<>();
+        try {
+            writeBrokenPack(dir);
+            boolean added = host.onClient(client -> {
+                PackRepository repository = client.getResourcePackRepository();
+                repository.reload();
+                return repository.addPack(BROKEN_PACK_ID);
+            });
+            if (!added) {
+                problems.add("the pack " + BROKEN_PACK_ID + " was not found or already selected");
+                return problems;
+            }
+            overrideEveryScreenPass(support);
+            reloadAndWait(host, "with the broken shader", problems);
+            if (!host.onClient(client -> client.getResourcePackRepository().getSelectedIds().contains(BROKEN_PACK_ID))) {
+                problems.add("the reload removed the broken pack: it failed and rolled the packs back");
+            }
+            int valid = validCount(host);
+            if (valid != R2Pipelines.COUNT - 1) {
+                problems.add(valid + " of " + R2Pipelines.COUNT + " pipelines valid with the broken shader, expected "
+                        + (R2Pipelines.COUNT - 1));
+            }
+            if (!host.onClient(client -> ClientEffects.plan().isEmpty())) {
+                problems.add("the plan is not empty (mode not OFF) with an invalid pipeline");
+            }
+            problems.addAll(visible("broken_shader", support.shot("broken_shader")));
+        } finally {
+            host.onClient(client -> client.getResourcePackRepository().removePack(BROKEN_PACK_ID));
+            deleteTree(dir);
+            reloadAndWait(host, "after the broken pack was removed", problems);
+        }
+        int valid = validCount(host);
+        if (valid != R2Pipelines.COUNT) {
+            problems.add(valid + " of " + R2Pipelines.COUNT + " pipelines valid after the broken pack was removed");
+        }
+        overrideEveryScreenPass(support);
+        host.waitFrames(3);
+        if (host.onClient(client -> ClientEffects.plan().isEmpty())) {
+            problems.add("the plan is still empty after the broken pack was removed");
+        }
+        return problems;
+    }
+
+    /**
+     * Reloads the resource packs and waits for the future and then for the loading overlay to fade out: the future
+     * completes while {@code LoadingOverlay} still covers the frame, so a shot before that sees only the overlay.
+     */
+    private static void reloadAndWait(ScenarioHost host, String when, List<String> problems) {
+        CompletableFuture<Void> reload = host.onClient(Minecraft::reloadResourcePacks);
+        host.waitUntil(reload::isDone, RELOAD_TICKS);
+        host.waitUntil(() -> host.onClient(client -> client.getOverlay() == null), RELOAD_TICKS);
+        host.waitFrames(5);
+        if (reload.isCompletedExceptionally()) {
+            problems.add("the reload " + when + " failed: " + reload);
+        }
+    }
+
+    /** A folder pack for this game version with one {@code os_*} fragment shader that does not compile. */
+    private static void writeBrokenPack(Path dir) {
+        int format = SharedConstants.RESOURCE_PACK_FORMAT_MAJOR;
+        String meta = "{\"pack\": {\"description\": \"Orange Sunshine test: broken " + BROKEN_SHADER
+                + "\", \"min_format\": " + format + ", \"max_format\": " + format + "}}\n";
+        String glsl = "#version 330\n\nthis is not GLSL;\n";
+        try {
+            deleteTree(dir);
+            Path shader = dir.resolve("assets/" + OrangeSunshine.MOD_ID + "/shaders/post/" + BROKEN_SHADER + ".fsh");
+            Files.createDirectories(shader.getParent());
+            Files.writeString(dir.resolve("pack.mcmeta"), meta, StandardCharsets.UTF_8);
+            Files.writeString(shader, glsl, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void deleteTree(Path dir) {
+        if (!Files.exists(dir)) {
+            return;
+        }
+        try (Stream<Path> walk = Files.walk(dir)) {
+            for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) {
+                Files.delete(path);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /**

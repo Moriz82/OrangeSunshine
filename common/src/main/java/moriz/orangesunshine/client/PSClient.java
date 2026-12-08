@@ -13,7 +13,6 @@ import moriz.orangesunshine.client.particle.PSParticleFactories;
 import moriz.orangesunshine.client.render.EntityRendererCheck;
 import moriz.orangesunshine.client.render.PlacedDrinksModelProvider;
 import moriz.orangesunshine.client.render.PSRenderers;
-import moriz.orangesunshine.client.render.backend.r2.R2Pipelines;
 import moriz.orangesunshine.client.screen.PSScreens;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.platform.Services;
@@ -48,11 +47,11 @@ public final class PSClient {
         PSItemModelProperties.register();
         PSModelPredicates.bootstrap();
         PSScreens.register();
-        // The R2 screen pipelines: NeoForge precompiles registered pipelines at every reload, Fabric compiles them
-        // lazily. The listener runs after the vanilla ones (ShaderManager clears the pipeline cache first) and logs
+        // The R2 screen pipelines are not registered with the loader (a registered pipeline that does not compile
+        // fails the whole reload on NeoForge). This listener is their only precompile, on both loaders. It is ordered
+        // after the vanilla ShaderManager (new sources, cleared pipeline cache) and logs
         // "Orange Sunshine render pipelines: N of 7 valid" at the end of every reload, also while sober.
-        R2Pipelines.ALL.forEach(Services.client()::registerRenderPipeline);
-        Services.client().registerReloadListener(OrangeSunshine.id("render_pipelines"),
+        Services.client().registerShaderReloadListener(OrangeSunshine.id("render_pipelines"),
                 (ResourceManagerReloadListener) manager -> ClientEffects.backend().onResourceReload());
         OrangeSunshine.LOGGER.info("[OrangeSunshine] SHADERS_OK");
         EntityRendererCheck.register();

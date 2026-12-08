@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.serialization.MapCodec;
 
 import moriz.orangesunshine.client.screen.PSScreens;
@@ -62,11 +61,13 @@ public interface ClientHelper {
     void registerReloadListener(Identifier id, PreparableReloadListener listener);
 
     /**
-     * Registers a render pipeline. NeoForge precompiles it with the vanilla pipelines at every resource reload
-     * ({@code RegisterRenderPipelinesEvent}), and a pipeline that does not compile fails that reload. Fabric has no
-     * registry: the device compiles a pipeline at its first use, so this does nothing there.
+     * Adds a client resource reload listener with an explicit order after the vanilla {@code ShaderManager} listener
+     * (NeoForge {@code addDependency}, Fabric {@code addReloaderOrdering}). Its apply step runs after
+     * {@code ShaderManager.apply} has stored the new shader sources and cleared the pipeline cache, so a compile there
+     * sees the sources of this reload. No mod pipeline is registered with the loader: a pipeline the loader
+     * precompiles fails the whole reload when it does not compile, so the listener compiles them itself.
      */
-    void registerRenderPipeline(RenderPipeline pipeline);
+    void registerShaderReloadListener(Identifier id, PreparableReloadListener listener);
 
     void registerBlockRenderLayer(Block block, ChunkSectionLayer layer);
 
