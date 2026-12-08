@@ -137,6 +137,8 @@ loom.runs.named('clientGameTest') {
     // its limits are in docs/playtest-findings.md ("Client GameTest harness issue"). The playtests
     // wait for conditions with timeouts. Turn the synchronizer back on when Fabric API fixes it.
     property 'fabric.client.gametest.disableNetworkSynchronizer', 'true'
+    // Plan 4 Task 7: the render scenarios read GPU data back (R2Debug, the hand mask). Release builds never do.
+    property 'orangesunshine.clientTest.readback', 'true'
     // Plan 4 Task 6 reference sheets: the local, git-ignored PsychonautWiki reference frames. Without the folder the
     // sheets skip with one log line.
     if (referenceDir.isDirectory()) {
@@ -149,10 +151,13 @@ tasks.matching { it.name == 'runClientGameTest' }.configureEach {
     // clears only its own suites (PlaytestResults adds -common-mods), so both can be reported.
     doFirst {
         playtestDir.get().asFile.listFiles()?.findAll {
-            (it.name.startsWith('fabric-client-') || it.name.startsWith('effects-fabric')) && it.name.endsWith('-common-mods') == commonMods
+            (it.name.startsWith('fabric-client-') || it.name.startsWith('effects-fabric') || it.name.startsWith('render-fabric'))
+                    && it.name.endsWith('-common-mods') == commonMods
         }?.each { project.delete(it) }
         // The effect screenshot harness (Plan 4 Task 6): its shots, reference sheets and calibration.
         project.delete(playtestDir.get().dir('effects/fabric'), playtestDir.get().dir('reference/fabric'), playtestDir.get().file('calibration.json'))
+        // The R2 backend scenarios (Plan 4 Task 7).
+        project.delete(playtestDir.get().dir('render/fabric'))
     }
 }
 
@@ -237,7 +242,7 @@ tasks.register('prodClientSmoke', Exec) {
 
 tasks.register('smokeClient', Exec) {
     group = 'verification'
-    description = 'Runs :fabric:runClient until the client logs CLIENT_SMOKE_OK, loads every post shader and finds a renderer for every mod entity type (dev-tools/run_client_smoke.sh; needs xvfb-run on headless Linux).'
+    description = 'Runs :fabric:runClient until the client logs CLIENT_SMOKE_OK, has every render pipeline valid and finds a renderer for every mod entity type (dev-tools/run_client_smoke.sh; needs xvfb-run on headless Linux).'
     workingDir = rootProject.projectDir
     commandLine 'bash', new File(rootProject.projectDir, 'dev-tools/run_client_smoke.sh').absolutePath, 'fabric'
 }

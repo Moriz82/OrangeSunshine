@@ -1,5 +1,9 @@
 package moriz.orangesunshine.client.render.backend;
 
+import moriz.orangesunshine.client.render.fx.CompositeModules;
+import moriz.orangesunshine.client.render.fx.LowResModules;
+import moriz.orangesunshine.client.render.fx.TemporalModules;
+import moriz.orangesunshine.client.render.fx.WarpModules;
 import static moriz.orangesunshine.client.render.backend.PassPlan.AFTER;
 import static moriz.orangesunshine.client.render.backend.PassPlan.COMPOSITE;
 import static moriz.orangesunshine.client.render.backend.PassPlan.DEPTH;
@@ -21,8 +25,13 @@ import moriz.orangesunshine.effect.Effects;
  */
 public final class ShaderModules {
     private static final int[] MASKS = new int[Effects.COUNT];
-    /** Tasks 7 to 15b register the modules. One flat array, looped by index, so packing does not allocate. */
-    private static final ShaderModule[] ALL = {};
+    /**
+     * Every module: one per screen pass class of a key (Task 7 registers them with an empty {@code pack}, Tasks 8 to
+     * 11 fill them in, Task 15b adds {@code visual/breakthrough}). One flat array, looped by index, so packing does
+     * not allocate.
+     */
+    private static final ShaderModule[] ALL = concat(WarpModules.ALL, CompositeModules.ALL, LowResModules.ALL,
+            TemporalModules.ALL);
 
     static {
         mask(Effects.AFTER_IMAGES, LOWRES | COMPOSITE | AFTER);
@@ -70,6 +79,14 @@ public final class ShaderModules {
     }
 
     private ShaderModules() {
+    }
+
+    private static ShaderModule[] concat(ShaderModule[]... parts) {
+        List<ShaderModule> all = new ArrayList<>();
+        for (ShaderModule[] part : parts) {
+            all.addAll(List.of(part));
+        }
+        return all.toArray(new ShaderModule[0]);
     }
 
     private static void mask(EffectKey key, int mask) {

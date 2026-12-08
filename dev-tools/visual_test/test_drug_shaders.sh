@@ -36,30 +36,25 @@ check_log() {
 
 # Wait for shaders to load
 WAIT_START=$(date +%s)
-while ! check_log "Post-effect shader pipeline:"; do
+while ! check_log "Orange Sunshine render pipelines:"; do
     ELAPSED=$(($(date +%s) - WAIT_START))
     if [ $ELAPSED -gt $TIMEOUT ]; then
-        echo "[FAIL] Timeout waiting for shader pipeline"
+        echo "[FAIL] Timeout waiting for the render pipelines"
         kill $GAME_PID 2>/dev/null || true
         exit 1
     fi
     sleep 2
 done
 
-echo "[PASS] Shader pipeline loaded"
-
-# Check world_waves shader loaded
-if check_log "world_waves.json"; then
-    echo "[PASS] world_waves shader loaded"
+# Every render pipeline compiled
+if check_log "Orange Sunshine render pipelines: 7 of 7 valid"; then
+    echo "[PASS] Render pipelines valid"
 else
-    echo "[FAIL] world_waves shader NOT loaded"
+    echo "[FAIL] Not every render pipeline is valid:"
+    grep "Orange Sunshine render pipelines:" "$LOG_FILE" | tail -1
     kill $GAME_PID 2>/dev/null || true
     exit 1
 fi
-
-# Count shaders
-SHADER_COUNT=$(grep -c "Loaded post shader:" "$LOG_FILE" 2>/dev/null || echo "0")
-echo "[INFO] Total shaders loaded: $SHADER_COUNT"
 
 # Check for any shader compilation errors
 if grep -q "Shader compilation failed\|Failed to compile\|GLSL error" "$LOG_FILE" 2>/dev/null; then

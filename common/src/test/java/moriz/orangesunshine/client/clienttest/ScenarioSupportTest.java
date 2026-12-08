@@ -90,6 +90,11 @@ class ScenarioSupportTest {
         }
 
         @Override
+        public Image windowScreenshot(String name) {
+            return screenshot(name);
+        }
+
+        @Override
         public void resizeWindow(int width, int height) {
         }
 

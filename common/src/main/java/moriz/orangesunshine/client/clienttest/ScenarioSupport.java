@@ -157,6 +157,11 @@ public final class ScenarioSupport {
         return dir + "/" + name + ".png";
     }
 
+    /** {@link #shotPath} without {@code .png}, the name {@link ScenarioHost#windowScreenshot} takes. */
+    public String shotPathWithoutExtension(String name) {
+        return dir + "/" + name;
+    }
+
     /**
      * Waits until {@value #SETTLE_SECONDS} s have passed in real time and at least {@value #SETTLE_MIN_FRAMES} frames
      * were drawn. Each frame adds its real duration to {@code frameSeconds}, capped at 0.25 s, so this is at least

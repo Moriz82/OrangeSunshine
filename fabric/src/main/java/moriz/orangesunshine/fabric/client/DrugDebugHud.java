@@ -1,5 +1,6 @@
 package moriz.orangesunshine.fabric.client;
 
+import moriz.orangesunshine.client.render.backend.r2.R2Pipelines;
 import moriz.orangesunshine.client.render.DrugRenderer;
 import moriz.orangesunshine.entity.drug.Drug;
 import moriz.orangesunshine.entity.drug.DrugProperties;
@@ -78,11 +79,11 @@ public final class DrugDebugHud {
 
         // ── SECTION 3: SHADER STATUS ─────────────────────────────────────
         gui.drawString(mc.font, "§b=== SHADER STATUS ===", x, y, 0xFFFFFF); y += LINE;
-        int shaderCount = DrugRenderer.INSTANCE.getPostEffects().getShaderCount();
-        if (shaderCount > 0) {
-            gui.drawString(mc.font, String.format("§a%d PostChain(s) loaded", shaderCount), x, y, 0x55FF55); y += LINE;
+        int valid = R2Pipelines.validCount();
+        if (valid == R2Pipelines.COUNT) {
+            gui.drawString(mc.font, String.format("§a%d of %d render pipelines valid", valid, R2Pipelines.COUNT), x, y, 0x55FF55); y += LINE;
         } else {
-            gui.drawString(mc.font, "§cNo shaders loaded", x, y, 0xFF4444); y += LINE;
+            gui.drawString(mc.font, String.format("§c%d of %d render pipelines valid", valid, R2Pipelines.COUNT), x, y, 0xFF4444); y += LINE;
         }
         y += 2;
         gui.drawString(mc.font, "§7[F7] hide", x, y, 0x555555);

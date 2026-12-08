@@ -72,6 +72,12 @@ public final class TestFrames {
         return f;
     }
 
+    /** Sets one intensity of {@code f}. */
+    public static EffectFrame set(EffectFrame f, EffectKey key, float intensity) {
+        f.intensities.set(key, intensity);
+        return f;
+    }
+
     /** Sets the shader step of {@code f}. */
     public static EffectFrame shaderStep(EffectFrame f, float seconds) {
         f.shaderStepSeconds = seconds;

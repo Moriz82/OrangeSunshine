@@ -15,7 +15,7 @@ START = (
     "[19:31:44] [Render thread/INFO]: [OrangeSunshine] PARTICLES_OK",
     "[19:31:44] [Render thread/INFO]: [OrangeSunshine] SHADERS_OK",
     "[19:31:44] [Render thread/INFO]: [OrangeSunshine] CLIENT_SMOKE_OK",
-    "[19:31:47] [Render thread/INFO]: [OrangeSunshine] Post-effect shader pipeline: 9 of 9 shaders loaded",
+    "[19:31:47] [Render thread/INFO]: Orange Sunshine render pipelines: 7 of 7 valid",
     "[19:31:47] [Render thread/INFO]: [OrangeSunshine] ENTITY_RENDERER_CHECK_OK 2 entity types have a renderer",
 )
 JOIN = "[19:31:55] [Server thread/INFO]: Smoke joined the game"

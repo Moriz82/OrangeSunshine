@@ -5,6 +5,7 @@ import static moriz.orangesunshine.client.effect.TestFrames.directorOnly;
 import static moriz.orangesunshine.client.effect.TestFrames.only;
 import static moriz.orangesunshine.client.effect.TestFrames.sober;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -12,6 +13,7 @@ import java.nio.ByteBuffer;
 import moriz.orangesunshine.client.effect.EffectFrame;
 import moriz.orangesunshine.client.effect.TestFrames;
 import moriz.orangesunshine.client.render.fx.PhaseClocks;
+import moriz.orangesunshine.effect.EffectKey;
 import moriz.orangesunshine.effect.Effects;
 import moriz.orangesunshine.test.AllocationProbe;
 import org.joml.Matrix4f;
@@ -168,6 +170,73 @@ class UniformPackerTest {
         t.set(UniformTarget.COMPOSITE, UberLayout.Composite.GEO_ALPHA, 0.5f);
         UniformPacker.pack(only(Effects.COLOUR_TINTING), QualityMode.FULL, t);
         assertEquals(0f, get(UniformTarget.COMPOSITE, UberLayout.Composite.GEO_ALPHA));
+    }
+
+    /**
+     * Task 4 review Minor 1: the backend reads the packer's plan, so a sober frame after a drugged frame must leave
+     * an empty plan. It writes no buffer: the drugged frame's bytes stay, and no upload follows an empty plan.
+     */
+    @Test
+    void soberFrameAfterADruggedFrameLeavesAnEmptyPlan() {
+        UniformPacker.pack(allOne(), QualityMode.FULL, t);
+        assertFalse(t.plan.isEmpty());
+        int writes = t.writesSinceClear();
+        float worldVis = get(UniformTarget.COMPOSITE, UberLayout.Composite.WORLD_VIS);
+        UniformPacker.pack(sober(), QualityMode.FULL, t);
+        assertTrue(t.plan.isEmpty());
+        assertEquals(writes, t.writesSinceClear());
+        assertEquals(worldVis, get(UniformTarget.COMPOSITE, UberLayout.Composite.WORLD_VIS));
+    }
+
+    /** A module of the test: it writes through {@code action} when its key is active. */
+    private record Probe(EffectKey key, int passMask, java.util.function.BiConsumer<EffectFrame, UniformTarget> action)
+            implements ShaderModule {
+        @Override
+        public void pack(float i, EffectFrame f, UniformTarget out) {
+            action.accept(f, out);
+        }
+    }
+
+    /**
+     * Task 4 review Minor 5, through {@code pack}: the modules run first, then the world caps, then the
+     * photosensitivity limit, then one clock advance. The phase field carries the clamped rate times the step.
+     */
+    @Test
+    void packOrderIsModulesThenWorldCapsThenPhotosensitivityThenClockAdvance() {
+        float[] requestedInModule = new float[1];
+        ShaderModule[] modules = {new Probe(Effects.GEOMETRY, PassPlan.COMPOSITE, (f, out) -> {
+            out.max(UniformTarget.COMPOSITE, UberLayout.Composite.GEO_ALPHA, 0.9f);
+            out.clocks().request(PhaseClocks.GEO, 6f);
+            out.clocks().request(PhaseClocks.SHIFT, 5f);
+            requestedInModule[0] = out.clocks().requestedRate(PhaseClocks.GEO);
+        })};
+        EffectFrame f = TestFrames.shaderStep(only(Effects.GEOMETRY), 0.01f);
+        UniformPacker.pack(f, QualityMode.FULL, true, t, modules);
+        assertEquals(6f, requestedInModule[0], "the limit runs after the modules");
+        assertEquals(0.6f, get(UniformTarget.COMPOSITE, UberLayout.Composite.GEO_ALPHA), "world cap after the modules");
+        assertEquals(3f, t.clocks().rate(PhaseClocks.GEO), 1e-6f, "the 3 Hz limit before the advance");
+        assertEquals(0.03f, get(UniformTarget.COMPOSITE, UberLayout.Composite.GEO_PHASE), 1e-6f);
+        // Colour shifting keeps luminance, so the limit leaves its rate alone (library section 1).
+        assertEquals(5f, t.clocks().rate(PhaseClocks.SHIFT), 1e-6f);
+        assertEquals(0.05f, get(UniformTarget.COMPOSITE, UberLayout.Composite.SHIFT_PHASE), 1e-6f);
+    }
+
+    /** Task 4 review Minor 5: the reduced pass reads OsWarp and OsComposite, so it gets their phase fields. */
+    @Test
+    void reducedWritesWarpAndCompositePhaseFields() {
+        ShaderModule[] modules = {
+                new Probe(Effects.VISUAL_DRIFTING, PassPlan.WARP | PassPlan.DEPTH,
+                        (f, out) -> out.clocks().request(PhaseClocks.DRIFT, 0.5f)),
+                new Probe(Effects.COLOUR_SHIFTING, PassPlan.COMPOSITE | PassPlan.DEPTH,
+                        (f, out) -> out.clocks().request(PhaseClocks.SHIFT, 0.125f))};
+        EffectFrame f = TestFrames.shaderStep(TestFrames.sober(), 0.1f);
+        TestFrames.set(f, Effects.VISUAL_DRIFTING, 1f);
+        TestFrames.set(f, Effects.COLOUR_SHIFTING, 1f);
+        UniformPacker.pack(f, QualityMode.REDUCED, true, t, modules);
+        assertEquals(PassPlan.REDUCED, t.plan.mask());
+        assertEquals(0.05f, get(UniformTarget.WARP, UberLayout.Warp.DRIFT_PHASE), 1e-6f);
+        assertEquals(0.0125f, get(UniformTarget.COMPOSITE, UberLayout.Composite.SHIFT_PHASE), 1e-6f);
+        assertFalse(t.isWritten(UniformTarget.VIEW, UberLayout.View.FAR_PLANE));
     }
 
     @Tag("alloc")

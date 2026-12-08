@@ -56,16 +56,21 @@ neoForge {
         clientPlaytest {
             client()
             systemProperty 'orangesunshine.clientTest', 'drugs'
+            // Plan 4 Task 7: client test runs may read GPU data back (R2Debug). Release builds never do.
+            systemProperty 'orangesunshine.clientTest.readback', 'true'
             systemProperty 'orangesunshine.playtest.dir', project.layout.buildDirectory.dir('playtest').get().asFile.absolutePath
             systemProperty 'orangesunshine.playtest.commonMods', commonMods.toString()
             programArguments.addAll('--quickPlaySingleplayer', 'os_playtest')
         }
         // Effect screenshot harness (Plan 4 Task 6, task runClientEffects): the same driver runs the scenario
         // effects in os_playtest and writes build/playtest/effects-neoforge/results.json (-common-mods with the
-        // profile), the shots under build/playtest/effects/neoforge/ and build/playtest/calibration.json.
+        // profile), the shots under build/playtest/effects/neoforge/ and build/playtest/calibration.json. Then it runs
+        // the R2 backend scenarios (Plan 4 Task 7): build/playtest/render-neoforge/results.json and the shots under
+        // build/playtest/render/neoforge/.
         clientEffects {
             client()
             systemProperty 'orangesunshine.clientTest', 'effects'
+            systemProperty 'orangesunshine.clientTest.readback', 'true'
             systemProperty 'orangesunshine.playtest.dir', project.layout.buildDirectory.dir('playtest').get().asFile.absolutePath
             systemProperty 'orangesunshine.playtest.commonMods', commonMods.toString()
             if (referenceDir.isDirectory()) {
@@ -182,23 +187,28 @@ tasks.matching { it.name == 'runClientPlaytest' }.configureEach {
 
 // The effect screenshot run reads its results the same way and clears its own outputs first.
 def clientEffectsSuite = layout.buildDirectory.dir(commonMods ? 'playtest/effects-neoforge-common-mods' : 'playtest/effects-neoforge')
+def clientRenderSuite = layout.buildDirectory.dir(commonMods ? 'playtest/render-neoforge-common-mods' : 'playtest/render-neoforge')
 def clientEffectsOutputs = [layout.buildDirectory.dir('playtest/effects/neoforge').get().asFile,
                             layout.buildDirectory.dir('playtest/reference/neoforge').get().asFile,
+                            layout.buildDirectory.dir('playtest/render/neoforge').get().asFile,
                             layout.buildDirectory.file('playtest/calibration.json').get().asFile]
 tasks.matching { it.name == 'runClientEffects' }.configureEach {
     doFirst {
         project.delete(clientEffectsSuite)
+        project.delete(clientRenderSuite)
         project.delete(clientEffectsOutputs)
     }
     doLast {
-        def file = clientEffectsSuite.get().file('results.json').asFile
-        if (!file.isFile()) {
-            throw new GradleException("The effect screenshot run wrote no ${file}: the client stopped before the end (see run/logs/latest.log).")
-        }
-        def results = new groovy.json.JsonSlurper().parse(file)
-        if (results.failed != 0) {
-            throw new GradleException("Effect screenshots ${results.suite}: ${results.failed} failed: "
-                    + results.failures.collect { "${it.test}: ${it.message}" }.join('; '))
+        [clientEffectsSuite, clientRenderSuite].each { suite ->
+            def file = suite.get().file('results.json').asFile
+            if (!file.isFile()) {
+                throw new GradleException("The effect screenshot run wrote no ${file}: the client stopped before the end (see run/logs/latest.log).")
+            }
+            def results = new groovy.json.JsonSlurper().parse(file)
+            if (results.failed != 0) {
+                throw new GradleException("Effect screenshots ${results.suite}: ${results.failed} failed: "
+                        + results.failures.collect { "${it.test}: ${it.message}" }.join('; '))
+            }
         }
     }
 }
@@ -288,7 +298,7 @@ tasks.register('prodClientSmoke', Exec) {
 
 tasks.register('smokeClient', Exec) {
     group = 'verification'
-    description = 'Runs :neoforge:runClient until the client logs CLIENT_SMOKE_OK, loads every post shader and finds a renderer for every mod entity type (dev-tools/run_client_smoke.sh; needs xvfb-run on headless Linux).'
+    description = 'Runs :neoforge:runClient until the client logs CLIENT_SMOKE_OK, has every render pipeline valid and finds a renderer for every mod entity type (dev-tools/run_client_smoke.sh; needs xvfb-run on headless Linux).'
     workingDir = rootProject.projectDir
     commandLine 'bash', new File(rootProject.projectDir, 'dev-tools/run_client_smoke.sh').absolutePath, 'neoforge'
 }

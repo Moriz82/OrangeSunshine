@@ -45,6 +45,12 @@ public interface ScenarioHost {
      */
     Image screenshot(String name);
 
+    /**
+     * Renders one frame at the current window size with partial tick 0.5, saves it as {@code outputDir()/<name>.png}
+     * and returns its pixels. For the resize scenarios, where {@link #screenshot} would reset the size.
+     */
+    Image windowScreenshot(String name);
+
     void resizeWindow(int width, int height);
 
     /** Runs {@code command} (without a slash) as the player on the integrated server and returns when it has run. */

@@ -18,6 +18,7 @@ import java.util.stream.StreamSupport;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.client.clienttest.EffectScreenshotScenarios;
+import moriz.orangesunshine.client.clienttest.RenderBackendScenarios;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.fluid.SimpleFluid;
 import moriz.orangesunshine.test.MissingArtChecks;
@@ -229,6 +230,7 @@ public final class ClientTestDriver {
         MinecraftServer server = onClient(Minecraft::getSingleplayerServer);
         prepareWorld(server);
         EffectScreenshotScenarios.run(host);
+        RenderBackendScenarios.run(host);
     }
 
     // The scenario drugs

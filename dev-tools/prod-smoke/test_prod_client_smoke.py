@@ -17,7 +17,7 @@ FABRIC = """\
 [19:31:44] [Render thread/INFO] (OrangeSunshine) [OrangeSunshine] SHADERS_OK
 [19:31:44] [Render thread/INFO] (OrangeSunshine) [OrangeSunshine] CLIENT_SMOKE_OK — client bootstrap finished
 [19:31:47] [Render thread/INFO] (OrangeSunshine) [OrangeSunshine] ENTITY_RENDERER_CHECK_OK 2 entity types have a renderer: [orangesunshine:molotov_cocktail, orangesunshine:reality_rift]
-[19:31:47] [Render thread/INFO] (ShaderLoader) [OrangeSunshine] Post-effect shader pipeline: 9 of 9 shaders loaded
+[19:31:47] [Render thread/INFO] (OrangeSunshine) Orange Sunshine render pipelines: 7 of 7 valid
 [19:31:55] [Server thread/INFO] (Minecraft) Smoke joined the game
 """
 
@@ -27,7 +27,7 @@ NEOFORGE = """\
 [19:32:17] [Render thread/INFO] [mo.or.OrangeSunshine/]: [OrangeSunshine] PARTICLES_OK
 [19:32:17] [Render thread/INFO] [mo.or.OrangeSunshine/]: [OrangeSunshine] SHADERS_OK
 [19:32:18] [resourceLoad/INFO] [mo.or.OrangeSunshine/]: [OrangeSunshine] CLIENT_SMOKE_OK -- NeoForge client registrations applied: [RegisterParticleProvidersEvent: 12 applied]
-[19:32:19] [Render thread/INFO] [mo.or.cl.re.sh.ShaderLoader/]: [OrangeSunshine] Post-effect shader pipeline: 9 of 9 shaders loaded
+[19:32:19] [Render thread/INFO] [mo.or.OrangeSunshine/]: Orange Sunshine render pipelines: 7 of 7 valid
 [19:32:19] [Render thread/INFO] [mo.or.OrangeSunshine/]: [OrangeSunshine] ENTITY_RENDERER_CHECK_OK 2 entity types have a renderer: [orangesunshine:molotov_cocktail, orangesunshine:reality_rift]
 [19:32:30] [Server thread/INFO] [minecraft/MinecraftServer]: Smoke joined the game
 """
@@ -54,17 +54,17 @@ class ClientLogTest(unittest.TestCase):
 
     def test_each_marker_is_required(self):
         for marker in ("RENDERERS_OK", "PARTICLES_OK", "SHADERS_OK", "CLIENT_SMOKE_OK", "ENTITY_RENDERER_CHECK_OK",
-                       "Post-effect shader pipeline"):
+                       "Orange Sunshine render pipelines"):
             with self.subTest(marker):
                 text = "".join(line + "\n" for line in FABRIC.splitlines() if marker not in line)
                 self.assertEqual(check(text), 1)
                 self.assertEqual(check(text, dev=True), 1)
 
-    def test_every_registered_shader_must_load(self):
-        # ShaderLoader names both counts, so the smoke keeps no copy of the shader count.
-        self.assertEqual(check(FABRIC.replace("9 of 9", "8 of 9")), 1)
-        self.assertEqual(check(FABRIC.replace("9 of 9", "0 of 0")), 1)
-        self.assertEqual(check(FABRIC.replace("9 of 9 shaders", "9 shaders")), 1)
+    def test_every_render_pipeline_must_be_valid(self):
+        # R2Pipelines.warmUp names both counts, so the smoke keeps no copy of the pipeline count.
+        self.assertEqual(check(FABRIC.replace("7 of 7", "6 of 7")), 1)
+        self.assertEqual(check(FABRIC.replace("7 of 7", "0 of 0")), 1)
+        self.assertEqual(check(FABRIC.replace("7 of 7 valid", "7 valid")), 1)
 
     def test_client_failure_lines_fail_both_modes(self):
         lines = (

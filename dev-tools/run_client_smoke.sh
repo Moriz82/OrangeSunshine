@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Runs the dev client of one loader (:<loader>:runClient), waits until the mod client has
-# bootstrapped, loaded its post shaders and checked its entity renderers, stops the client and
+# bootstrapped, compiled its render pipelines and checked its entity renderers, stops the client and
 # checks the log with the dev rules of dev-tools/prod-smoke/prod_client_smoke.py (the markers,
-# every registered post shader loaded, no crash and no FAIL marker).
+# every render pipeline valid, no crash and no FAIL marker).
 # Usage: from repo root — ./dev-tools/run_client_smoke.sh [fabric|neoforge]   (default: fabric)
 # Env: ORANGE_SMOKE_TIMEOUT (seconds, default 900) limits Gradle start-up plus client start-up.
-#      ORANGE_SMOKE_SHADER_WAIT (seconds, default 300) limits the wait for the shader pipeline line
+#      ORANGE_SMOKE_SHADER_WAIT (seconds, default 300) limits the wait for the render pipeline line
 #      and the entity renderer check line after CLIENT_SMOKE_OK.
 #      ORANGE_SMOKE_SETTLE (seconds, default 10) keeps the client running after the markers.
 #      JAVA_HOME: a JDK 21. When it is not set, macOS uses /usr/libexec/java_home -v 21 and Linux
@@ -92,13 +92,13 @@ START=$SECONDS
 BOOTSTRAPPED=""
 while :; do
   if grep -q "CLIENT_SMOKE_OK" "$LOG"; then
-    if grep -Fq "Post-effect shader pipeline:" "$LOG" && grep -Eq "$RENDERER_OK|$RENDERER_FAIL" "$LOG"; then
+    if grep -Fq "Orange Sunshine render pipelines:" "$LOG" && grep -Eq "$RENDERER_OK|$RENDERER_FAIL" "$LOG"; then
       sleep "$SETTLE_SEC"
       break
     fi
     BOOTSTRAPPED="${BOOTSTRAPPED:-$SECONDS}"
     if (( SECONDS - BOOTSTRAPPED >= SHADER_WAIT_SEC )); then
-      echo "smoke: no shader pipeline or entity renderer check line ${SHADER_WAIT_SEC}s after CLIENT_SMOKE_OK, stopping the client."
+      echo "smoke: no render pipeline or entity renderer check line ${SHADER_WAIT_SEC}s after CLIENT_SMOKE_OK, stopping the client."
       break
     fi
   fi

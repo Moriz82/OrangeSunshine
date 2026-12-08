@@ -1,5 +1,6 @@
 package moriz.orangesunshine.fabric.platform;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -78,6 +79,11 @@ public final class FabricClientHelper implements ClientHelper {
     @Override
     public void registerReloadListener(Identifier id, PreparableReloadListener listener) {
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloader(id, listener);
+    }
+
+    /** Fabric has no pipeline registry: the device compiles a pipeline at its first use. */
+    @Override
+    public void registerRenderPipeline(RenderPipeline pipeline) {
     }
 
     @Override

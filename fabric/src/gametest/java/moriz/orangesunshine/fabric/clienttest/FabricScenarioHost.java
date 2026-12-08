@@ -54,6 +54,16 @@ final class FabricScenarioHost implements ScenarioHost {
     }
 
     @Override
+    public Image windowScreenshot(String name) {
+        Path file = outputDir.resolve(name + ".png");
+        Path saved = context.takeScreenshot(TestScreenshotOptions.of(file.getFileName().toString().replaceFirst("\\.png$", ""))
+                .withTickDelta(SHOT_TICK_DELTA)
+                .disableCounterPrefix()
+                .withDestinationDir(file.getParent()));
+        return Image.read(saved);
+    }
+
+    @Override
     public void resizeWindow(int width, int height) {
         context.getInput().resizeWindow(width, height);
     }

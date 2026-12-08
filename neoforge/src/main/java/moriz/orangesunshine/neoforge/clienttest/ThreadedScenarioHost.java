@@ -138,6 +138,27 @@ final class ThreadedScenarioHost implements ScenarioHost {
     }
 
     @Override
+    public Image windowScreenshot(String name) {
+        Path file = outputDir().resolve(name + ".png");
+        CompletableFuture<Image> shot = new CompletableFuture<>();
+        onClient(client -> {
+            client.gameRenderer.render(SHOT_DELTA, true);
+            Screenshot.takeScreenshot(client.getMainRenderTarget(), image -> {
+                try (image) {
+                    shot.complete(Image.of(image));
+                } catch (Throwable e) {
+                    shot.completeExceptionally(e);
+                }
+            });
+            return null;
+        });
+        waitUntil(shot::isDone, SHOT_TICKS);
+        Image image = get(shot, "the screenshot " + name + " is read");
+        image.write(file);
+        return image;
+    }
+
+    @Override
     public void resizeWindow(int width, int height) {
         onClient(client -> {
             client.getWindow().setWidth(width);

@@ -4,7 +4,6 @@ import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.client.PSClientConfig;
 import moriz.orangesunshine.entity.drug.DrugType;
 import moriz.orangesunshine.client.render.effect.*;
-import moriz.orangesunshine.client.render.shader.PostEffectRenderer;
 import moriz.orangesunshine.entity.drug.Drug;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.hallucination.DriftingCamera;
@@ -49,16 +48,10 @@ public class DrugRenderer {
             new MotionBlurScreenEffect()
     );
 
-    private final PostEffectRenderer postEffects = new PostEffectRenderer();
-
     private float screenBackgroundBlur;
 
     public ScreenEffect getScreenEffects() {
         return screenEffects;
-    }
-
-    public PostEffectRenderer getPostEffects() {
-        return postEffects;
     }
 
     public EnvironmentalScreenEffect getEnvironmentalEffects() {

@@ -20,7 +20,6 @@
 #moj_import <orangesunshine:fx/being.glsl>
 
 uniform sampler2D InSampler;
-uniform sampler2D NoiseSampler;
 uniform sampler2D FlowSampler;
 
 layout(std140) uniform OsWarp {

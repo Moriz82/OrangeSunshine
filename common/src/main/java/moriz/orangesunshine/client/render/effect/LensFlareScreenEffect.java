@@ -15,8 +15,8 @@ import net.minecraft.util.Mth;
  * Driven by {@link Drug.AggregateModifier#BLOOM_HALLUCINATION_STRENGTH}
  * (LSD, DMT, shrooms, cocaine, bath salts, warmth).
  *
- * The real bloom is done by the {@code ps_bloom} / {@code ps_colored_bloom} post-effect
- * shaders registered in ShaderLoader.  This overlay provides a complementary HUD-level
+ * The screen passes of the render backend (client/render/backend) draw the screen-space
+ * terms. This overlay provides a complementary HUD-level
  * glow effect: pulsing bright washes that make the screen "breathe" with light.
  */
 public class LensFlareScreenEffect implements ScreenEffect {

@@ -144,9 +144,9 @@ bash dev-tools/smoke-test.sh
 bash dev-tools/smoke-test.sh --skip-build
 ```
 
-`smokeClient` runs the dev client until it logs `CLIENT_SMOKE_OK`, `Post-effect shader pipeline:` and the entity renderer check, then stops it. It checks that **every registered post shader** loaded (ShaderLoader logs `N of M shaders loaded`, so the smoke keeps no copy of the count), that the loader client registrations reached the game (on NeoForge, `CLIENT_SMOKE_OK` appears only after every queued registration was replayed and the first `AddLayers` event added every villager layer) and that every `orangesunshine` entity type has a renderer (`ENTITY_RENDERER_CHECK_OK`; a type without one crashes any client that sees it), and fails on known regressions (e.g. `USAGE_COPY_DST` UBO crashes). It does **not** prove pixels are correct—after changes, still open a world and confirm the screen is not black.
+`smokeClient` runs the dev client until it logs `CLIENT_SMOKE_OK`, `Orange Sunshine render pipelines:` and the entity renderer check, then stops it. It checks that **every render pipeline** is valid (`R2Pipelines.warmUp` logs `N of 7 valid` at the end of every resource reload, also while sober, so the smoke keeps no copy of the count), that the loader client registrations reached the game (on NeoForge, `CLIENT_SMOKE_OK` appears only after every queued registration was replayed and the first `AddLayers` event added every villager layer) and that every `orangesunshine` entity type has a renderer (`ENTITY_RENDERER_CHECK_OK`; a type without one crashes any client that sees it), and fails on known regressions (e.g. `USAGE_COPY_DST` UBO crashes). It does **not** prove pixels are correct—after changes, still open a world and confirm the screen is not black.
 
-**Rendering note:** 2D post chains must run in `GameRenderer` **before** the GUI depth clear (same phase as vanilla’s `postEffectId`). Running them from the HUD mixin or at `render` tail caused double processing and black screens.
+**Rendering note:** the screen passes (the R2 backend in `client/render/backend/r2`) must run in `GameRenderer` **before** the GUI depth clear (same phase as vanilla’s `postEffectId`). Running them from the HUD mixin or at `render` tail caused double processing and black screens.
 
 ---
 

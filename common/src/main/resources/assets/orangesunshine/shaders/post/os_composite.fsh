@@ -122,8 +122,6 @@ layout(std140) uniform OsComposite {
 in vec2 texCoord;
 out vec4 fragColor;
 
-const float NEAR_PLANE = 0.05;
-
 void main() {
     vec2 uv = texCoord;
     vec2 invSize = vec2(C.InvWidth, C.InvHeight);
@@ -133,15 +131,13 @@ void main() {
     vec3 worldPos = vec3(0.0);
     int plane = 0;
     float depthLinear = 0.0;
-    float centreDepth = 0.0;
     if (C.UseDepth > 0.5) {
         // UseDepth is a uniform, so the derivatives inside fx_plane_of run in uniform control flow.
         depth = texture(DepthSampler, uv).r;
         handMask = fx_hand_mask(texture(HandDepthSampler, uv).r);
         worldPos = fx_world_pos(uv, DepthSampler, V.InvViewProj, V.CameraPosFrac);
         plane = fx_plane_of(uv, DepthSampler, V.InvViewProj, V.CameraPosFrac, invSize);
-        depthLinear = fx_linearize(depth, NEAR_PLANE, V.FarPlane);
-        centreDepth = fx_linearize(texture(DepthSampler, vec2(0.5)).r, NEAR_PLANE, V.FarPlane);
+        depthLinear = fx_linearize(depth, FX_NEAR_PLANE, V.FarPlane);
     }
 
     vec4 texel = texture(InSampler, uv);

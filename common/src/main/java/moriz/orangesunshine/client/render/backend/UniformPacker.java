@@ -57,7 +57,17 @@ public final class UniformPacker {
      * director is not IDLE (ruling P4-R9 N25).
      */
     public static void pack(EffectFrame f, QualityMode mode, boolean photosensitivitySafe, UniformTarget out) {
+        pack(f, mode, photosensitivitySafe, out, ShaderModules.all());
+    }
+
+    /**
+     * {@link #pack} with the module list given, for the order tests. A sober frame empties the plan of {@code out}
+     * and writes no buffer (Task 4 review Minor 1).
+     */
+    static void pack(EffectFrame f, QualityMode mode, boolean photosensitivitySafe, UniformTarget out,
+            ShaderModule[] modules) {
         if (f.isSober()) {
+            out.plan.set(0);
             return;
         }
         PassPlan plan = out.plan;
@@ -118,7 +128,6 @@ public final class UniformPacker {
 
         int filter = reduced ? REDUCED_MODULES : mask;
         boolean director = PassPlanner.directorActive(f);
-        ShaderModule[] modules = ShaderModules.all();
         for (int k = 0; k < modules.length; k++) {
             ShaderModule module = modules[k];
             if ((module.passMask() & filter) == 0) {

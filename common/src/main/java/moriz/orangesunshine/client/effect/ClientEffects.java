@@ -1,15 +1,31 @@
 package moriz.orangesunshine.client.effect;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import moriz.orangesunshine.client.clienttest.R2Debug;
+import moriz.orangesunshine.client.render.backend.DrugRenderBackend;
+import moriz.orangesunshine.client.render.backend.PassPlan;
+import moriz.orangesunshine.client.render.backend.PassPlanner;
+import moriz.orangesunshine.client.render.backend.QualityMode;
+import moriz.orangesunshine.client.render.backend.r2.R2Backend;
+import moriz.orangesunshine.client.render.backend.r2.R2Uniforms;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 
-/** Owns the per-frame {@link EffectFrame}. Render thread only. */
+/**
+ * Owns the per-frame {@link EffectFrame}, its {@link PassPlan} and the render backend, and connects them to the
+ * {@code GameRenderer} hooks. Render thread only.
+ */
 public final class ClientEffects {
     private static final EffectFrame FRAME = new EffectFrame();
     private static final FrameInputs INPUTS = new FrameInputs();
+    private static final PassPlan PLAN = new PassPlan();
+    private static final R2Backend BACKEND = new R2Backend();
+    private static final R2Uniforms.CameraMotion MOTION = new R2Uniforms.CameraMotion();
     /** Level ticks counted since the client started. It is never reset. */
     private static long shaderTicks;
 
@@ -36,6 +52,45 @@ public final class ClientEffects {
         in.inWater = player != null && player.isUnderWater();
         in.seed = player == null ? 0 : player.getUUID().hashCode();
         EffectFrameBuilder.fill(FRAME, in, ClientEffectSources.get());
+        if (BACKEND.warmUpFailed() && !FRAME.isSober()) {
+            BACKEND.retryWarmUp();
+        }
+        BACKEND.stats().beginFrame();
+        // An invalid pipeline runs no screen pass until a reload or the retry compiles all seven (ruling P4-R9 N9).
+        PassPlanner.plan(FRAME, BACKEND.warmUpFailed() ? QualityMode.OFF : QualityMode.FULL, PLAN);
+    }
+
+    /**
+     * The depth-snapshot hook: the view the level was drawn with. Runs only when the plan uses depth, so a sober frame
+     * and a frame without a depth term do nothing. Speed and turn rate are measured between captures of consecutive
+     * frames only (ruling P4-R9 N8). Does not allocate.
+     */
+    public static void captureView(Matrix4f projection, Quaternionf viewRotation, Vec3 camera, float farPlane) {
+        if ((PLAN.mask() & PassPlan.DEPTH) == 0) {
+            return;
+        }
+        R2Uniforms.captureView(projection, viewRotation, FRAME.viewProj(), FRAME.invViewProj());
+        FRAME.cameraPosFrac().set(R2Uniforms.posFrac(camera.x), R2Uniforms.posFrac(camera.y), R2Uniforms.posFrac(camera.z));
+        MOTION.update(FRAME.frameIndex(), FRAME.frameSeconds(), camera.x, camera.y, camera.z, viewRotation);
+        FRAME.setView(farPlane, MOTION.speed(), MOTION.turnRate());
+    }
+
+    /** Copies the level depth before the hand is drawn, when the plan uses depth. */
+    public static void captureDepth() {
+        BACKEND.captureDepth(FRAME, PLAN);
+    }
+
+    /** Runs the screen passes after the level and the vanilla post chain, before the GUI. */
+    public static void renderPost() {
+        BACKEND.render(FRAME, PLAN);
+        R2Debug.afterPost(Minecraft.getInstance().getMainRenderTarget());
+    }
+
+    /** Called at the end of every client tick. Counts the ticks without a screen pass for the target release. */
+    public static void onClientTick() {
+        if (PLAN.isEmpty()) {
+            BACKEND.tickSober();
+        }
     }
 
     /**
@@ -49,5 +104,14 @@ public final class ClientEffects {
     /** The frame of the current render pass. Sober before the first {@link #beginFrame} call. */
     public static EffectFrame frame() {
         return FRAME;
+    }
+
+    /** The screen passes of the current frame. Empty before the first {@link #beginFrame} call. */
+    public static PassPlan plan() {
+        return PLAN;
+    }
+
+    public static DrugRenderBackend backend() {
+        return BACKEND;
     }
 }

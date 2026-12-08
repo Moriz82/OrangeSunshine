@@ -18,8 +18,8 @@ singleplayer world and watches the log:
 3. The client starts in build/prod-smoke/client-<loader>/ as an offline player with
    --quickPlaySingleplayer os_smoke and --offlineDeveloperMode (offline developer mode, no
    account authentication).
-   The smoke waits for the mod client markers (CLIENT_MARKERS), the shader line with every
-   registered post shader loaded and the world join, keeps the client running --settle seconds,
+   The smoke waits for the mod client markers (CLIENT_MARKERS), the render pipeline line with
+   every pipeline valid and the world join, keeps the client running --settle seconds,
    then stops it with SIGTERM.
 
 Exit codes: 0 pass; 1 when a failure line appears at any time (the client rules in
@@ -57,10 +57,10 @@ import prod_server_smoke as server_smoke  # noqa: E402
 # Markers that the mod logs while the client loads (PSClient, the loader client entrypoints,
 # EntityRendererCheck).
 CLIENT_MARKERS = ("RENDERERS_OK", "PARTICLES_OK", "SHADERS_OK", "CLIENT_SMOKE_OK", "ENTITY_RENDERER_CHECK_OK")
-# ShaderLoader names how many post shaders loaded and how many are registered, so the smoke keeps
-# no copy of the shader count.
-SHADER_PREFIX = "Post-effect shader pipeline:"
-SHADER_LINE = re.compile(r"Post-effect shader pipeline: (\d+) of (\d+) shaders loaded")
+# R2Pipelines.warmUp names how many render pipelines are valid and how many exist at the end of every
+# resource reload, so the smoke keeps no copy of the pipeline count.
+SHADER_PREFIX = "Orange Sunshine render pipelines:"
+SHADER_LINE = re.compile(r"Orange Sunshine render pipelines: (\d+) of (\d+) valid")
 WORLD_JOIN = re.compile(r"\bjoined the game")
 
 VERSION_MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
@@ -151,11 +151,11 @@ class ClientLog:
         problems = list(self.failures)
         problems += [f"missing {marker}" for marker in self.missing()]
         if isinstance(self.shaders, str):
-            problems.append(f"shader line without 'N of M shaders loaded': {self.shaders}")
+            problems.append(f"render pipeline line without 'N of M valid': {self.shaders}")
         elif self.shaders is not None:
             loaded, registered = self.shaders
             if registered == 0 or loaded != registered:
-                problems.append(f"{loaded} of {registered} post shaders loaded")
+                problems.append(f"{loaded} of {registered} render pipelines valid")
         return problems
 
 
@@ -171,7 +171,7 @@ def check_log(path, dev=False):
     if problems:
         return 1
     loaded, registered = client_log.shaders
-    log(f"PASS: {', '.join(sorted(client_log.seen))}, {loaded} of {registered} post shaders ({path})")
+    log(f"PASS: {', '.join(sorted(client_log.seen))}, {loaded} of {registered} render pipelines ({path})")
     return 0
 
 
@@ -465,7 +465,7 @@ def run_client(command, game_dir, timeout, settle, stop_timeout=30):
         if problems:
             return 1
         loaded, registered = client_log.shaders
-        log(f"PASS: {', '.join(sorted(client_log.seen))}, {loaded} of {registered} post shaders, "
+        log(f"PASS: {', '.join(sorted(client_log.seen))}, {loaded} of {registered} render pipelines, "
             f"no failure line (log: {log_path})")
         return 0
     finally:

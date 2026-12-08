@@ -202,12 +202,12 @@ else
     fail "Mod not found in client log"
 fi
 
-# Shader pipeline
-if grep -q "Post-effect shader pipeline\|Loaded post shader" "$LOG_FILE" 2>/dev/null; then
-    SHADER_COUNT=$(grep -c "Loaded post shader:" "$LOG_FILE" 2>/dev/null) || SHADER_COUNT=0
-    ok "Post-effect shader pipeline active (${SHADER_COUNT} shaders)"
+# Render pipelines (logged at the end of every resource reload)
+PIPELINE_LINE=$(grep -oE "Orange Sunshine render pipelines: [0-9]+ of [0-9]+ valid" "$LOG_FILE" 2>/dev/null | tail -1) || PIPELINE_LINE=""
+if [[ -n "$PIPELINE_LINE" ]]; then
+    ok "${PIPELINE_LINE}"
 else
-    info "Post-effect shaders not logged yet"
+    info "Render pipelines not logged yet"
 fi
 
 # Missing textures at resource load time

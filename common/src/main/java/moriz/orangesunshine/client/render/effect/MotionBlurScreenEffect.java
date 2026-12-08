@@ -15,8 +15,8 @@ import net.minecraft.util.Mth;
  * tinted by speed / direction when {@link Drug.AggregateModifier#MOTION_BLUR}
  * is above zero (alcohol at 0.5+, sleep deprivation at 0.6+, power drug, etc.).
  *
- * The heavy lifting (actual Gaussian blur) is done by the {@code ps_blur} post-effect
- * shader in ShaderLoader. This overlay is the lightweight HUD complement: it darkens
+ * The screen passes of the render backend (client/render/backend) draw the screen-space
+ * blur. This overlay is the lightweight HUD complement: it darkens
  * the edges and adds a subtle directional tint so the player perceives "blur" even
  * if post shaders are disabled.
  */

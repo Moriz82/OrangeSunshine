@@ -12,6 +12,7 @@
       "moriz.orangesunshine.fabric.clienttest.DedicatedServerPlaytest",
       "moriz.orangesunshine.fabric.clienttest.CommonModsPlaytest",
       "moriz.orangesunshine.fabric.clienttest.EffectScreenshotGameTest",
+      "moriz.orangesunshine.fabric.clienttest.RenderBackendGameTest",
       "moriz.orangesunshine.fabric.clienttest.PlaytestVerdict"
     ]
   },

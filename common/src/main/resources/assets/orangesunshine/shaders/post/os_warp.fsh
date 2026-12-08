@@ -81,8 +81,6 @@ layout(std140) uniform OsWarp {
 in vec2 texCoord;
 out vec4 fragColor;
 
-const float NEAR_PLANE = 0.05;
-
 void main() {
     vec2 uv = texCoord;
     vec2 invSize = vec2(W.InvWidth, W.InvHeight);
@@ -99,8 +97,8 @@ void main() {
         handMask = fx_hand_mask(texture(HandDepthSampler, uv).r);
         worldPos = fx_world_pos(uv, DepthSampler, V.InvViewProj, V.CameraPosFrac);
         plane = fx_plane_of(uv, DepthSampler, V.InvViewProj, V.CameraPosFrac, invSize);
-        depthLinear = fx_linearize(depth, NEAR_PLANE, V.FarPlane);
-        centreDepth = fx_linearize(texture(DepthSampler, vec2(0.5)).r, NEAR_PLANE, V.FarPlane);
+        depthLinear = fx_linearize(depth, FX_NEAR_PLANE, V.FarPlane);
+        centreDepth = fx_linearize(texture(DepthSampler, vec2(0.5)).r, FX_NEAR_PLANE, V.FarPlane);
     }
 
     uv = fx_visual_drifting(uv, worldPos, W.Time, W.DriftAmp, W.DriftLevel,

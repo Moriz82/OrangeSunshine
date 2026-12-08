@@ -5,7 +5,6 @@ import java.util.Map;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.client.PSClientConfig;
-import moriz.orangesunshine.client.render.shader.ShaderContext;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import moriz.orangesunshine.entity.drug.DrugType;
 import net.minecraft.client.Minecraft;
@@ -45,7 +44,7 @@ public final class ClientDrugMusicManager {
 
     private static void tickDrug(DrugType type, float freq, String key, Identifier soundId, float volumeMultiplier) {
         Minecraft mc = Minecraft.getInstance();
-        float drug = ShaderContext.drug(type);
+        float drug = DrugProperties.of(mc.player).getDrugValue(type);
         float level = Math.min(1F, drug / freq);
         float volume = level * volumeMultiplier;
 

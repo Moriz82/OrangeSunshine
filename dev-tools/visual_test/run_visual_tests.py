@@ -122,8 +122,8 @@ def run_smoke(results: Results, log_path: pathlib.Path, color: bool) -> None:
                 _info(f"optional marker missing (not a failure): {m}", color)
 
         results.record(
-            "Post-effect shader pipeline:" in text,
-            "Post-effect shader pipeline loaded (ShaderLoader)",
+            "Orange Sunshine render pipelines: 7 of 7 valid" in text,
+            "Render pipelines valid (R2Pipelines)",
             color,
         )
 

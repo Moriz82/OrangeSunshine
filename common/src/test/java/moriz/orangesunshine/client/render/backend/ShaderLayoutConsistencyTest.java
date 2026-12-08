@@ -93,7 +93,8 @@ class ShaderLayoutConsistencyTest {
         Map<String, List<String>> expected = Map.of(
                 "os_warp", List.of("InSampler", "DepthSampler", "HandDepthSampler", "NoiseSampler", "FlowSampler"),
                 "os_composite", List.of("InSampler", "DepthSampler", "HandDepthSampler", "BlurSampler", "AfterSampler"),
-                "os_composite_reduced", List.of("InSampler", "NoiseSampler", "FlowSampler"),
+                // The reduced pass reads no noise texture (Task 5 review), so it declares no NoiseSampler.
+                "os_composite_reduced", List.of("InSampler", "FlowSampler"),
                 "os_temporal", List.of("InSampler", "HistorySampler"),
                 "os_downsample", List.of("InSampler"),
                 "os_blur", List.of("InSampler"),
@@ -105,5 +106,6 @@ class ShaderLayoutConsistencyTest {
             }
             assertFalse(src.contains("BitsSampler"), e.getKey());
         }
+        assertFalse(read("post/os_composite_reduced.fsh").contains("NoiseSampler"), "os_composite_reduced");
     }
 }

@@ -62,7 +62,12 @@ float fx_random_vec(vec2 v) {
     return fract(sin(dot(v.xy, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
-// common, library section 9: linear. Standard (not reversed) depth buffer value 0 to 1 to the eye distance in blocks. Plan 4 Task 7 verifies the 1.21.11 depth convention.
+// The level projection near plane in blocks (GameRenderer.getProjectionMatrix, R2Uniforms.NEAR_PLANE).
+const float FX_NEAR_PLANE = 0.05;
+
+// common, library section 9: linear. Standard (not reversed) depth buffer value 0 to 1 to the eye distance in blocks.
+// Plan 4 Task 7 checked the 1.21.11 convention: JOML perspective without zZeroToOne, no clip control, depth cleared
+// to 1, so a depth value is ndc.z * 0.5 + 0.5 (WorldReconstructionTest).
 float fx_linearize(float value, float zNear, float zFar) {
     return (2.0 * zNear * zFar) / (zFar + zNear - (value * 2.0 - 1.0) * (zFar - zNear));
 }

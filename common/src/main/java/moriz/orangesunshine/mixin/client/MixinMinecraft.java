@@ -1,5 +1,6 @@
 package moriz.orangesunshine.mixin.client;
 
+import moriz.orangesunshine.client.effect.ClientEffects;
 import moriz.orangesunshine.client.effect.SubstanceClientSource;
 import moriz.orangesunshine.client.render.DrugRenderer;
 import moriz.orangesunshine.entity.drug.DrugProperties;
@@ -22,6 +23,8 @@ abstract class MixinMinecraft {
                 DrugRenderer.INSTANCE.update(properties, mc.player);
             });
         }
+        // Releases the render targets after a stretch of ticks without a screen pass.
+        ClientEffects.onClientTick();
     }
 
     /**
