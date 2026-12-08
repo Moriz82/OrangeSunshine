@@ -64,16 +64,19 @@ public final class EffectScreenshotScenarios {
             });
             results.run("variantBaselines", () -> variantBaselines(support));
             support.setUp(Variant.DAY);
+            // A fresh baseline of the rebuilt scene (Task 6 review minor 2): the keys compare against this scene.
+            Image dayBaseline = support.baseline();
             for (EffectKey key : Effects.all()) {
                 if (!EffectExpectations.implemented(key)) {
                     continue;
                 }
                 if (EffectExpectations.kind(key) == Kind.SCREEN) {
-                    screenChecks(results, support, baseline, key);
+                    screenChecks(results, support, dayBaseline, key);
                 } else if (EffectExpectations.kind(key) == Kind.SCREEN_TEMPORAL) {
                     temporalCheck(results, support, key);
                 }
             }
+            WorldAnchorScenarios.run(results, support);
             results.run("structureCalibration", () -> {
                 StructureCalibration.Result calibration = StructureCalibration.run(host);
                 List<String> problems = new ArrayList<>();
@@ -171,6 +174,9 @@ public final class EffectScreenshotScenarios {
         if (full[0] == null) {
             return;
         }
+        // Shader time is frozen with the ticks: an oscillating term shows the phase of this time in every shot.
+        float time = support.host().onClient(client -> moriz.orangesunshine.client.effect.ClientEffects.frame().timeSeconds());
+        moriz.orangesunshine.OrangeSunshine.LOGGER.info("[playtest] {} mse by intensity {} at shader time {}", id, mse, time);
         results.run(id + "/zeroEqualsBaseline", () -> mse.get(0f) < ZERO_EQUALS_BASELINE ? List.of()
                 : List.of(String.format(Locale.ROOT, "mse at 0 is %.3g >= %.0e", mse.get(0f), ZERO_EQUALS_BASELINE)));
         results.run(id + "/deterministic", () -> {

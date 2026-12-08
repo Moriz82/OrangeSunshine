@@ -12,6 +12,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.Window;
 
 import moriz.orangesunshine.client.clienttest.Image;
+import moriz.orangesunshine.client.clienttest.ScenarioCommands;
 import moriz.orangesunshine.client.clienttest.ScenarioHost;
 import moriz.orangesunshine.test.PlaytestResults;
 import net.minecraft.client.DeltaTracker;
@@ -174,10 +175,8 @@ final class ThreadedScenarioHost implements ScenarioHost {
         if (server == null) {
             throw new IllegalStateException("no integrated server for the command " + command);
         }
-        onServer(server, s -> {
-            s.getCommands().performPrefixedCommand(onlyPlayer(s).createCommandSourceStack(), command);
-            return null;
-        });
+        List<String> failures = onServer(server, s -> ScenarioCommands.run(s, onlyPlayer(s), command));
+        ScenarioCommands.check(command, failures);
     }
 
     @Override

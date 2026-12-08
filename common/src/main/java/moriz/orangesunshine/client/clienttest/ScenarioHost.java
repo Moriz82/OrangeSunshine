@@ -53,7 +53,11 @@ public interface ScenarioHost {
 
     void resizeWindow(int width, int height);
 
-    /** Runs {@code command} (without a slash) as the player on the integrated server and returns when it has run. */
+    /**
+     * Runs {@code command} (without a slash) as the player on the integrated server and returns when it has run.
+     * Fails the scenario ({@link AssertionError}) when the command fails, except the "nothing changed" failures of
+     * {@link ScenarioCommands#NO_OP_FAILURES}.
+     */
     void command(String command);
 
     /** The playtest folder ({@code build/playtest} of the loader project). */

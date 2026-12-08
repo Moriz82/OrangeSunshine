@@ -1,11 +1,34 @@
 // include/fx/visual_drifting.glsl: world-anchored drifting, the underwater flow term and the object-alteration bend (F1).
 // Canonical body (library section 10): no #version, no uniform, in or out declarations, all inputs are parameters.
-// Plan 4 Task 5 gives every function its final signature and an identity body. Tasks 8 to 11 fill the bodies in.
 // Each parameter list is the contract between the wrapper in shaders/post and the body.
 // Conventions: uv is the 0 to 1 screen UV, aspect is width / height, t is Time in seconds, handMask is 1 on hand pixels,
-// depthLinear is the linear depth in blocks, lengths named (h) in the library arrive already converted to UV.
+// depthLinear is the linear depth in blocks, lengths named (h) in the library arrive in h (the body scales x by 1 / aspect).
 
-// visual_drifting, library visual/visual_drifting (F1): two octaves of flow noise at the world position. octaves = (DriftSmall, DriftLarge, DriftLargeMix, DriftPhase), flow = FlowAmount
+// The drift field at a world position: per octave two periodic noise values set the phase of a displacement that
+// turns once per drift cycle (`phase` in cycles), so the field belongs to the surface and wraps with CameraPosFrac.
+// `size` is the octave in blocks (the cell count over the 60 block wrap is rounded, so 0.6 gives 100 and 4 gives 15).
+vec2 fx_drift_octave(vec3 worldPos, float size, float phase, float seed) {
+    float cells = floor(FX_WORLD_WRAP / size + 0.5);
+    float a = fx_noise_periodic(worldPos, cells, seed);
+    float b = fx_noise_periodic(worldPos, cells, seed + 17.0);
+    float p = phase * FX_TAU;
+    return vec2(sin(p + a * FX_TAU), cos(p + b * FX_TAU));
+}
+
+// visual_drifting: local texture contrast (4 taps at 2 pixels), 0 on flat areas, 1 on textured ones
+float fx_drift_texture(vec2 uv, sampler2D tex, vec2 invSize) {
+    float l = fx_luma(texture(tex, uv).rgb);
+    vec2 dx = vec2(2.0 * invSize.x, 0.0);
+    vec2 dy = vec2(0.0, 2.0 * invSize.y);
+    float c = abs(l - fx_luma(texture(tex, uv + dx).rgb)) + abs(l - fx_luma(texture(tex, uv - dx).rgb))
+            + abs(l - fx_luma(texture(tex, uv + dy).rgb)) + abs(l - fx_luma(texture(tex, uv - dy).rgb));
+    return smoothstep(0.03, 0.16, c);
+}
+
+// visual_drifting, library visual/visual_drifting (F1): two octaves of flow noise at the world position. octaves = (DriftSmall, DriftLarge, DriftLargeMix, DriftPhase), flow = FlowAmount.
+// amp and flow are in h. Coverage by wiki level: 1 periphery and texture, 2 and 3 texture, 4 the full field. Flat areas
+// keep 0.15 of the motion. keepMask is 1 on pixels the surface term leaves alone (hand and sky). The underwater flow
+// map is a screen term (scroll rates are multiples of 1/64 Hz).
 vec2 fx_visual_drifting(
     vec2 uv,
     vec3 worldPos,
@@ -15,22 +38,48 @@ vec2 fx_visual_drifting(
     vec4 octaves,
     float flow,
     sampler2D flowTex,
-    float handMask
+    sampler2D tex,
+    vec2 invSize,
+    float aspect,
+    float keepMask
 ) {
-    return uv;
+    vec2 d = vec2(0.0);
+    if (amp > 0.0) {
+        float weight = 0.5 + octaves.z;
+        vec2 field = fx_drift_octave(worldPos, octaves.x, octaves.w, 11.0) * 0.5;
+        if (octaves.z > 0.0) {
+            field += fx_drift_octave(worldPos, octaves.y, octaves.w, 41.0) * octaves.z;
+        }
+        float coverage = level >= 4.0 ? 1.0 : mix(0.15, 1.0, fx_drift_texture(uv, tex, invSize));
+        if (level < 1.5) {
+            coverage *= smoothstep(0.35, 0.7, length(uv - 0.5));
+        }
+        d += field / weight * amp * coverage * (1.0 - keepMask);
+    }
+    if (flow > 0.0) {
+        vec2 f = texture(flowTex, uv * vec2(aspect, 1.0) * 0.75 + vec2(t * 0.03125, t * 0.046875)).rg * 2.0 - 1.0;
+        d += f * flow;
+    }
+    return uv + d * vec2(1.0 / aspect, 1.0);
 }
 
-// visual_drifting, library visual/object_alteration (F1): the large octave as a bend weighted toward the frame edges
+// visual_drifting, library visual/object_alteration (F1): the large octave as a bend weighted toward the frame edges.
+// amount is in h. keepMask is 1 on hand and sky pixels.
 vec2 fx_object_bend(
     vec2 uv,
     vec3 worldPos,
-    float t,
+    float aspect,
     float amount,
     float driftLarge,
     float driftPhase,
-    float handMask
+    float keepMask
 ) {
-    return uv;
+    if (amount <= 0.0 || driftLarge <= 0.0) {
+        return uv;
+    }
+    vec2 field = fx_drift_octave(worldPos, driftLarge, driftPhase, 41.0);
+    float edge = smoothstep(0.3, 1.0, length((uv - 0.5) * 2.0));
+    return uv + field * amount * edge * (1.0 - keepMask) * vec2(1.0 / aspect, 1.0);
 }
 
 // ---- Ported reference: 1.16.5 distort_flow.fsh (water flow, FlowSampler) (comment only, Plan 4 Tasks 8 to 11 port it) ----

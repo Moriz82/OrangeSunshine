@@ -4,9 +4,10 @@
 // It declares OsWarp, OsComposite and OsTemporal and no OsView. The three blocks share field names (Time, InvWidth,
 // InvHeight, Seed), so each one has an instance name: W is OsWarp, C is OsComposite, T is OsTemporal (library legend).
 // Surface-anchored terms (symmetry, patterning, world-phase shift, depth parallax) are off here, so worldPos is
-// vec3(0.0), UseDepth is 0 and handMask is 0. Drifting and the hue phase then use their screen-space forms.
-// Every fx_ body is an identity in Plan 4 Task 5, so this pass copies InSampler until Tasks 8 to 11 fill them in.
+// vec3(0.0), UseDepth is 0 and handMask is 0. Drifting reads a screen-space stand-in for the world position, so it
+// becomes a screen term here.
 #moj_import <orangesunshine:fx/common.glsl>
+#moj_import <orangesunshine:fx/world.glsl>
 #moj_import <orangesunshine:fx/visual_drifting.glsl>
 #moj_import <orangesunshine:fx/double_vision.glsl>
 #moj_import <orangesunshine:fx/slicing.glsl>
@@ -185,8 +186,11 @@ void main() {
     vec3 worldPos = vec3(0.0);
     float handMask = 0.0;
 
-    uv = fx_visual_drifting(uv, worldPos, W.Time, W.DriftAmp, W.DriftLevel,
-            vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), W.FlowAmount, FlowSampler, handMask);
+    // A screen-space stand-in for the world position: 6 blocks per screen height.
+    vec3 screenPos = vec3(uv.x * aspect, uv.y, 0.0) * 6.0;
+    uv = fx_visual_drifting(uv, screenPos, W.Time, W.DriftAmp, W.DriftLevel,
+            vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), W.FlowAmount, FlowSampler, InSampler,
+            invSize, aspect, handMask);
     uv = fx_slicing_offset(uv, aspect, T.Time, T.SliceAmount, T.SliceCount, T.SliceAngle, T.SliceOffset,
             T.SliceStep, T.Seed);
     uv = fx_twist(uv, aspect, W.Time, W.TwistAmount, W.TwistRadius);
@@ -194,13 +198,17 @@ void main() {
     uv = fx_recede(uv, W.RecedeScale);
     uv = fx_pull(uv, aspect, W.PullAmount, W.PullAngle);
     uv = fx_split(uv, aspect, W.SplitAmount, W.SplitAngle);
+    uv = fx_vibrate_uv(uv, aspect, W.Time, W.Vibrate);
+    vec4 cube = fx_cubism(uv, aspect, W.CubismAmount, W.CubeSize, W.CubeRot, W.CubeTilt, W.CubeOffset, W.CubeGap,
+            W.CubeShade, W.CubeWobblePhase, W.Seed);
+    uv = cube.xy;
 
     vec4 texel = texture(InSampler, uv);
     vec3 c = texel.rgb;
     c = fx_double_vision(c, uv, InSampler, aspect, W.Time, W.DoubleAlpha, W.DoubleDist, W.DoubleAngle);
     c = fx_vibrate(c, uv, InSampler, aspect, W.Time, W.Vibrate, W.VibrateTaps, W.Seed);
-    c = fx_cubism(c, uv, InSampler, aspect, W.Time, W.CubismAmount, W.CubeSize, W.CubeRot, W.CubeTilt,
-            W.CubeOffset, W.CubeGap, W.CubeShade, W.CubeWobblePhase, W.Seed);
+    c *= cube.w;
+    c = mix(c, c * 0.1, cube.z);
 
     c = fx_colour(c, worldPos, 0.0, C.ShiftAmount, C.ShiftPhase, C.ShiftSpatial, C.ShiftScaleLevel, C.ShiftSat,
             C.Enhance, C.Contrast, C.Darken, C.CoolTint, C.GreyLift, C.Exposure);

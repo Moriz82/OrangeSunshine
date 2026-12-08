@@ -57,7 +57,10 @@ public interface ClientHelper {
 
     <T extends ParticleOptions> void registerParticleProvider(ParticleType<T> type, Function<SpriteSet, ParticleProvider<T>> factory);
 
-    /** Adds a client resource reload listener. It runs after the vanilla listeners. */
+    /**
+     * Adds a client resource reload listener. Its order relative to the vanilla listeners is the loader's default and is
+     * not checked. A listener that must run after {@code ShaderManager} uses {@link #registerShaderReloadListener}.
+     */
     void registerReloadListener(Identifier id, PreparableReloadListener listener);
 
     /**

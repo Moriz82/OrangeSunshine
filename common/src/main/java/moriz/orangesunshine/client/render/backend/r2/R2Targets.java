@@ -8,7 +8,6 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 
-import net.minecraft.client.Minecraft;
 
 /**
  * The persistent render targets of the R2 backend (library section 2): the full-resolution ping-pong pair W and C,
@@ -136,11 +135,6 @@ public final class R2Targets {
 
     int quarterHeight() {
         return quarterHeight;
-    }
-
-    /** The depth of the main target at post time: only the first-person hand (library section 4.2). */
-    public GpuTextureView mainDepthView() {
-        return Minecraft.getInstance().getMainRenderTarget().getDepthTextureView();
     }
 
     /** Copies the main depth into {@code DepthSnap} (before the hand is drawn). */

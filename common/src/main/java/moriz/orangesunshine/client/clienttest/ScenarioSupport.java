@@ -16,9 +16,9 @@ import moriz.orangesunshine.effect.Effects;
 /**
  * Shots of the effect screenshot scenarios (Plan 4 Task 6). It forces intensities through {@link EffectOverrides}
  * (always with seed {@value EffectScene#SEED}) and names each shot {@code <dir>/<id>_<intensity>.png}, with
- * {@code <id>} the key path with {@code /} as {@code _}. After any override change it waits until
- * {@value #SETTLE_SECONDS} s of {@code frameSeconds} have passed in real time before the next shot, so size levels
- * and fade-ins settle while the tick count is frozen (ruling P4-R9 C12).
+ * {@code <id>} the key path with {@code /} as {@code _}. After any override change it waits until the frames have
+ * summed {@value #SETTLE_SECONDS} s of {@code frameSeconds} before the next shot, so size levels and fade-ins settle
+ * while the tick count is frozen (ruling P4-R9 C12).
  */
 public final class ScenarioSupport {
     public static final double SETTLE_SECONDS = 3.5;
@@ -88,6 +88,14 @@ public final class ScenarioSupport {
 
     public void clearOverrides() {
         override(Map.of());
+    }
+
+    /**
+     * Marks the overrides as changed outside this instance (a recording that sets them frame by frame), so the next
+     * {@link #override} applies its values and settles even when they equal the last ones.
+     */
+    public void invalidate() {
+        applied = null;
     }
 
     /**
@@ -163,15 +171,27 @@ public final class ScenarioSupport {
     }
 
     /**
-     * Waits until {@value #SETTLE_SECONDS} s have passed in real time and at least {@value #SETTLE_MIN_FRAMES} frames
-     * were drawn. Each frame adds its real duration to {@code frameSeconds}, capped at 0.25 s, so this is at least
-     * {@value #SETTLE_SECONDS} s of {@code frameSeconds} unless a single frame took longer than 0.25 s.
+     * Waits until the frames drawn since the call have summed {@value #SETTLE_SECONDS} s of {@code frameSeconds}
+     * ({@link ClientEffects#elapsedFrameSeconds()}, the time base of the size levels and fade-ins) and at least
+     * {@value #SETTLE_MIN_FRAMES} frames were drawn. Fails the scenario with the sums reached after
+     * {@value #SETTLE_MAX_TICKS} ticks.
      */
     public void settle() {
-        long start = System.nanoTime();
+        double start = elapsedFrameSeconds();
         long firstFrame = frameIndex();
-        host.waitUntil(() -> (System.nanoTime() - start) / 1e9 >= SETTLE_SECONDS && frameIndex() - firstFrame >= SETTLE_MIN_FRAMES,
-                SETTLE_MAX_TICKS);
+        try {
+            host.waitUntil(() -> elapsedFrameSeconds() - start >= SETTLE_SECONDS && frameIndex() - firstFrame >= SETTLE_MIN_FRAMES,
+                    SETTLE_MAX_TICKS);
+        } catch (AssertionError e) {
+            throw new AssertionError(String.format(Locale.ROOT,
+                    "settle: %.3f s of frameSeconds in %d frames after %d ticks, needs %.1f s and %d frames",
+                    elapsedFrameSeconds() - start, frameIndex() - firstFrame, SETTLE_MAX_TICKS, SETTLE_SECONDS,
+                    SETTLE_MIN_FRAMES), e);
+        }
+    }
+
+    private double elapsedFrameSeconds() {
+        return host.onClient(client -> ClientEffects.elapsedFrameSeconds());
     }
 
     private long frameIndex() {

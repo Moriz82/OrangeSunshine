@@ -4,6 +4,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import moriz.orangesunshine.client.render.fx.PhaseClocks;
 import moriz.orangesunshine.client.render.fx.SizeLevels;
+import moriz.orangesunshine.client.render.fx.WorldAnchorGuard;
 import org.joml.Matrix4fc;
 
 /**
@@ -28,6 +29,7 @@ public final class UniformTarget {
     private final long[][] written = new long[BLOCKS][2];
     private final PhaseClocks clocks = new PhaseClocks();
     private final SizeLevels sizeLevels = new SizeLevels();
+    private final WorldAnchorGuard guard = new WorldAnchorGuard();
     /** The packer's reused plan. */
     final PassPlan plan = new PassPlan();
     private int writes;
@@ -46,6 +48,11 @@ public final class UniformTarget {
     /** The packer's one size-level instance. Modules step their size levels here. */
     public SizeLevels sizeLevels() {
         return sizeLevels;
+    }
+
+    /** The packer's one world-anchor guard. World-anchored modules fade under camera motion here. */
+    public WorldAnchorGuard guard() {
+        return guard;
     }
 
     /** The buffer of {@code block}, position 0, limit and capacity the block size. */
@@ -113,7 +120,7 @@ public final class UniformTarget {
         return (written[block][slot >> 6] & (1L << (slot & 63))) != 0;
     }
 
-    /** Zeroes every block and forgets every write. Phase clocks and size levels keep their state. */
+    /** Zeroes every block and forgets every write. Phase clocks, size levels and the guard keep their state. */
     public void clearAll() {
         for (int block = 0; block < BLOCKS; block++) {
             ByteBuffer b = buffers[block];

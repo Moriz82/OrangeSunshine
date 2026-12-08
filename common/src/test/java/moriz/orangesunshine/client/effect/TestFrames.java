@@ -84,6 +84,24 @@ public final class TestFrames {
         return f;
     }
 
+    /** Sets the real frame time of {@code f} (size levels, fade-ins and the world-anchor guard, ruling P4-R9 C12). */
+    public static EffectFrame frameSeconds(EffectFrame f, float seconds) {
+        f.frameSeconds = seconds;
+        return f;
+    }
+
+    /** Sets the flags of {@code f} ({@link EffectFrame#FLAG_IN_WATER}, {@link EffectFrame#FLAG_EYES_CLOSED}). */
+    public static EffectFrame flags(EffectFrame f, int flags) {
+        f.flags = flags;
+        return f;
+    }
+
+    /** Advances the frame index of {@code f} by one, as the frame builder does each frame. */
+    public static EffectFrame nextFrame(EffectFrame f) {
+        f.frameIndex++;
+        return f;
+    }
+
     private static EffectFrame director(EffectFrame f, int phase, float worldVis) {
         f.btPhase = phase;
         f.worldVis = worldVis;

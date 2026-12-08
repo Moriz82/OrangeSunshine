@@ -1,6 +1,7 @@
 package moriz.orangesunshine.client.effect;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import moriz.orangesunshine.client.PSClientConfig;
 import moriz.orangesunshine.client.clienttest.R2Debug;
 import moriz.orangesunshine.client.render.backend.DrugRenderBackend;
 import moriz.orangesunshine.client.render.backend.PassPlan;
@@ -8,6 +9,7 @@ import moriz.orangesunshine.client.render.backend.PassPlanner;
 import moriz.orangesunshine.client.render.backend.QualityMode;
 import moriz.orangesunshine.client.render.backend.r2.R2Backend;
 import moriz.orangesunshine.client.render.backend.r2.R2Uniforms;
+import moriz.orangesunshine.client.render.fx.WarpModules;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -28,6 +30,8 @@ public final class ClientEffects {
     private static final R2Uniforms.CameraMotion MOTION = new R2Uniforms.CameraMotion();
     /** Level ticks counted since the client started. It is never reset. */
     private static long shaderTicks;
+    /** The sum of {@code frameSeconds} over every frame, for the client test settle (Task 6 review minor 3). */
+    private static double elapsedFrameSeconds;
 
     private ClientEffects() {
     }
@@ -51,7 +55,10 @@ public final class ClientEffects {
         in.eyesClosed = player != null && player.isSleeping();
         in.inWater = player != null && player.isUnderWater();
         in.seed = player == null ? 0 : player.getUUID().hashCode();
+        PSClientConfig.Visual visual = PSClientConfig.getConfig().visual;
+        WarpModules.configure(visual.doHeatDistortion, !visual.debugDisableUnderwaterDistortion);
         EffectFrameBuilder.fill(FRAME, in, ClientEffectSources.get());
+        elapsedFrameSeconds += FRAME.frameSeconds();
         if (BACKEND.warmUpFailed() && !FRAME.isSober()) {
             BACKEND.retryWarmUp();
         }
@@ -99,6 +106,11 @@ public final class ClientEffects {
      */
     public static void onLevelTick() {
         shaderTicks++;
+    }
+
+    /** The sum of {@link EffectFrame#frameSeconds()} over every frame since the client started. */
+    public static double elapsedFrameSeconds() {
+        return elapsedFrameSeconds;
     }
 
     /** The frame of the current render pass. Sober before the first {@link #beginFrame} call. */

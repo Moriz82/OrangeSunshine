@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 import moriz.orangesunshine.client.effect.EffectOverrides;
+import moriz.orangesunshine.entity.drug.DrugProperties;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Options;
 import net.minecraft.server.level.ParticleStatus;
@@ -76,6 +77,9 @@ public final class EffectScene {
             EffectOverrides.seed(SEED);
             return null;
         });
+        // The volumes are filled by command, so their chunks must be loaded wherever the player is (Task 8: a fill in
+        // an unloaded chunk fails "That position is not loaded").
+        loadOrigin(host);
         List<String> commands = new ArrayList<>();
         commands.add("tick unfreeze");
         commands.add("weather clear");
@@ -113,8 +117,7 @@ public final class EffectScene {
         teleport(host, camera, pitch);
         if (variant == Variant.SURFACES_FAR) {
             // The far chunks load once the player is there. Forceload keeps the strip loaded for the fills.
-            host.command(String.format(Locale.ROOT, "forceload add %d %d %d %d", FAR_X - 8, FAR_Z - 8, FAR_STRIP_END_X + 8, FAR_Z + 16));
-            host.waitTicks(20);
+            loadFar(host);
             // A stone layer under the floor, so the gravel does not fall.
             host.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:stone", FAR_X - 4, FAR_Y - 1, FAR_Z, FAR_X + 4, FAR_Y - 1, FAR_Z + 8));
             host.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:stone", FAR_X + 5, FAR_Y - 1, FAR_Z + 3, FAR_STRIP_END_X, FAR_Y - 1, FAR_Z + 5));
@@ -151,8 +154,13 @@ public final class EffectScene {
         host.waitTicks(2);
     }
 
-    /** Removes the scene, unfreezes ticks, sets noon, clears the overrides and restores the client options. */
+    /**
+     * Removes the scene and the {@link Variant#ENTITIES} hallucination, unfreezes ticks, sets noon, clears the
+     * overrides and restores the client options.
+     */
     public static void tearDown(ScenarioHost host) {
+        loadOrigin(host);
+        loadFar(host);
         List<String> commands = new ArrayList<>();
         commands.add("kill @e[tag=" + MOTION_TAG + "]");
         clearVolumes(commands);
@@ -166,9 +174,45 @@ public final class EffectScene {
         }
         host.onClient(client -> {
             EffectOverrides.clear();
+            // The test hallucination lives only on the client: no command removes it.
+            if (client.player != null) {
+                DrugProperties.of(client.player).getHallucinations().getEntities().clear();
+            }
             return null;
         });
         restoreOptions(host);
+    }
+
+    // Loading
+
+    /** Forceloads the origin volume and waits until its corners are loaded. */
+    private static void loadOrigin(ScenarioHost host) {
+        host.command("forceload add -12 -4 12 24");
+        waitLoaded(host, -12, -4);
+        waitLoaded(host, 12, 24);
+    }
+
+    /** Forceloads the {@link Variant#SURFACES_FAR} floor and strip and waits until their corners are loaded. */
+    private static void loadFar(ScenarioHost host) {
+        host.command(String.format(Locale.ROOT, "forceload add %d %d %d %d", FAR_X - 8, FAR_Z - 8, FAR_STRIP_END_X + 8, FAR_Z + 16));
+        waitLoaded(host, FAR_X - 8, FAR_Z - 8);
+        waitLoaded(host, FAR_STRIP_END_X + 8, FAR_Z + 16);
+    }
+
+    /** Ticks until the server has the chunk of ({@code x}, {@code z}) loaded: {@code execute if loaded} fails until then. */
+    private static void waitLoaded(ScenarioHost host, int x, int z) {
+        String probe = String.format(Locale.ROOT, "execute if loaded %d 0 %d", x, z);
+        for (int tick = 0; ; tick++) {
+            try {
+                host.command(probe);
+                return;
+            } catch (AssertionError e) {
+                if (tick >= RENDER_TICKS) {
+                    throw new AssertionError("the chunk at " + x + ", " + z + " is not loaded after " + RENDER_TICKS + " ticks", e);
+                }
+                host.waitTicks(1);
+            }
+        }
     }
 
     // Building

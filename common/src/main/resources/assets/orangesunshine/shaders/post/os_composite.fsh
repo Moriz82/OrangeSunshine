@@ -181,5 +181,6 @@ void main() {
     vec4 being = fx_being(uv, aspect, C.BtTime, C.BeingAlpha, C.BtStyle, C.Seed);
     layer = vec4(mix(layer.rgb, being.rgb, being.a), max(layer.a, being.a));
     c = mix(c, layer.rgb, layer.a * (1.0 - C.WorldVis));
-    fragColor = vec4(c, texel.a);
+    // The warp output carries the cubism gap mask in alpha, so the frame leaves this pass opaque.
+    fragColor = vec4(c, 1.0);
 }

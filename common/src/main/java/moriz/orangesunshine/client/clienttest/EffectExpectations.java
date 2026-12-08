@@ -27,8 +27,14 @@ public final class EffectExpectations {
         BREAKTHROUGH
     }
 
-    /** Keys whose module has landed on R2. Empty until Task 8. */
-    private static final Set<EffectKey> IMPLEMENTED = Set.of();
+    /** Keys whose module has landed on R2. */
+    private static final Set<EffectKey> IMPLEMENTED = Set.of(
+            // Task 8: the warp uber-pass modules (F1).
+            Effects.VISUAL_DRIFTING, Effects.DOUBLE_VISION, Effects.VIBRATING_VISION,
+            Effects.SYMMETRICAL_TEXTURE_REPETITION, Effects.ENVIRONMENTAL_CUBISM, Effects.ENVIRONMENTAL_ORBISM,
+            Effects.DEPTH_PERCEPTION_DISTORTIONS, Effects.PERSPECTIVE_DISTORTIONS, Effects.VISUAL_TWISTING,
+            Effects.OBJECT_ALTERATION, Effects.OBJECT_ACTIVATION, Effects.FIELD_OF_VIEW_ALTERATION,
+            Effects.INCREASED_BODILY_TEMPERATURE);
 
     private EffectExpectations() {
     }
@@ -40,6 +46,17 @@ public final class EffectExpectations {
     public static Kind kind(EffectKey key) {
         if (key.equals(Effects.BREAKTHROUGH)) {
             return Kind.BREAKTHROUGH;
+        }
+        // An implemented key with an F1 part is shot for its shader part (Task 8). Tasks 12 and 13 add the entity and
+        // camera parts of these keys without changing the kind.
+        if (IMPLEMENTED.contains(key)) {
+            switch (key.id().getPath()) {
+                case "visual/perspective_distortions", "visual/object_activation", "visual/object_alteration" -> {
+                    return Kind.SCREEN;
+                }
+                default -> {
+                }
+            }
         }
         // Library section 4 to 7 pass columns.
         return switch (key.id().getPath()) {

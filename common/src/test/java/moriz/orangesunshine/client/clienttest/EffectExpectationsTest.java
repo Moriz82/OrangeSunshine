@@ -2,6 +2,7 @@ package moriz.orangesunshine.client.clienttest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -27,6 +28,19 @@ class EffectExpectationsTest {
     void breakthroughIsItsOwnKindAndNotImplemented() {
         assertEquals(Kind.BREAKTHROUGH, EffectExpectations.kind(Effects.BREAKTHROUGH));
         assertFalse(EffectExpectations.implemented(Effects.BREAKTHROUGH));
+    }
+
+    /** Plan 4 Task 8: the thirteen warp keys are implemented, each shot as a screen key for its shader part. */
+    @Test
+    void warpKeysAreImplementedScreenKeys() {
+        for (EffectKey key : List.of(Effects.VISUAL_DRIFTING, Effects.DOUBLE_VISION, Effects.VIBRATING_VISION,
+                Effects.SYMMETRICAL_TEXTURE_REPETITION, Effects.ENVIRONMENTAL_CUBISM, Effects.ENVIRONMENTAL_ORBISM,
+                Effects.DEPTH_PERCEPTION_DISTORTIONS, Effects.PERSPECTIVE_DISTORTIONS, Effects.VISUAL_TWISTING,
+                Effects.OBJECT_ALTERATION, Effects.OBJECT_ACTIVATION, Effects.FIELD_OF_VIEW_ALTERATION,
+                Effects.INCREASED_BODILY_TEMPERATURE)) {
+            assertTrue(EffectExpectations.implemented(key), key.id().toString());
+            assertEquals(Kind.SCREEN, EffectExpectations.kind(key), key.id().toString());
+        }
     }
 
     @Test
@@ -61,9 +75,10 @@ class EffectExpectationsTest {
     }
 
     /**
-     * The rule the harness uses: the breakthrough module is BREAKTHROUGH, a temporal pass (F3) is SCREEN_TEMPORAL, a
-     * module whose first pass is CAM or ENT is CAMERA or ENTITY, any other module with a screen pass (F1, F2, L) is
-     * SCREEN, and the rest are NON_SCREEN.
+     * The rule the harness uses: the breakthrough module is BREAKTHROUGH, a temporal pass (F3) is SCREEN_TEMPORAL, an
+     * implemented module with an F1 part is SCREEN (its shader part lands first, Plan 4 Task 8), a module whose first
+     * pass is CAM or ENT is CAMERA or ENTITY, any other module with a screen pass (F1, F2, L) is SCREEN, and the rest
+     * are NON_SCREEN.
      */
     private static Kind expectedKind(EffectKey key, List<String> passes) {
         if (key.equals(Effects.BREAKTHROUGH)) {
@@ -71,6 +86,9 @@ class EffectExpectationsTest {
         }
         if (passes.contains("F3")) {
             return Kind.SCREEN_TEMPORAL;
+        }
+        if (EffectExpectations.implemented(key) && passes.contains("F1")) {
+            return Kind.SCREEN;
         }
         if (passes.getFirst().equals("CAM")) {
             return Kind.CAMERA;

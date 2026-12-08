@@ -86,6 +86,70 @@ class ShaderLayoutConsistencyTest {
         }
     }
 
+    /** The fx helpers whose bodies Task 8 wires (Task 5 review minor: a call-arity check per wired helper). */
+    private static final List<String> WIRED_HELPERS = List.of("world", "visual_drifting", "heat", "double_vision",
+            "symmetry", "cells", "twist", "depth_warp", "lens");
+    private static final Pattern DECLARATION = Pattern.compile(
+            "^(?:float|int|vec2|vec3|vec4|bool)\\s+(fx_\\w+)\\s*\\(", Pattern.MULTILINE);
+
+    /** The number of top-level comma-separated arguments between the parenthesis at {@code open} and its match. */
+    static int arity(String src, int open) {
+        int depth = 0;
+        int commas = 0;
+        boolean any = false;
+        for (int i = open; i < src.length(); i++) {
+            char ch = src.charAt(i);
+            if (ch == '(') {
+                depth++;
+            } else if (ch == ')') {
+                depth--;
+                if (depth == 0) {
+                    return any ? commas + 1 : 0;
+                }
+            } else if (ch == ',' && depth == 1) {
+                commas++;
+            } else if (depth >= 1 && !Character.isWhitespace(ch)) {
+                any = true;
+            }
+        }
+        throw new IllegalStateException("unbalanced parenthesis at " + open);
+    }
+
+    @Test
+    void arityCheckCountsTopLevelArguments() {
+        assertEquals(3, arity("f(a, g(b, c), vec2(d, e))", 1));
+        assertEquals(0, arity("f( )", 1));
+        assertEquals(1, arity("f(x)", 1));
+    }
+
+    /** Every wrapper call of a wired fx helper passes exactly the parameters the body declares. */
+    @Test
+    void wrapperCallsMatchTheWiredHelperSignatures() throws IOException {
+        Map<String, Integer> params = new java.util.HashMap<>();
+        for (String helper : WIRED_HELPERS) {
+            String body = read("include/fx/" + helper + ".glsl");
+            Matcher m = DECLARATION.matcher(body);
+            while (m.find()) {
+                params.put(m.group(1), arity(body, m.end() - 1));
+            }
+        }
+        assertTrue(params.containsKey("fx_symmetry") && params.containsKey("fx_world_pos"), "declarations parsed: " + params.keySet());
+        int calls = 0;
+        for (String pass : PASSES) {
+            String src = read("post/" + pass + ".fsh");
+            Matcher call = Pattern.compile("\\b(fx_\\w+)\\s*\\(").matcher(src);
+            while (call.find()) {
+                Integer expected = params.get(call.group(1));
+                if (expected == null) {
+                    continue;
+                }
+                calls++;
+                assertEquals(expected, arity(src, call.end() - 1), pass + " call of " + call.group(1) + " at " + call.start());
+            }
+        }
+        assertTrue(calls >= 20, "wrapper calls of the wired helpers found: " + calls);
+    }
+
     @Test
     void wrappersDeclareTheSectionThreeSamplers() throws IOException {
         // Library section 3: InSampler, DepthSampler, HandDepthSampler, NoiseSampler, FlowSampler, BlurSampler,

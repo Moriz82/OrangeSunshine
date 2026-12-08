@@ -54,6 +54,14 @@ public class EntityHallucinationList implements Iterable<Hallucination> {
         swap();
     }
 
+    /** Removes every hallucination, the pending ones too (the client test scene teardown). */
+    public void clear() {
+        synchronized (entities) {
+            entities.clear();
+            pending.clear();
+        }
+    }
+
     public <T extends Hallucination> List<T> getHallucinations(Class<T> type) {
         synchronized (entities) {
             return entities.stream().filter(a -> a.getClass() == type).map(type::cast).toList();

@@ -1,9 +1,11 @@
 package moriz.orangesunshine.fabric.clienttest;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.Function;
 
 import moriz.orangesunshine.client.clienttest.Image;
+import moriz.orangesunshine.client.clienttest.ScenarioCommands;
 import moriz.orangesunshine.client.clienttest.ScenarioHost;
 import moriz.orangesunshine.test.PlaytestResults;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -29,7 +31,8 @@ final class FabricScenarioHost implements ScenarioHost {
     FabricScenarioHost(ClientGameTestContext context, TestSingleplayerContext singleplayer) {
         this.context = context;
         this.singleplayer = singleplayer;
-        this.outputDir = Path.of(System.getProperty(PlaytestResults.DIR_PROPERTY));
+        String dir = System.getProperty(PlaytestResults.DIR_PROPERTY);
+        this.outputDir = dir == null || dir.isBlank() ? null : Path.of(dir);
     }
 
     @Override
@@ -44,7 +47,7 @@ final class FabricScenarioHost implements ScenarioHost {
 
     @Override
     public Image screenshot(String name) {
-        Path file = outputDir.resolve(name + ".png");
+        Path file = outputDir().resolve(name + ".png");
         Path saved = context.takeScreenshot(TestScreenshotOptions.of(file.getFileName().toString().replaceFirst("\\.png$", ""))
                 .withTickDelta(SHOT_TICK_DELTA)
                 .withSize(SHOT_WIDTH, SHOT_HEIGHT)
@@ -55,7 +58,7 @@ final class FabricScenarioHost implements ScenarioHost {
 
     @Override
     public Image windowScreenshot(String name) {
-        Path file = outputDir.resolve(name + ".png");
+        Path file = outputDir().resolve(name + ".png");
         Path saved = context.takeScreenshot(TestScreenshotOptions.of(file.getFileName().toString().replaceFirst("\\.png$", ""))
                 .withTickDelta(SHOT_TICK_DELTA)
                 .disableCounterPrefix()
@@ -70,12 +73,17 @@ final class FabricScenarioHost implements ScenarioHost {
 
     @Override
     public void command(String command) {
-        singleplayer.getServer().runOnServer(server ->
-                server.getCommands().performPrefixedCommand(ClientPlaytests.onlyPlayer(server).createCommandSourceStack(), command));
+        List<String> failures = singleplayer.getServer().computeOnServer(server ->
+                ScenarioCommands.run(server, ClientPlaytests.onlyPlayer(server), command));
+        ScenarioCommands.check(command, failures);
     }
 
     @Override
     public Path outputDir() {
+        if (outputDir == null) {
+            throw new IllegalStateException("system property " + PlaytestResults.DIR_PROPERTY
+                    + " is not set: the client scenarios need the playtest folder (runClientGameTest sets it)");
+        }
         return outputDir;
     }
 

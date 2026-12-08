@@ -183,14 +183,20 @@ public final class RenderBackendScenarios {
         return problems;
     }
 
+    /**
+     * With a depth term active, the view capture writes the frame's matrices every frame. The matrix is reset to the
+     * identity after the override has settled (Task 7 review minor 2), so a capture that stopped after its first frames
+     * fails too.
+     */
     static List<String> viewCapturedWhenDepthUsed(ScenarioSupport support) {
         support.override(Map.of(Effects.VISUAL_DRIFTING, 1f));
+        support.host().onClient(client -> ClientEffects.frame().invViewProj().identity());
         support.host().waitFrames(2);
         List<String> problems = new ArrayList<>();
         boolean identity = support.host().onClient(client -> ClientEffects.frame().invViewProj().equals(new Matrix4f()));
         float far = support.host().onClient(client -> ClientEffects.frame().farPlane());
         if (identity) {
-            problems.add("invViewProj is still the identity with a depth term active");
+            problems.add("invViewProj stayed the identity after a reset with a depth term active");
         }
         if (!(far > 0f)) {
             problems.add("far plane " + far);
@@ -339,21 +345,19 @@ public final class RenderBackendScenarios {
 
     /**
      * The main depth at post time holds only the hand, also in third person and with a detached camera, or every
-     * surface term would switch off there (library section 4.2). The symmetry part runs once Task 8 implements the
-     * module.
+     * surface term would switch off there (library section 4.2). Symmetry must show in each camera type.
      */
     static List<String> handMaskOnlyInFirstPerson(ScenarioSupport support) {
         ScenarioHost host = support.host();
         support.setUp(Variant.SURFACES);
         List<String> problems = new ArrayList<>();
-        boolean symmetry = EffectExpectations.implemented(Effects.SYMMETRICAL_TEXTURE_REPETITION);
         try {
             for (CameraType c : CameraType.values()) {
                 host.onClient(client -> {
                     client.options.setCameraType(c);
                     return null;
                 });
-                Image sober = symmetry ? soberShot(support, c) : null;
+                Image sober = soberShot(support, c);
                 support.override(Map.of(Effects.SYMMETRICAL_TEXTURE_REPETITION, 1f));
                 host.waitFrames(3);
                 float share = handMaskShare(host);
@@ -370,11 +374,9 @@ public final class RenderBackendScenarios {
                 if (c != CameraType.FIRST_PERSON && !(share < EMPTY_HAND_SHARE)) {
                     problems.add(String.format(Locale.ROOT, "%s: hand mask share %.4f >= %.2f", c.name(), share, EMPTY_HAND_SHARE));
                 }
-                if (symmetry) {
-                    double mse = ImageMetrics.mse(support.shot("sym_" + c.name().toLowerCase(Locale.ROOT)), sober);
-                    if (!(mse > SYMMETRY_VISIBLE)) {
-                        problems.add(String.format(Locale.ROOT, "%s: symmetry not visible, mse %.3g", c.name(), mse));
-                    }
+                double mse = ImageMetrics.mse(support.shot("sym_" + c.name().toLowerCase(Locale.ROOT)), sober);
+                if (!(mse > SYMMETRY_VISIBLE)) {
+                    problems.add(String.format(Locale.ROOT, "%s: symmetry not visible, mse %.3g", c.name(), mse));
                 }
             }
         } finally {

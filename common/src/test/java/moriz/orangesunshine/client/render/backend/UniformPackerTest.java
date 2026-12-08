@@ -4,15 +4,45 @@ import static moriz.orangesunshine.client.effect.TestFrames.allOne;
 import static moriz.orangesunshine.client.effect.TestFrames.directorOnly;
 import static moriz.orangesunshine.client.effect.TestFrames.only;
 import static moriz.orangesunshine.client.effect.TestFrames.sober;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.BEND_AMOUNT;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.BREATHE_AMOUNT;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.CUBE_GAP;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.CUBE_ROT;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.CUBE_SIZE;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.CUBE_WOBBLE_PHASE;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.DEPTH_WARP;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.DOUBLE_ALPHA;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.DOUBLE_ANGLE;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.DOUBLE_DIST;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.DRIFT_AMP;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.DRIFT_LARGE;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.DRIFT_LARGE_MIX;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.DRIFT_LEVEL;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.DRIFT_SMALL;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.FLOW_AMOUNT;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.HEAT_AMOUNT;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.LENS_WARP;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.NEAR_SCALE;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.ORB_SIZE;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.SYM_AMOUNT;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.SYM_AXES;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.SYM_TILE_LEVEL;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.TWIST_AMOUNT;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.TWIST_RADIUS;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.USE_DEPTH;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.VIBRATE;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.VIBRATE_TAPS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.ByteBuffer;
+import java.util.function.Consumer;
 import moriz.orangesunshine.client.effect.EffectFrame;
 import moriz.orangesunshine.client.effect.TestFrames;
 import moriz.orangesunshine.client.render.fx.PhaseClocks;
+import moriz.orangesunshine.client.render.fx.WarpModules;
 import moriz.orangesunshine.effect.EffectKey;
 import moriz.orangesunshine.effect.Effects;
 import moriz.orangesunshine.test.AllocationProbe;
@@ -237,6 +267,278 @@ class UniformPackerTest {
         assertEquals(0.05f, get(UniformTarget.WARP, UberLayout.Warp.DRIFT_PHASE), 1e-6f);
         assertEquals(0.0125f, get(UniformTarget.COMPOSITE, UberLayout.Composite.SHIFT_PHASE), 1e-6f);
         assertFalse(t.isWritten(UniformTarget.VIEW, UberLayout.View.FAR_PLANE));
+    }
+
+    // Task 8: the warp-pass modules (library section 4.1 rows).
+
+    /** A change applied to the frame of {@link #packOnly} before it packs. */
+    private interface Mod extends Consumer<EffectFrame> {
+    }
+
+    /** Marks a {@link #packOnly} call that packs {@value #SETTLE_FRAMES} frames, so fades, guards and levels settle. */
+    private static final Mod SETTLED = f -> {
+    };
+    private static final int SETTLE_FRAMES = 600;
+
+    private final EffectFrame frame = TestFrames.sober();
+
+    private static Mod dt(float seconds) {
+        return f -> TestFrames.frameSeconds(f, seconds);
+    }
+
+    private static Mod shaderStep(float seconds) {
+        return f -> TestFrames.shaderStep(f, seconds);
+    }
+
+    private static Mod speed(float blocksPerSecond) {
+        return f -> f.setView(512f, blocksPerSecond, 0f);
+    }
+
+    private static Mod settled() {
+        return SETTLED;
+    }
+
+    /** {@code key} alone at {@code i}, one frame (or {@value #SETTLE_FRAMES} with {@link #settled()}), on {@link #t}. */
+    private void packOnly(EffectKey key, float i, Mod... mods) {
+        packOnly(key, i, 0, mods);
+    }
+
+    private void packOnly(EffectKey key, float i, int flags, Mod... mods) {
+        for (EffectKey k : Effects.all()) {
+            TestFrames.set(frame, k, 0f);
+        }
+        TestFrames.set(frame, key, i);
+        TestFrames.flags(frame, flags);
+        TestFrames.frameSeconds(frame, 1 / 60f);
+        TestFrames.shaderStep(frame, 1 / 60f);
+        frame.setView(512f, 0f, 0f);
+        int frames = 1;
+        for (Mod mod : mods) {
+            mod.accept(frame);
+            if (mod == SETTLED) {
+                frames = SETTLE_FRAMES;
+            }
+        }
+        for (int n = 0; n < frames; n++) {
+            TestFrames.nextFrame(frame);
+            UniformPacker.pack(frame, QualityMode.FULL, t);
+        }
+    }
+
+    /** Runs the packer for 3 s of 60 fps frames with symmetry at 1, so its size levels settle. */
+    private void settleLevels() {
+        for (int n = 0; n < 180; n++) {
+            packOnly(Effects.SYMMETRICAL_TEXTURE_REPETITION, 1f);
+        }
+    }
+
+    private float warp(int offset) {
+        return get(UniformTarget.WARP, offset);
+    }
+
+    private PhaseClocks clocks() {
+        return t.clocks();
+    }
+
+    private static float smoothstep(float e0, float e1, float x) {
+        float s = Math.max(0f, Math.min(1f, (x - e0) / (e1 - e0)));
+        return s * s * (3 - 2 * s);
+    }
+
+    /** A phase difference in cycles wrapped to -0.5 to 0.5. */
+    private static float wrapDelta(float d) {
+        return d - (float) Math.floor(d + 0.5f);
+    }
+
+    @Test
+    void driftingUsesR1Amplitudes() {
+        packOnly(Effects.VISUAL_DRIFTING, 0.25f);
+        assertEquals(0.006f, warp(DRIFT_AMP), 1e-6f);
+        assertEquals(1f, warp(DRIFT_LEVEL));
+        assertEquals(0f, warp(DRIFT_LARGE_MIX));
+        packOnly(Effects.VISUAL_DRIFTING, 1f);
+        assertEquals(0.045f, warp(DRIFT_AMP), 1e-6f);
+        assertEquals(4f, warp(DRIFT_LEVEL));
+        assertEquals(1f, warp(USE_DEPTH));
+        assertEquals(0.6f, warp(DRIFT_SMALL), 1e-6f);
+        assertEquals(4f, warp(DRIFT_LARGE), 1e-6f);
+        assertEquals(1f / 3.5f, clocks().rate(PhaseClocks.DRIFT), 1e-6f);
+    }
+
+    @Test
+    void doubleVisionR1Levels() {
+        packOnly(Effects.DOUBLE_VISION, 0.3f);
+        assertEquals(0.008f, warp(DOUBLE_DIST), 1e-6f);
+        packOnly(Effects.DOUBLE_VISION, 1f);
+        assertEquals(0.05f, warp(DOUBLE_DIST), 1e-6f);
+        assertEquals(Math.toRadians(12), warp(DOUBLE_ANGLE), 1e-4);
+        assertEquals(0.5f, warp(DOUBLE_ALPHA), 1e-6f);
+    }
+
+    @Test
+    void symmetryIsWorldTiling() {
+        settleLevels();
+        packOnly(Effects.SYMMETRICAL_TEXTURE_REPETITION, 1f);
+        assertEquals(2f, warp(SYM_TILE_LEVEL), 1e-6f);
+        assertEquals(2f, warp(SYM_AXES), 1e-6f);
+        assertEquals(1f, warp(USE_DEPTH));
+    }
+
+    @Test
+    void symmetrySizeChangesOneLevelPerSecond() {
+        packOnly(Effects.SYMMETRICAL_TEXTURE_REPETITION, 0.25f, dt(1f));
+        packOnly(Effects.SYMMETRICAL_TEXTURE_REPETITION, 1f, dt(0.5f));
+        assertEquals(0.5f, warp(SYM_TILE_LEVEL), 1e-6f);
+    }
+
+    @Test
+    void symmetryFadesWithMotion() {
+        packOnly(Effects.SYMMETRICAL_TEXTURE_REPETITION, 1f, speed(4.3f), settled());
+        float walk = warp(SYM_AMOUNT);
+        packOnly(Effects.SYMMETRICAL_TEXTURE_REPETITION, 1f, speed(21.6f), settled());
+        // Tile 1.0 at i = 1, period 2.
+        assertEquals(0.95f * (1 - smoothstep(2f, 3f, 4.3f / 2f)), walk, 1e-3f);
+        assertEquals(0f, warp(SYM_AMOUNT), 1e-6f);
+    }
+
+    @Test
+    void symmetryFadesInOverTheRowTime() {
+        // Fade-in 2 s at i = 1: after 1 s of frames the mix is half of 0.95.
+        for (int n = 0; n < 60; n++) {
+            packOnly(Effects.SYMMETRICAL_TEXTURE_REPETITION, 1f);
+        }
+        assertEquals(0.95f * 0.5f, warp(SYM_AMOUNT), 1e-3f);
+    }
+
+    @Test
+    void cubismCardsAreLarge() {
+        packOnly(Effects.ENVIRONMENTAL_CUBISM, 0.25f);
+        assertEquals(0.22f, warp(CUBE_SIZE), 1e-6f);
+        packOnly(Effects.ENVIRONMENTAL_CUBISM, 1f);
+        assertEquals(0.12f, warp(CUBE_SIZE), 1e-6f);
+        assertEquals(Math.toRadians(14), warp(CUBE_ROT), 1e-4);
+        assertEquals(0.018f, warp(CUBE_GAP), 1e-6f);
+    }
+
+    @Test
+    void orbismHasOwnGrid() {
+        packOnly(Effects.ENVIRONMENTAL_ORBISM, 1f);
+        assertEquals(0.055f, warp(ORB_SIZE), 1e-6f);
+        assertEquals(0f, warp(CUBE_SIZE));
+        assertEquals(0.006f / 0.055f, clocks().rate(PhaseClocks.ORB), 1e-6f);
+    }
+
+    @Test
+    void cubismWobbleIsAClock() {
+        packOnly(Effects.ENVIRONMENTAL_CUBISM, 1f);
+        assertEquals(0.5f, clocks().rate(PhaseClocks.CUBE_WOBBLE), 1e-6f);
+        float before = warp(CUBE_WOBBLE_PHASE);
+        packOnly(Effects.ENVIRONMENTAL_CUBISM, 0.25f, shaderStep(1 / 60f));
+        assertEquals(0.25f / 60f, wrapDelta(warp(CUBE_WOBBLE_PHASE) - before), 1e-6f);
+    }
+
+    @Test
+    void vibrationCarriesFastPart() {
+        packOnly(Effects.VIBRATING_VISION, 1f);
+        assertEquals(0.006f, warp(VIBRATE), 1e-6f);
+        assertEquals(2f, warp(VIBRATE_TAPS));
+    }
+
+    @Test
+    void twistInRadians() {
+        packOnly(Effects.VISUAL_TWISTING, 1f);
+        assertEquals(Math.toRadians(60), warp(TWIST_AMOUNT), 1e-4);
+        assertEquals(0.8f, warp(TWIST_RADIUS), 1e-6f);
+    }
+
+    @Test
+    void objectAlterationBendsEdges() {
+        packOnly(Effects.OBJECT_ALTERATION, 1f);
+        assertEquals(0.06f, warp(BEND_AMOUNT), 1e-6f);
+        // The bend uses the large drifting octave and its clock, also without drifting.
+        assertEquals(4f, warp(DRIFT_LARGE), 1e-6f);
+        assertTrue(clocks().rate(PhaseClocks.DRIFT) > 0f);
+    }
+
+    @Test
+    void objectActivationBreathes() {
+        packOnly(Effects.OBJECT_ACTIVATION, 0.5f);
+        assertEquals(0.03f, warp(BREATHE_AMOUNT), 1e-6f);
+        assertEquals(1f, warp(USE_DEPTH));
+    }
+
+    @Test
+    void depthPerceptionWarps() {
+        packOnly(Effects.DEPTH_PERCEPTION_DISTORTIONS, 1f);
+        assertEquals(0.012f, warp(DEPTH_WARP), 1e-6f);
+        assertEquals(1f, warp(USE_DEPTH));
+    }
+
+    @Test
+    void perspectiveAndFieldOfViewShareTheLensByMax() {
+        packOnly(Effects.PERSPECTIVE_DISTORTIONS, 1f);
+        assertEquals(0.60f, warp(NEAR_SCALE), 1e-6f);
+        assertEquals(0.15f, warp(LENS_WARP), 1e-6f);
+        packOnly(Effects.FIELD_OF_VIEW_ALTERATION, 0.5f);
+        assertEquals(0.04f, warp(LENS_WARP), 1e-6f);
+        TestFrames.set(frame, Effects.PERSPECTIVE_DISTORTIONS, 0.25f);
+        TestFrames.set(frame, Effects.FIELD_OF_VIEW_ALTERATION, 1f);
+        UniformPacker.pack(frame, QualityMode.FULL, t);
+        assertEquals(0.08f, warp(LENS_WARP), 1e-6f);
+    }
+
+    @Test
+    void heatFromBodilyTemperature() {
+        packOnly(Effects.INCREASED_BODILY_TEMPERATURE, 0.5f);
+        assertEquals(0.4f, warp(HEAT_AMOUNT), 1e-6f);
+    }
+
+    @Test
+    void inWaterAddsFlow() {
+        packOnly(Effects.VISUAL_DRIFTING, 0.5f, EffectFrame.FLAG_IN_WATER);
+        assertTrue(warp(FLOW_AMOUNT) > 0f);
+        packOnly(Effects.VISUAL_DRIFTING, 0.5f);
+        assertEquals(0f, warp(FLOW_AMOUNT));
+    }
+
+    /** {@code PSClientConfig.visual.doHeatDistortion = false}: the heat term packs 0. */
+    @Test
+    void heatDistortionToggleOffPacksNoHeat() {
+        try {
+            WarpModules.configure(false, true);
+            packOnly(Effects.INCREASED_BODILY_TEMPERATURE, 0.5f);
+            assertEquals(0f, warp(HEAT_AMOUNT));
+        } finally {
+            WarpModules.configure(true, true);
+        }
+    }
+
+    /** {@code PSClientConfig.visual.debugDisableUnderwaterDistortion = true}: the in-water flow term packs 0. */
+    @Test
+    void underwaterDistortionDebugSwitchPacksNoFlow() {
+        try {
+            WarpModules.configure(true, false);
+            packOnly(Effects.VISUAL_DRIFTING, 0.5f, EffectFrame.FLAG_IN_WATER);
+            assertEquals(0f, warp(FLOW_AMOUNT));
+            assertEquals(0.012f, warp(DRIFT_AMP), 1e-6f);
+        } finally {
+            WarpModules.configure(true, true);
+        }
+    }
+
+    @Tag("alloc")
+    @Test
+    void warpModulesDoNotAllocate() {
+        EffectFrame f = TestFrames.sober();
+        for (ShaderModule m : WarpModules.ALL) {
+            TestFrames.set(f, m.key(), 0.7f);
+        }
+        TestFrames.flags(f, EffectFrame.FLAG_IN_WATER);
+        f.setView(512f, 5.6f, 0.2f);
+        AllocationProbe.assertNoAllocation("warp modules", () -> {
+            TestFrames.nextFrame(f);
+            UniformPacker.pack(f, QualityMode.FULL, t);
+        }, 20_000, 100_000);
     }
 
     @Tag("alloc")
