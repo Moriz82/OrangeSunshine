@@ -1,8 +1,9 @@
 package moriz.orangesunshine.client.effect;
 
+import java.util.function.Consumer;
+
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import moriz.orangesunshine.client.PSClientConfig;
-import moriz.orangesunshine.client.clienttest.R2Debug;
 import moriz.orangesunshine.client.render.backend.DrugRenderBackend;
 import moriz.orangesunshine.client.render.backend.PassPlan;
 import moriz.orangesunshine.client.render.backend.PassPlanner;
@@ -32,6 +33,9 @@ public final class ClientEffects {
     private static long shaderTicks;
     /** The sum of {@code frameSeconds} over every frame, for the client test settle (Task 6 review minor 3). */
     private static double elapsedFrameSeconds;
+
+    /** The test readback hook ({@link #setAfterPostHook}), null in release runs. */
+    private static volatile Consumer<RenderTarget> afterPostHook;
 
     private ClientEffects() {
     }
@@ -90,7 +94,10 @@ public final class ClientEffects {
     /** Runs the screen passes after the level and the vanilla post chain, before the GUI. */
     public static void renderPost() {
         BACKEND.render(FRAME, PLAN);
-        R2Debug.afterPost(Minecraft.getInstance().getMainRenderTarget());
+        Consumer<RenderTarget> hook = afterPostHook;
+        if (hook != null) {
+            hook.accept(Minecraft.getInstance().getMainRenderTarget());
+        }
     }
 
     /** Called at the end of every client tick. Counts the ticks without a screen pass for the target release. */
@@ -106,6 +113,14 @@ public final class ClientEffects {
      */
     public static void onLevelTick() {
         shaderTicks++;
+    }
+
+    /**
+     * Sets the test hook that runs after the screen passes, before the GUI (the client test readback). Release runs
+     * never set it, so main code does not refer to the test package (the release jar leaves it out).
+     */
+    public static void setAfterPostHook(Consumer<RenderTarget> hook) {
+        afterPostHook = hook;
     }
 
     /** The sum of {@link EffectFrame#frameSeconds()} over every frame since the client started. */

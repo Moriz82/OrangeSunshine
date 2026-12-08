@@ -69,6 +69,7 @@ public final class R2Debug {
         if (!enabled()) {
             throw new IllegalStateException("the frame recording needs -D" + PROPERTY + "=true");
         }
+        ClientEffects.setAfterPostHook(R2Debug::afterPost);
         recorderStep = 0;
         recorder = r.beforeFrame(0, 0f) ? r : null;
     }
@@ -88,6 +89,7 @@ public final class R2Debug {
 
     /** Reads the hand mask back after the next post hook. */
     public static void requestReadback() {
+        ClientEffects.setAfterPostHook(R2Debug::afterPost);
         requested = true;
         done = false;
     }
@@ -118,7 +120,8 @@ public final class R2Debug {
     }
 
     /**
-     * Called after the screen passes. Reads the colour of a recorded frame back and prepares the next one, and draws
+     * The {@link ClientEffects#setAfterPostHook} hook that {@link #startRecording} and {@link #requestReadback} set, so
+     * the release code never refers to this class. Called after the screen passes. Reads the colour of a recorded frame back and prepares the next one, and draws
      * the hand mask and starts its readback when one was requested.
      */
     public static void afterPost(RenderTarget main) {
