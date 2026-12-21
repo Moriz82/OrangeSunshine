@@ -61,6 +61,19 @@ public final class ImageMetrics {
         return count == 0 ? 0 : sum / (count * 3.0);
     }
 
+    /** The mean luminance of the {@code side} x {@code side} patch at the image centre. */
+    public static double centreLuminance(Image img, int side) {
+        int x0 = (img.width() - side) / 2;
+        int y0 = (img.height() - side) / 2;
+        double sum = 0;
+        for (int y = y0; y < y0 + side; y++) {
+            for (int x = x0; x < x0 + side; x++) {
+                sum += luminance(img.pixel(x, y));
+            }
+        }
+        return sum / ((double) side * side);
+    }
+
     public static double meanLuminance(Image img) {
         double sum = 0;
         for (int p : img.argb()) {

@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
+import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.client.clienttest.EffectExpectations.Kind;
 import moriz.orangesunshine.client.clienttest.EffectScene.Variant;
 import moriz.orangesunshine.client.clienttest.ReferenceFrames.Entry;
@@ -43,6 +44,11 @@ public final class EffectScreenshotScenarios {
     static final int OSCILLATION_SHOTS = 4;
     /** A shot at or below this mean luminance is black (as {@code ScreenshotChecks.MIN_LUMINANCE}). */
     static final double MIN_LUMINANCE = 0.05;
+    /** Review M11: the side of the centre patch and its smallest mean luminance in a day scene. */
+    static final int CENTRE_PATCH = 64;
+    static final double MIN_CENTRE_LUMINANCE = 0.12;
+    /** Controller finding C2: ticks between the two baselines of a scene that must be equal. */
+    static final int SETTLED_TICKS = 40;
 
     private EffectScreenshotScenarios() {
     }
@@ -103,6 +109,7 @@ public final class EffectScreenshotScenarios {
                 }
             }
             WorldAnchorScenarios.run(results, support);
+            WarpShotScenarios.run(results, support);
             results.run("structureCalibration", () -> {
                 StructureCalibration.Result calibration = StructureCalibration.run(host);
                 List<String> problems = new ArrayList<>();
@@ -164,6 +171,26 @@ public final class EffectScreenshotScenarios {
             if (luminance <= MIN_LUMINANCE || std < 0.04) {
                 problems.add(String.format(Locale.ROOT, "%s baseline is black or flat: mean luminance %.4f, luminance std %.4f",
                         variant, luminance, std));
+            }
+            // Review M11: the sky lifts the frame mean, so the floor at the centre must be lit too (day scenes).
+            if (variant != Variant.NIGHT_LIGHTS) {
+                double centre = ImageMetrics.centreLuminance(shot, CENTRE_PATCH);
+                OrangeSunshine.LOGGER.info("[playtest] {} baseline centre patch luminance {}", variant, centre);
+                if (!(centre >= MIN_CENTRE_LUMINANCE)) {
+                    problems.add(String.format(Locale.ROOT, "%s baseline centre patch is unlit: luminance %.4f < %.2f",
+                            variant, centre, MIN_CENTRE_LUMINANCE));
+                }
+            }
+            // Controller finding C2: the scene is fully lit when set up, so it does not change while it stands.
+            if (variant != Variant.MOTION) {
+                support.host().waitTicks(SETTLED_TICKS);
+                Image later = support.shot("baseline_" + variant.name().toLowerCase(Locale.ROOT) + "_later");
+                double mse = ImageMetrics.mse(later, shot);
+                OrangeSunshine.LOGGER.info("[playtest] {} baseline after {} more ticks: mse {}", variant, SETTLED_TICKS, mse);
+                if (!(mse < DETERMINISTIC)) {
+                    problems.add(String.format(Locale.ROOT, "%s scene still changed %d ticks after setup: mse %.3g",
+                            variant, SETTLED_TICKS, mse));
+                }
             }
         }
         return problems;
