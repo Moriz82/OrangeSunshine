@@ -62,6 +62,12 @@ float fx_random_vec(vec2 v) {
     return fract(sin(dot(v.xy, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
+// common: mirrors a uv at the frame border (ruling P4-R15, I8), so a displaced sample outside the frame reads the
+// image folded back at the edge, not a clamped, stretched edge row. Exact for -1 to 2, the reach of every warp.
+vec2 fx_mirror_uv(vec2 uv) {
+    return 1.0 - abs(1.0 - abs(uv));
+}
+
 // The level projection near plane in blocks (GameRenderer.getProjectionMatrix, R2Uniforms.NEAR_PLANE).
 const float FX_NEAR_PLANE = 0.05;
 

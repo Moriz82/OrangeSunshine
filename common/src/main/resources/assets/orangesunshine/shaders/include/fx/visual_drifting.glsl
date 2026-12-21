@@ -7,78 +7,129 @@
 // The drift field at a world position: per octave two periodic noise values set the phase of a displacement that
 // turns once per drift cycle (`phase` in cycles), so the field belongs to the surface and wraps with CameraPosFrac.
 // `size` is the octave in blocks (the cell count over the 60 block wrap is rounded, so 0.6 gives 100 and 4 gives 15).
+// The vector is at most 1 long (ruling P4-R15, M4), so an octave never moves content beyond its amplitude.
 vec2 fx_drift_octave(vec3 worldPos, float size, float phase, float seed) {
     float cells = floor(FX_WORLD_WRAP / size + 0.5);
     float a = fx_noise_periodic(worldPos, cells, seed);
     float b = fx_noise_periodic(worldPos, cells, seed + 17.0);
     float p = phase * FX_TAU;
-    return vec2(sin(p + a * FX_TAU), cos(p + b * FX_TAU));
+    vec2 v = vec2(sin(p + a * FX_TAU), cos(p + b * FX_TAU));
+    return v / max(1.0, length(v));
 }
 
-// visual_drifting: local texture contrast (4 taps at 2 pixels), 0 on flat areas, 1 on textured ones
+// The largest share of its projected cell an octave may move content (library 4.1, tuned in 0.16 to 0.30).
+const float FX_DRIFT_CELL_SHARE = 0.25;
+
+// visual_drifting, library 4.1 distance rule (ruling P4-R15, I3): the amplitude (h) one octave of `size` blocks may
+// have at a pixel whose footprint is `footprint` blocks per pixel. The listed amplitude `amp` is the maximum near the
+// camera. Farther out an octave moves content by at most 0.25 of its projected cell, so the field never folds, and it
+// fades to 0 while its cell shrinks from 12 to 8 pixels, so far ground never aliases. invHeight is 1 / height in px.
+float fx_drift_limit(float amp, float size, float footprint, float invHeight) {
+    float cellPx = size / max(footprint, 1e-5);
+    return min(amp, FX_DRIFT_CELL_SHARE * cellPx * invHeight) * smoothstep(8.0, 12.0, cellPx);
+}
+
+// visual_drifting: low-frequency local texture contrast (ruling P4-R15, I4), 0 on flat areas, 1 on textured ones. The
+// spread of 8 taps on rings of 6 and 12 pixels changes slowly from pixel to pixel, so the mask never frays an edge.
 float fx_drift_texture(vec2 uv, sampler2D tex, vec2 invSize) {
-    float l = fx_luma(texture(tex, uv).rgb);
-    vec2 dx = vec2(2.0 * invSize.x, 0.0);
-    vec2 dy = vec2(0.0, 2.0 * invSize.y);
-    float c = abs(l - fx_luma(texture(tex, uv + dx).rgb)) + abs(l - fx_luma(texture(tex, uv - dx).rgb))
-            + abs(l - fx_luma(texture(tex, uv + dy).rgb)) + abs(l - fx_luma(texture(tex, uv - dy).rgb));
-    return smoothstep(0.03, 0.16, c);
+    float l[8];
+    vec2 r1 = 6.0 * invSize;
+    vec2 r2 = 8.5 * invSize;
+    l[0] = fx_luma(textureLod(tex, uv + vec2(r1.x, 0.0), 0.0).rgb);
+    l[1] = fx_luma(textureLod(tex, uv - vec2(r1.x, 0.0), 0.0).rgb);
+    l[2] = fx_luma(textureLod(tex, uv + vec2(0.0, r1.y), 0.0).rgb);
+    l[3] = fx_luma(textureLod(tex, uv - vec2(0.0, r1.y), 0.0).rgb);
+    l[4] = fx_luma(textureLod(tex, uv + r2, 0.0).rgb);
+    l[5] = fx_luma(textureLod(tex, uv - r2, 0.0).rgb);
+    l[6] = fx_luma(textureLod(tex, uv + vec2(r2.x, -r2.y), 0.0).rgb);
+    l[7] = fx_luma(textureLod(tex, uv + vec2(-r2.x, r2.y), 0.0).rgb);
+    float mean = 0.0;
+    for (int i = 0; i < 8; i++) {
+        mean += l[i];
+    }
+    mean *= 0.125;
+    float dev = 0.0;
+    for (int i = 0; i < 8; i++) {
+        dev += abs(l[i] - mean);
+    }
+    return smoothstep(0.01, 0.06, dev * 0.125);
 }
 
-// visual_drifting, library visual/visual_drifting (F1): two octaves of flow noise at the world position. octaves = (DriftSmall, DriftLarge, DriftLargeMix, DriftPhase), flow = FlowAmount.
-// amp and flow are in h. Coverage by wiki level: 1 periphery and texture, 2 and 3 texture, 4 the full field. level is the
-// blended level row (P4-R13): the periphery mask fades out from level 1 to 2 and the full field fades in from 3 to 4. Flat areas
-// keep 0.15 of the motion. keepMask is 1 on pixels the surface term leaves alone (hand and sky). The underwater flow
-// map is a screen term (scroll rates are multiples of 1/64 Hz).
+// visual_drifting, library visual/visual_drifting (F1): two octaves of flow noise at the world position, returned as an
+// offset in uv. octaves = (DriftSmall, DriftLarge, DriftLargeMix, DriftPhase). amp is in h. Coverage by wiki level:
+// 1 periphery and texture, 2 and 3 texture, 4 the full field. level is the blended level row (P4-R13): the periphery
+// mask fades out from level 1 to 2 and the full field fades in from 3 to 4. Flat areas keep 0.6 of the motion (I4).
+// footprint is the pixel footprint in blocks (fx_footprint): each octave keeps the distance rule of fx_drift_limit.
+// keepMask is 1 on pixels the surface term leaves alone (hand and sky).
 vec2 fx_visual_drifting(
     vec2 uv,
     vec3 worldPos,
-    float t,
+    float footprint,
     float amp,
     float level,
     vec4 octaves,
-    float flow,
-    sampler2D flowTex,
     sampler2D tex,
     vec2 invSize,
     float aspect,
     float keepMask
 ) {
-    vec2 d = vec2(0.0);
-    if (amp > 0.0) {
-        float weight = 0.5 + octaves.z;
-        vec2 field = fx_drift_octave(worldPos, octaves.x, octaves.w, 11.0) * 0.5;
-        if (octaves.z > 0.0) {
-            field += fx_drift_octave(worldPos, octaves.y, octaves.w, 41.0) * octaves.z;
-        }
-        float coverage = mix(mix(0.15, 1.0, fx_drift_texture(uv, tex, invSize)), 1.0, clamp(level - 3.0, 0.0, 1.0));
-        coverage *= mix(smoothstep(0.35, 0.7, length(uv - 0.5)), 1.0, clamp(level - 1.0, 0.0, 1.0));
-        d += field / weight * amp * coverage * (1.0 - keepMask);
+    if (amp <= 0.0 || keepMask > 0.5) {
+        return vec2(0.0);
     }
-    if (flow > 0.0) {
-        vec2 f = texture(flowTex, uv * vec2(aspect, 1.0) * 0.75 + vec2(t * 0.03125, t * 0.046875)).rg * 2.0 - 1.0;
-        d += f * flow;
+    float aSmall = fx_drift_limit(amp, octaves.x, footprint, invSize.y);
+    vec2 field = fx_drift_octave(worldPos, octaves.x, octaves.w, 11.0) * 0.5 * aSmall;
+    if (octaves.z > 0.0) {
+        float aLarge = fx_drift_limit(amp, octaves.y, footprint, invSize.y);
+        field += fx_drift_octave(worldPos, octaves.y, octaves.w, 41.0) * octaves.z * aLarge;
     }
-    return uv + d * vec2(1.0 / aspect, 1.0);
+    field /= 0.5 + octaves.z;
+    float coverage = mix(mix(0.6, 1.0, fx_drift_texture(uv, tex, invSize)), 1.0, clamp(level - 3.0, 0.0, 1.0));
+    coverage *= mix(smoothstep(0.35, 0.7, length(uv - 0.5)), 1.0, clamp(level - 1.0, 0.0, 1.0));
+    return field * coverage * vec2(1.0 / aspect, 1.0);
 }
 
-// visual_drifting, library visual/object_alteration (F1): the large octave as a bend weighted toward the frame edges.
-// amount is in h. keepMask is 1 on hand and sky pixels.
+// visual_drifting, library visual/object_alteration (F1): the large octave as a bend weighted toward the frame edges,
+// returned as an offset in uv. amount is in h and keeps the distance rule of fx_drift_limit (ruling P4-R15, I3). The
+// edge weight rises from 0.1 to 0.7 of the half diagonal (M16). keepMask is 1 on hand and sky pixels.
 vec2 fx_object_bend(
     vec2 uv,
     vec3 worldPos,
+    float footprint,
     float aspect,
     float amount,
     float driftLarge,
     float driftPhase,
+    float invHeight,
     float keepMask
 ) {
-    if (amount <= 0.0 || driftLarge <= 0.0) {
-        return uv;
+    if (amount <= 0.0 || driftLarge <= 0.0 || keepMask > 0.5) {
+        return vec2(0.0);
     }
     vec2 field = fx_drift_octave(worldPos, driftLarge, driftPhase, 41.0);
-    float edge = smoothstep(0.3, 1.0, length((uv - 0.5) * 2.0));
-    return uv + field * amount * edge * (1.0 - keepMask) * vec2(1.0 / aspect, 1.0);
+    float edge = smoothstep(0.1, 0.7, length((uv - 0.5) * 2.0));
+    return field * fx_drift_limit(amount, driftLarge, footprint, invHeight) * edge * vec2(1.0 / aspect, 1.0);
+}
+
+// visual_drifting, 1.16.5 distort_flow (ruling P4-R15, I15): the two-phase cross-faded water flow. The flow map
+// (flow.png rg = direction, a = phase offset) is read at the screen position. Each phase slides the image by up to
+// `flow` (h) along the flow direction over one 4 s cycle (16/64 Hz), and the two phases half a cycle apart cross-fade,
+// so the slide never jumps back. Returns the two source uvs. weightA is the weight of the first, the second has
+// 1 - weightA. The 1.16.5 jump vector is left out: it offset a tiling texture and would shift the whole frame here.
+vec4 fx_flow_uv(
+    vec2 uv,
+    float t,
+    float flow,
+    sampler2D flowTex,
+    float aspect,
+    out float weightA
+) {
+    vec3 map = texture(flowTex, uv * vec2(aspect, 1.0) * 0.75).rga;
+    vec2 dir = (map.xy * 2.0 - 1.0) * flow * vec2(1.0 / aspect, 1.0);
+    float time = t * 0.25 + map.z;
+    float pa = fract(time);
+    float pb = fract(time + 0.5);
+    weightA = 1.0 - abs(1.0 - 2.0 * pa);
+    return vec4(uv - dir * pa, uv - dir * pb);
 }
 
 // ---- Ported reference: 1.16.5 distort_flow.fsh (water flow, FlowSampler) (comment only, Plan 4 Tasks 8 to 11 port it) ----

@@ -82,34 +82,18 @@ layout(std140) uniform OsWarp {
 in vec2 texCoord;
 out vec4 fragColor;
 
+// The scene colour at uv through double vision (ruling P4-R15, I13). Every scene tap of the pass uses it.
+vec3 os_scene(vec2 uv, float aspect) {
+    return fx_double_scene(uv, InSampler, aspect, W.Time, W.DoubleAlpha, W.DoubleDist, W.DoubleAngle);
+}
+
 void main() {
     vec2 uv = texCoord;
     vec2 invSize = vec2(W.InvWidth, W.InvHeight);
     float aspect = W.InvHeight / W.InvWidth;
-    float depth = 1.0;
-    float handMask = 0.0;
-    float keepMask = 0.0;
-    vec3 worldPos = vec3(0.0);
-    float depthLinear = 0.0;
-    float centreDepth = 0.0;
-    if (W.UseDepth > 0.5) {
-        depth = texture(DepthSampler, uv).r;
-        handMask = fx_hand_mask(texture(HandDepthSampler, uv).r);
-        // Surface terms leave the hand and the sky alone (library section 1).
-        keepMask = max(handMask, fx_sky_mask(depth));
-        worldPos = fx_world_pos(uv, DepthSampler, V.InvViewProj, V.CameraPosFrac);
-        depthLinear = fx_linearize(depth, FX_NEAR_PLANE, V.FarPlane);
-        centreDepth = fx_linearize(texture(DepthSampler, vec2(0.5)).r, FX_NEAR_PLANE, V.FarPlane);
-    }
 
-    uv = fx_visual_drifting(uv, worldPos, W.Time, W.DriftAmp, W.DriftLevel,
-            vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), W.FlowAmount, FlowSampler, InSampler,
-            invSize, aspect, keepMask);
-    uv = fx_heat(uv, depth, W.Time, W.HeatAmount, NoiseSampler, handMask);
-    uv = fx_object_bend(uv, worldPos, aspect, W.BendAmount, W.DriftLarge, W.DriftPhase, keepMask);
-    uv = fx_object_breathe(uv, depthLinear, centreDepth, W.BreatheAmount, W.Time, keepMask);
-    uv = fx_depth_warp(uv, depthLinear, centreDepth, W.DepthWarp, aspect, W.Time, DepthSampler, V.FarPlane, keepMask);
-    uv = fx_depth_scale(uv, W.NearScale, DepthSampler, V.FarPlane, keepMask);
+    // 1. Screen terms move the view first (ruling P4-R15, I2), so the surface terms below read the depth, hand and
+    // world position of the surface each pixel then shows.
     uv = fx_lens(uv, aspect, W.LensWarp, W.Zoom);
     uv = fx_twist(uv, aspect, W.Time, W.TwistAmount, W.TwistRadius);
     uv = fx_stretch(uv, aspect, W.StretchAmount, W.StretchAngle);
@@ -122,19 +106,66 @@ void main() {
     uv = cube.xy;
     vec3 orb = fx_orbism(uv, aspect, W.OrbAmount, W.OrbSize, W.OrbRim, W.OrbOffset, W.Seed);
     uv = orb.xy;
+    uv = fx_heat(uv, W.Time, W.HeatAmount, NoiseSampler);
+    uv = fx_water_wobble(uv, W.Time, W.FlowAmount, NoiseSampler);
+    uv = fx_mirror_uv(uv);
 
-    vec3 c = texture(InSampler, uv).rgb;
-    c = fx_double_vision(c, uv, InSampler, aspect, W.Time, W.DoubleAlpha, W.DoubleDist, W.DoubleAngle);
-    c = fx_vibrate(c, uv, InSampler, aspect, W.Time, W.Vibrate, W.VibrateTaps, W.Seed);
+    // 2. Depth and surface terms at the shown surface. None moves a hand pixel, and none makes a world pixel show the
+    // hand (I1).
+    float keepMask = 0.0;
+    if (W.UseDepth > 0.5) {
+        float handMask = fx_hand_mask(texture(HandDepthSampler, uv).r);
+        float shownSky = fx_sky_mask(texture(DepthSampler, uv).r);
+        vec2 g = uv;
+        g = fx_depth_scale(g, W.NearScale, DepthSampler, V.FarPlane, handMask);
+        g = fx_depth_warp(g, FX_DEPTH_FOCUS, W.DepthWarp, aspect, W.Time, DepthSampler, V.FarPlane,
+                max(handMask, shownSky));
+        g = fx_object_breathe(g, W.BreatheTarget, W.BreatheAmount, W.Time, DepthSampler, V.FarPlane, handMask);
+        g = fx_mirror_uv(g);
+        float depth = texture(DepthSampler, g).r;
+        keepMask = max(handMask, fx_sky_mask(depth));
+        if (W.DriftAmp > 0.0 || W.BendAmount > 0.0) {
+            vec3 worldPos = fx_world_pos(g, DepthSampler, V.InvViewProj, V.CameraPosFrac);
+            float footprint = fx_footprint(g, DepthSampler, V.InvViewProj, V.CameraPosFrac, invSize);
+            vec2 off = fx_visual_drifting(g, worldPos, footprint, W.DriftAmp, W.DriftLevel,
+                    vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), InSampler, invSize, aspect, keepMask);
+            off += fx_object_bend(g, worldPos, footprint, aspect, W.BendAmount, W.DriftLarge, W.DriftPhase, invSize.y,
+                    keepMask);
+            if (keepMask < 0.5) {
+                off *= fx_accept_offset(g, off, fx_linearize(depth, FX_NEAR_PLANE, V.FarPlane), footprint, invSize,
+                        DepthSampler, HandDepthSampler, V.FarPlane);
+            }
+            g = fx_mirror_uv(g + off);
+        }
+        if (handMask < 0.5 && fx_hand_mask(texture(HandDepthSampler, g).r) > 0.5) {
+            g = uv;
+        }
+        uv = g;
+    }
+
+    // 3. Colour terms. The two-phase water flow takes two scene taps (I15).
+    vec3 c;
+    if (W.FlowAmount > 0.0) {
+        float weightA;
+        vec4 flow = fx_flow_uv(uv, W.Time, W.FlowAmount, FlowSampler, aspect, weightA);
+        c = os_scene(flow.xy, aspect) * weightA + os_scene(flow.zw, aspect) * (1.0 - weightA);
+    } else {
+        c = os_scene(uv, aspect);
+    }
+    if (W.Vibrate > 0.0 && W.VibrateTaps > 1.0) {
+        c = fx_vibrate(c, os_scene(fx_vibrate_back(uv, aspect, W.Time, W.Vibrate), aspect), W.Vibrate,
+                W.VibrateTaps);
+    }
     if (W.SymAmount > 0.0) {
         // SymAmount is a uniform, so the plane derivatives run in uniform control flow. The world position is read
-        // again at the warped uv, so the mirror lattice stays on the surface the pixel now shows.
+        // at the final uv, so the mirror lattice stays on the surface the pixel now shows.
         vec3 symPos = fx_world_pos(uv, DepthSampler, V.InvViewProj, V.CameraPosFrac);
         int plane = fx_plane_of(uv, DepthSampler, V.InvViewProj, V.CameraPosFrac, invSize);
         float symDepth = texture(DepthSampler, uv).r;
-        float symKeep = max(fx_hand_mask(texture(HandDepthSampler, uv).r), max(handMask, fx_sky_mask(symDepth)));
+        float symKeep = max(fx_hand_mask(texture(HandDepthSampler, uv).r), max(keepMask, fx_sky_mask(symDepth)));
         c = fx_symmetry(c, uv, InSampler, DepthSampler, HandDepthSampler, symKeep, symPos, plane, V.ViewProj,
-                V.InvViewProj, V.CameraPosFrac, W.SymAmount, W.SymTileLevel, W.SymAxes);
+                V.InvViewProj, V.CameraPosFrac, W.SymAmount, W.SymTileLevel, W.SymAxes,
+                vec4(W.DoubleAlpha, W.DoubleDist, W.DoubleAngle, W.Time), aspect);
     }
     float gap = cube.z;
     c *= cube.w * orb.z;

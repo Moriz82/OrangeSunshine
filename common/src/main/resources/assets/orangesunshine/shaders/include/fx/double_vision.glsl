@@ -4,10 +4,11 @@
 // Conventions: uv is the 0 to 1 screen UV, aspect is width / height, t is Time in seconds, handMask is 1 on hand pixels,
 // depthLinear is the linear depth in blocks, lengths named (h) in the library arrive in h (the body scales x by 1 / aspect).
 
-// double_vision, library visual/double_vision (F1): two copies `dist` (h) apart along `angle` (radians from horizontal),
-// alpha-blended, their centroid on the pixel. The direction and the distance drift slowly (period 32 s, 1/32 Hz).
-vec3 fx_double_vision(
-    vec3 c,
+// double_vision, library visual/double_vision (F1): the scene colour at uv as two copies `dist` (h) apart along
+// `angle` (radians from horizontal), alpha-blended, their centroid on the pixel. The direction and the distance drift
+// slowly (period 32 s, 1/32 Hz). Every scene tap of the warp pass goes through it (ruling P4-R15, I13), so vibration
+// and symmetry show the doubled scene too. Taps mirror at the frame border (I8). With alpha 0 it is one tap.
+vec3 fx_double_scene(
     vec2 uv,
     sampler2D tex,
     float aspect,
@@ -17,13 +18,13 @@ vec3 fx_double_vision(
     float angle
 ) {
     if (alpha <= 0.0 || dist <= 0.0) {
-        return c;
+        return texture(tex, fx_mirror_uv(uv)).rgb;
     }
     float drift = t * (FX_TAU / 32.0);
     float a = angle * cos(drift);
     vec2 off = vec2(cos(a), sin(a)) * dist * (0.85 + 0.15 * sin(drift)) * vec2(1.0 / aspect, 1.0);
-    vec3 first = texture(tex, uv - off * alpha).rgb;
-    vec3 second = texture(tex, uv + off * (1.0 - alpha)).rgb;
+    vec3 first = texture(tex, fx_mirror_uv(uv - off * alpha)).rgb;
+    vec3 second = texture(tex, fx_mirror_uv(uv + off * (1.0 - alpha))).rgb;
     return mix(first, second, alpha);
 }
 
@@ -46,24 +47,29 @@ vec2 fx_vibrate_uv(
     return uv + fx_vibrate_offset(t, amount) * vec2(1.0 / aspect, 1.0);
 }
 
-// double_vision, library visual/vibrating_vision (F1): the doubled, motion-blurred edge. With `taps` 2 the pixel mixes
-// in a second tap half a shake back along the motion, at `taps` 1 none (fractions blend). It moves pixels only.
-vec3 fx_vibrate(
-    vec3 c,
+// double_vision, library visual/vibrating_vision (F1): the uv of the motion-blur tap, half a shake back along the motion.
+vec2 fx_vibrate_back(
     vec2 uv,
-    sampler2D tex,
     float aspect,
     float t,
+    float amount
+) {
+    return uv + (fx_vibrate_offset(t - 1.0 / 48.0, amount) - fx_vibrate_offset(t, amount)) * vec2(1.0 / aspect, 1.0);
+}
+
+// double_vision, library visual/vibrating_vision (F1): the doubled, motion-blurred edge. With `taps` 2 the pixel mixes
+// in `back`, the scene colour at fx_vibrate_back, at `taps` 1 none (fractions blend). It moves pixels only.
+vec3 fx_vibrate(
+    vec3 c,
+    vec3 back,
     float amount,
-    float taps,
-    float seed
+    float taps
 ) {
     float w = clamp(taps - 1.0, 0.0, 1.0) * 0.5;
     if (amount <= 0.0 || w <= 0.0) {
         return c;
     }
-    vec2 back = (fx_vibrate_offset(t - 1.0 / 48.0, amount) - fx_vibrate_offset(t, amount)) * vec2(1.0 / aspect, 1.0);
-    return mix(c, texture(tex, uv + back).rgb, w);
+    return mix(c, back, w);
 }
 
 // ---- Ported reference: post/double_vision.fsh (comment only, Plan 4 Tasks 8 to 11 port it) ----

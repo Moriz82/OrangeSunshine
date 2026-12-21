@@ -9,6 +9,7 @@
 #moj_import <orangesunshine:fx/common.glsl>
 #moj_import <orangesunshine:fx/world.glsl>
 #moj_import <orangesunshine:fx/visual_drifting.glsl>
+#moj_import <orangesunshine:fx/heat.glsl>
 #moj_import <orangesunshine:fx/double_vision.glsl>
 #moj_import <orangesunshine:fx/slicing.glsl>
 #moj_import <orangesunshine:fx/cells.glsl>
@@ -187,11 +188,10 @@ void main() {
     vec3 worldPos = vec3(0.0);
     float handMask = 0.0;
 
-    // A screen-space stand-in for the world position: 6 blocks per screen height.
+    // A screen-space stand-in for the world position: 6 blocks per screen height, so a pixel covers 6 / height blocks.
     vec3 screenPos = vec3(uv.x * aspect, uv.y, 0.0) * 6.0;
-    uv = fx_visual_drifting(uv, screenPos, W.Time, W.DriftAmp, W.DriftLevel,
-            vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), W.FlowAmount, FlowSampler, InSampler,
-            invSize, aspect, handMask);
+    uv += fx_visual_drifting(uv, screenPos, 6.0 * invSize.y, W.DriftAmp, W.DriftLevel,
+            vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), InSampler, invSize, aspect, handMask);
     uv = fx_slicing_offset(uv, aspect, T.Time, T.SliceAmount, T.SliceCount, T.SliceAngle, T.SliceOffset,
             T.SliceStep, T.Seed);
     uv = fx_twist(uv, aspect, W.Time, W.TwistAmount, W.TwistRadius);
@@ -203,11 +203,24 @@ void main() {
     vec4 cube = fx_cubism(uv, aspect, W.CubismAmount, W.CubeSize, W.CubeRot, W.CubeTilt, W.CubeOffset, W.CubeGap,
             W.CubeShade, W.CubeWobblePhase, W.Seed);
     uv = cube.xy;
+    // REDUCED binds no noise texture, so the underwater wobble reads its noise from the flow map (ruling P4-R15, I15).
+    uv = fx_water_wobble(uv, W.Time, W.FlowAmount, FlowSampler);
+    uv = fx_mirror_uv(uv);
 
-    vec4 texel = texture(InSampler, uv);
-    vec3 c = texel.rgb;
-    c = fx_double_vision(c, uv, InSampler, aspect, W.Time, W.DoubleAlpha, W.DoubleDist, W.DoubleAngle);
-    c = fx_vibrate(c, uv, InSampler, aspect, W.Time, W.Vibrate, W.VibrateTaps, W.Seed);
+    vec3 c;
+    if (W.FlowAmount > 0.0) {
+        float weightA;
+        vec4 flow = fx_flow_uv(uv, W.Time, W.FlowAmount, FlowSampler, aspect, weightA);
+        c = fx_double_scene(flow.xy, InSampler, aspect, W.Time, W.DoubleAlpha, W.DoubleDist, W.DoubleAngle) * weightA
+                + fx_double_scene(flow.zw, InSampler, aspect, W.Time, W.DoubleAlpha, W.DoubleDist, W.DoubleAngle)
+                * (1.0 - weightA);
+    } else {
+        c = fx_double_scene(uv, InSampler, aspect, W.Time, W.DoubleAlpha, W.DoubleDist, W.DoubleAngle);
+    }
+    if (W.Vibrate > 0.0 && W.VibrateTaps > 1.0) {
+        c = fx_vibrate(c, fx_double_scene(fx_vibrate_back(uv, aspect, W.Time, W.Vibrate), InSampler, aspect, W.Time,
+                W.DoubleAlpha, W.DoubleDist, W.DoubleAngle), W.Vibrate, W.VibrateTaps);
+    }
     c *= cube.w;
     c = mix(c, c * 0.1, cube.z);
 
@@ -224,5 +237,5 @@ void main() {
     vec4 being = fx_being(uv, aspect, C.BtTime, C.BeingAlpha, C.BtStyle, C.Seed);
     layer = vec4(mix(layer.rgb, being.rgb, being.a), max(layer.a, being.a));
     c = mix(c, layer.rgb, layer.a * (1.0 - C.WorldVis));
-    fragColor = vec4(c, texel.a);
+    fragColor = vec4(c, texture(InSampler, uv).a);
 }

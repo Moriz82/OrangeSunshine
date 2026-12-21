@@ -21,9 +21,10 @@ float fx_sym_fold(float x, float tile) {
 
 // symmetry: the colour at the folded world point of p (rgb) and 1 in alpha, or alpha 0 where the folded point is off
 // screen, on the hand, or not on the same axis-aligned plane within 0.05 blocks (another surface), or occluded.
-// twoAxes 0 folds the first plane axis only, 1 both.
+// twoAxes 0 folds the first plane axis only, 1 both. dbl = (DoubleAlpha, DoubleDist, DoubleAngle, Time): the folded
+// tap is the doubled scene, so double vision stays on mirrored tiles (ruling P4-R15, I13).
 vec4 fx_sym_sample(vec3 p, int plane, float tile, float twoAxes, vec3 c, sampler2D tex, sampler2D depthTex,
-        sampler2D handTex, mat4 viewProj, mat4 invViewProj, vec3 camFrac) {
+        sampler2D handTex, mat4 viewProj, mat4 invViewProj, vec3 camFrac, vec4 dbl, float aspect) {
     vec3 q = p;
     float normalDelta;
     if (plane == 0) {
@@ -58,12 +59,12 @@ vec4 fx_sym_sample(vec3 p, int plane, float tile, float twoAxes, vec3 c, sampler
     if (normalDelta > 0.05 || length(s - q) > 0.1 + 0.01 * length(q - camFrac)) {
         return vec4(0.0);
     }
-    return vec4(texture(tex, suv).rgb, 1.0);
+    return vec4(fx_double_scene(suv, tex, aspect, dbl.w, dbl.x, dbl.y, dbl.z), 1.0);
 }
 
 // symmetry, library visual/symmetrical_texture_repetition (F1): mirror-fold the plane coordinates into tiles of the size level, reproject, keep c where the folded sample lies on another plane, on the hand or off screen.
 // tileLevel 0 to 2 cross-fades the two neighbouring tile lattices, axes 1 to 2 cross-fades the second mirror axis.
-// keepMask is 1 on hand and sky pixels, which keep c.
+// keepMask is 1 on hand and sky pixels, which keep c. dbl and aspect pass to fx_sym_sample.
 vec3 fx_symmetry(
     vec3 c,
     vec2 uv,
@@ -78,7 +79,9 @@ vec3 fx_symmetry(
     vec3 camFrac,
     float amount,
     float tileLevel,
-    float axes
+    float axes,
+    vec4 dbl,
+    float aspect
 ) {
     if (amount <= 0.0 || keepMask > 0.5) {
         return c;
@@ -99,7 +102,8 @@ vec3 fx_symmetry(
             if (wa <= 0.0) {
                 continue;
             }
-            vec4 s = fx_sym_sample(worldPos, plane, tile, float(a), c, tex, depthTex, handTex, viewProj, invViewProj, camFrac);
+            vec4 s = fx_sym_sample(worldPos, plane, tile, float(a), c, tex, depthTex, handTex, viewProj, invViewProj, camFrac,
+                    dbl, aspect);
             acc += (s.a > 0.5 ? s.rgb : c) * wl * wa;
         }
     }

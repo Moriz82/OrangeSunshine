@@ -38,6 +38,52 @@ int fx_plane_of(
     return n.z >= n.x ? 1 : 2;
 }
 
+// world, library 4.1 distance rule (ruling P4-R15, I3): the pixel footprint in blocks per pixel at uv, the larger of
+// the x and y steps to a neighbour pixel on the surface. Each step takes the nearer of the two neighbours, so a depth
+// edge beside the pixel does not count, and floors seen at a grazing angle count their foreshortening.
+float fx_footprint(
+    vec2 uv,
+    sampler2D depthTex,
+    mat4 invViewProj,
+    vec3 camFrac,
+    vec2 invSize
+) {
+    vec3 p = fx_world_pos(uv, depthTex, invViewProj, camFrac);
+    float sx = min(length(fx_world_pos(uv + vec2(invSize.x, 0.0), depthTex, invViewProj, camFrac) - p),
+            length(fx_world_pos(uv - vec2(invSize.x, 0.0), depthTex, invViewProj, camFrac) - p));
+    float sy = min(length(fx_world_pos(uv + vec2(0.0, invSize.y), depthTex, invViewProj, camFrac) - p),
+            length(fx_world_pos(uv - vec2(0.0, invSize.y), depthTex, invViewProj, camFrac) - p));
+    return max(sx, sy);
+}
+
+// world, ruling P4-R15 (I1, I3): how much of a world-anchored offset `off` (uv) a pixel may take, 1, 0.5 or 0. A source
+// on the hand, on the sky or on another surface is refused, and the half offset is tried before none, so the offset
+// fades out toward an edge instead of pulling sky into the ground, the hand into the world or a block over its
+// background. A source is on the same surface when its depth differs from depthLinear by at most 0.25 blocks plus
+// 1.5 times the distance the offset spans on the surface (footprint in blocks per pixel times the offset in pixels).
+float fx_accept_offset(
+    vec2 uv,
+    vec2 off,
+    float depthLinear,
+    float footprint,
+    vec2 invSize,
+    sampler2D depthTex,
+    sampler2D handTex,
+    float farPlane
+) {
+    float span = footprint * length(off / invSize);
+    for (int i = 0; i < 2; i++) {
+        float s = i == 0 ? 1.0 : 0.5;
+        vec2 src = fx_mirror_uv(uv + off * s);
+        float d = textureLod(depthTex, src, 0.0).r;
+        if (textureLod(handTex, src, 0.0).r >= 1.0 && d < 1.0
+                && abs(fx_linearize(d, FX_NEAR_PLANE, farPlane) - depthLinear) <= 0.25 + 1.5 * span * s) {
+            return s;
+        }
+    }
+    return 0.0;
+}
+
 // world, library 4.2 reproject: the screen UV of a camera-relative world point (ViewProj times the point)
 vec2 fx_reproject(
     vec3 camRelPos,

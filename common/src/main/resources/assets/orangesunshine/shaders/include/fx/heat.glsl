@@ -4,25 +4,42 @@
 // Conventions: uv is the 0 to 1 screen UV, aspect is width / height, t is Time in seconds, handMask is 1 on hand pixels,
 // depthLinear is the linear depth in blocks, lengths named (h) in the library arrive in h (the body scales x by 1 / aspect).
 
-// heat, library physical/increased_bodily_temperature (F1): Psychedelicraft heat shimmer, two scrolling noise taps,
-// weighted by depth as in post/heat_distortion.fsh (`depth` is the raw DepthSnap value). The offset is
-// amount * 0.05 of the old Strength scale, and the scroll rates are multiples of 1/64 Hz. A screen term.
+// The noise offset of the Psychedelicraft heat_distortion program: two noise taps scrolled at rates r (Hz), -1 to 1.
+vec2 fx_heat_noise(vec2 uv, float t, vec4 r, sampler2D noiseTex) {
+    vec2 n1 = texture(noiseTex, uv * 4.0 + vec2(t * r.x, t * r.y)).rg;
+    vec2 n2 = texture(noiseTex, uv.yx * 4.0 + vec2(t * r.z, t * r.w)).rg;
+    return n1 + n2 - 1.0;
+}
+
+// heat, library physical/increased_bodily_temperature (F1): Psychedelicraft heat shimmer, two scrolling noise taps.
+// The offset is amount * 0.05 of the old Strength scale, and the scroll rates are multiples of 1/64 Hz. A screen term.
+// The old depth weight is the constant 1 (ruling P4-R15, I12): the depth pass that another effect turns on never
+// changes the shimmer, which keeps the look it had without depth.
 vec2 fx_heat(
     vec2 uv,
-    float depth,
     float t,
     float amount,
-    sampler2D noiseTex,
-    float handMask
+    sampler2D noiseTex
 ) {
     if (amount <= 0.0) {
         return uv;
     }
-    vec2 n1 = texture(noiseTex, uv * 4.0 + vec2(t * 0.25, t * 0.375)).rg;
-    vec2 n2 = texture(noiseTex, uv.yx * 4.0 + vec2(t * 0.40625, t * 0.46875)).rg;
-    vec2 joined = n1 + n2 - 1.0;
-    float depthMul = min(0.4 / sqrt(sqrt(sqrt(max(1.0 - depth, 1e-7)))) - 0.4, 1.0);
-    return clamp(uv + joined * amount * 0.05 * depthMul, 0.0, 1.0);
+    return uv + fx_heat_noise(uv, t, vec4(0.25, 0.375, 0.40625, 0.46875), noiseTex) * amount * 0.05;
+}
+
+// heat, Psychedelicraft underwater_distortion (ruling P4-R15, I15): the same noise program at the slower water rates
+// (old Ticks * 0.03, as multiples of 1/64 Hz: 13/64, 19/64, 20/64 and 24/64) with a constant weight. amount is
+// FlowAmount (h), and the wobble moves the image by up to half of it. A screen term.
+vec2 fx_water_wobble(
+    vec2 uv,
+    float t,
+    float amount,
+    sampler2D noiseTex
+) {
+    if (amount <= 0.0) {
+        return uv;
+    }
+    return uv + fx_heat_noise(uv, t, vec4(0.203125, 0.296875, 0.3125, 0.375), noiseTex) * amount * 0.5;
 }
 
 // ---- Ported reference: post/heat_distortion.fsh (comment only, Plan 4 Tasks 8 to 11 port it) ----
