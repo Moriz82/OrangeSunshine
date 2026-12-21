@@ -65,6 +65,24 @@ class EffectExpectationsTest {
         assertEquals(0f, EffectExpectations.oscillationPeriod(Effects.ENVIRONMENTAL_CUBISM));
     }
 
+    /**
+     * Review M13: vibrating_vision shakes at 12 Hz and 7.5 Hz. Its shots at SHOT_TIME and the 3 quarter steps after it
+     * include one where both terms of fx_vibrate_offset are far from 0, so losing either axis changes the check.
+     */
+    @Test
+    void vibrationShotsHitNonZeroPhasesOfBothRates() {
+        float period = EffectExpectations.oscillationPeriod(Effects.VIBRATING_VISION);
+        assertTrue(period > 0f);
+        boolean both = false;
+        for (int k = 0; k < EffectScreenshotScenarios.OSCILLATION_SHOTS; k++) {
+            double t = EffectScreenshotScenarios.SHOT_TIME + k * period / EffectScreenshotScenarios.OSCILLATION_SHOTS;
+            double x = Math.sin(t * 2 * Math.PI * 12.0);
+            double y = Math.sin(t * 2 * Math.PI * 7.5 + 1.3);
+            both |= Math.abs(x) > 0.5 && Math.abs(y) > 0.5;
+        }
+        assertTrue(both, "no shot where both vibration terms exceed half their amplitude");
+    }
+
     @Test
     void kindFollowsTheLibraryPassColumn() throws IOException {
         Map<String, String> passes = new HashMap<>();

@@ -92,12 +92,14 @@ public final class EffectExpectations {
      * The period in seconds of shader time of a key's visible term when that term oscillates, 0 otherwise (ruling
      * P4-R13). Its visibility is the largest of 4 shots a quarter period apart. Depth parallax and twisting use
      * {@code sin(2 pi t / 16)}, block breathing {@code sin(2 pi t / 4)}, the object-alteration bend the drifting clock
-     * at 1 / 4 Hz (library section 4.1).
+     * at 1 / 4 Hz (library section 4.1). Vibration shakes at 12 and 7.5 Hz: shots a quarter of 1 / 12 s apart reach
+     * a phase where both terms are above half their amplitude (review M13).
      */
     public static float oscillationPeriod(EffectKey key) {
         return switch (key.id().getPath()) {
             case "visual/depth_perception_distortions", "visual/visual_twisting" -> 16f;
             case "visual/object_activation", "visual/object_alteration" -> 4f;
+            case "visual/vibrating_vision" -> 1f / 12f;
             default -> 0f;
         };
     }
