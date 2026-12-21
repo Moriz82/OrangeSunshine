@@ -1,0 +1,16 @@
+# Dev-only test mod of the client test runs (controller finding C1). The clienttest source set holds it, so it never
+# reaches the release jar, which keeps its own mods.toml without test mixins.
+modLoader = "lowcodefml"
+loaderVersion = "[1,)"
+license = "GPL-3.0-only"
+
+[[mods]]
+modId = "orangesunshine_test"
+version = "1.0.0"
+displayName = "Orange Sunshine client tests"
+description = '''
+Test hooks for the client effect runs. Dev runs only, never shipped.
+'''
+
+[[mixins]]
+config = "orangesunshine-test.mixins.json"

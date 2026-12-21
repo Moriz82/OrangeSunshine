@@ -17,22 +17,37 @@ repositories {
     }
 }
 
+// Controller finding C1: the dev-only mod orangesunshine_test (src/clienttest) holds the test mixins of the client test
+// runs. NeoForge reads mixin configs only from a mods.toml, so a separate mod keeps them out of the release jar and
+// its mods.toml. Only the two client test runs load it.
+sourceSets {
+    clienttest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
 neoForge {
     version = neoforge_version
     mods {
         orangesunshine {
             sourceSet sourceSets.main
         }
+        orangesunshine_test {
+            sourceSet sourceSets.clienttest
+        }
     }
     runs {
         client {
             client()
+            loadedMods = [neoForge.mods.orangesunshine]
             if (project.hasProperty('quickPlayWorld')) {
                 programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlayWorld').toString())
             }
         }
         server {
             server()
+            loadedMods = [neoForge.mods.orangesunshine]
             // Headless dev server. Do not pass --args to MDG run tasks: it replaces the
             // DevLaunch main-class argument (use `./gradlew :neoforge:runServer`).
             programArguments.add('nogui')
@@ -44,6 +59,7 @@ neoForge {
         // GameTests write their known gaps under orangesunshine.playtest.dir.
         gameTestServer {
             type = "gameTestServer"
+            loadedMods = [neoForge.mods.orangesunshine]
             gameDirectory = project.file('build/gametest/run')
             programArguments.addAll('--report', project.layout.buildDirectory.file('gametest/junit.xml').get().asFile.absolutePath)
             systemProperty 'orangesunshine.playtest.dir', project.layout.buildDirectory.dir('playtest').get().asFile.absolutePath
@@ -55,6 +71,8 @@ neoForge {
         // profile) for dev-tools/playtest/report.py and stops the client.
         clientPlaytest {
             client()
+            sourceSet = sourceSets.clienttest
+            loadedMods = [neoForge.mods.orangesunshine, neoForge.mods.orangesunshine_test]
             systemProperty 'orangesunshine.clientTest', 'drugs'
             // Plan 4 Task 7: client test runs may read GPU data back (R2Debug). Release builds never do.
             systemProperty 'orangesunshine.clientTest.readback', 'true'
@@ -69,6 +87,8 @@ neoForge {
         // build/playtest/render/neoforge/.
         clientEffects {
             client()
+            sourceSet = sourceSets.clienttest
+            loadedMods = [neoForge.mods.orangesunshine, neoForge.mods.orangesunshine_test]
             systemProperty 'orangesunshine.clientTest', 'effects'
             systemProperty 'orangesunshine.clientTest.readback', 'true'
             systemProperty 'orangesunshine.playtest.dir', project.layout.buildDirectory.dir('playtest').get().asFile.absolutePath

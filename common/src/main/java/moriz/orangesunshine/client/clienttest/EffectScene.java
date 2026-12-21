@@ -3,6 +3,8 @@ package moriz.orangesunshine.client.clienttest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
 
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.client.effect.EffectOverrides;
@@ -10,6 +12,7 @@ import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Options;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.world.phys.Vec3;
 
@@ -74,6 +77,8 @@ public final class EffectScene {
     /** Builds the scene for {@code variant}, moves the camera and waits until the world is drawn. */
     public static void setUp(ScenarioHost host, Variant variant) {
         applyOptions(host);
+        // Controller finding C1: the block-light flicker stays at 0 while a scene is up.
+        LightPin.pinned = true;
         host.onClient(client -> {
             EffectOverrides.clear();
             EffectOverrides.seed(SEED);
@@ -186,6 +191,7 @@ public final class EffectScene {
             return null;
         });
         restoreOptions(host);
+        LightPin.pinned = false;
     }
 
     // Loading
@@ -297,14 +303,39 @@ public final class EffectScene {
                 && Math.abs(client.player.getXRot() - pitch) < 1e-3f && Math.abs(client.player.getYRot()) < 1e-3f), RENDER_TICKS);
     }
 
+    /**
+     * Waits until the camera chunk is drawn and lit (controller finding C2): the chunk sections render, the server
+     * light engine has run every task queued for the camera chunk, the client light engine has no pending work, and
+     * the sections the light changed are rebuilt. Each wait fails with its name at its cap.
+     */
     private static void waitForWorld(ScenarioHost host, Vec3 camera) {
         int cx = (int) Math.floor(camera.x) >> 4;
         int cz = (int) Math.floor(camera.z) >> 4;
-        host.waitUntil(() -> host.onClient(client -> client.level != null && client.level.hasChunk(cx, cz)
-                && client.levelRenderer.hasRenderedAllSections()), RENDER_TICKS * 3);
+        waitFor(host, "the camera chunk sections render", () -> host.onClient(client -> client.level != null
+                && client.level.hasChunk(cx, cz) && client.levelRenderer.hasRenderedAllSections()), RENDER_TICKS * 3);
+        CompletableFuture<?> serverLight = host.onClient(client -> {
+            IntegratedServer server = client.getSingleplayerServer();
+            return server == null ? CompletableFuture.completedFuture(null)
+                    : server.overworld().getChunkSource().getLightEngine().waitForPendingTasks(cx, cz);
+        });
+        waitFor(host, "the server light engine finishes the camera chunk", serverLight::isDone, RENDER_TICKS);
+        // The light updates reach the client with the next chunk broadcasts.
         host.waitTicks(SETTLE_TICKS);
-        host.waitUntil(() -> host.onClient(client -> client.levelRenderer.hasRenderedAllSections()), RENDER_TICKS);
+        waitFor(host, "the client light engine has no pending work", () -> host.onClient(client ->
+                !client.level.getLightEngine().hasLightWork()), RENDER_TICKS);
+        host.waitTicks(SETTLE_TICKS);
+        waitFor(host, "the relit sections render", () -> host.onClient(client ->
+                client.levelRenderer.hasRenderedAllSections()), RENDER_TICKS);
         host.waitFrames(3);
+    }
+
+    private static void waitFor(ScenarioHost host, String what, BooleanSupplier condition, int maxTicks) {
+        for (int tick = 0; !condition.getAsBoolean(); tick++) {
+            if (tick >= maxTicks) {
+                throw new AssertionError("scene setup: " + what + " did not happen within " + maxTicks + " ticks");
+            }
+            host.waitTicks(1);
+        }
     }
 
     // Options

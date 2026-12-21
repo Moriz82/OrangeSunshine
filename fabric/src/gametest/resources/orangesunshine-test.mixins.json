@@ -8,5 +8,8 @@
   },
   "mixins": [
     "SystemReportStorageMixin"
+  ],
+  "client": [
+    "LightFlickerMixin"
   ]
 }
