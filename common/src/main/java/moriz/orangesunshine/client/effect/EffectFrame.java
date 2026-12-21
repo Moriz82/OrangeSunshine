@@ -29,6 +29,8 @@ public final class EffectFrame implements EffectIntensities {
     float frameSeconds;
     float shaderStepSeconds;
     boolean timeFixed;
+    /** Crosshair distance in blocks, sampled in the client tick while {@code object_activation} is on. NaN otherwise. */
+    float crosshairDistance = Float.NaN;
 
     // View state. One instance each, filled at the depth capture (Plan 4 Task 7). Identity or 0 until then.
     private final Matrix4f viewProj = new Matrix4f();
@@ -216,6 +218,11 @@ public final class EffectFrame implements EffectIntensities {
     /** Camera roll in degrees. 0 outside a breakthrough. */
     public float cameraRoll() {
         return cameraRoll;
+    }
+
+    /** Crosshair distance in blocks (at most 32), or NaN when the client tick did not sample it. */
+    public float crosshairDistance() {
+        return crosshairDistance;
     }
 
     /** Counts the filled frames. */

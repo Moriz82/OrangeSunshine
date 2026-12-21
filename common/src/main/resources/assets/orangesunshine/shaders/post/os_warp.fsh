@@ -76,6 +76,7 @@ layout(std140) uniform OsWarp {
     float SplitAmount;
     float SplitAngle;
     float Seed;
+    float BreatheTarget;
 } W;
 
 in vec2 texCoord;

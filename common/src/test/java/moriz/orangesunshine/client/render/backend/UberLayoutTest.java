@@ -16,7 +16,8 @@ class UberLayoutTest {
     void layoutMatchesStd140() {
         assertEquals(16, UberLayout.Composite.TINT_COLOR);
         assertEquals(336, UberLayout.COMPOSITE_SIZE);
-        assertEquals(192, UberLayout.WARP_SIZE);
+        assertEquals(208, UberLayout.WARP_SIZE);
+        assertEquals(192, UberLayout.Warp.BREATHE_TARGET);
         assertEquals(144, UberLayout.VIEW_SIZE);
         assertEquals(64, UberLayout.TEMPORAL_SIZE);
         assertEquals(32, UberLayout.LOWRES_SIZE);
@@ -33,7 +34,8 @@ class UberLayoutTest {
         assertEquals("SymTileLevel", UberLayout.fieldsOf("OsWarp").get(20));
         assertEquals("ShiftPhase", UberLayout.fieldsOf("OsComposite").get(6)); // TintColor is one vec4 field
         assertEquals("TunnelAngle", UberLayout.fieldsOf("OsComposite").get(78));
-        assertEquals(48, UberLayout.fieldsOf("OsWarp").size());
+        assertEquals(49, UberLayout.fieldsOf("OsWarp").size());
+        assertEquals("BreatheTarget", UberLayout.fieldsOf("OsWarp").get(48));
         assertEquals(81, UberLayout.fieldsOf("OsComposite").size());
         assertEquals(15, UberLayout.fieldsOf("OsTemporal").size()); // slot 15 is padding (N4)
         assertEquals(8, UberLayout.fieldsOf("OsLowRes").size());
@@ -44,7 +46,8 @@ class UberLayoutTest {
     /** Builds every block field by field with the vanilla std140 calculator and checks each named offset constant. */
     @Test
     void everyOffsetMatchesStd140SizeCalculator() throws ReflectiveOperationException {
-        assertEquals(UberLayout.WARP_SIZE, check("OsWarp", UberLayout.Warp.class));
+        // 49 floats end at 196. The buffer rounds the block to 208.
+        assertEquals(196, check("OsWarp", UberLayout.Warp.class));
         assertEquals(UberLayout.COMPOSITE_SIZE, check("OsComposite", UberLayout.Composite.class));
         // 15 floats end at 60. The buffer keeps the 16th float as padding.
         assertEquals(60, check("OsTemporal", UberLayout.Temporal.class));
@@ -55,10 +58,10 @@ class UberLayoutTest {
     @Test
     void blockSizesFromVanillaCalculator() {
         Std140SizeCalculator warp = new Std140SizeCalculator();
-        for (int k = 0; k < 48; k++) {
+        for (int k = 0; k < 49; k++) {
             warp.putFloat();
         }
-        assertEquals(192, warp.align(16).get());
+        assertEquals(208, warp.align(16).get());
 
         Std140SizeCalculator composite = new Std140SizeCalculator();
         composite.putFloat().putFloat().putFloat().putFloat().putVec4();

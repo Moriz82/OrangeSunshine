@@ -2,6 +2,7 @@ package moriz.orangesunshine.client.render.backend;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import moriz.orangesunshine.client.render.fx.BreatheTarget;
 import moriz.orangesunshine.client.render.fx.PhaseClocks;
 import moriz.orangesunshine.client.render.fx.SizeLevels;
 import moriz.orangesunshine.client.render.fx.WorldAnchorGuard;
@@ -30,6 +31,7 @@ public final class UniformTarget {
     private final PhaseClocks clocks = new PhaseClocks();
     private final SizeLevels sizeLevels = new SizeLevels();
     private final WorldAnchorGuard guard = new WorldAnchorGuard();
+    private final BreatheTarget breatheTarget = new BreatheTarget();
     /** The packer's reused plan. */
     final PassPlan plan = new PassPlan();
     private int writes;
@@ -53,6 +55,11 @@ public final class UniformTarget {
     /** The packer's one world-anchor guard. World-anchored modules fade under camera motion here. */
     public WorldAnchorGuard guard() {
         return guard;
+    }
+
+    /** The packer's one object-activation target. */
+    public BreatheTarget breatheTarget() {
+        return breatheTarget;
     }
 
     /** The buffer of {@code block}, position 0, limit and capacity the block size. */

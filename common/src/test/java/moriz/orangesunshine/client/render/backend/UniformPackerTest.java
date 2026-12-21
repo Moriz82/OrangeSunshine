@@ -6,6 +6,7 @@ import static moriz.orangesunshine.client.effect.TestFrames.only;
 import static moriz.orangesunshine.client.effect.TestFrames.sober;
 import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.BEND_AMOUNT;
 import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.BREATHE_AMOUNT;
+import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.BREATHE_TARGET;
 import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.CUBE_GAP;
 import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.CUBE_ROT;
 import static moriz.orangesunshine.client.render.backend.UberLayout.Warp.CUBE_SIZE;
@@ -483,9 +484,25 @@ class UniformPackerTest {
 
     @Test
     void objectActivationBreathes() {
-        packOnly(Effects.OBJECT_ACTIVATION, 0.5f);
+        packOnly(Effects.OBJECT_ACTIVATION, 0.5f, f -> TestFrames.crosshair(f, 10f), SETTLED);
         assertEquals(0.03f, warp(BREATHE_AMOUNT), 1e-6f);
+        assertEquals(10f, warp(BREATHE_TARGET), 1e-4f);
         assertEquals(1f, warp(USE_DEPTH));
+    }
+
+    /** Ruling P4-R15 (3): without a crosshair sample the breathing stays off. */
+    @Test
+    void objectActivationWaitsForItsTarget() {
+        packOnly(Effects.OBJECT_ACTIVATION, 1f, f -> TestFrames.crosshair(f, Float.NaN), SETTLED);
+        assertEquals(0f, warp(BREATHE_AMOUNT));
+    }
+
+    /** Ruling P4-R15 (3): the breathing fades in over 0.3 s from its first target. */
+    @Test
+    void objectActivationFadesIn() {
+        packOnly(Effects.OBJECT_ACTIVATION, 1f, f -> TestFrames.crosshair(f, 6f));
+        assertEquals(0.06f * (1 / 60f) / 0.3f, warp(BREATHE_AMOUNT), 1e-6f);
+        assertEquals(6f, warp(BREATHE_TARGET), 1e-6f);
     }
 
     @Test

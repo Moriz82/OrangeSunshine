@@ -55,8 +55,9 @@ public final class WarpModules {
     }
 
     /**
-     * The config switches of the warp terms ({@code PSClientConfig.visual}): {@code doHeatDistortion} and the inverse
-     * of {@code debugDisableUnderwaterDistortion}. A switched-off term packs 0. The client sets them each frame.
+     * The config switches of the warp terms ({@code PSClientConfig.visual}): {@code doHeatDistortion}, and for the
+     * underwater flow and wobble {@code doWaterDistortion} without {@code debugDisableUnderwaterDistortion} (ruling
+     * P4-R15, 5). A switched-off term packs 0. The client sets them each frame.
      */
     public static void configure(boolean heat, boolean underwater) {
         heatDistortion = heat;
@@ -153,7 +154,10 @@ public final class WarpModules {
 
         @Override
         public void pack(float i, EffectFrame f, UniformTarget out) {
-            out.set(W, Warp.BREATHE_AMOUNT, tune(i, 0.015f, 0.03f, 0.06f));
+            BreatheTarget target = out.breatheTarget();
+            target.step(f.crosshairDistance(), f.frameSeconds(), f.frameIndex());
+            out.set(W, Warp.BREATHE_AMOUNT, tune(i, 0.015f, 0.03f, 0.06f) * target.fade());
+            out.set(W, Warp.BREATHE_TARGET, target.target());
         }
     }
 

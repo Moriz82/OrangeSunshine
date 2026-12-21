@@ -10,7 +10,7 @@ import java.util.List;
  * {@link #fieldsOf}.
  */
 public final class UberLayout {
-    public static final int WARP_SIZE = 192;
+    public static final int WARP_SIZE = 208;
     public static final int COMPOSITE_SIZE = 336;
     /** 15 floats and one float of padding (ruling P4-R9 N4). */
     public static final int TEMPORAL_SIZE = 64;
@@ -24,7 +24,7 @@ public final class UberLayout {
             "CubismAmount", "CubeSize", "CubeRot", "CubeTilt", "CubeOffset", "CubeGap", "CubeShade", "CubeWobblePhase",
             "OrbAmount", "OrbSize", "OrbRim", "OrbOffset", "DepthWarp", "NearScale", "LensWarp", "Zoom", "TwistAmount",
             "TwistRadius", "StretchAmount", "StretchAngle", "RecedeScale", "PullAmount", "PullAngle", "SplitAmount",
-            "SplitAngle", "Seed");
+            "SplitAngle", "Seed", "BreatheTarget");
     private static final List<String> COMPOSITE_FIELDS = List.of(
             "Time", "InvWidth", "InvHeight", "UseDepth", "TintColor", "ShiftAmount", "ShiftPhase", "ShiftSpatial",
             "ShiftScaleLevel", "ShiftSat", "Enhance", "Contrast", "Darken", "CoolTint", "GreyLift", "Exposure",
@@ -114,6 +114,8 @@ public final class UberLayout {
         public static final int SPLIT_AMOUNT = 180;
         public static final int SPLIT_ANGLE = 184;
         public static final int SEED = 188;
+        /** Ruling P4-R15 (3): the eased crosshair distance in blocks that {@code object_activation} breathes around. */
+        public static final int BREATHE_TARGET = 192;
 
         private Warp() {
         }

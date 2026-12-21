@@ -27,6 +27,8 @@ public final class FrameInputs {
     public int seed;
     /** Real frame delta in seconds, {@code DeltaTracker.getRealtimeDeltaTicks() / 20}. Clamped by the builder. */
     public float frameSeconds;
+    /** Crosshair distance in blocks from the last client tick, or NaN when {@code object_activation} is off. */
+    public float crosshairDistance = Float.NaN;
 
     // Breakthrough director outputs, interpolated by partial tick (Plan 4 Task 15b). Defaults: IDLE.
     public float worldVis = 1f;

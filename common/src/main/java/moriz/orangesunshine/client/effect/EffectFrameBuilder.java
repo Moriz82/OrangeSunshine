@@ -38,6 +38,7 @@ public final class EffectFrameBuilder {
             out.timeSeconds = fixedTime;
             out.shaderStepSeconds = 0f;
         }
+        out.crosshairDistance = in.crosshairDistance;
         out.width = in.width;
         out.height = in.height;
         out.flags = (in.eyesClosed ? EffectFrame.FLAG_EYES_CLOSED : 0) | (in.inWater ? EffectFrame.FLAG_IN_WATER : 0);

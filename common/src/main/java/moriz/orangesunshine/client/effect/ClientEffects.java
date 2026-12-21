@@ -10,11 +10,14 @@ import moriz.orangesunshine.client.render.backend.PassPlanner;
 import moriz.orangesunshine.client.render.backend.QualityMode;
 import moriz.orangesunshine.client.render.backend.r2.R2Backend;
 import moriz.orangesunshine.client.render.backend.r2.R2Uniforms;
+import moriz.orangesunshine.client.render.fx.BreatheTarget;
 import moriz.orangesunshine.client.render.fx.WarpModules;
+import moriz.orangesunshine.effect.Effects;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -60,7 +63,8 @@ public final class ClientEffects {
         in.inWater = player != null && player.isUnderWater();
         in.seed = player == null ? 0 : player.getUUID().hashCode();
         PSClientConfig.Visual visual = PSClientConfig.getConfig().visual;
-        WarpModules.configure(visual.doHeatDistortion, !visual.debugDisableUnderwaterDistortion);
+        WarpModules.configure(visual.doHeatDistortion,
+                visual.doWaterDistortion && !visual.debugDisableUnderwaterDistortion);
         EffectFrameBuilder.fill(FRAME, in, ClientEffectSources.get());
         elapsedFrameSeconds += FRAME.frameSeconds();
         if (BACKEND.warmUpFailed() && !FRAME.isSober()) {
@@ -105,6 +109,23 @@ public final class ClientEffects {
         if (PLAN.isEmpty()) {
             BACKEND.tickSober();
         }
+        INPUTS.crosshairDistance = crosshairDistance(Minecraft.getInstance().player);
+    }
+
+    /**
+     * Ruling P4-R15 (3): the distance in blocks to the block under the crosshair, at most
+     * {@link BreatheTarget#MAX_DISTANCE}, sampled only while {@code object_activation} is on. NaN otherwise. Runs in
+     * the client tick, so the ray cast stays out of the render path.
+     */
+    private static float crosshairDistance(LocalPlayer player) {
+        if (player == null || FRAME.get(Effects.OBJECT_ACTIVATION) <= 0f) {
+            return Float.NaN;
+        }
+        HitResult hit = player.pick(BreatheTarget.MAX_DISTANCE, 1f, false);
+        if (hit.getType() == HitResult.Type.MISS) {
+            return BreatheTarget.MAX_DISTANCE;
+        }
+        return (float) Math.min(hit.getLocation().distanceTo(player.getEyePosition(1f)), BreatheTarget.MAX_DISTANCE);
     }
 
     /**
