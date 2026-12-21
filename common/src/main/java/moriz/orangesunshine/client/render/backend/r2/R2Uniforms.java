@@ -191,10 +191,16 @@ public final class R2Uniforms {
                 double dy = y - this.y;
                 double dz = z - this.z;
                 speed = (float) (Math.sqrt(dx * dx + dy * dy + dz * dz) / frameSeconds);
+                // Chord formula (review I14): 4 asin(|q1 - s q2| / 2) is the rotation angle, exactly 0 for equal
+                // rotations, where 2 acos(|q1 . q2|) is not, because a float quaternion is not exactly unit length.
                 Quaternionf r = this.rotation;
-                float dot = Math.min(1f, Math.abs(r.x * rotation.x() + r.y * rotation.y() + r.z * rotation.z()
-                        + r.w * rotation.w()));
-                turnRate = 2f * (float) Math.acos(dot) / frameSeconds;
+                double s = r.x * rotation.x() + r.y * rotation.y() + r.z * rotation.z() + r.w * rotation.w() < 0 ? -1 : 1;
+                double ex = r.x - s * rotation.x();
+                double ey = r.y - s * rotation.y();
+                double ez = r.z - s * rotation.z();
+                double ew = r.w - s * rotation.w();
+                double chord = Math.sqrt(ex * ex + ey * ey + ez * ez + ew * ew);
+                turnRate = (float) (4.0 * Math.asin(Math.min(1.0, chord / 2.0)) / frameSeconds);
             } else {
                 speed = 0f;
                 turnRate = 0f;

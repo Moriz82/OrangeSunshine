@@ -179,6 +179,34 @@ class WorldReconstructionTest {
         assertEquals(10f, motion.speed(), 1e-3f);
     }
 
+    /**
+     * Review I14: two captures of the same rotation give turn rate 0 for every view direction, also at 144 and 250 fps,
+     * although a float quaternion is not exactly unit length.
+     */
+    @Test
+    void equalRotationsGiveTurnRateZero() {
+        R2Uniforms.CameraMotion motion = new R2Uniforms.CameraMotion();
+        long frame = 0;
+        for (float dt : new float[] {1f / 60f, 1f / 144f, 1f / 250f}) {
+            for (int yaw = -180; yaw < 180; yaw += 7) {
+                for (int pitch = -90; pitch <= 90; pitch += 15) {
+                    motion.update(frame++, dt, 0, 64, 0, view(yaw, pitch));
+                    motion.update(frame++, dt, 0, 64, 0, view(yaw, pitch));
+                    assertEquals(0f, motion.turnRate(), 1e-3f, "yaw " + yaw + " pitch " + pitch + " dt " + dt);
+                }
+            }
+        }
+    }
+
+    /** The chord formula keeps small turns exact: 0.1 degree in one 250 fps frame. */
+    @Test
+    void smallTurnsKeepTheirRate() {
+        R2Uniforms.CameraMotion motion = new R2Uniforms.CameraMotion();
+        motion.update(1, 0.004f, 0, 64, 0, view(-90f, 30f));
+        motion.update(2, 0.004f, 0, 64, 0, view(-89.9f, 30f));
+        assertEquals((float) Math.toRadians(0.1) / 0.004f, motion.turnRate(), 0.02f);
+    }
+
     /** The turn rate is the rotation angle between captures, so it does not jump at the yaw wrap. */
     @Test
     void turnRateAcrossTheYawWrap() {
