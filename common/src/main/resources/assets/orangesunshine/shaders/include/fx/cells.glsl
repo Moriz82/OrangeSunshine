@@ -49,7 +49,9 @@ vec4 fx_cubism(
     float ca = cos(a);
     float sa = sin(a);
     d = vec2(ca * d.x + sa * d.y, -sa * d.x + ca * d.y) / scale;
-    vec2 halfCard = card * 0.5 - gap * (0.4 + 0.6 * abs(wob));
+    // Each card insets by half the gap at full wobble, so two cards are at most `gap` apart and close at rest
+    // (ruling P4-R15, I5).
+    vec2 halfCard = card * 0.5 - 0.5 * gap * abs(wob);
     float inside = step(abs(d.x), halfCard.x) * step(abs(d.y), halfCard.y);
     vec2 src = centre + d;
     return vec4(src.x / aspect, src.y, (1.0 - inside) * amount, 1.0 + shade * h5 * wob);
