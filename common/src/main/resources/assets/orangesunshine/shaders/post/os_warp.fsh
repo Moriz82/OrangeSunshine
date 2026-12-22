@@ -126,13 +126,13 @@ void main() {
         keepMask = max(handMask, fx_sky_mask(depth));
         if (W.DriftAmp > 0.0 || W.BendAmount > 0.0) {
             vec3 worldPos = fx_world_pos(g, DepthSampler, V.InvViewProj, V.CameraPosFrac);
-            float footprint = fx_footprint(g, DepthSampler, V.InvViewProj, V.CameraPosFrac, invSize);
-            vec2 off = fx_visual_drifting(g, worldPos, footprint, W.DriftAmp, W.DriftLevel,
+            vec3 surface = fx_footprint(g, DepthSampler, V.InvViewProj, invSize);
+            vec2 off = fx_visual_drifting(g, worldPos, surface.x, W.DriftAmp, W.DriftLevel,
                     vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), InSampler, invSize, aspect, keepMask);
-            off += fx_object_bend(g, worldPos, footprint, aspect, W.BendAmount, W.DriftLarge, W.DriftPhase, invSize.y,
+            off += fx_object_bend(g, worldPos, surface.x, aspect, W.BendAmount, W.DriftLarge, W.DriftPhase, invSize.y,
                     keepMask);
             if (keepMask < 0.5) {
-                off *= fx_accept_offset(g, off, fx_linearize(depth, FX_NEAR_PLANE, V.FarPlane), footprint, invSize,
+                off *= fx_fade_offset(g, off, fx_linearize(depth, FX_NEAR_PLANE, V.FarPlane), surface, invSize,
                         DepthSampler, HandDepthSampler, V.FarPlane);
             }
             g = fx_mirror_uv(g + off);

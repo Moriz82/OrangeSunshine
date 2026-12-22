@@ -38,50 +38,122 @@ int fx_plane_of(
     return n.z >= n.x ? 1 : 2;
 }
 
-// world, library 4.1 distance rule (ruling P4-R15, I3): the pixel footprint in blocks per pixel at uv, the larger of
-// the x and y steps to a neighbour pixel on the surface. Each step takes the nearer of the two neighbours, so a depth
-// edge beside the pixel does not count, and floors seen at a grazing angle count their foreshortening.
-float fx_footprint(
+// The surface step from the point at homogeneous position h (InvViewProj times NDC, w is 1 / linear depth) to the
+// neighbour pixel at `side` pixels: x is the distance in blocks, y the change of 1 / depth per pixel along the axis.
+vec2 fx_surface_step(vec2 uv, vec2 side, vec4 h, sampler2D depthTex, mat4 invViewProj, vec2 invSize) {
+    vec2 at = uv + side * invSize;
+    vec4 n = invViewProj * vec4(at * 2.0 - 1.0, textureLod(depthTex, at, 0.0).r * 2.0 - 1.0, 1.0);
+    return vec2(length(n.xyz / n.w - h.xyz / h.w), (n.w - h.w) * (side.x + side.y));
+}
+
+// world, library 4.1 distance rule (ruling P4-R15, I3): x is the pixel footprint in blocks per pixel at uv, the larger
+// of the x and y steps to a neighbour pixel on the surface. Each step takes the nearer of the two neighbours, so a depth
+// edge beside the pixel does not count, and floors seen at a grazing angle count their foreshortening. y and z are the
+// change of 1 / depth per pixel to the right and up, which is constant over a plane.
+vec3 fx_footprint(
     vec2 uv,
     sampler2D depthTex,
     mat4 invViewProj,
-    vec3 camFrac,
     vec2 invSize
 ) {
-    vec3 p = fx_world_pos(uv, depthTex, invViewProj, camFrac);
-    float sx = min(length(fx_world_pos(uv + vec2(invSize.x, 0.0), depthTex, invViewProj, camFrac) - p),
-            length(fx_world_pos(uv - vec2(invSize.x, 0.0), depthTex, invViewProj, camFrac) - p));
-    float sy = min(length(fx_world_pos(uv + vec2(0.0, invSize.y), depthTex, invViewProj, camFrac) - p),
-            length(fx_world_pos(uv - vec2(0.0, invSize.y), depthTex, invViewProj, camFrac) - p));
-    return max(sx, sy);
+    vec4 h = invViewProj * vec4(uv * 2.0 - 1.0, textureLod(depthTex, uv, 0.0).r * 2.0 - 1.0, 1.0);
+    vec2 r = fx_surface_step(uv, vec2(1.0, 0.0), h, depthTex, invViewProj, invSize);
+    vec2 l = fx_surface_step(uv, vec2(-1.0, 0.0), h, depthTex, invViewProj, invSize);
+    vec2 u = fx_surface_step(uv, vec2(0.0, 1.0), h, depthTex, invViewProj, invSize);
+    vec2 d = fx_surface_step(uv, vec2(0.0, -1.0), h, depthTex, invViewProj, invSize);
+    vec2 sx = r.x < l.x ? r : l;
+    vec2 sy = u.x < d.x ? u : d;
+    return vec3(max(sx.x, sy.x), sx.y, sy.y);
 }
 
-// world, ruling P4-R15 (I1, I3): how much of a world-anchored offset `off` (uv) a pixel may take, 1, 0.5 or 0. A source
-// on the hand, on the sky or on another surface is refused, and the half offset is tried before none, so the offset
-// fades out toward an edge instead of pulling sky into the ground, the hand into the world or a block over its
-// background. A source is on the same surface when its depth differs from depthLinear by at most 0.25 blocks plus
-// 1.5 times the distance the offset spans on the surface (footprint in blocks per pixel times the offset in pixels).
-float fx_accept_offset(
+// 1 / linear depth at uv, linear in the pixel position over a plane, near 0 on the sky.
+float fx_inverse_depth(vec2 uv, sampler2D depthTex, float farPlane) {
+    float d = textureLod(depthTex, uv, 0.0).r;
+    return d < 1.0 ? 1.0 / fx_linearize(d, FX_NEAR_PLANE, farPlane) : 1e-6;
+}
+
+// The march of fx_fade_offset: steps to 3 times the offset, halvings of a step that may hold an edge, and the most taps.
+const int FX_FADE_STEPS = 8;
+const int FX_FADE_REFINE = 3;
+const int FX_FADE_TAPS = 16;
+
+// world, ruling P4-R21 (I3): how much of a world-anchored offset `off` (uv) a pixel takes, 0 to 1. The offset shrinks
+// continuously toward the first edge ahead of the pixel: another layer, the foot of another surface, the hand, the sky
+// or the frame border. With the distance e to that edge (1 pixel margin, so the linear colour tap stays on the
+// surface) and the offset length L, the factor is 1.5 x - 0.5 x^3 at x = e / (3 L): the full offset from 3 L on, and
+// never more than 0.5 e. The slope along the offset is at most 0.5, so no part of a surface shows twice.
+// surface is fx_footprint at the pixel. Along a plane 1 / depth is linear. Where it falls behind the plane without a
+// jump the surface folds away from the viewer (the top edge of a block) and the march goes on. Where it rises above
+// the plane another surface stands in front. It takes at most 16 depth taps and 16 hand taps, and 2 depth taps at a fold.
+float fx_fade_offset(
     vec2 uv,
     vec2 off,
     float depthLinear,
-    float footprint,
+    vec3 surface,
     vec2 invSize,
     sampler2D depthTex,
     sampler2D handTex,
     float farPlane
 ) {
-    float span = footprint * length(off / invSize);
-    for (int i = 0; i < 2; i++) {
-        float s = i == 0 ? 1.0 : 0.5;
-        vec2 src = fx_mirror_uv(uv + off * s);
-        float d = textureLod(depthTex, src, 0.0).r;
-        if (textureLod(handTex, src, 0.0).r >= 1.0 && d < 1.0
-                && abs(fx_linearize(d, FX_NEAR_PLANE, farPlane) - depthLinear) <= 0.25 + 1.5 * span * s) {
-            return s;
+    float len = length(off / invSize);
+    if (len < 0.01) {
+        return 1.0;
+    }
+    // Distances run along the offset in units of its length. The depth taps are nearest, so the plane is read at the
+    // centres of the pixels they return.
+    vec2 border = mix(uv, 1.0 - uv, step(0.0, off)) / max(abs(off), 1e-6);
+    float reach = min(3.0, min(border.x, border.y));
+    float stepLen = reach / float(FX_FADE_STEPS);
+    vec2 slope = surface.yz;
+    float inside = 0.0;
+    float insideQ = 1.0 / depthLinear;
+    vec2 insidePx = floor(uv / invSize);
+    float outside = reach;
+    float outsideQ = 0.0;
+    vec2 outsidePx = insidePx;
+    int halvings = -1;
+    bool folded = false;
+    for (int i = 0; i < FX_FADE_TAPS && inside < reach - 1e-4; i++) {
+        float s = halvings < 0 ? min(inside + stepLen, reach) : 0.5 * (inside + outside);
+        vec2 src = uv + off * s;
+        vec2 px = floor(src / invSize);
+        float q = textureLod(handTex, src, 0.0).r < 1.0 ? 1e6 : fx_inverse_depth(src, depthTex, farPlane);
+        vec2 run = px - insidePx;
+        if (abs(q - insideQ - dot(slope, run)) <= 3e-4 + 3e-6 * length(run)) {
+            inside = s;
+            insideQ = q;
+            insidePx = px;
+        } else {
+            outside = s;
+            outsideQ = q;
+            outsidePx = px;
+            halvings = max(halvings, 0);
+        }
+        if (halvings >= 0 && ++halvings > FX_FADE_REFINE) {
+            // A fold changes the depth by no more than ground seen from a low eye does over the same pixels.
+            run = outsidePx - insidePx;
+            if (folded || outsideQ > insideQ + dot(slope, run)
+                    || 1.0 / outsideQ - 1.0 / insideQ > 0.1 + invSize.y / (insideQ * insideQ) * max(length(run), 1.0)) {
+                break;
+            }
+            vec2 ahead = mix(vec2(-2.0), vec2(2.0), step(0.0, off));
+            vec2 at = (outsidePx + 0.5) * invSize;
+            vec2 next = (vec2(fx_inverse_depth(at + vec2(ahead.x, 0.0) * invSize, depthTex, farPlane),
+                    fx_inverse_depth(at + vec2(0.0, ahead.y) * invSize, depthTex, farPlane)) - outsideQ) / ahead;
+            if (dot(next, off / invSize) > dot(slope, off / invSize)) {
+                break;
+            }
+            folded = true;
+            slope = next;
+            inside = outside;
+            insideQ = outsideQ;
+            insidePx = outsidePx;
+            outside = reach;
+            halvings = -1;
         }
     }
-    return 0.0;
+    float x = clamp((outside - 1.0 / len) / 3.0, 0.0, 1.0);
+    return x * (1.5 - 0.5 * x * x);
 }
 
 // world, library 4.2 reproject: the screen UV of a camera-relative world point (ViewProj times the point)
