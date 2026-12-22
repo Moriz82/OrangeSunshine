@@ -110,6 +110,7 @@ public final class EffectScreenshotScenarios {
             }
             WorldAnchorScenarios.run(results, support);
             WarpShotScenarios.run(results, support);
+            WarpIndependenceScenarios.run(results, support);
             results.run("structureCalibration", () -> {
                 StructureCalibration.Result calibration = StructureCalibration.run(host);
                 List<String> problems = new ArrayList<>();
