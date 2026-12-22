@@ -103,7 +103,6 @@ public final class EffectScene {
         commands.add("weather clear");
         commands.add("time set " + (variant == Variant.NIGHT_LIGHTS ? 18000 : 6000));
         commands.add("kill @e[tag=" + MOTION_TAG + "]");
-        commands.add("kill @e[type=minecraft:item]");
         clearVolumes(commands);
         buildBase(commands);
         Vec3 camera = new Vec3(0.5, 5, 0.5);
@@ -123,6 +122,8 @@ public final class EffectScene {
             case MOTION -> commands.add(String.format(Locale.ROOT,
                     "summon minecraft:armor_stand -3.5 5 9.5 {NoAI:1b,NoGravity:1b,Invulnerable:1b,ShowArms:1b,Tags:[\"%s\"]}", MOTION_TAG));
         }
+        // Last: clearing the lanterns and torches of an earlier night scene drops them as items.
+        commands.add("kill @e[type=minecraft:item]");
         for (String command : commands) {
             host.command(command);
         }
@@ -337,8 +338,8 @@ public final class EffectScene {
     }
 
     /**
-     * Waits until the camera chunk is drawn and lit (controller finding C2): the chunk sections render, the server
-     * light engine has run every task queued for the camera chunk, the client light engine has no pending work, and
+     * Waits until the scene is drawn and lit (controller finding C2): the chunk sections render, the server light
+     * engine has finished the scene chunks and has sent their light, the client light engine has no pending work, and
      * the sections the light changed are rebuilt. Each wait fails with its name at its cap.
      */
     private static void waitForWorld(ScenarioHost host, Vec3 camera, boolean far) {
@@ -346,16 +347,11 @@ public final class EffectScene {
         int cz = (int) Math.floor(camera.z) >> 4;
         waitFor(host, "the camera chunk sections render", () -> host.onClient(client -> client.level != null
                 && client.level.hasChunk(cx, cz) && client.levelRenderer.hasRenderedAllSections()), RENDER_TICKS * 3);
-        CompletableFuture<?> serverLight = host.onClient(client -> {
-            IntegratedServer server = client.getSingleplayerServer();
-            return server == null ? CompletableFuture.completedFuture(null)
-                    : server.overworld().getChunkSource().getLightEngine().waitForPendingTasks(cx, cz);
-        });
-        waitFor(host, "the server light engine finishes the camera chunk", serverLight::isDone, RENDER_TICKS);
         if (far) {
-            resendFarLight(host);
+            sendLight(host, FAR_X - 8, FAR_Z - 8, FAR_STRIP_END_X + 8, FAR_Z + 16);
+        } else {
+            sendLight(host, -12, -4, 12, 24);
         }
-        // The light updates reach the client with the next chunk broadcasts.
         host.waitTicks(SETTLE_TICKS);
         waitFor(host, "the client light engine has no pending work", () -> host.onClient(client ->
                 !client.level.getLightEngine().hasLightWork()), RENDER_TICKS);
@@ -373,29 +369,34 @@ public final class EffectScene {
     }
 
     /**
-     * Fabric (review M11): the freshly generated far chunks reach the client before the server has their sky light, and
-     * no light update follows, so the floor stays black until the chunks are sent again. The server sends every light
-     * section of the far floor and strip chunks once its light engine is done.
+     * Sends the client the finished light of every scene chunk between two block columns (review M11, controller
+     * finding C2). A scene is built while the player is far away, and the chunks can reach the client before the server
+     * light engine has worked through the build. The server then sends no light update: {@code ChunkHolder} sends
+     * light only to players at the edge of their view distance, because a client computes the light of each block
+     * change it receives, and here the blocks came with the chunk. The client light stayed 0 for good beside the
+     * night lanterns and on the far floor. So the server waits for its light engine and sends all light sections.
      */
-    private static void resendFarLight(ScenarioHost host) {
+    private static void sendLight(ScenarioHost host, int x0, int z0, int x1, int z1) {
+        List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(x0 >> 4, z0 >> 4), new ChunkPos(x1 >> 4, z1 >> 4)).toList();
         CompletableFuture<?> sent = host.onClient(client -> {
             IntegratedServer server = client.getSingleplayerServer();
             if (server == null) {
                 return CompletableFuture.completedFuture(null);
             }
-            return server.submit(() -> {
-                ServerLevel level = server.overworld();
+            ServerLevel level = server.overworld();
+            CompletableFuture<?>[] lit = chunks.stream()
+                    .map(c -> level.getChunkSource().getLightEngine().waitForPendingTasks(c.x, c.z))
+                    .toArray(CompletableFuture[]::new);
+            return CompletableFuture.allOf(lit).thenRunAsync(() -> {
                 for (ServerPlayer player : level.players()) {
-                    for (int cx = (FAR_X - 8) >> 4; cx <= (FAR_STRIP_END_X + 8) >> 4; cx++) {
-                        for (int cz = (FAR_Z - 8) >> 4; cz <= (FAR_Z + 16) >> 4; cz++) {
-                            player.connection.send(new ClientboundLightUpdatePacket(new ChunkPos(cx, cz),
-                                    level.getChunkSource().getLightEngine(), null, null));
-                        }
+                    for (ChunkPos chunk : chunks) {
+                        player.connection.send(new ClientboundLightUpdatePacket(chunk, level.getChunkSource().getLightEngine(), null, null));
                     }
                 }
-            });
+            }, server);
         });
-        waitFor(host, "the server sends the far light", sent::isDone, RENDER_TICKS);
+        waitFor(host, "the server light engine finishes the scene and sends its light", sent::isDone, RENDER_TICKS);
+        sent.join();
     }
 
     private static void waitFor(ScenarioHost host, String what, BooleanSupplier condition, int maxTicks) {
