@@ -19,6 +19,7 @@
     {"with": "#stimulant", "level": "caution"},
     {"with": "cannabis", "level": "caution"}
   ],
+  "geometry_style": "organic",
   "breakthrough": "5_meo_dmt",
   "effects": [
     {"effect": "orangesunshine:visual/visual_acuity_enhancement", "start": "light"},
@@ -27,7 +28,7 @@
     {"effect": "orangesunshine:visual/colour_shifting", "start": "light"},
     {"effect": "orangesunshine:visual/environmental_orbism", "start": "common"},
     {"effect": "orangesunshine:visual/recursion", "start": "strong"},
-    {"effect": "orangesunshine:visual/geometry", "start": "light"},
+    {"effect": "orangesunshine:visual/geometry", "start": "light", "weight": 0.875},
     {"effect": "orangesunshine:visual/chromatic_aberration", "start": "common"},
     {"effect": "orangesunshine:visual/field_of_view_alteration", "start": "common"},
     {"effect": "orangesunshine:visual/texture_liquidation", "start": "common"},

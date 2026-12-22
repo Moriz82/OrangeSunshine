@@ -19,6 +19,7 @@
     {"with": "#stimulant", "level": "caution"}
   ],
   "overdose": {"line_units": 12, "damage": "orangesunshine:heart_failure"},
+  "geometry_style": "fractal",
   "effects": [
     {"effect": "orangesunshine:visual/visual_acuity_enhancement", "start": "light"},
     {"effect": "orangesunshine:visual/colour_enhancement", "start": "threshold"},

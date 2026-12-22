@@ -23,6 +23,7 @@
     {"with": "ayahuasca", "level": "dangerous"}
   ],
   "overdose": {"line_units": 15, "damage": "orangesunshine:kidney_failure"},
+  "geometry_style": "lattice",
   "effects": [
     {"effect": "orangesunshine:visual/vibrating_vision", "start": "strong"},
     {"effect": "orangesunshine:visual/visual_acuity_enhancement", "start": "light"},

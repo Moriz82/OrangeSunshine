@@ -27,7 +27,7 @@
     {"with": "bath_salts", "level": "dangerous"}
   ],
   "tint": 5054297,
-  "geometry_style": "mechanical",
+  "geometry_style": "organic",
   "breakthrough": "ayahuasca",
   "effects": [
     {"effect": "orangesunshine:visual/colour_enhancement", "start": "threshold"},

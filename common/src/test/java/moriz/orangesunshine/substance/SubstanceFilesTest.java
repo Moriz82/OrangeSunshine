@@ -43,8 +43,8 @@ import net.minecraft.resources.Identifier;
  */
 class SubstanceFilesTest {
     private static final Path DIR = Path.of("src/main/resources/data/orangesunshine/substance");
-    /** The Plan 4 vomit trigger fires above this nausea level (Task 16). */
-    private static final float VOMIT_LEVEL = 0.8f;
+    /** The Plan 4 vomit trigger fires from this nausea level (Task 16, ruling P4-R18). */
+    private static final float VOMIT_LEVEL = 0.5f;
     private static final Pattern EFFECT_ID = Pattern.compile("^orangesunshine:(visual|auditory|physical|cognitive)/[a-z0-9_]+$");
 
     private static Identifier id(String path) {
@@ -221,9 +221,9 @@ class SubstanceFilesTest {
     }
 
     /**
-     * FS 4.6 and 4.10, ruling P3-R20: "vomiting at strong tier". At the peak of a strong dose
-     * without tolerance, every substance that lists {@code physical/nausea} reaches the Plan 4
-     * vomit level (0.8). At common it stays below that level.
+     * FS 4.6 and 4.10, ruling P3-R20 as corrected by P4-R18 and P4-R20: vomiting is possible from
+     * nausea 0.5. At the peak of a strong dose without tolerance, every substance that lists
+     * {@code physical/nausea} reaches that level. One common dose stays below it.
      */
     @Test
     void nauseaReachesTheVomitLevelAtStrongOnly() {
@@ -238,8 +238,8 @@ class SubstanceFilesTest {
             String name = substance.getKey();
             float strong = nauseaAtPeak(index, name, PotencyTier.STRONG);
             float common = nauseaAtPeak(index, name, PotencyTier.COMMON);
-            assertTrue(strong >= VOMIT_LEVEL, name + " nausea at strong reaches 0.8, got " + strong);
-            assertTrue(common < VOMIT_LEVEL, name + " nausea at common stays below 0.8, got " + common);
+            assertTrue(strong >= VOMIT_LEVEL, name + " nausea at strong reaches 0.5, got " + strong);
+            assertTrue(common < VOMIT_LEVEL, name + " nausea at common stays below 0.5, got " + common);
         }
         assertEquals(26, listed, "substances that list physical/nausea");
     }
@@ -285,15 +285,52 @@ class SubstanceFilesTest {
     }
 
     /**
-     * Ruling P3-R12 ({@code docs/effect-library.md}, row {@code visual/machinescapes}): every substance
-     * that lists machinescapes has the mechanical geometry style, and no other substance has a style.
+     * Ruling P4-R19: the geometry style follows the documented look of each substance. The style is no longer
+     * tied to machinescapes, which is a key of its own. No other substance has a style.
      */
     @Test
-    void machinescapesSubstancesHaveTheMechanicalStyle() {
-        decodeAll().forEach((name, substance) -> {
-            boolean machinescapes = substance.effects().stream().anyMatch(entry -> entry.effect().equals(id("visual/machinescapes")));
-            assertEquals(machinescapes ? Optional.of(GeometryStyle.MECHANICAL) : Optional.empty(), substance.geometryStyle(), name);
-        });
+    void geometryStylesFollowTheReference() {
+        Map<String, GeometryStyle> expected = new TreeMap<>();
+        for (String name : List.of("lsd", "ald52", "two_cb", "25b_nbome", "salvia")) {
+            expected.put(name, GeometryStyle.FRACTAL);
+        }
+        for (String name : List.of("psilocybin", "mescaline", "ayahuasca", "lsa", "5_meo_dmt")) {
+            expected.put(name, GeometryStyle.ORGANIC);
+        }
+        expected.put("dmt", GeometryStyle.MECHANICAL);
+        for (String name : List.of("mdma", "mda", "ketamine", "cannabis", "pcp")) {
+            expected.put(name, GeometryStyle.LATTICE);
+        }
+        Map<String, GeometryStyle> found = new TreeMap<>();
+        decodeAll().forEach((name, substance) -> substance.geometryStyle().ifPresent(style -> found.put(name, style)));
+        assertEquals(expected, found);
+    }
+
+    /** Rulings P4-R19 and P4-R20: the weight holds a substance at its documented geometry level. Every other weight is 1. */
+    @Test
+    void geometryWeightsCapTheDocumentedLevel() {
+        Map<String, Float> found = new TreeMap<>();
+        Set<String> listing = new HashSet<>();
+        decodeAll().forEach((name, substance) -> substance.effects().stream()
+                .filter(entry -> entry.effect().equals(id("visual/geometry")))
+                .forEach(entry -> {
+                    listing.add(name);
+                    if (entry.weight() != 1f) {
+                        found.put(name, entry.weight());
+                    }
+                }));
+        assertEquals(new TreeMap<>(Map.of("cannabis", 0.5f, "ketamine", 0.5f, "pcp", 0.5f, "salvia", 0.5f, "5_meo_dmt", 0.875f)), found);
+        assertEquals(16, listing.size(), "substances that list visual/geometry");
+    }
+
+    /** Ruling P4-R20: cannabis and salvia show geometry only at heavy. */
+    @Test
+    void cannabisAndSalviaGeometryStartsAtHeavy() {
+        Map<String, Substance> all = decodeAll();
+        for (String name : List.of("cannabis", "salvia")) {
+            List<EffectEntry> entries = all.get(name).effects();
+            assertEquals(PotencyTier.HEAVY, entries.get(position(entries, "visual/geometry")).start(), name);
+        }
     }
 
     /** An omitted id and an id the library does not know are legal in a data pack and resolve to no key. */

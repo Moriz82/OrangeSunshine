@@ -23,6 +23,7 @@
     {"with": "methamphetamine", "level": "unsafe"},
     {"with": "caffeine", "level": "caution"}
   ],
+  "geometry_style": "lattice",
   "breakthrough": "pcp",
   "effects": [
     {"effect": "orangesunshine:visual/double_vision", "start": "common"},
@@ -31,7 +32,7 @@
     {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "light"},
     {"effect": "orangesunshine:visual/environmental_orbism", "start": "common"},
     {"effect": "orangesunshine:visual/perspective_distortions", "start": "light"},
-    {"effect": "orangesunshine:visual/geometry", "start": "light"},
+    {"effect": "orangesunshine:visual/geometry", "start": "light", "weight": 0.5},
     {"effect": "orangesunshine:visual/internal_hallucination", "start": "strong"},
     {"effect": "orangesunshine:visual/external_hallucination", "start": "strong"},
     {"effect": "orangesunshine:visual/environmental_cubism", "start": "heavy"},

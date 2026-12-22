@@ -13,7 +13,7 @@
       ]}
   ],
   "tolerance": {"half_life_days": 0, "baseline_days": 0, "gain": 0},
-  "geometry_style": "mechanical",
+  "geometry_style": "fractal",
   "breakthrough": "salvia",
   "effects": [
     {"effect": "orangesunshine:visual/depth_perception_distortions", "start": "common"},
@@ -22,6 +22,7 @@
     {"effect": "orangesunshine:visual/environmental_cubism", "start": "common"},
     {"effect": "orangesunshine:visual/scenery_slicing", "start": "common"},
     {"effect": "orangesunshine:visual/visual_disconnection", "start": "common"},
+    {"effect": "orangesunshine:visual/geometry", "start": "heavy", "weight": 0.5},
     {"effect": "orangesunshine:visual/machinescapes", "start": "heavy"},
     {"effect": "orangesunshine:visual/transformations", "start": "common"},
     {"effect": "orangesunshine:visual/internal_hallucination", "start": "strong"},
