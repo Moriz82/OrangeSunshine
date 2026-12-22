@@ -38,6 +38,21 @@ HARMLESS = [
     "[14:02:05] [main/INFO]: An INFO line may name java.lang.IllegalStateException without failing\n",
 ]
 
+# A NeoForge server on Linux: Netty reports at DEBUG that kqueue is not available, and the DebugFile
+# appender of NeoForge fails to print that report. Copied from GitHub run 47945296754, frames shortened.
+KQUEUE_REPORT = """\
+2026-12-07T23:36:01.680878691Z Server thread ERROR An exception occurred processing Appender DebugFile
+org.apache.logging.log4j.core.appender.AppenderLoggingException: java.lang.NoClassDefFoundError: Could not initialize class io.netty.channel.kqueue.Native
+\tat org.apache.logging.log4j.core.config.AppenderControl.tryCallAppender(AppenderControl.java:164)
+\tat io.netty.channel.kqueue.KQueue.<clinit>(KQueue.java:54)
+Caused by: java.lang.NoClassDefFoundError: Could not initialize class io.netty.channel.kqueue.Native
+\tat java.base/java.lang.Class.forName0(Native Method)
+\t... 19 more
+Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: Only supported on OSX/BSD [in thread "Server thread"]
+\tat io.netty.channel.kqueue.Native.loadNativeLibrary(Native.java:159)
+\t... 6 more
+"""
+
 
 def write_log(directory, text):
     path = Path(directory) / "smoke.log"
@@ -73,6 +88,27 @@ class CheckLogTest(unittest.TestCase):
             with self.subTest(line):
                 self.assertEqual(self.check(FABRIC_START + line + DONE), 0)
                 self.assertIsNone(smoke.failure_marker(line))
+
+    def test_kqueue_report_on_linux_passes(self):
+        self.assertEqual(self.check(FABRIC_START + KQUEUE_REPORT + DONE), 0)
+
+    def test_lines_like_the_kqueue_report_still_fail(self):
+        prefix = "org.apache.logging.log4j.core.appender.AppenderLoggingException: "
+        for line in (
+            prefix + "java.lang.NoClassDefFoundError: moriz/orangesunshine/item/PSItems",
+            "Caused by: java.lang.NoClassDefFoundError: Could not initialize class moriz.orangesunshine.item.PSItems",
+            "Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: "
+            'Registry is already frozen [in thread "Server thread"]',
+            "[14:02:05] [main/WARN]: Could not initialize class io.netty.channel.kqueue.Native: "
+            "java.lang.NoClassDefFoundError",
+            # Only the whole line is allowed.
+            'Exception in thread "main" ' + smoke.KQUEUE_UNAVAILABLE,
+            prefix + smoke.KQUEUE_UNAVAILABLE + " in moriz.orangesunshine.OrangeSunshine",
+            "Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: "
+            'Only supported on OSX/BSD [in thread "main"]',
+        ):
+            with self.subTest(line):
+                self.assertEqual(self.check(FABRIC_START + KQUEUE_REPORT + line + "\n" + DONE), 1)
 
     def test_new_rules_have_their_own_names(self):
         self.assertEqual(smoke.failure_marker(FIXTURES["STDERR exception"]), "STDERR exception")

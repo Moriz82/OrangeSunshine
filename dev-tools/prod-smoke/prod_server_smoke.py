@@ -70,6 +70,18 @@ FAILURE_PATTERNS = (
     ("Mixin target not found", re.compile(r"@Mixin target \S+ was not found")),
     ("NoClassDefFoundError", re.compile(r"NoClassDefFoundError")),
 )
+# Whole lines that no rule above may fail. On Linux, Minecraft asks Netty for kqueue, which exists
+# only on macOS and BSD. Netty logs at DEBUG that the platform is not supported. To print that stack
+# trace, the DebugFile appender of NeoForge loads each class in it, and kqueue.Native has already
+# failed to initialize, so Log4j writes a stack trace of its own. The server starts normally after
+# it, and no mod code takes part. Only these exact lines are allowed.
+KQUEUE_UNAVAILABLE = "java.lang.NoClassDefFoundError: Could not initialize class io.netty.channel.kqueue.Native"
+ALLOWED_LINES = frozenset((
+    "org.apache.logging.log4j.core.appender.AppenderLoggingException: " + KQUEUE_UNAVAILABLE,
+    "Caused by: " + KQUEUE_UNAVAILABLE,
+    "Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: "
+    'Only supported on OSX/BSD [in thread "Server thread"]',
+))
 # The villager window. After "Done (" the smoke force-loads the spawn chunk (since 1.21.9 no chunk
 # stays loaded without a player), summons two villagers there and lets the server tick
 # VILLAGER_TICKS game ticks. Villager brains load the targets of the villager-task mixins
@@ -105,6 +117,8 @@ class SetupError(Exception):
 
 def failure_marker(line):
     """Returns the name of the first FAILURE_PATTERNS entry that matches line, or None."""
+    if line.rstrip() in ALLOWED_LINES:
+        return None
     return next((name for name, pattern in FAILURE_PATTERNS if pattern.search(line)), None)
 
 
