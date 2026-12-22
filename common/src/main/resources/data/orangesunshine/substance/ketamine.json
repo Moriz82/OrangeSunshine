@@ -18,7 +18,7 @@
     {"with": "#benzodiazepine", "level": "dangerous"},
     {"with": "#stimulant", "level": "caution"}
   ],
-  "geometry_style": "mechanical",
+  "geometry_style": "lattice",
   "breakthrough": "ketamine",
   "effects": [
     {"effect": "orangesunshine:visual/double_vision", "start": "common"},
@@ -37,7 +37,7 @@
     {"effect": "orangesunshine:visual/external_hallucination", "start": "strong"},
     {"effect": "orangesunshine:visual/visual_disconnection", "start": "common"},
     {"effect": "orangesunshine:visual/scenarios_and_plots", "start": "strong"},
-    {"effect": "orangesunshine:visual/geometry", "start": "common"},
+    {"effect": "orangesunshine:visual/geometry", "start": "common", "weight": 0.5},
     {"effect": "orangesunshine:visual/visual_twisting", "start": "heavy"},
     {"effect": "orangesunshine:auditory/auditory_suppression", "start": "light"},
     {"effect": "orangesunshine:auditory/auditory_distortion", "start": "light"},

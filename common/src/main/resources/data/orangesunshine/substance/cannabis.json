@@ -25,13 +25,14 @@
     {"with": "25b_nbome", "level": "caution"},
     {"with": "#psychedelic", "level": "caution"}
   ],
+  "geometry_style": "lattice",
   "effects": [
     {"effect": "orangesunshine:visual/colour_enhancement", "start": "threshold"},
     {"effect": "orangesunshine:visual/visual_acuity_suppression", "start": "light"},
     {"effect": "orangesunshine:visual/brightness_alteration", "start": "light"},
     {"effect": "orangesunshine:visual/pattern_recognition_enhancement", "start": "strong"},
     {"effect": "orangesunshine:visual/tracers", "start": "strong"},
-    {"effect": "orangesunshine:visual/geometry", "start": "heavy"},
+    {"effect": "orangesunshine:visual/geometry", "start": "heavy", "weight": 0.5},
     {"effect": "orangesunshine:visual/internal_hallucination", "start": "strong"},
     {"effect": "orangesunshine:visual/peripheral_information_misinterpretation", "start": "strong"},
     {"effect": "orangesunshine:visual/visual_disconnection", "start": "heavy"},

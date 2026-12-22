@@ -13,24 +13,31 @@ import moriz.orangesunshine.effect.Levels;
  * comes from library section 4.1 through {@link Levels#tune}, world-anchored sizes through {@link Levels#sizeLevel}
  * and {@link SizeLevels}, intensity-dependent rates through {@link PhaseClocks}. Lengths named (h) in the library are
  * written in h: the shader scales x by {@code 1 / aspect}. A depth term sets {@link PassPlan#DEPTH} on its module.
- * {@code visual/breakthrough} gets its modules in Task 15b. No {@code pack} allocates.
+ * Colour that belongs to a surface is drawn at the end of F1 (ruling P4-R20): its modules are here and write the
+ * {@code OsComposite} fields. {@code visual/breakthrough} gets its modules in Task 15b. No {@code pack} allocates.
  */
 public final class WarpModules {
     /** Every module of this class, in registry order. Read only. */
     public static final ShaderModule[] ALL = {
+        new ColourShifting(),
         new DepthPerceptionDistortions(),
         new DoubleVision(),
         new EnvironmentalCubism(),
         new EnvironmentalOrbism(),
+        new EnvironmentalPatterning(),
         new FieldOfViewAlteration(),
+        new Geometry(),
+        new Machinescapes(),
         new ObjectActivation(),
         new ObjectAlteration(),
         new PerspectiveDistortions(),
         new SymmetricalTextureRepetition(),
         new VibratingVision(),
+        new VisualDisconnection(),
         new VisualDrifting(),
         new VisualTwisting(),
-        new IncreasedBodilyTemperature()
+        new IncreasedBodilyTemperature(),
+        new TemperatureRegulationSuppression()
     };
 
     private static final int W = UniformTarget.WARP;
@@ -79,6 +86,13 @@ public final class WarpModules {
 
     private static float radians(float degrees) {
         return (float) Math.toRadians(degrees);
+    }
+
+    /** World-anchored hue shift, drawn at the end of F1 (ruling P4-R20). It writes {@code OsComposite}. Task 9 fills it in. */
+    static final class ColourShifting extends KeyedModule {
+        ColourShifting() {
+            super(Effects.COLOUR_SHIFTING, PassPlan.WARP | PassPlan.DEPTH);
+        }
     }
 
     static final class DepthPerceptionDistortions extends KeyedModule {
@@ -139,6 +153,13 @@ public final class WarpModules {
         }
     }
 
+    /** World-anchored patterning, drawn at the end of F1 (ruling P4-R20). It writes {@code OsComposite}. Task 9 fills it in. */
+    static final class EnvironmentalPatterning extends KeyedModule {
+        EnvironmentalPatterning() {
+            super(Effects.ENVIRONMENTAL_PATTERNING, PassPlan.WARP | PassPlan.DEPTH);
+        }
+    }
+
     /** The lens part. Task 9 adds the radial blur and the vignette. */
     static final class FieldOfViewAlteration extends KeyedModule {
         FieldOfViewAlteration() {
@@ -148,6 +169,20 @@ public final class WarpModules {
         @Override
         public void pack(float i, EffectFrame f, UniformTarget out) {
             out.max(W, Warp.LENS_WARP, tune(i, 0.02f, 0.04f, 0.08f));
+        }
+    }
+
+    /** The world form of geometry (level 5 and up), drawn at the end of F1 (ruling P4-R20). Task 9 fills it in. */
+    static final class Geometry extends KeyedModule {
+        Geometry() {
+            super(Effects.GEOMETRY, PassPlan.WARP | PassPlan.DEPTH);
+        }
+    }
+
+    /** The mechanical share of the world geometry (ruling P4-R19). Task 9 fills it in. */
+    static final class Machinescapes extends KeyedModule {
+        Machinescapes() {
+            super(Effects.MACHINESCAPES, PassPlan.WARP | PassPlan.DEPTH);
         }
     }
 
@@ -234,6 +269,13 @@ public final class WarpModules {
         }
     }
 
+    /** The slight recession of the view (ruling P4-R19). Task 9 fills it in. */
+    static final class VisualDisconnection extends KeyedModule {
+        VisualDisconnection() {
+            super(Effects.VISUAL_DISCONNECTION, PassPlan.WARP);
+        }
+    }
+
     /**
      * Two world-anchored octaves of flow noise. The amplitude and the coverage are level rows (blended at band starts,
      * ruling P4-R13), the large
@@ -282,6 +324,13 @@ public final class WarpModules {
             if (heatDistortion) {
                 out.set(W, Warp.HEAT_AMOUNT, 0.5f * i);
             }
+        }
+    }
+
+    /** The heat shimmer of the warm phase (rulings P4-R18 and P4-R20). Task 13 fills it in. */
+    static final class TemperatureRegulationSuppression extends KeyedModule {
+        TemperatureRegulationSuppression() {
+            super(Effects.TEMPERATURE_REGULATION_SUPPRESSION, PassPlan.WARP);
         }
     }
 }

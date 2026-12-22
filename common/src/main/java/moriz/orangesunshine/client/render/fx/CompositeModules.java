@@ -7,8 +7,9 @@ import moriz.orangesunshine.effect.Effects;
 /**
  * The F2 composite pass ({@code os_composite}) part of each screen effect, one module per effect (ruling P4-R9 C2).
  * Task 7 registers them with an empty {@code pack}, so the pass plan and the pass budget run. Tasks 8 to 11 write
- * their uniforms. A key without a warp part sets {@link PassPlan#DEPTH} on this part. {@code visual/breakthrough} gets
- * its modules in Task 15b.
+ * their uniforms. A key without a warp part sets {@link PassPlan#DEPTH} on this part. Colour that belongs to a surface
+ * (colour shifting, patterning, geometry from level 5) is drawn in F1, so its modules are in {@link WarpModules}
+ * (ruling P4-R20). {@code visual/breakthrough} gets its modules in Task 15b.
  */
 public final class CompositeModules {
     /** Every module of this class, in registry order. Read only. */
@@ -18,14 +19,13 @@ public final class CompositeModules {
         new ChromaticAberration(),
         new ColourEnhancement(),
         new ColourReplacement(),
-        new ColourShifting(),
         new ColourSuppression(),
         new ColourTinting(),
         new Diffraction(),
-        new EnvironmentalPatterning(),
         new FieldOfViewAlteration(),
         new Geometry(),
         new InternalHallucination(),
+        new Machinescapes(),
         new Magnification(),
         new PerspectiveDistortions(),
         new Recursion(),
@@ -74,12 +74,6 @@ public final class CompositeModules {
         }
     }
 
-    static final class ColourShifting extends KeyedModule {
-        ColourShifting() {
-            super(Effects.COLOUR_SHIFTING, PassPlan.COMPOSITE | PassPlan.DEPTH);
-        }
-    }
-
     static final class ColourSuppression extends KeyedModule {
         ColourSuppression() {
             super(Effects.COLOUR_SUPPRESSION, PassPlan.COMPOSITE);
@@ -98,18 +92,13 @@ public final class CompositeModules {
         }
     }
 
-    static final class EnvironmentalPatterning extends KeyedModule {
-        EnvironmentalPatterning() {
-            super(Effects.ENVIRONMENTAL_PATTERNING, PassPlan.COMPOSITE | PassPlan.DEPTH);
-        }
-    }
-
     static final class FieldOfViewAlteration extends KeyedModule {
         FieldOfViewAlteration() {
             super(Effects.FIELD_OF_VIEW_ALTERATION, PassPlan.COMPOSITE);
         }
     }
 
+    /** The screen form (levels 1 to 4), the white-out and the tunnel mode. The world form is in {@link WarpModules}. */
     static final class Geometry extends KeyedModule {
         Geometry() {
             super(Effects.GEOMETRY, PassPlan.COMPOSITE | PassPlan.DEPTH);
@@ -119,6 +108,13 @@ public final class CompositeModules {
     static final class InternalHallucination extends KeyedModule {
         InternalHallucination() {
             super(Effects.INTERNAL_HALLUCINATION, PassPlan.COMPOSITE);
+        }
+    }
+
+    /** The mechanical share of the screen geometry (levels 1 to 4). Task 9 fills it in. */
+    static final class Machinescapes extends KeyedModule {
+        Machinescapes() {
+            super(Effects.MACHINESCAPES, PassPlan.COMPOSITE | PassPlan.DEPTH);
         }
     }
 

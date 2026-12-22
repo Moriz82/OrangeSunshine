@@ -18,6 +18,7 @@
     {"with": "#stimulant", "level": "caution"},
     {"with": "cannabis", "level": "caution"}
   ],
+  "geometry_style": "fractal",
   "effects": [
     {"effect": "orangesunshine:visual/colour_enhancement", "start": "threshold"},
     {"effect": "orangesunshine:visual/pattern_recognition_enhancement", "start": "light"},

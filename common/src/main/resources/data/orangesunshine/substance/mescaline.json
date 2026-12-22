@@ -23,6 +23,7 @@
     {"with": "cannabis", "level": "caution"},
     {"with": "#maoi", "level": "caution"}
   ],
+  "geometry_style": "organic",
   "effects": [
     {"effect": "orangesunshine:visual/colour_enhancement", "start": "threshold"},
     {"effect": "orangesunshine:visual/pattern_recognition_enhancement", "start": "light"},

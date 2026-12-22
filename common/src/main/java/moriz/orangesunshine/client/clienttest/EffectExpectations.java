@@ -63,12 +63,13 @@ public final class EffectExpectations {
             case "visual/frame_rate_suppression", "visual/scenery_slicing", "visual/tracers" -> Kind.SCREEN_TEMPORAL;
             case "visual/magnification", "visual/perspective_distortions", "visual/perspective_hallucinations",
                     "physical/motor_control_loss", "physical/nausea", "physical/pain_relief",
-                    "physical/increased_perspiration", "physical/dizziness", "physical/seizure" -> Kind.CAMERA;
+                    "physical/increased_perspiration", "physical/dizziness", "physical/changes_in_felt_gravity",
+                    "physical/seizure" -> Kind.CAMERA;
             case "visual/autonomous_entities", "visual/external_hallucination", "visual/object_activation",
                     "visual/object_alteration", "visual/peripheral_information_misinterpretation",
                     "visual/shadow_people", "visual/transformations" -> Kind.ENTITY;
-            case "physical/sedation", "physical/increased_bodily_temperature", "physical/increased_heart_rate",
-                    "physical/pupil_dilation", "cognitive/synaesthesia" -> Kind.SCREEN;
+            case "physical/sedation", "physical/increased_bodily_temperature", "physical/temperature_regulation_suppression",
+                    "physical/increased_heart_rate", "physical/pupil_dilation", "cognitive/synaesthesia" -> Kind.SCREEN;
             default -> key.id().getPath().startsWith("visual/") ? Kind.SCREEN : Kind.NON_SCREEN;
         };
     }
