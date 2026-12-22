@@ -1,6 +1,8 @@
 package moriz.orangesunshine.client.render.backend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.shaders.UniformType;
@@ -33,7 +35,8 @@ class R2PipelinesTest {
         for (RenderPipeline pipeline : R2Pipelines.ALL) {
             String name = pipeline.getFragmentShader().getPath();
             assertEquals("orangesunshine", pipeline.getFragmentShader().getNamespace(), name);
-            assertEquals("minecraft:core/screenquad", pipeline.getVertexShader().toString(), name);
+            assertEquals(pipeline == R2Pipelines.WARP ? "orangesunshine:post/os_warp" : "minecraft:core/screenquad",
+                    pipeline.getVertexShader().toString(), name);
             assertEquals("orangesunshine:pipeline/" + name.substring("post/".length()), pipeline.getLocation().toString());
             String source = ShaderLayoutConsistencyTest.read(name + ".fsh");
             List<String> samplers = new ArrayList<>();
@@ -49,6 +52,26 @@ class R2PipelinesTest {
                 uniforms.add(u.name());
             }
             assertEquals(blocks, uniforms, name + " blocks");
+        }
+    }
+
+    /** The vertex stage of the warp pass reads only samplers the pipeline names and hands every outline over. */
+    @Test
+    void warpVertexShaderMatchesTheFragmentShader() throws IOException {
+        String vertex = ShaderLayoutConsistencyTest.read("post/os_warp.vsh");
+        String fragment = ShaderLayoutConsistencyTest.read("post/os_warp.fsh");
+        Matcher sampler = SAMPLER.matcher(vertex);
+        assertTrue(sampler.find());
+        assertEquals("HandDepthSampler", sampler.group(1));
+        assertFalse(sampler.find());
+        List<String> out = new ArrayList<>();
+        Matcher m = Pattern.compile("^((?:flat )?)out (vec\\d \\w+;)", Pattern.MULTILINE).matcher(vertex);
+        while (m.find()) {
+            out.add(m.group(1) + "in " + m.group(2));
+        }
+        assertEquals(5, out.size());
+        for (String input : out) {
+            assertTrue(fragment.contains("\n" + input), input);
         }
     }
 

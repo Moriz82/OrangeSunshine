@@ -41,8 +41,9 @@ float fx_source_nearness(vec2 src, float nearScale, sampler2D depthTex, sampler2
 // 1 to 0 and stops at the first source whose own nearness reaches n: the nearest surface that moves onto the pixel. A
 // source nearness between two steps is tried as well, so the search does not step over a thin object or an outer edge.
 // The halvings then narrow the step. When it ends in a jump between two layers, no surface moves onto the pixel. It
-// shows the farther layer beside the gap, folded back at the jump, or the world beside the hand when that side is the
-// hand. It reads at most 21 sources, each with one depth tap and one hand tap.
+// shows the farther layer beside the gap, folded back at the jump. The callers shrink the warp toward the hand
+// (fx_hand_room), so a source on the hand is an exception, and the world beside the hand stands in for it. The search
+// reads at most 23 sources, each with one depth tap and one hand tap.
 vec2 fx_layer_search(
     vec2 uv,
     float nearScale,
@@ -101,9 +102,23 @@ vec2 fx_layer_search(
     bool farSide = atHi >= 0.0;
     float edge = farSide ? hi : lo;
     float own = farSide ? atHi : atLo;
-    // Beside the hand the shown surface itself goes on behind the hand, so the fill mirrors it in full.
-    float back = abs(edge - own) * (farSide ? FX_LAYER_MIRROR : 1.0);
+    float back = abs(edge - own) * FX_LAYER_MIRROR;
     vec2 fill = fx_layer_source(uv, farSide ? edge + back : edge - back, nearScale, slide);
+    if (farSide) {
+        // The background keeps its own height beside an object and its own column above or below one, so a horizon
+        // stays straight behind it. A second reading of the nearness follows a floor that comes closer.
+        vec2 rest = fx_layer_source(uv, own, nearScale, slide);
+        vec2 beside = vec2(fill.x, rest.y);
+        float found = fx_source_nearness(beside, nearScale, depthTex, handTex, farPlane);
+        if (found >= 0.0 && abs(found - own) <= 2.0 * FX_LAYER_JUMP) {
+            return vec2(fill.x, fx_layer_source(uv, found, nearScale, slide).y);
+        }
+        vec2 over = vec2(rest.x, fill.y);
+        found = fx_source_nearness(over, nearScale, depthTex, handTex, farPlane);
+        if (found >= 0.0 && abs(found - own) <= 2.0 * FX_LAYER_JUMP) {
+            return vec2(fx_layer_source(uv, found, nearScale, slide).x, fill.y);
+        }
+    }
     float there = fx_source_nearness(fill, nearScale, depthTex, handTex, farPlane);
     if (there < 0.0 || abs(there - own) > 2.0 * FX_LAYER_JUMP) {
         fill = fx_layer_source(uv, edge, nearScale, slide);

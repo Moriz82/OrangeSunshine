@@ -203,6 +203,61 @@ float fx_hand_mask(
     return handDepth < 1.0 ? 1.0 : 0.0;
 }
 
+// The distance (h) from the hand at which the depth warps reach their full strength. It is wide enough that a warp of up
+// to 0.6 toward the screen centre neither folds nor reads a source on the hand.
+const float FX_HAND_ROOM = 0.65;
+
+// The four directions of one hand outline: along the axes (axes 1) or along the diagonals (axes 0), as dot products of a
+// point in units of h with (1, 0), (-1, 0), (0, 1), (0, -1) or with the same directions turned by 45 degrees.
+vec4 fx_hand_dots(vec2 p, float axes) {
+    vec2 q = axes > 0.5 ? p : vec2(p.x + p.y, p.y - p.x) * 0.70710678;
+    return vec4(q.x, -q.x, q.y, -q.y);
+}
+
+// world, ruling P4-R21 (N3): how far the hand reaches in four directions, in the half of the screen that starts at uv.x
+// = left. A half without a hand reaches -1000. For the vertex stage: it scans 32 by 36 points, then 12 by 12 points
+// around the farthest hit of each direction, 1728 taps in total.
+vec4 fx_hand_reach(float left, float axes, sampler2D handTex) {
+    vec2 size = vec2(textureSize(handTex, 0));
+    vec2 scale = vec2(size.x / size.y, 1.0);
+    vec2 cell = vec2(0.5 / 32.0, 1.0 / 36.0);
+    vec4 reach = vec4(-1000.0);
+    vec2 at[4] = vec2[4](vec2(0.0), vec2(0.0), vec2(0.0), vec2(0.0));
+    for (int i = 0; i < 32 * 36; i++) {
+        vec2 uv = vec2(left, 0.0) + (vec2(float(i % 32), float(i / 32)) + 0.5) * cell;
+        if (textureLod(handTex, uv, 0.0).r < 1.0) {
+            vec4 d = fx_hand_dots(uv * scale, axes);
+            for (int k = 0; k < 4; k++) {
+                if (d[k] > reach[k]) {
+                    reach[k] = d[k];
+                    at[k] = uv;
+                }
+            }
+        }
+    }
+    if (reach.x < -999.0) {
+        return reach;
+    }
+    for (int k = 0; k < 4; k++) {
+        for (int i = 0; i < 12 * 12; i++) {
+            vec2 uv = at[k] + ((vec2(float(i % 12), float(i / 12)) + 0.5) / 6.0 - 1.0) * cell;
+            if (textureLod(handTex, clamp(uv, 0.0, 1.0), 0.0).r < 1.0) {
+                reach[k] = max(reach[k], fx_hand_dots(uv * scale, axes)[k]);
+            }
+        }
+    }
+    return reach;
+}
+
+// world, ruling P4-R21 (N3): the strength of the depth warps at uv, 0 at the outline of the hand and 1 from FX_HAND_ROOM
+// on. The image behind the hand does not exist, so a warp that pulls the world out from behind the hand must fill it
+// with a patch. This factor shrinks the warp smoothly instead. a and b are the outline of one half (fx_hand_reach).
+float fx_hand_room(vec2 uv, vec4 a, vec4 b, float aspect) {
+    vec2 p = uv * vec2(aspect, 1.0);
+    vec4 d = max(fx_hand_dots(p, 1.0) - a, fx_hand_dots(p, 0.0) - b);
+    return smoothstep(0.01, FX_HAND_ROOM, max(max(d.x, d.y), max(d.z, d.w)));
+}
+
 // world, ruling P4-R21 (N3): uv, or the centre of its pixel when the linear colour tap at uv would mix two layers: the
 // hand and the world, or depths that differ by more than ground seen from a low eye does over 2 pixels.
 vec2 fx_one_layer(vec2 uv, sampler2D depthTex, sampler2D handTex, vec2 invSize, float farPlane) {

@@ -30,7 +30,7 @@ class OldPostPipelineRemovedTest {
     @Test
     void postFolderHoldsOnlyTheSevenWrappers() throws IOException {
         assertEquals(List.of("os_after.fsh", "os_blur.fsh", "os_composite.fsh", "os_composite_reduced.fsh",
-                "os_downsample.fsh", "os_temporal.fsh", "os_warp.fsh"), names(SHADERS.resolve("post")));
+                "os_downsample.fsh", "os_temporal.fsh", "os_warp.fsh", "os_warp.vsh"), names(SHADERS.resolve("post")));
     }
 
     @Test

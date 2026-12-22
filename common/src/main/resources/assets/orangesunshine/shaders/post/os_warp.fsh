@@ -80,6 +80,11 @@ layout(std140) uniform OsWarp {
 } W;
 
 in vec2 texCoord;
+// The outline of the hand in the left and the right half of the screen (os_warp.vsh, fx_hand_reach).
+flat in vec4 handLeft;
+flat in vec4 handLeftDiagonal;
+flat in vec4 handRight;
+flat in vec4 handRightDiagonal;
 out vec4 fragColor;
 
 // The scene colour at uv through double vision (ruling P4-R15, I13). Every scene tap of the pass uses it.
@@ -116,8 +121,11 @@ void main() {
     if (W.UseDepth > 0.5) {
         float handMask = fx_hand_mask(texture(HandDepthSampler, uv).r);
         vec2 g = uv;
-        g = fx_depth_scale(g, W.NearScale, DepthSampler, HandDepthSampler, V.FarPlane, handMask);
-        g = fx_depth_warp(g, W.DepthWarp, aspect, W.Time, DepthSampler, HandDepthSampler, V.FarPlane, handMask);
+        float room = min(fx_hand_room(uv, handLeft, handLeftDiagonal, aspect),
+                fx_hand_room(uv, handRight, handRightDiagonal, aspect));
+        g = fx_depth_scale(g, W.NearScale * room, DepthSampler, HandDepthSampler, V.FarPlane, handMask);
+        g = fx_depth_warp(g, W.DepthWarp * room, aspect, W.Time, DepthSampler, HandDepthSampler, V.FarPlane,
+                handMask);
         g = fx_object_breathe(g, W.BreatheTarget, W.BreatheAmount, W.Time, DepthSampler, V.FarPlane, handMask);
         g = fx_mirror_uv(g);
         float depth = texture(DepthSampler, g).r;
