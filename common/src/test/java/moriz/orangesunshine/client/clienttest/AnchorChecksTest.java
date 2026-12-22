@@ -71,6 +71,22 @@ class AnchorChecksTest {
     }
 
     @Test
+    void matchStaysInsideAShotSizedFrame() {
+        // 854 x 480 puts a grid row whose block would end at y = 480 (found in the NeoForge run).
+        int w = 854;
+        int h = 480;
+        int[] px = new int[w * h];
+        for (int i = 0; i < px.length; i++) {
+            int v = (int) (texture[(i / w) % texture.length][(i % w) % texture[0].length] * 255);
+            px[i] = 0xFF000000 | v << 16 | v << 8 | v;
+        }
+        Image img = new Image(w, h, px);
+        AnchorChecks.Field f = AnchorChecks.match(img, img, 8);
+        assertTrue(f.y(f.rows() - 1) + AnchorChecks.HALF < h, "last row " + f.y(f.rows() - 1));
+        assertTrue(f.x(f.cols() - 1) + AnchorChecks.HALF < w, "last col " + f.x(f.cols() - 1));
+    }
+
+    @Test
     void matchFindsAKnownShift() {
         Image base = render((x, y) -> sample(x, y));
         Image moved = render((x, y) -> sample(x + 13, y - 4));

@@ -141,8 +141,9 @@ public final class AnchorChecks {
         float[] cm = down(lm, w, h);
         float[] cb = down(lb, w, h);
         int coarseRadius = radius / COARSE + 1;
-        int cols = (w - 2 * HALF) / STEP + 1;
-        int rows = (h - 2 * HALF) / STEP + 1;
+        // A block spans HALF pixels on each side of its centre, so the last centre is at most w - 1 - HALF.
+        int cols = (w - 1 - 2 * HALF) / STEP + 1;
+        int rows = (h - 1 - 2 * HALF) / STEP + 1;
         float[] dx = new float[cols * rows];
         float[] dy = new float[cols * rows];
         boolean[] valid = new boolean[cols * rows];
