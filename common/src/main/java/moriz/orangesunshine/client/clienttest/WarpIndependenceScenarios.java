@@ -37,7 +37,7 @@ public final class WarpIndependenceScenarios {
     static final int MIN_LINE_PIXELS = 300;
     /**
      * The outline changes at least this share of the pixels that it changes in the sober picture (ruling P4-R27).
-     * Measured on Fabric: 0.62 for a chest whose lines are lost, 1.19 or more for every whole outline.
+     * Measured on Fabric and NeoForge: 0.62 and 0.70 for a chest whose lines are lost, 1.19 or more for a whole outline.
      */
     static final double MIN_OUTLINE_SHARE = 0.9;
     /** A pixel that the outline darkens by more than this luminance is on a line, and not on moved stone texture. */
