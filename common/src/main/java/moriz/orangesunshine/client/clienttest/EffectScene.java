@@ -103,6 +103,7 @@ public final class EffectScene {
         commands.add("weather clear");
         commands.add("time set " + (variant == Variant.NIGHT_LIGHTS ? 18000 : 6000));
         commands.add("kill @e[tag=" + MOTION_TAG + "]");
+        commands.add("kill @e[type=minecraft:item]");
         clearVolumes(commands);
         buildBase(commands);
         Vec3 camera = new Vec3(0.5, 5, 0.5);
@@ -122,8 +123,6 @@ public final class EffectScene {
             case MOTION -> commands.add(String.format(Locale.ROOT,
                     "summon minecraft:armor_stand -3.5 5 9.5 {NoAI:1b,NoGravity:1b,Invulnerable:1b,ShowArms:1b,Tags:[\"%s\"]}", MOTION_TAG));
         }
-        // Last: clearing the lanterns and torches of an earlier night scene drops them as items.
-        commands.add("kill @e[type=minecraft:item]");
         for (String command : commands) {
             host.command(command);
         }
@@ -238,7 +237,10 @@ public final class EffectScene {
     // Building
 
     private static void clearVolumes(List<String> commands) {
-        commands.add("fill -12 3 -4 12 12 24 minecraft:air");
+        // The ground goes last. Without it the lanterns and torches of a night scene break, and their items and break
+        // particles stay in the next picture, because the ticks freeze.
+        commands.add("fill -12 5 -4 12 12 24 minecraft:air");
+        commands.add("fill -12 3 -4 12 4 24 minecraft:air");
     }
 
     private static void buildBase(List<String> commands) {
