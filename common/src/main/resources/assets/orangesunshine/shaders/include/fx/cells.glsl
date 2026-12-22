@@ -50,7 +50,7 @@ vec4 fx_cube_card(
 // cells, library visual/environmental_cubism (F1): irregular card grid (rows offset by a hash, cards 1.4 times as wide
 // as high), per-card affine about the card centre (rotation, anisotropic scale for a fake tilt, offset) that wobbles
 // with a per-card phase and settles back. Returns (uv of the source, gap mask, brightness factor). A point that leaves
-// its own card shows the neighbouring card that covers it (left, right, above or below), as tilted cards overlap. A
+// its own card shows the first of its 8 neighbouring cards that covers it, as tilted cards overlap. A
 // point on no card is a dark wedge gap: the wrapper multiplies it by 0.1 (never pure black). Lengths in h, rot in
 // radians, wobblePhase in cycles.
 vec4 fx_cubism(
@@ -73,9 +73,10 @@ vec4 fx_cubism(
     vec2 card = vec2(size * 1.4, size);
     float row = floor(p.y / card.y);
     vec4 c = fx_cube_card(p, row, 0.0, card, amount, rot, tilt, offset, gap, shade, wobblePhase, seed);
-    for (int i = 0; i < 4 && c.z < 0.5; i++) {
-        float dr = i < 2 ? 0.0 : (i == 2 ? -1.0 : 1.0);
-        float dc = i == 0 ? -1.0 : (i == 1 ? 1.0 : 0.0);
+    // The 8 neighbours: left, right, then the 3 cards of the row above and of the row below.
+    for (int i = 0; i < 8 && c.z < 0.5; i++) {
+        float dr = i < 2 ? 0.0 : (i < 5 ? -1.0 : 1.0);
+        float dc = i < 2 ? float(i * 2 - 1) : float((i - 2) % 3 - 1);
         vec4 n = fx_cube_card(p, row + dr, dc, card, amount, rot, tilt, offset, gap, shade, wobblePhase, seed);
         if (n.z > 0.5) {
             c = n;

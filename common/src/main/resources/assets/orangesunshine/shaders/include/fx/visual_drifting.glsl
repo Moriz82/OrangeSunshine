@@ -18,7 +18,7 @@ vec2 fx_drift_octave(vec3 worldPos, float size, float phase, float seed) {
 }
 
 // The largest share of its projected cell an octave may move content (library 4.1, tuned in 0.16 to 0.30).
-const float FX_DRIFT_CELL_SHARE = 0.25;
+const float FX_DRIFT_CELL_SHARE = 0.18;
 
 // visual_drifting, library 4.1 distance rule (ruling P4-R15, I3): the amplitude (h) one octave of `size` blocks may
 // have at a pixel whose footprint is `footprint` blocks per pixel. The listed amplitude `amp` is the maximum near the
