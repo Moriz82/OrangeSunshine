@@ -110,7 +110,20 @@ class OutlineChecksTest {
         assertTrue(OutlineChecks.YELLOW_WOOL.test(YELLOW));
         assertFalse(OutlineChecks.YELLOW_WOOL.test(RED));
         assertFalse(OutlineChecks.YELLOW_WOOL.test(SKY));
-        // Half red wool, half grass, as the linear colour tap mixes them at the foot of a pillar.
+        // Red wool mixed with grass, as the linear colour tap does at the foot of a pillar in light and in shade.
         assertFalse(OutlineChecks.YELLOW_WOOL.test(0xFF785129));
+        assertFalse(OutlineChecks.YELLOW_WOOL.test(0xFF3E2D19));
+        assertFalse(OutlineChecks.YELLOW_WOOL.test(0xFF503920));
+        // Grass in light and in shade.
+        assertFalse(OutlineChecks.YELLOW_WOOL.test(0xFF4F6631));
+        assertFalse(OutlineChecks.RED_WOOL.test(0xFF43572A));
+    }
+
+    /** Pixels of the near pose: a shaded side must not count as a hole (the first version of this check did that). */
+    @Test
+    void shadedWoolBelongsToTheObject() {
+        assertTrue(OutlineChecks.RED_WOOL.test(0xFF3C0E0E));
+        assertTrue(OutlineChecks.YELLOW_WOOL.test(0xFF56400A));
+        assertTrue(OutlineChecks.YELLOW_WOOL.test(0xFF665F25));
     }
 }

@@ -14,10 +14,14 @@ public final class OutlineChecks {
     /** The largest share of the crossed rows that may have lost the object (its top may move down a little). */
     static final double MAX_LOST_SHARE = 0.1;
 
-    /** Red wool in day light, the shaded sides too. */
-    static final IntPredicate RED_WOOL = p -> r(p) > 70 && r(p) > 2 * g(p) && r(p) > 2 * b(p);
-    /** Yellow wool in day light, the shaded sides too (gold blocks match, a blend of red wool and grass does not). */
-    static final IntPredicate YELLOW_WOOL = p -> r(p) > 120 && 100 * g(p) > 70 * r(p) && g(p) < r(p) && 100 * b(p) < 45 * r(p);
+    /** Red wool in day light, down to the darkest corner of a shaded side. */
+    static final IntPredicate RED_WOOL = p -> r(p) > 40 && r(p) > 2 * g(p) && r(p) > 2 * b(p);
+    /**
+     * Yellow wool in day light, down to the darkest corner of a shaded side, and its border pixels mixed with grass (gold
+     * blocks match). Grass is greener, and red wool mixed with grass has less green or more blue.
+     */
+    static final IntPredicate YELLOW_WOOL =
+            p -> r(p) > 60 && 100 * g(p) > 70 * r(p) && 100 * g(p) < 115 * r(p) && 100 * b(p) < 38 * r(p);
 
     private OutlineChecks() {
     }
