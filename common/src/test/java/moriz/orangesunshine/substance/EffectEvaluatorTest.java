@@ -168,7 +168,7 @@ class EffectEvaluatorTest {
         MutableEffectIntensities out = evaluate(state, 0f);
         assertEquals(GeometryStyle.MECHANICAL.ordinal(), out.geometryStyle());
         assertEquals(1f - 0.82f * 0.976f, out.get(Effects.GEOMETRY), 1e-5f,
-                "machine 0.3 x 0.6 (machinescapes starts at heavy) with lattice_free 0.1 x 0.3 x 0.8");
+                "machine 0.3 x 0.6 with lattice_free 0.1 x 0.3 x 0.8");
 
         MutableEffectIntensities styled = new MutableEffectIntensities();
         styled.setGeometryStyle(GeometryStyle.ORGANIC.ordinal());
@@ -179,11 +179,14 @@ class EffectEvaluatorTest {
         assertEquals(GeometryStyle.ORGANIC.ordinal(), styled.geometryStyle(), "the winner has no style, so the sink keeps its style");
     }
 
+    /** Ruling P4-R19: machinescapes is a key of its own, so it never lifts a substance past its geometry level. */
     @Test
-    void machinescapesWritesGeometry() {
+    void machinescapesIsItsOwnKey() {
         SubstanceState state = sober(INDEX);
         dose(state, INDEX, "machine", PotencyTier.HEAVY, Phase.PEAK, 0);
-        assertEquals(1f, evaluate(state, 0f).get(Effects.GEOMETRY), "visual/machinescapes is an alias of visual/geometry");
+        MutableEffectIntensities out = evaluate(state, 0f);
+        assertEquals(1f, out.get(Effects.MACHINESCAPES), EPSILON);
+        assertEquals(0.6f, out.get(Effects.GEOMETRY), EPSILON, "only the geometry entry writes geometry");
     }
 
     /** FS 4.9 mark ‡: an after-only effect acts only in the after-effects, falling from 1 to 0 over them. */

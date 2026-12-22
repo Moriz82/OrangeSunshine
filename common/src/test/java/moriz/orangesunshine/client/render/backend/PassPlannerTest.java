@@ -94,6 +94,31 @@ class PassPlannerTest {
         }
     }
 
+    /**
+     * Ruling P4-R20 section 1: a colour that belongs to a surface is drawn in F1, so F2 samples a frame that already
+     * holds it. Geometry keeps its screen form (levels 1 to 4) in F2.
+     */
+    @Test
+    void surfaceColourIsPlannedInWarp() {
+        for (EffectKey k : List.of(COLOUR_SHIFTING, ENVIRONMENTAL_PATTERNING)) {
+            PassPlanner.plan(only(k), QualityMode.FULL, p);
+            assertEquals(PassPlan.WARP | PassPlan.DEPTH, p.mask(), k.toString());
+        }
+        for (EffectKey k : List.of(GEOMETRY, Effects.MACHINESCAPES)) {
+            PassPlanner.plan(only(k), QualityMode.FULL, p);
+            assertEquals(PassPlan.WARP | PassPlan.COMPOSITE | PassPlan.DEPTH, p.mask(), k.toString());
+        }
+    }
+
+    /** Ruling P4-R19: disconnection adds a recession (F1). Ruling P4-R20: the temperature key adds a heat shimmer (F1). */
+    @Test
+    void recessionAndShimmerPlanWarp() {
+        PassPlanner.plan(only(Effects.VISUAL_DISCONNECTION), QualityMode.FULL, p);
+        assertEquals(PassPlan.WARP | PassPlan.COMPOSITE, p.mask());
+        PassPlanner.plan(only(Effects.TEMPERATURE_REGULATION_SUPPRESSION), QualityMode.FULL, p);
+        assertEquals(PassPlan.WARP, p.mask());
+    }
+
     @Test
     void slicingPlansTemporal() {
         PassPlanner.plan(only(Effects.SCENERY_SLICING), QualityMode.FULL, p);

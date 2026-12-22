@@ -82,14 +82,14 @@ class EffectContractTest {
     @Test
     void breakthroughKeyRegistered() {
         assertSame(Effects.BREAKTHROUGH, Effects.resolve(id("visual/breakthrough")).orElseThrow());
-        assertEquals(70, Effects.COUNT);
+        assertEquals(73, Effects.COUNT);
     }
 
     /** Amendment A1: four modules with an Effect Index page, in library order. */
     @Test
     void newKeysRegistered() {
         assertTrue(Effects.resolve(id("visual/visual_twisting")).isPresent());
-        assertEquals(70, Effects.COUNT);
+        assertEquals(73, Effects.COUNT);
         assertSame(Effects.CHROMATIC_ABERRATION, Effects.resolve(id("visual/chromatic_aberration")).orElseThrow());
         assertSame(Effects.FIELD_OF_VIEW_ALTERATION, Effects.resolve(id("visual/field_of_view_alteration")).orElseThrow());
         assertSame(Effects.TEXTURE_LIQUIDATION, Effects.resolve(id("visual/texture_liquidation")).orElseThrow());
@@ -97,6 +97,26 @@ class EffectContractTest {
         assertEquals(Effects.BRIGHTNESS_ALTERATION.index() + 1, Effects.CHROMATIC_ABERRATION.index());
         assertEquals(Effects.VISUAL_HAZE.index() + 1, Effects.VISUAL_TWISTING.index());
         assertEquals(EffectCategory.VISUAL, Effects.VISUAL_TWISTING.category());
+    }
+
+    /** Rulings P4-R18 and P4-R19: three ids that were aliases have their own module, in library order. */
+    @Test
+    void splitKeysAreModules() {
+        assertSame(Effects.MACHINESCAPES, Effects.resolve(id("visual/machinescapes")).orElseThrow());
+        assertSame(Effects.RINGING_IN_EARS, Effects.resolve(id("auditory/ringing_in_ears")).orElseThrow());
+        assertSame(Effects.CHANGES_IN_FELT_GRAVITY, Effects.resolve(id("physical/changes_in_felt_gravity")).orElseThrow());
+        assertEquals(Effects.INTERNAL_HALLUCINATION.index() + 1, Effects.MACHINESCAPES.index());
+        assertEquals(Effects.AUDITORY_SUPPRESSION.index() + 1, Effects.RINGING_IN_EARS.index());
+        assertEquals(Effects.PERCEPTION_OF_BODILY_HEAVINESS.index() + 1, Effects.CHANGES_IN_FELT_GRAVITY.index());
+    }
+
+    /** Ruling P4-R19: visual snow is geometry level 1. Ruling P4-R20: the inner mechanics effect writes no geometry. */
+    @Test
+    void visualSnowIsGeometryAndInnerMechanicsIsOmitted() {
+        assertSame(Effects.GEOMETRY, Effects.resolve(id("visual/visual_snow")).orElseThrow());
+        Identifier inner = id("cognitive/perceived_exposure_to_inner_mechanics_of_consciousness");
+        assertTrue(Effects.isKnown(inner));
+        assertTrue(Effects.resolve(inner).isEmpty());
     }
 
     @Test

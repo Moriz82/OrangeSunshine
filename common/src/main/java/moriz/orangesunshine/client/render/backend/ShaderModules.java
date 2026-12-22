@@ -40,7 +40,7 @@ public final class ShaderModules {
         mask(Effects.CHROMATIC_ABERRATION, COMPOSITE);
         mask(Effects.COLOUR_ENHANCEMENT, COMPOSITE);
         mask(Effects.COLOUR_REPLACEMENT, COMPOSITE);
-        mask(Effects.COLOUR_SHIFTING, COMPOSITE | DEPTH);
+        mask(Effects.COLOUR_SHIFTING, WARP | DEPTH);
         mask(Effects.COLOUR_SUPPRESSION, COMPOSITE);
         mask(Effects.COLOUR_TINTING, COMPOSITE);
         mask(Effects.DEPTH_PERCEPTION_DISTORTIONS, WARP | DEPTH);
@@ -48,11 +48,12 @@ public final class ShaderModules {
         mask(Effects.DOUBLE_VISION, WARP);
         mask(Effects.ENVIRONMENTAL_CUBISM, WARP);
         mask(Effects.ENVIRONMENTAL_ORBISM, WARP);
-        mask(Effects.ENVIRONMENTAL_PATTERNING, COMPOSITE | DEPTH);
+        mask(Effects.ENVIRONMENTAL_PATTERNING, WARP | DEPTH);
         mask(Effects.FIELD_OF_VIEW_ALTERATION, WARP | COMPOSITE);
         mask(Effects.FRAME_RATE_SUPPRESSION, TEMPORAL);
-        mask(Effects.GEOMETRY, COMPOSITE | DEPTH);
+        mask(Effects.GEOMETRY, WARP | COMPOSITE | DEPTH);
         mask(Effects.INTERNAL_HALLUCINATION, COMPOSITE);
+        mask(Effects.MACHINESCAPES, WARP | COMPOSITE | DEPTH);
         mask(Effects.MAGNIFICATION, COMPOSITE);
         mask(Effects.OBJECT_ACTIVATION, WARP | DEPTH);
         mask(Effects.OBJECT_ALTERATION, WARP | DEPTH);
@@ -65,12 +66,13 @@ public final class ShaderModules {
         mask(Effects.VIBRATING_VISION, WARP);
         mask(Effects.VISUAL_ACUITY_ENHANCEMENT, LOWRES | COMPOSITE);
         mask(Effects.VISUAL_ACUITY_SUPPRESSION, LOWRES | COMPOSITE | DEPTH);
-        mask(Effects.VISUAL_DISCONNECTION, COMPOSITE);
+        mask(Effects.VISUAL_DISCONNECTION, WARP | COMPOSITE);
         mask(Effects.VISUAL_DRIFTING, WARP | DEPTH);
         mask(Effects.VISUAL_HAZE, LOWRES | COMPOSITE | DEPTH);
         mask(Effects.VISUAL_TWISTING, WARP);
         mask(Effects.SEDATION, COMPOSITE);
         mask(Effects.INCREASED_BODILY_TEMPERATURE, WARP);
+        mask(Effects.TEMPERATURE_REGULATION_SUPPRESSION, WARP);
         mask(Effects.INCREASED_HEART_RATE, COMPOSITE);
         mask(Effects.PUPIL_DILATION, LOWRES | COMPOSITE);
         mask(Effects.SEIZURE, COMPOSITE);

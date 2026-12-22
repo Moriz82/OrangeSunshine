@@ -162,7 +162,7 @@ class SubstanceFilesTest {
         int geometry = position(entries, "visual/geometry");
         assertSame(Effects.GEOMETRY, index.effectKeys(lsd)[geometry]);
         assertEquals(PotencyTier.THRESHOLD, entries.get(geometry).start(), "FS 4.9 override: LSD geometry starts at threshold");
-        assertSame(Effects.GEOMETRY, index.effectKeys(lsd)[position(entries, "visual/machinescapes")], "alias writes to its target");
+        assertSame(Effects.MACHINESCAPES, index.effectKeys(lsd)[position(entries, "visual/machinescapes")], "its own key (P4-R19)");
     }
 
     /** FS 4.2: every alcohol mash fluid is light, distilled common and twice distilled strong. More distillation stays strong. */

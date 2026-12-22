@@ -43,6 +43,19 @@ class EffectExpectationsTest {
         }
     }
 
+    /** Rulings P4-R18 to P4-R20: the kinds of the split keys and of the temperature key, none implemented yet. */
+    @Test
+    void referenceApplyKeysHaveTheirKind() {
+        assertEquals(Kind.SCREEN, EffectExpectations.kind(Effects.MACHINESCAPES));
+        assertEquals(Kind.NON_SCREEN, EffectExpectations.kind(Effects.RINGING_IN_EARS));
+        assertEquals(Kind.CAMERA, EffectExpectations.kind(Effects.CHANGES_IN_FELT_GRAVITY));
+        assertEquals(Kind.SCREEN, EffectExpectations.kind(Effects.TEMPERATURE_REGULATION_SUPPRESSION));
+        for (EffectKey key : List.of(Effects.MACHINESCAPES, Effects.RINGING_IN_EARS, Effects.CHANGES_IN_FELT_GRAVITY,
+                Effects.TEMPERATURE_REGULATION_SUPPRESSION)) {
+            assertFalse(EffectExpectations.implemented(key), key.id().toString());
+        }
+    }
+
     /** Ruling P4-R13: keys that act on near geometry or depth are shot in SURFACES, the rest in their reference scene. */
     @Test
     void screenKeysAreShotInTheirScene() {

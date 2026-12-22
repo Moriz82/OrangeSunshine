@@ -40,6 +40,7 @@ public final class Effects {
     public static final EffectKey FRAME_RATE_SUPPRESSION = key("visual/frame_rate_suppression", EffectCategory.VISUAL);
     public static final EffectKey GEOMETRY = key("visual/geometry", EffectCategory.VISUAL);
     public static final EffectKey INTERNAL_HALLUCINATION = key("visual/internal_hallucination", EffectCategory.VISUAL);
+    public static final EffectKey MACHINESCAPES = key("visual/machinescapes", EffectCategory.VISUAL);
     public static final EffectKey MAGNIFICATION = key("visual/magnification", EffectCategory.VISUAL);
     public static final EffectKey OBJECT_ACTIVATION = key("visual/object_activation", EffectCategory.VISUAL);
     public static final EffectKey OBJECT_ALTERATION = key("visual/object_alteration", EffectCategory.VISUAL);
@@ -64,6 +65,7 @@ public final class Effects {
     public static final EffectKey AUDITORY_DISTORTION = key("auditory/auditory_distortion", EffectCategory.AUDITORY);
     public static final EffectKey AUDITORY_HALLUCINATIONS = key("auditory/auditory_hallucinations", EffectCategory.AUDITORY);
     public static final EffectKey AUDITORY_SUPPRESSION = key("auditory/auditory_suppression", EffectCategory.AUDITORY);
+    public static final EffectKey RINGING_IN_EARS = key("auditory/ringing_in_ears", EffectCategory.AUDITORY);
     public static final EffectKey STIMULATION = key("physical/stimulation", EffectCategory.PHYSICAL);
     public static final EffectKey STRENGTH_ENHANCEMENT = key("physical/strength_enhancement", EffectCategory.PHYSICAL);
     public static final EffectKey SEDATION = key("physical/sedation", EffectCategory.PHYSICAL);
@@ -82,6 +84,7 @@ public final class Effects {
     public static final EffectKey RESPIRATORY_DEPRESSION = key("physical/respiratory_depression", EffectCategory.PHYSICAL);
     public static final EffectKey PERCEPTION_OF_BODILY_LIGHTNESS = key("physical/perception_of_bodily_lightness", EffectCategory.PHYSICAL);
     public static final EffectKey PERCEPTION_OF_BODILY_HEAVINESS = key("physical/perception_of_bodily_heaviness", EffectCategory.PHYSICAL);
+    public static final EffectKey CHANGES_IN_FELT_GRAVITY = key("physical/changes_in_felt_gravity", EffectCategory.PHYSICAL);
     public static final EffectKey SEIZURE = key("physical/seizure", EffectCategory.PHYSICAL);
     public static final EffectKey LANGUAGE_SUPPRESSION = key("cognitive/language_suppression", EffectCategory.COGNITIVE);
     public static final EffectKey TIME_DISTORTION = key("cognitive/time_distortion", EffectCategory.COGNITIVE);
@@ -105,17 +108,15 @@ public final class Effects {
         }
         String[][] aliasRows = {
             {"visual/entity_contact", "visual/autonomous_entities"},
-            {"visual/machinescapes", "visual/geometry"},
             {"visual/pattern_recognition_enhancement", "visual/environmental_patterning"},
             {"visual/pattern_recognition_suppression", "cognitive/memory_suppression"},
             {"visual/scenarios_and_plots", "visual/internal_hallucination"},
             {"visual/settings_sceneries_and_landscapes", "visual/internal_hallucination"},
             {"visual/unspeakable_horrors", "visual/shadow_people"},
+            {"visual/visual_snow", "visual/geometry"},
             {"auditory/auditory_hallucination", "auditory/auditory_hallucinations"},
             {"auditory/auditory_acuity_suppression", "auditory/auditory_suppression"},
-            {"auditory/ringing_in_ears", "auditory/auditory_distortion"},
             {"physical/pupil_constriction", "visual/brightness_alteration"},
-            {"physical/changes_in_felt_gravity", "physical/perception_of_bodily_lightness"},
             {"physical/muscle_spasms", "physical/motor_control_loss"},
             {"physical/muscle_contractions", "physical/motor_control_loss"},
             {"physical/muscle_tremors", "physical/motor_control_loss"},
@@ -130,7 +131,6 @@ public final class Effects {
             {"cognitive/deja_vu", "cognitive/thought_loops"},
             {"cognitive/dream_potentiation", "visual/internal_hallucination"},
             {"cognitive/autonomous_voice_communication", "visual/autonomous_entities"},
-            {"cognitive/perceived_exposure_to_inner_mechanics_of_consciousness", "visual/geometry"},
             {"cognitive/anxiety", "physical/increased_heart_rate"},
             {"cognitive/paranoia", "visual/shadow_people"},
             {"cognitive/feelings_of_impending_doom", "visual/shadow_people"},
@@ -162,6 +162,7 @@ public final class Effects {
             "physical/orgasm_suppression",
             "physical/constipation",
             "physical/vasoconstriction",
+            "cognitive/perceived_exposure_to_inner_mechanics_of_consciousness",
             "cognitive/compulsive_redosing",
             "cognitive/cognitive_euphoria",
             "physical/abnormal_heartbeat",

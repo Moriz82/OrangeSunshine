@@ -175,8 +175,9 @@ class UniformPackerTest {
 
     @Test
     void packAdvancesClocksOnceAndWritesPhaseFields() {
-        EffectFrame f = only(Effects.COLOUR_SHIFTING);
-        // No module is registered before Task 7, so the test requests the rate as a module would.
+        // A key that plans F2 and requests no clock. Colour shifting is planned in F1 (ruling P4-R20).
+        EffectFrame f = only(Effects.COLOUR_TINTING);
+        // The test requests the rate as a module would.
         t.clocks().request(PhaseClocks.SHIFT, 0.125f);
         UniformPacker.pack(f, QualityMode.FULL, t);
         assertEquals(0.125f, t.clocks().rate(PhaseClocks.SHIFT), 1e-6f);
