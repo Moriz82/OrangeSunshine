@@ -38,6 +38,11 @@ public final class WarpModules {
     static final float[] SYM_TILES = {1.5f, 1.25f, 1.0f};
     /** Drifting amplitude in h at wiki level 1 to 4 (library section 4.1, a level row). */
     static final float[] DRIFT_AMPS = {0.006f, 0.012f, 0.025f, 0.045f};
+    /**
+     * The large drifting octave at wiki level 1 to 4 (library section 4.1, a level row). Above 1 it raises the amplitude
+     * of that octave (ruling P4-R21), so the move on the floor reaches the listed amplitude.
+     */
+    static final float[] DRIFT_LARGE_MIXES = {0f, 1.8f, 1.3f, 1.1f};
     /** Double-vision distance in h at wiki level 1 to 3 (library section 4.1, a level row). */
     static final float[] DOUBLE_DISTS = {0.008f, 0.02f, 0.05f};
     /** The drifting wiki level as a level row: the coverage blends with it (library section 4.1). */
@@ -246,7 +251,7 @@ public final class WarpModules {
             out.set(W, Warp.DRIFT_LEVEL, Levels.levelRow(i, DRIFT_LEVELS));
             out.set(W, Warp.DRIFT_SMALL, DRIFT_SMALL);
             out.set(W, Warp.DRIFT_LARGE, DRIFT_LARGE);
-            out.set(W, Warp.DRIFT_LARGE_MIX, Math.max(0f, Math.min(1f, (i - 0.25f) * 4f)));
+            out.set(W, Warp.DRIFT_LARGE_MIX, Levels.levelRow(i, DRIFT_LARGE_MIXES));
             out.clocks().request(PhaseClocks.DRIFT, 1f / shape(i, 5f, 4.5f, 3.5f));
             if ((f.flags() & EffectFrame.FLAG_IN_WATER) != 0 && underwaterDistortion) {
                 out.set(W, Warp.FLOW_AMOUNT, amp);

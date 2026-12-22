@@ -357,7 +357,11 @@ class UniformPackerTest {
         assertEquals(0.006f, warp(DRIFT_AMP), 1e-6f);
         assertEquals(1f, warp(DRIFT_LEVEL));
         assertEquals(0f, warp(DRIFT_LARGE_MIX));
+        // Ruling P4-R21: above 1 the large octave alone exceeds the row amplitude, so p90 on the floor reaches it.
+        packOnly(Effects.VISUAL_DRIFTING, 0.5f);
+        assertEquals(1.8f, warp(DRIFT_LARGE_MIX), 1e-6f);
         packOnly(Effects.VISUAL_DRIFTING, 1f);
+        assertEquals(1.1f, warp(DRIFT_LARGE_MIX), 1e-6f);
         assertEquals(0.045f, warp(DRIFT_AMP), 1e-6f);
         assertEquals(4f, warp(DRIFT_LEVEL));
         assertEquals(1f, warp(USE_DEPTH));
