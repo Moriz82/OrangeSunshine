@@ -115,11 +115,9 @@ void main() {
     float keepMask = 0.0;
     if (W.UseDepth > 0.5) {
         float handMask = fx_hand_mask(texture(HandDepthSampler, uv).r);
-        float shownSky = fx_sky_mask(texture(DepthSampler, uv).r);
         vec2 g = uv;
-        g = fx_depth_scale(g, W.NearScale, DepthSampler, V.FarPlane, handMask);
-        g = fx_depth_warp(g, FX_DEPTH_FOCUS, W.DepthWarp, aspect, W.Time, DepthSampler, V.FarPlane,
-                max(handMask, shownSky));
+        g = fx_depth_scale(g, W.NearScale, DepthSampler, HandDepthSampler, V.FarPlane, handMask);
+        g = fx_depth_warp(g, W.DepthWarp, aspect, W.Time, DepthSampler, HandDepthSampler, V.FarPlane, handMask);
         g = fx_object_breathe(g, W.BreatheTarget, W.BreatheAmount, W.Time, DepthSampler, V.FarPlane, handMask);
         g = fx_mirror_uv(g);
         float depth = texture(DepthSampler, g).r;
@@ -137,8 +135,9 @@ void main() {
             }
             g = fx_mirror_uv(g + off);
         }
-        if (handMask < 0.5 && fx_hand_mask(texture(HandDepthSampler, g).r) > 0.5) {
-            g = uv;
+        if (handMask < 0.5) {
+            g = fx_hand_mask(texture(HandDepthSampler, g).r) > 0.5 ? uv
+                    : fx_one_layer(g, DepthSampler, HandDepthSampler, invSize, V.FarPlane);
         }
         uv = g;
     }

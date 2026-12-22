@@ -511,8 +511,12 @@ class UniformPackerTest {
 
     @Test
     void depthPerceptionWarps() {
+        packOnly(Effects.DEPTH_PERCEPTION_DISTORTIONS, 0.25f);
+        assertEquals(0.006f, warp(DEPTH_WARP), 1e-6f);
+        packOnly(Effects.DEPTH_PERCEPTION_DISTORTIONS, 0.5f);
+        assertEquals(0.015f, warp(DEPTH_WARP), 1e-6f);
         packOnly(Effects.DEPTH_PERCEPTION_DISTORTIONS, 1f);
-        assertEquals(0.012f, warp(DEPTH_WARP), 1e-6f);
+        assertEquals(0.035f, warp(DEPTH_WARP), 1e-6f);
         assertEquals(1f, warp(USE_DEPTH));
     }
 

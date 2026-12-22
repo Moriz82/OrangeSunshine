@@ -203,6 +203,24 @@ float fx_hand_mask(
     return handDepth < 1.0 ? 1.0 : 0.0;
 }
 
+// world, ruling P4-R21 (N3): uv, or the centre of its pixel when the linear colour tap at uv would mix two layers: the
+// hand and the world, or depths that differ by more than ground seen from a low eye does over 2 pixels.
+vec2 fx_one_layer(vec2 uv, sampler2D depthTex, sampler2D handTex, vec2 invSize, float farPlane) {
+    vec2 low = (floor(uv / invSize - 0.5) + 0.5) * invSize;
+    float hand = 1.0;
+    float near = 1.0;
+    float far = 0.0;
+    for (int i = 0; i < 4; i++) {
+        vec2 at = low + vec2(float(i & 1), float(i >> 1)) * invSize;
+        float q = fx_inverse_depth(at, depthTex, farPlane);
+        near = i == 0 ? q : max(near, q);
+        far = i == 0 ? q : min(far, q);
+        hand = min(hand, textureLod(handTex, at, 0.0).r);
+    }
+    bool mixed = hand < 1.0 || 1.0 / far - 1.0 / near > 0.1 + 2.0 * invSize.y / (near * near);
+    return mixed ? (floor(uv / invSize) + 0.5) * invSize : uv;
+}
+
 // world, library 4.2: 1 on sky pixels (depth 1 in DepthSnap), 0 elsewhere
 float fx_sky_mask(
     float depth

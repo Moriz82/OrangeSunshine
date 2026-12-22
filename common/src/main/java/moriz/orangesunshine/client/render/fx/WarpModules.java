@@ -83,7 +83,7 @@ public final class WarpModules {
 
         @Override
         public void pack(float i, EffectFrame f, UniformTarget out) {
-            out.set(W, Warp.DEPTH_WARP, tune(i, 0.003f, 0.006f, 0.012f));
+            out.set(W, Warp.DEPTH_WARP, tune(i, 0.006f, 0.015f, 0.035f));
         }
     }
 
