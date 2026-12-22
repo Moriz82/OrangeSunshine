@@ -154,16 +154,15 @@ void main() {
         float depth = texture(DepthSampler, g).r;
         keepMask = max(handMask, fx_sky_mask(depth));
         if (W.DriftAmp > 0.0 || W.BendAmount > 0.0) {
-            vec4 surface = fx_footprint(g, DepthSampler, V.InvViewProj, invSize, V.FarPlane);
-            // On a block outline this is the point of the surface under it.
-            vec3 worldPos = V.CameraPosFrac + (fx_world_pos(g, DepthSampler, V.InvViewProj, V.CameraPosFrac)
-                    - V.CameraPosFrac) / (surface.w * fx_linearize(depth, FX_NEAR_PLANE, V.FarPlane));
+            vec3 worldPos = fx_world_pos(g, DepthSampler, V.InvViewProj, V.CameraPosFrac);
+            vec3 surface = fx_footprint(g, DepthSampler, V.InvViewProj, invSize);
             vec2 off = fx_visual_drifting(g, worldPos, surface.x, W.DriftAmp, W.DriftLevel,
                     vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), SceneSampler, invSize, aspect, keepMask);
             off += fx_object_bend(g, worldPos, surface.x, aspect, W.BendAmount, W.DriftLarge, W.DriftPhase, invSize.y,
                     keepMask);
             if (keepMask < 0.5) {
-                off *= fx_fade_offset(g, off, surface, invSize, DepthSampler, V.FarPlane);
+                off *= fx_fade_offset(g, off, fx_linearize(depth, FX_NEAR_PLANE, V.FarPlane), surface, invSize,
+                        DepthSampler, V.FarPlane);
             }
             g = fx_mirror_uv(g + off);
         }
