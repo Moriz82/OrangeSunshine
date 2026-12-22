@@ -31,7 +31,11 @@ public final class WarpIndependenceScenarios {
     static final int LINE_BORDER = 4;
     /** A channel difference (of 255) that counts as a change, above the rounding of the 8-bit targets. */
     static final int CHANGED = 2;
-    /** Pixels away from the lines that may change in one picture, for rounding (ruling P4-R26). */
+    /**
+     * Pixels away from the lines that may change in one picture, for rounding (ruling P4-R26). On the plain wall it also
+     * limits the change away from the dark line pixels (ruling P4-R28), which shows whether the warp reads the colour of
+     * the lines.
+     */
     static final int MAX_OUTSIDE = 10;
     /** Positive control: the outline covers at least this many pixels. */
     static final int MIN_LINE_PIXELS = 300;
@@ -173,13 +177,12 @@ public final class WarpIndependenceScenarios {
             outlinePose(support, "block_fabulous_chest", drifting, problems);
             setFabulous(host, false);
             outlinePose(support, "block_chest", drifting, problems);
-            // Below level 4 the texture mask of drifting reads the colour of the lines. This wall only shows how that
-            // looks on a plain surface: its counts are logged and have no limit.
+            // On plain stone every dark pixel is a line, so this pose also sees a warp that reads the colour of the lines.
             host.command("setblock 0 5 3 minecraft:air");
             host.command("fill -12 5 4 12 12 4 minecraft:stone");
             EffectScene.look(host, 0f, 0f);
             host.waitUntil(() -> host.onClient(client -> client.levelRenderer.hasRenderedAllSections()), 200);
-            outlinePose(support, "wall", List.of(new Case(Effects.VISUAL_DRIFTING, 0.75f)), new ArrayList<>());
+            outlinePose(support, "wall", List.of(new Case(Effects.VISUAL_DRIFTING, 0.75f)), problems);
         } finally {
             ScenePins.keepDepth = false;
             showOutline(host, true);
@@ -235,6 +238,9 @@ public final class WarpIndependenceScenarios {
             }
             if (outside > MAX_OUTSIDE) {
                 problems.add(name + ": the outline changes " + outside + " pixels away from its lines");
+            }
+            if (pose.equals("wall") && besideDark > MAX_OUTSIDE) {
+                problems.add(name + ": the outline changes " + besideDark + " pixels away from its dark pixels");
             }
             if (!(share >= MIN_OUTLINE_SHARE)) {
                 problems.add(String.format(Locale.ROOT, "%s: the outline is lost: it has %.2f of the pixels of the sober outline, limit %.2f",
