@@ -25,8 +25,11 @@ public final class WarpShotScenarios {
     static final double HEAT_STEP_SHARE = 0.1;
     /** Review I13: every floor region shows the doubling, at least this share of the median region. */
     static final double DOUBLE_REGION_SHARE = 0.2;
-    /** Review I15: the water terms change a drifting frame under water by at least this mse. */
-    static final double WATER_VISIBLE = 5e-4;
+    /**
+     * Review I15: the water terms change a drifting frame under water by at least this share of the change drifting
+     * alone makes there. Relative, because the dim blue underwater scene has little contrast.
+     */
+    static final double WATER_VISIBLE_SHARE = 0.25;
 
     private WarpShotScenarios() {
     }
@@ -171,7 +174,7 @@ public final class WarpShotScenarios {
             host.waitUntil(() -> host.onClient(client -> client.player.isUnderWater()), 200);
             host.waitUntil(() -> host.onClient(client -> client.levelRenderer.hasRenderedAllSections()), 200);
             support.clearOverrides();
-            support.shot("underwater_sober");
+            Image sober = support.shot("underwater_sober");
             EffectKey k = Effects.VISUAL_DRIFTING;
             Image on = support.shot(k, 1f, "underwater_visual_drifting_1");
             host.onClient(client -> {
@@ -182,9 +185,12 @@ public final class WarpShotScenarios {
             support.override(Map.of(k, 1f));
             Image off = support.shot("underwater_visual_drifting_1_water_off");
             double mse = ImageMetrics.mse(on, off);
-            OrangeSunshine.LOGGER.info("[playtest] under water, drifting with the water terms against without: mse {}", mse);
-            if (!(mse >= WATER_VISIBLE)) {
-                problems.add(String.format(Locale.ROOT, "the water terms do not show under water: mse %.3g < %.0e", mse, WATER_VISIBLE));
+            double drift = ImageMetrics.mse(off, sober);
+            OrangeSunshine.LOGGER.info("[playtest] under water, drifting with the water terms against without: mse {}, drifting alone {}",
+                    mse, drift);
+            if (!(mse >= WATER_VISIBLE_SHARE * drift) || !(drift > 0)) {
+                problems.add(String.format(Locale.ROOT, "the water terms do not show under water: mse %.3g < %.2f * %.3g",
+                        mse, WATER_VISIBLE_SHARE, drift));
             }
         } finally {
             host.onClient(client -> {

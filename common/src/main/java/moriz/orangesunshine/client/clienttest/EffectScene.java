@@ -11,6 +11,7 @@ import moriz.orangesunshine.client.effect.EffectOverrides;
 import moriz.orangesunshine.config.SubstanceConfig;
 import moriz.orangesunshine.entity.drug.DrugProperties;
 import net.minecraft.client.CloudStatus;
+import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Options;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.server.level.ParticleStatus;
@@ -340,7 +341,8 @@ public final class EffectScene {
 
     // Options
 
-    private record Saved(boolean hideGui, int fov, CloudStatus clouds, ParticleStatus particles, boolean smokersCough) {
+    private record Saved(boolean hideGui, int fov, CloudStatus clouds, ParticleStatus particles, boolean smokersCough,
+            InactivityFpsLimit inactivityFpsLimit) {
     }
 
     /** The substance config the integrated or in-process server reads. The scene client and server share one JVM. */
@@ -353,7 +355,7 @@ public final class EffectScene {
             Options options = client.options;
             if (saved == null) {
                 saved = new Saved(options.hideGui, options.fov().get(), options.cloudStatus().get(), options.particles().get(),
-                        substances().smokersCough);
+                        substances().smokersCough, options.inactivityFpsLimit().get());
             }
             // P4-R13: a smoking history saved in the test world makes the smoker's cough add a random Slowness, which
             // zooms the camera. The cough is off while the scene is up, as in DoseTests.
@@ -362,6 +364,9 @@ public final class EffectScene {
             options.fov().set(70);
             options.cloudStatus().set(CloudStatus.OFF);
             options.particles().set(ParticleStatus.MINIMAL);
+            // The scenarios send no input, so the AFK limit would hold the client at 30 fps after 60 s and at 10 fps
+            // after 10 min. Frame-rate checks (review I18 and I19) need the real rate.
+            options.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
             return null;
         });
     }
@@ -378,6 +383,7 @@ public final class EffectScene {
             options.cloudStatus().set(s.clouds());
             options.particles().set(s.particles());
             substances().smokersCough = s.smokersCough();
+            options.inactivityFpsLimit().set(s.inactivityFpsLimit());
             return null;
         });
         saved = null;

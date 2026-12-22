@@ -66,6 +66,16 @@ public final class WorldAnchorScenarios {
      * without {@code CameraPosFrac} (review M12). {@link AnchorChecks} holds the checks and their negative controls.
      */
     static List<String> surfaceEffectsStayOnWorld(ScenarioSupport support) {
+        // The drift phase runs with shader time: pose B must show the same field as pose A.
+        support.fixShaderTime(EffectScreenshotScenarios.SHOT_TIME);
+        try {
+            return surfaceCases(support);
+        } finally {
+            support.fixShaderTime(Float.NaN);
+        }
+    }
+
+    private static List<String> surfaceCases(ScenarioSupport support) {
         List<String> problems = new ArrayList<>();
         for (EffectKey k : implemented(SURFACE_KEYS)) {
             String id = k.id().getPath().replace('/', '_');
