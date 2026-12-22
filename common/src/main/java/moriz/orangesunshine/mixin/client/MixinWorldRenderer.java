@@ -29,6 +29,8 @@ abstract class MixinWorldRenderer {
      * drawn 1/256 nearer to the camera than its block, and the surface terms would take it for an object of its own.
      * {@code linesTranslucent()} is {@code lines()} without the depth write. Checked against 1.21.11: the method calls
      * {@code lines()} once, and the high contrast outline writes no depth. A type that another mod put in place stays.
+     * With Fabulous graphics the vanilla type stays too (ruling P4-R27): the outline goes into the item entity target and
+     * never into the depth that the warp reads, and {@code transparency.fsh} needs its depth to sort it before a chest.
      */
     @ModifyExpressionValue(
             method = "renderBlockOutline",
@@ -37,7 +39,8 @@ abstract class MixinWorldRenderer {
                     target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;lines()Lnet/minecraft/client/renderer/rendertype/RenderType;"),
             require = 1)
     private RenderType orangesunshine$outlineWithoutDepth(RenderType lines) {
-        return lines == RenderTypes.LINES && ClientEffects.warpReadsDepth() ? RenderTypes.linesTranslucent() : lines;
+        boolean swap = lines == RenderTypes.LINES && ClientEffects.warpReadsDepth() && !Minecraft.useShaderTransparency();
+        return swap ? RenderTypes.linesTranslucent() : lines;
     }
 
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;execute(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder$Inspector;)V"))
