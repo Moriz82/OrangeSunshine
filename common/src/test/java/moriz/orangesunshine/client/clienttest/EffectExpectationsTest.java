@@ -78,6 +78,18 @@ class EffectExpectationsTest {
         assertEquals(0f, EffectExpectations.oscillationPeriod(Effects.ENVIRONMENTAL_CUBISM));
     }
 
+    /** Ruling P4-R21: the depth perception stills and two of its four phase shots are at a peak of the parallax. */
+    @Test
+    void depthPerceptionIsShotAtItsPeak() {
+        EffectKey key = Effects.DEPTH_PERCEPTION_DISTORTIONS;
+        assertEquals(4f, EffectExpectations.shotTime(key));
+        float later = EffectExpectations.shotTime(key) + EffectExpectations.oscillationPeriod(key) / 2;
+        assertEquals(12f, later);
+        assertEquals(1.0, Math.sin(2 * Math.PI * 4 / 16), 1e-9);
+        assertEquals(-1.0, Math.sin(2 * Math.PI * later / 16), 1e-9);
+        assertEquals(EffectScreenshotScenarios.SHOT_TIME, EffectExpectations.shotTime(Effects.VISUAL_DRIFTING));
+    }
+
     /**
      * Review M13: vibrating_vision shakes at 12 Hz and 7.5 Hz. Its shots at SHOT_TIME and the 3 quarter steps after it
      * include one where both terms of fx_vibrate_offset are far from 0, so losing either axis changes the check.

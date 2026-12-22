@@ -22,7 +22,7 @@ const float FX_DRIFT_CELL_SHARE = 0.18;
 
 // visual_drifting, library 4.1 distance rule (ruling P4-R15, I3): the amplitude (h) one octave of `size` blocks may
 // have at a pixel whose footprint is `footprint` blocks per pixel. The listed amplitude `amp` is the maximum near the
-// camera. Farther out an octave moves content by at most 0.25 of its projected cell, so the field never folds, and it
+// camera. Farther out an octave moves content by at most 0.18 of its projected cell, so the field never folds, and it
 // fades to 0 while its cell shrinks from 12 to 8 pixels, so far ground never aliases. invHeight is 1 / height in px.
 float fx_drift_limit(float amp, float size, float footprint, float invHeight) {
     float cellPx = size / max(footprint, 1e-5);
@@ -59,6 +59,8 @@ float fx_drift_texture(vec2 uv, sampler2D tex, vec2 invSize) {
 // offset in uv. octaves = (DriftSmall, DriftLarge, DriftLargeMix, DriftPhase). amp is in h. Coverage by wiki level:
 // 1 periphery and texture, 2 and 3 texture, 4 the full field. level is the blended level row (P4-R13): the periphery
 // mask fades out from level 1 to 2 and the full field fades in from 3 to 4. Flat areas keep 0.6 of the motion (I4).
+// The large octave weighs DriftLargeMix against 0.5 of the small one. Above 1 the mix raises the amplitude of the large
+// octave instead, inside its distance rule, so the field still never folds (ruling P4-R21).
 // footprint is the pixel footprint in blocks (fx_footprint): each octave keeps the distance rule of fx_drift_limit.
 // keepMask is 1 on pixels the surface term leaves alone (hand and sky).
 vec2 fx_visual_drifting(
@@ -79,10 +81,10 @@ vec2 fx_visual_drifting(
     float aSmall = fx_drift_limit(amp, octaves.x, footprint, invSize.y);
     vec2 field = fx_drift_octave(worldPos, octaves.x, octaves.w, 11.0) * 0.5 * aSmall;
     if (octaves.z > 0.0) {
-        float aLarge = fx_drift_limit(amp, octaves.y, footprint, invSize.y);
-        field += fx_drift_octave(worldPos, octaves.y, octaves.w, 41.0) * octaves.z * aLarge;
+        float aLarge = fx_drift_limit(amp * max(octaves.z, 1.0), octaves.y, footprint, invSize.y);
+        field += fx_drift_octave(worldPos, octaves.y, octaves.w, 41.0) * min(octaves.z, 1.0) * aLarge;
     }
-    field /= 0.5 + octaves.z;
+    field /= 0.5 + min(octaves.z, 1.0);
     float coverage = mix(mix(0.6, 1.0, fx_drift_texture(uv, tex, invSize)), 1.0, clamp(level - 3.0, 0.0, 1.0));
     coverage *= mix(smoothstep(0.35, 0.7, length(uv - 0.5)), 1.0, clamp(level - 1.0, 0.0, 1.0));
     return field * coverage * vec2(1.0 / aspect, 1.0);

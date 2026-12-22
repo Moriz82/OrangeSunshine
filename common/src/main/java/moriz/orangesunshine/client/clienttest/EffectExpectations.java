@@ -105,6 +105,14 @@ public final class EffectExpectations {
         };
     }
 
+    /**
+     * The fixed shader time in seconds of a key's shots: {@link EffectScreenshotScenarios#SHOT_TIME}, and for depth
+     * perception the first peak of {@code sin(2 pi t / 16)} at 4 s (ruling P4-R21), so its stills show the effect.
+     */
+    public static float shotTime(EffectKey key) {
+        return key.id().getPath().equals("visual/depth_perception_distortions") ? 4f : EffectScreenshotScenarios.SHOT_TIME;
+    }
+
     /** The number of wiki levels {@code N} of the library mapping {@code L = ceil(N i)}, 0 for a key without levels. */
     public static int levels(EffectKey key) {
         return switch (key.id().getPath()) {

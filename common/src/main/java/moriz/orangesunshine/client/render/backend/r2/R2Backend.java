@@ -58,8 +58,13 @@ public final class R2Backend implements DrugRenderBackend {
             return;
         }
         RenderTarget main = ensureTargets();
-        targets.snapshotDepth(RenderSystem.getDevice().createCommandEncoder(), main);
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+        targets.snapshotDepth(encoder, main);
         stats.copies++;
+        if ((plan.mask() & PassPlan.WARP) != 0) {
+            targets.snapshotScene(encoder, main);
+            stats.copies++;
+        }
     }
 
     @Override

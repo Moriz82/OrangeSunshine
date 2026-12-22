@@ -4,10 +4,19 @@
 // Conventions: uv is the 0 to 1 screen UV, aspect is width / height, t is Time in seconds, handMask is 1 on hand pixels,
 // depthLinear is the linear depth in blocks, lengths named (h) in the library arrive in h (the body scales x by 1 / aspect).
 
-// double_vision, library visual/double_vision (F1): the scene colour at uv as two copies `dist` (h) apart along
-// `angle` (radians from horizontal), alpha-blended, their centroid on the pixel. The direction and the distance drift
-// slowly (period 32 s, 1/32 Hz). Every scene tap of the warp pass goes through it (ruling P4-R15, I13), so vibration
-// and symmetry show the doubled scene too. Taps mirror at the frame border (I8). With alpha 0 it is one tap.
+// double_vision, library visual/double_vision (F1): the uvs of two copies of the scene `dist` (h) apart along `angle`
+// (radians from horizontal), with their centroid on uv. The second copy has the weight alpha. The direction and the
+// distance drift slowly (period 32 s, 1/32 Hz).
+vec4 fx_double_uv(vec2 uv, float aspect, float t, float alpha, float dist, float angle) {
+    float drift = t * (FX_TAU / 32.0);
+    float a = angle * cos(drift);
+    vec2 off = vec2(cos(a), sin(a)) * dist * (0.85 + 0.15 * sin(drift)) * vec2(1.0 / aspect, 1.0);
+    return vec4(uv - off * alpha, uv + off * (1.0 - alpha));
+}
+
+// double_vision, library visual/double_vision (F1): the scene colour at uv as the two copies of fx_double_uv,
+// alpha-blended. Every scene tap of the warp pass is doubled (ruling P4-R15, I13), so vibration and symmetry show the
+// doubled scene too. Taps mirror at the frame border (I8). With alpha 0 it is one tap.
 vec3 fx_double_scene(
     vec2 uv,
     sampler2D tex,
@@ -20,12 +29,8 @@ vec3 fx_double_scene(
     if (alpha <= 0.0 || dist <= 0.0) {
         return texture(tex, fx_mirror_uv(uv)).rgb;
     }
-    float drift = t * (FX_TAU / 32.0);
-    float a = angle * cos(drift);
-    vec2 off = vec2(cos(a), sin(a)) * dist * (0.85 + 0.15 * sin(drift)) * vec2(1.0 / aspect, 1.0);
-    vec3 first = texture(tex, fx_mirror_uv(uv - off * alpha)).rgb;
-    vec3 second = texture(tex, fx_mirror_uv(uv + off * (1.0 - alpha))).rgb;
-    return mix(first, second, alpha);
+    vec4 copies = fx_double_uv(uv, aspect, t, alpha, dist, angle);
+    return mix(texture(tex, fx_mirror_uv(copies.xy)).rgb, texture(tex, fx_mirror_uv(copies.zw)).rgb, alpha);
 }
 
 // The vibration offset at time t in h: a Lissajous of 12 Hz and 7.5 Hz (multiples of 1/64 Hz, at most 12 Hz), so the

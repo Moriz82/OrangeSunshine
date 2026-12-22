@@ -36,7 +36,7 @@ public final class EffectScreenshotScenarios {
     static final float TURN_DEGREES_PER_FRAME = 2f;
     static final int TURN_FRAMES = 10;
     /**
-     * The fixed shader time of every key shot (ruling P4-R13), so a shot does not depend on the run. A key with an
+     * The fixed shader time of the key shots (ruling P4-R13, {@link EffectExpectations#shotTime}), so a shot does not depend on the run. A key with an
      * {@link EffectExpectations#oscillationPeriod} is also shot at 1 a quarter, a half and three quarters of its
      * period later, and its visibility is the largest of the 4.
      */
@@ -110,6 +110,7 @@ public final class EffectScreenshotScenarios {
             }
             WorldAnchorScenarios.run(results, support);
             WarpShotScenarios.run(results, support);
+            WarpIndependenceScenarios.run(results, support);
             results.run("structureCalibration", () -> {
                 StructureCalibration.Result calibration = StructureCalibration.run(host);
                 List<String> problems = new ArrayList<>();
@@ -192,8 +193,34 @@ public final class EffectScreenshotScenarios {
                             variant, SETTLED_TICKS, mse));
                 }
             }
+            if (variant == Variant.NIGHT_LIGHTS) {
+                nightLight(support, shot, problems);
+            }
         }
         return problems;
+    }
+
+    /**
+     * Controller finding C2 (ruling P4-R21): the first {@code NIGHT_LIGHTS} scene is lit like every later one. The
+     * client has block light beside the lanterns and torches, and a second setup of the scene gives the same picture.
+     */
+    private static void nightLight(ScenarioSupport support, Image first, List<String> problems) {
+        for (int build = 1; build <= 2; build++) {
+            for (EffectScene.LightProbe probe : EffectScene.nightProbes(support.host())) {
+                OrangeSunshine.LOGGER.info("[playtest] NIGHT_LIGHTS build {} {}", build, probe);
+                if (probe.client() < probe.expected()) {
+                    problems.add(String.format(Locale.ROOT, "NIGHT_LIGHTS build %d: %s", build, probe));
+                }
+            }
+            if (build == 1) {
+                support.setUp(Variant.NIGHT_LIGHTS);
+                double mse = ImageMetrics.mse(support.shot("baseline_night_lights_second"), first);
+                OrangeSunshine.LOGGER.info("[playtest] NIGHT_LIGHTS second build against the first: mse {}", mse);
+                if (!(mse < DETERMINISTIC)) {
+                    problems.add(String.format(Locale.ROOT, "the first NIGHT_LIGHTS baseline differs from the second: mse %.3g", mse));
+                }
+            }
+        }
     }
 
     private static List<String> referenceSheetsWritten(ScenarioHost host) {
@@ -218,6 +245,8 @@ public final class EffectScreenshotScenarios {
         String id = key.id().getPath();
         Map<Float, Double> mse = new TreeMap<>();
         Image[] full = new Image[1];
+        float shotTime = EffectExpectations.shotTime(key);
+        support.fixShaderTime(shotTime);
         results.run(id + "/shots", () -> {
             for (float intensity : EffectExpectations.screenIntensities(key)) {
                 Image shot = support.shot(key, intensity);
@@ -231,7 +260,7 @@ public final class EffectScreenshotScenarios {
         if (full[0] == null) {
             return;
         }
-        // Shader time is fixed at SHOT_TIME (ruling P4-R13): the frame reports it, so the log shows the time of the shots.
+        // Shader time is fixed at the shot time of the key (ruling P4-R13): the frame reports it, so the log shows the time of the shots.
         float time = support.host().onClient(client -> moriz.orangesunshine.client.effect.ClientEffects.frame().timeSeconds());
         moriz.orangesunshine.OrangeSunshine.LOGGER.info("[playtest] {} in {} mse by intensity {} at shader time {}", id,
                 EffectExpectations.scene(key), mse, time);
@@ -245,19 +274,19 @@ public final class EffectScreenshotScenarios {
             double visible = mse.get(1f);
             float period = EffectExpectations.oscillationPeriod(key);
             if (period > 0f) {
-                // The largest of 4 shots a quarter period apart, so the phase at SHOT_TIME does not decide the check.
+                // The largest of 4 shots a quarter period apart, so the phase at the shot time does not decide the check.
                 Map<Float, Double> byTime = new TreeMap<>();
-                byTime.put(SHOT_TIME, visible);
+                byTime.put(shotTime, visible);
                 try {
                     for (int k = 1; k < OSCILLATION_SHOTS; k++) {
-                        float t = SHOT_TIME + k * period / OSCILLATION_SHOTS;
+                        float t = shotTime + k * period / OSCILLATION_SHOTS;
                         support.fixShaderTime(t);
                         double m = ImageMetrics.mse(support.shot(key, 1f, id.replace('/', '_') + "_1_t" + format(t)), baseline);
                         byTime.put(t, m);
                         visible = Math.max(visible, m);
                     }
                 } finally {
-                    support.fixShaderTime(SHOT_TIME);
+                    support.fixShaderTime(shotTime);
                 }
                 moriz.orangesunshine.OrangeSunshine.LOGGER.info("[playtest] {} mse at 1 by shader time {}", id, byTime);
             }

@@ -11,8 +11,8 @@ import com.mojang.blaze3d.textures.TextureFormat;
 
 /**
  * The persistent render targets of the R2 backend (library section 2): the full-resolution ping-pong pair W and C,
- * the {@code History} frame of F3, the depth snapshot {@code DepthSnap}, the quarter-resolution pair QA and QB, and
- * the after-image pair AfterA and AfterB. They are created at the first drugged frame, recreated when the main target
+ * the {@code History} frame of F3, the snapshots {@code DepthSnap} and {@code SceneSnap} of the level before the hand is
+ * drawn, the quarter-resolution pair QA and QB, and the after-image pair AfterA and AfterB. They are created at the first drugged frame, recreated when the main target
  * changes size, and released after a sober stretch. History and the after-image targets start cleared.
  */
 public final class R2Targets {
@@ -31,6 +31,7 @@ public final class R2Targets {
     private GpuTexture c;
     private GpuTexture history;
     private GpuTexture depthSnap;
+    private GpuTexture sceneSnap;
     private GpuTexture qa;
     private GpuTexture qb;
     private GpuTexture afterA;
@@ -39,6 +40,7 @@ public final class R2Targets {
     private GpuTextureView cView;
     private GpuTextureView historyView;
     private GpuTextureView depthSnapView;
+    private GpuTextureView sceneSnapView;
     private GpuTextureView qaView;
     private GpuTextureView qbView;
     private GpuTextureView afterAView;
@@ -69,6 +71,7 @@ public final class R2Targets {
         c = device.createTexture("orangesunshine C", USAGE, TextureFormat.RGBA8, w, h, 1, 1);
         history = device.createTexture("orangesunshine History", USAGE, TextureFormat.RGBA8, w, h, 1, 1);
         depthSnap = device.createTexture("orangesunshine DepthSnap", USAGE, TextureFormat.DEPTH32, w, h, 1, 1);
+        sceneSnap = device.createTexture("orangesunshine SceneSnap", USAGE, TextureFormat.RGBA8, w, h, 1, 1);
         qa = device.createTexture("orangesunshine QA", USAGE, TextureFormat.RGBA8, quarterWidth, quarterHeight, 1, 1);
         qb = device.createTexture("orangesunshine QB", USAGE, TextureFormat.RGBA8, quarterWidth, quarterHeight, 1, 1);
         afterA = device.createTexture("orangesunshine AfterA", USAGE, TextureFormat.RGBA8, quarterWidth, quarterHeight, 1, 1);
@@ -77,6 +80,7 @@ public final class R2Targets {
         cView = device.createTextureView(c);
         historyView = device.createTextureView(history);
         depthSnapView = device.createTextureView(depthSnap);
+        sceneSnapView = device.createTextureView(sceneSnap);
         qaView = device.createTextureView(qa);
         qbView = device.createTextureView(qb);
         afterAView = device.createTextureView(afterA);
@@ -87,6 +91,7 @@ public final class R2Targets {
         encoder.clearColorTexture(afterB, CLEAR);
         encoder.clearColorTexture(qa, CLEAR);
         encoder.clearDepthTexture(depthSnap, 1.0);
+        encoder.clearColorTexture(sceneSnap, CLEAR);
         afterAIsLatest = true;
         alive = true;
     }
@@ -101,6 +106,7 @@ public final class R2Targets {
         cView.close();
         historyView.close();
         depthSnapView.close();
+        sceneSnapView.close();
         qaView.close();
         qbView.close();
         afterAView.close();
@@ -109,6 +115,7 @@ public final class R2Targets {
         c.close();
         history.close();
         depthSnap.close();
+        sceneSnap.close();
         qa.close();
         qb.close();
         afterA.close();
@@ -142,6 +149,11 @@ public final class R2Targets {
         encoder.copyTextureToTexture(main.getDepthTexture(), depthSnap, 0, 0, 0, 0, 0, width, height);
     }
 
+    /** Copies the main colour into {@code SceneSnap} (before the hand is drawn): the picture behind the hand. */
+    void snapshotScene(CommandEncoder encoder, RenderTarget main) {
+        encoder.copyTextureToTexture(main.getColorTexture(), sceneSnap, 0, 0, 0, 0, 0, width, height);
+    }
+
     GpuTexture w() {
         return w;
     }
@@ -164,6 +176,10 @@ public final class R2Targets {
 
     GpuTextureView depthSnapView() {
         return depthSnapView;
+    }
+
+    GpuTextureView sceneSnapView() {
+        return sceneSnapView;
     }
 
     GpuTextureView qaView() {
