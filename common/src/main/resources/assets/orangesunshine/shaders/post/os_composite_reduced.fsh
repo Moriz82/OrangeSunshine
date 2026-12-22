@@ -191,7 +191,7 @@ void main() {
     // A screen-space stand-in for the world position: 6 blocks per screen height, so a pixel covers 6 / height blocks.
     vec3 screenPos = vec3(uv.x * aspect, uv.y, 0.0) * 6.0;
     uv += fx_visual_drifting(uv, screenPos, 6.0 * invSize.y, W.DriftAmp, W.DriftLevel,
-            vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), InSampler, invSize, aspect, handMask);
+            vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), invSize.y, aspect, handMask);
     uv = fx_slicing_offset(uv, aspect, T.Time, T.SliceAmount, T.SliceCount, T.SliceAngle, T.SliceOffset,
             T.SliceStep, T.Seed);
     uv = fx_twist(uv, aspect, W.Time, W.TwistAmount, W.TwistRadius);

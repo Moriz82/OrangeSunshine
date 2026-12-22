@@ -157,7 +157,7 @@ void main() {
             vec3 worldPos = fx_world_pos(g, DepthSampler, V.InvViewProj, V.CameraPosFrac);
             vec3 surface = fx_footprint(g, DepthSampler, V.InvViewProj, invSize);
             vec2 off = fx_visual_drifting(g, worldPos, surface.x, W.DriftAmp, W.DriftLevel,
-                    vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), SceneSampler, invSize, aspect, keepMask);
+                    vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), invSize.y, aspect, keepMask);
             off += fx_object_bend(g, worldPos, surface.x, aspect, W.BendAmount, W.DriftLarge, W.DriftPhase, invSize.y,
                     keepMask);
             if (keepMask < 0.5) {

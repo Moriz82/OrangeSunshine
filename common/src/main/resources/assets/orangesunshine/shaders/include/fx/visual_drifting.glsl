@@ -29,40 +29,14 @@ float fx_drift_limit(float amp, float size, float footprint, float invHeight) {
     return min(amp, FX_DRIFT_CELL_SHARE * cellPx * invHeight) * smoothstep(8.0, 12.0, cellPx);
 }
 
-// visual_drifting: low-frequency local texture contrast (ruling P4-R15, I4), 0 on flat areas, 1 on textured ones. The
-// spread of 8 taps on rings of 6 and 12 pixels changes slowly from pixel to pixel, so the mask never frays an edge.
-float fx_drift_texture(vec2 uv, sampler2D tex, vec2 invSize) {
-    float l[8];
-    vec2 r1 = 6.0 * invSize;
-    vec2 r2 = 8.5 * invSize;
-    l[0] = fx_luma(textureLod(tex, uv + vec2(r1.x, 0.0), 0.0).rgb);
-    l[1] = fx_luma(textureLod(tex, uv - vec2(r1.x, 0.0), 0.0).rgb);
-    l[2] = fx_luma(textureLod(tex, uv + vec2(0.0, r1.y), 0.0).rgb);
-    l[3] = fx_luma(textureLod(tex, uv - vec2(0.0, r1.y), 0.0).rgb);
-    l[4] = fx_luma(textureLod(tex, uv + r2, 0.0).rgb);
-    l[5] = fx_luma(textureLod(tex, uv - r2, 0.0).rgb);
-    l[6] = fx_luma(textureLod(tex, uv + vec2(r2.x, -r2.y), 0.0).rgb);
-    l[7] = fx_luma(textureLod(tex, uv + vec2(-r2.x, r2.y), 0.0).rgb);
-    float mean = 0.0;
-    for (int i = 0; i < 8; i++) {
-        mean += l[i];
-    }
-    mean *= 0.125;
-    float dev = 0.0;
-    for (int i = 0; i < 8; i++) {
-        dev += abs(l[i] - mean);
-    }
-    return smoothstep(0.01, 0.06, dev * 0.125);
-}
-
 // visual_drifting, library visual/visual_drifting (F1): two octaves of flow noise at the world position, returned as an
 // offset in uv. octaves = (DriftSmall, DriftLarge, DriftLargeMix, DriftPhase). amp is in h. Coverage by wiki level:
-// 1 periphery and texture, 2 and 3 texture, 4 the full field. level is the blended level row (P4-R13): the periphery
-// mask fades out from level 1 to 2 and the full field fades in from 3 to 4. Flat areas keep 0.6 of the motion (I4).
+// the periphery at level 1, the whole surface from level 2 on. level is the blended level row (P4-R13), so the
+// periphery mask fades out from level 1 to 2. The motion never depends on the scene colour (ruling P4-R28).
 // The large octave weighs DriftLargeMix against 0.5 of the small one. Above 1 the mix raises the amplitude of the large
 // octave instead, inside its distance rule, so the field still never folds (ruling P4-R21).
 // footprint is the pixel footprint in blocks (fx_footprint): each octave keeps the distance rule of fx_drift_limit.
-// keepMask is 1 on pixels the surface term leaves alone (hand and sky).
+// invHeight is 1 / height in px. keepMask is 1 on pixels the surface term leaves alone (hand and sky).
 vec2 fx_visual_drifting(
     vec2 uv,
     vec3 worldPos,
@@ -70,23 +44,21 @@ vec2 fx_visual_drifting(
     float amp,
     float level,
     vec4 octaves,
-    sampler2D tex,
-    vec2 invSize,
+    float invHeight,
     float aspect,
     float keepMask
 ) {
     if (amp <= 0.0 || keepMask > 0.5) {
         return vec2(0.0);
     }
-    float aSmall = fx_drift_limit(amp, octaves.x, footprint, invSize.y);
+    float aSmall = fx_drift_limit(amp, octaves.x, footprint, invHeight);
     vec2 field = fx_drift_octave(worldPos, octaves.x, octaves.w, 11.0) * 0.5 * aSmall;
     if (octaves.z > 0.0) {
-        float aLarge = fx_drift_limit(amp * max(octaves.z, 1.0), octaves.y, footprint, invSize.y);
+        float aLarge = fx_drift_limit(amp * max(octaves.z, 1.0), octaves.y, footprint, invHeight);
         field += fx_drift_octave(worldPos, octaves.y, octaves.w, 41.0) * min(octaves.z, 1.0) * aLarge;
     }
     field /= 0.5 + min(octaves.z, 1.0);
-    float coverage = mix(mix(0.6, 1.0, fx_drift_texture(uv, tex, invSize)), 1.0, clamp(level - 3.0, 0.0, 1.0));
-    coverage *= mix(smoothstep(0.35, 0.7, length(uv - 0.5)), 1.0, clamp(level - 1.0, 0.0, 1.0));
+    float coverage = mix(smoothstep(0.35, 0.7, length(uv - 0.5)), 1.0, clamp(level - 1.0, 0.0, 1.0));
     return field * coverage * vec2(1.0 / aspect, 1.0);
 }
 
