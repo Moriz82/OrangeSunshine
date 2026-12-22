@@ -146,6 +146,8 @@ public final class ClientTestDriver {
     private Thread thread;
     /** The client's option before the driver turned it off on the first client tick. */
     private boolean pauseOnLostFocus;
+    /** Ignores real input from the first client tick to the end of the scenario. */
+    private InputBlock input;
     /** The client's tutorial step before {@link #prepareWorld} turned it off, or {@code null} before that. */
     private TutorialSteps tutorialStep;
 
@@ -164,7 +166,7 @@ public final class ClientTestDriver {
 
     /**
      * Counts client ticks for {@link #waitTicks}. On the first tick, before quick play joins the
-     * world, it turns off {@code pauseOnLostFocus} and starts the scenario thread.
+     * world, it turns off {@code pauseOnLostFocus}, blocks real input and starts the scenario thread.
      */
     private void onClientTick(ClientTickEvent.Post event) {
         host.onClientTick();
@@ -174,6 +176,8 @@ public final class ClientTestDriver {
             Options options = Minecraft.getInstance().options;
             pauseOnLostFocus = options.pauseOnLostFocus;
             options.pauseOnLostFocus = false;
+            input = new InputBlock(Minecraft.getInstance().getWindow().handle());
+            input.engage();
             thread = Thread.ofPlatform().daemon().name("OrangeSunshine client playtest").start(this::run);
         }
     }
@@ -201,6 +205,7 @@ public final class ClientTestDriver {
                     results.finish();
                 }
                 onClient(client -> {
+                    input.release();
                     client.options.pauseOnLostFocus = pauseOnLostFocus;
                     if (tutorialStep != null) {
                         client.options.tutorialStep = tutorialStep;
@@ -322,6 +327,20 @@ public final class ClientTestDriver {
         waitFor("no drug of an earlier run is active on the client", PlaytestDrugs.CLEAR_TICKS, client ->
                 PlaytestDrugs.states(client.player).values().stream().allMatch(state -> state.active() == 0));
         waitFor("the chunks around the player are drawn", LOAD_TICKS, client -> client.levelRenderer.hasRenderedAllSections());
+        checkInputIsIgnored();
+    }
+
+    /** An Escape key press in the test window must not open the pause screen ({@link InputBlock}). */
+    private void checkInputIsIgnored() {
+        onClient(client -> {
+            InputBlock.pressEscape(client.getWindow().handle());
+            return null;
+        });
+        waitTicks(2);
+        String screen = onClient(client -> client.screen == null ? null : client.screen.getClass().getName());
+        if (screen != null) {
+            throw new IllegalStateException("an Escape key press in the test window opened " + screen);
+        }
     }
 
     private static List<String> commonModsProblems() {
