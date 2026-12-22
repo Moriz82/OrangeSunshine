@@ -92,6 +92,12 @@ public final class ClientEffects {
         FRAME.setView(farPlane, MOTION.speed(), MOTION.turnRate());
     }
 
+    /** True while the warp pass of this frame reads the depth of the level. Known from {@link #beginFrame} on. */
+    public static boolean warpReadsDepth() {
+        int needed = PassPlan.WARP | PassPlan.DEPTH;
+        return (PLAN.mask() & needed) == needed;
+    }
+
     /** Copies the level depth, and for the warp pass its colour, before the hand is drawn, when the plan uses depth. */
     public static void captureDepth() {
         BACKEND.captureDepth(FRAME, PLAN);
