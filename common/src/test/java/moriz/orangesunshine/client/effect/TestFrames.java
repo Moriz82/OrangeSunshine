@@ -96,13 +96,13 @@ public final class TestFrames {
         return f;
     }
 
-    /** Advances the frame index of {@code f} by one, as the frame builder does each frame. */
     /** Sets the crosshair distance the client tick sampled. */
     public static EffectFrame crosshair(EffectFrame f, float blocks) {
         f.crosshairDistance = blocks;
         return f;
     }
 
+    /** Advances the frame index of {@code f} by one, as the frame builder does each frame. */
     public static EffectFrame nextFrame(EffectFrame f) {
         f.frameIndex++;
         return f;

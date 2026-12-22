@@ -13,10 +13,12 @@ import moriz.orangesunshine.client.render.backend.r2.R2Uniforms;
 import moriz.orangesunshine.client.render.fx.BreatheTarget;
 import moriz.orangesunshine.client.render.fx.WarpModules;
 import moriz.orangesunshine.effect.Effects;
+import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -109,23 +111,25 @@ public final class ClientEffects {
         if (PLAN.isEmpty()) {
             BACKEND.tickSober();
         }
-        INPUTS.crosshairDistance = crosshairDistance(Minecraft.getInstance().player);
+        INPUTS.crosshairDistance = crosshairDistance(Minecraft.getInstance());
     }
 
     /**
-     * Ruling P4-R15 (3): the distance in blocks to the block under the crosshair, at most
-     * {@link BreatheTarget#MAX_DISTANCE}, sampled only while {@code object_activation} is on. NaN otherwise. Runs in
-     * the client tick, so the ray cast stays out of the render path.
+     * Ruling P4-R15 (3): the distance in blocks from the camera to the block under the crosshair, at most
+     * {@link BreatheTarget#MAX_DISTANCE}, sampled only while {@code object_activation} is on. NaN otherwise. The shader
+     * compares it with the view depth, so the ray starts at the camera and not at the eye, which differ in third
+     * person (ruling P4-R21, N4). Runs in the client tick, so the ray cast stays out of the render path.
      */
-    private static float crosshairDistance(LocalPlayer player) {
-        if (player == null || FRAME.get(Effects.OBJECT_ACTIVATION) <= 0f) {
+    private static float crosshairDistance(Minecraft client) {
+        Camera camera = client.gameRenderer.getMainCamera();
+        if (client.level == null || client.player == null || !camera.isInitialized()
+                || FRAME.get(Effects.OBJECT_ACTIVATION) <= 0f) {
             return Float.NaN;
         }
-        HitResult hit = player.pick(BreatheTarget.MAX_DISTANCE, 1f, false);
-        if (hit.getType() == HitResult.Type.MISS) {
-            return BreatheTarget.MAX_DISTANCE;
-        }
-        return (float) Math.min(hit.getLocation().distanceTo(player.getEyePosition(1f)), BreatheTarget.MAX_DISTANCE);
+        Vec3 from = camera.position();
+        Vec3 to = from.add(new Vec3(camera.forwardVector()).scale(BreatheTarget.MAX_DISTANCE));
+        HitResult hit = client.level.clip(new ClipContext(from, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, client.player));
+        return hit.getType() == HitResult.Type.MISS ? BreatheTarget.MAX_DISTANCE : (float) hit.getLocation().distanceTo(from);
     }
 
     /**
