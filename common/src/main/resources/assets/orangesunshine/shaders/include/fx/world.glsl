@@ -114,16 +114,33 @@ bool fx_is_fold(float q, float insideQ, vec2 run, vec2 invSize) {
     return 1.0 / q - 1.0 / insideQ <= 0.1 + invSize.y / (insideQ * insideQ) * max(length(run), 1.0);
 }
 
-// world, ruling P4-R25 (B1): true when the tap at src, `dev` off the plane, met the vanilla block outline, which is drawn
-// 1/256 nearer to the camera than its block and belongs to it. The surface shows on both sides of the line, or 4 pixels
-// further, at `run` from the last clean tap, it goes on or folds away. A march that starts on a line at a fold finds its
-// surface at a constant distance behind the line. The foot of another object passes no test.
-bool fx_on_outline(vec2 src, float srcQ, float dev, float insideQ, vec2 slope, vec2 run, vec2 insidePx, vec2 invSize,
+// world, ruling P4-R25 (B1): true when the tap `run` pixels from the last clean one, `dev` off the plane, met the vanilla
+// block outline, which is drawn 1/256 nearer to the camera than its block and belongs to it. Such a line is thin: 4 pixels
+// further along the march (ahead) the surface goes on or folds away, or it does so 4 pixels to both sides of the tap. A
+// march that starts on a line at a fold finds its surface at a constant distance behind the line. The foot of another
+// object passes no test.
+bool fx_on_outline(float dev, float insideQ, vec2 slope, vec2 run, vec2 ahead, vec2 insidePx, vec2 invSize,
         sampler2D depthTex, float farPlane) {
-    float q = fx_inverse_depth((insidePx + run + 0.5) * invSize, depthTex, farPlane);
-    float beyond = q - insideQ - dot(slope, run);
-    return (dev > 0.0 ? beyond <= 3e-4 && fx_is_fold(q, insideQ, run, invSize) : abs(beyond - dev) <= 3e-4)
-            || fx_under_outline(src, srcQ, depthTex, invSize, farPlane).z > 0.0;
+    vec2 at = run + ahead;
+    float q = fx_inverse_depth((insidePx + at + 0.5) * invSize, depthTex, farPlane);
+    float beyond = q - insideQ - dot(slope, at);
+    if (dev < 0.0) {
+        return abs(beyond - dev) <= 3e-4;
+    }
+    if (beyond <= 3e-4 && fx_is_fold(q, insideQ, at, invSize)) {
+        return true;
+    }
+    for (int i = 0; i < 2; i++) {
+        vec2 side = i == 0 ? vec2(4.0, 0.0) : vec2(0.0, 4.0);
+        float qa = fx_inverse_depth((insidePx + run - side + 0.5) * invSize, depthTex, farPlane);
+        float qb = fx_inverse_depth((insidePx + run + side + 0.5) * invSize, depthTex, farPlane);
+        float a = qa - insideQ - dot(slope, run - side);
+        float b = qb - insideQ - dot(slope, run + side);
+        if (max(a, b) <= 3e-4 && max(a, b) >= -3e-4 && fx_is_fold(min(qa, qb), insideQ, run, invSize)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // world, ruling P4-R21 (I3): how much of a world-anchored offset `off` (uv) a pixel takes, 0 to 1. The offset shrinks
@@ -134,7 +151,7 @@ bool fx_on_outline(vec2 src, float srcQ, float dev, float insideQ, vec2 slope, v
 // surface is fx_footprint at the pixel. Along a plane 1 / depth is linear. Where it falls behind the plane without a
 // jump the surface folds away from the viewer (the top edge of a block) and the march goes on. Where it rises above
 // the plane another surface stands in front, unless it is a block outline (fx_on_outline). The hand is no edge: DepthSnap
-// and SceneSnap hold the world behind it. At most 18 depth taps, and up to 11 more for each tap on an outline.
+// and SceneSnap hold the world behind it. At most 18 depth taps, and up to 5 more for each tap on an outline.
 float fx_fade_offset(
     vec2 uv,
     vec2 off,
@@ -174,8 +191,8 @@ float fx_fade_offset(
             insideQ = q;
             insidePx = px;
         } else if (abs(abs(dev) - insideQ / 256.0) <= 0.001 * insideQ + lineWidth * (abs(slope.x) + abs(slope.y))
-                && fx_on_outline(src, q, dev, insideQ, slope, floor((src + off / len * 4.0) / invSize) - insidePx, insidePx,
-                        invSize, depthTex, farPlane)) {
+                && fx_on_outline(dev, insideQ, slope, run, floor((src + off / len * 4.0) / invSize) - px, insidePx, invSize,
+                        depthTex, farPlane)) {
             inside = s;
         } else {
             outside = s;
