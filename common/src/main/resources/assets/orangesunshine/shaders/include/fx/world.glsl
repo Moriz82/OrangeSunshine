@@ -75,6 +75,20 @@ vec3 fx_under_outline(vec2 uv, float q, sampler2D depthTex, vec2 invSize, float 
     return vec3(0.0);
 }
 
+// The surface step along one axis (fx_surface_step), from the steps to the next and the last pixel: the one to the nearer
+// pixel. Beside a block outline that pixel may be on the line, less than 1 percent in front of the surface. The step that
+// the second pixel on its side repeats is then the one on the surface. 2 more depth taps there.
+vec2 fx_axis_step(vec2 uv, vec2 side, vec2 next, vec2 last, float q, sampler2D depthTex, float farPlane) {
+    if (next.y - last.y > 1e-4 && max(abs(next.y), abs(last.y)) < 0.01 * q) {
+        float n = abs(fx_inverse_depth(uv + 2.0 * side, depthTex, farPlane) - q - 2.0 * next.y);
+        float l = abs(fx_inverse_depth(uv - 2.0 * side, depthTex, farPlane) - q + 2.0 * last.y);
+        if (abs(n - l) > 1e-4) {
+            return n < l ? next : last;
+        }
+    }
+    return next.x < last.x ? next : last;
+}
+
 // world, library 4.1 distance rule (ruling P4-R15, I3): x is the pixel footprint in blocks per pixel at uv, the larger
 // of the x and y steps to a neighbour pixel on the surface. Each step takes the nearer of the two neighbours, so a depth
 // edge beside the pixel does not count, and floors seen at a grazing angle count their foreshortening. y and z are the
@@ -100,7 +114,9 @@ vec4 fx_footprint(
         vec3 up = (h.xyz + 2.0 * invSize.y * invViewProj[1].xyz) / (under.z + under.y);
         return vec4(max(length(right - p), length(up - p)), under);
     }
-    return vec4(max(min(r.x, l.x), min(u.x, d.x)), r.x < l.x ? r.y : l.y, u.x < d.x ? u.y : d.y, h.w);
+    vec2 sx = fx_axis_step(uv, vec2(invSize.x, 0.0), r, l, h.w, depthTex, farPlane);
+    vec2 sy = fx_axis_step(uv, vec2(0.0, invSize.y), u, d, h.w, depthTex, farPlane);
+    return vec4(max(sx.x, sy.x), sx.y, sy.y, h.w);
 }
 
 // The march of fx_fade_offset: steps to 3 times the offset, halvings of a step that may hold an edge, and the most taps.
