@@ -108,11 +108,11 @@ public final class WarpModules {
         @Override
         public void pack(float i, EffectFrame f, UniformTarget out) {
             out.set(W, Warp.CUBISM_AMOUNT, tune(i, 1f, 1f, 1f));
-            out.set(W, Warp.CUBE_SIZE, shape(i, 0.22f, 0.18f, 0.12f));
+            out.set(W, Warp.CUBE_SIZE, shape(i, 0.22f, 0.20f, 0.18f));
             out.set(W, Warp.CUBE_ROT, radians(tune(i, 3f, 7f, 14f)));
             out.set(W, Warp.CUBE_TILT, tune(i, 0.03f, 0.06f, 0.12f));
             out.set(W, Warp.CUBE_OFFSET, tune(i, 0.005f, 0.012f, 0.025f));
-            out.set(W, Warp.CUBE_GAP, tune(i, 0.003f, 0.008f, 0.018f));
+            out.set(W, Warp.CUBE_GAP, tune(i, 0.003f, 0.006f, 0.012f));
             out.set(W, Warp.CUBE_SHADE, tune(i, 0.03f, 0.05f, 0.08f));
             out.clocks().request(PhaseClocks.CUBE_WOBBLE, shape(i, 0.25f, 0.375f, 0.5f));
         }
@@ -266,7 +266,7 @@ public final class WarpModules {
         }
     }
 
-    /** Psychedelicraft heat shimmer, HeatAmount 0.8i (library section 6). */
+    /** Psychedelicraft heat shimmer, softened to HeatAmount 0.5i (library section 6, ruling P4-R16). */
     static final class IncreasedBodilyTemperature extends KeyedModule {
         IncreasedBodilyTemperature() {
             super(Effects.INCREASED_BODILY_TEMPERATURE, PassPlan.WARP);
@@ -275,7 +275,7 @@ public final class WarpModules {
         @Override
         public void pack(float i, EffectFrame f, UniformTarget out) {
             if (heatDistortion) {
-                out.set(W, Warp.HEAT_AMOUNT, 0.8f * i);
+                out.set(W, Warp.HEAT_AMOUNT, 0.5f * i);
             }
         }
     }

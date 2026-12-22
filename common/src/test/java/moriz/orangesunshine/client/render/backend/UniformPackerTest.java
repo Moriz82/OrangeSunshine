@@ -436,10 +436,14 @@ class UniformPackerTest {
     void cubismCardsAreLarge() {
         packOnly(Effects.ENVIRONMENTAL_CUBISM, 0.25f);
         assertEquals(0.22f, warp(CUBE_SIZE), 1e-6f);
+        // Ruling P4-R16: about 5 rows at every dose. The dose reads through rotation, tilt and gap.
+        packOnly(Effects.ENVIRONMENTAL_CUBISM, 0.5f);
+        assertEquals(0.20f, warp(CUBE_SIZE), 1e-6f);
+        assertEquals(0.006f, warp(CUBE_GAP), 1e-6f);
         packOnly(Effects.ENVIRONMENTAL_CUBISM, 1f);
-        assertEquals(0.12f, warp(CUBE_SIZE), 1e-6f);
+        assertEquals(0.18f, warp(CUBE_SIZE), 1e-6f);
         assertEquals(Math.toRadians(14), warp(CUBE_ROT), 1e-4);
-        assertEquals(0.018f, warp(CUBE_GAP), 1e-6f);
+        assertEquals(0.012f, warp(CUBE_GAP), 1e-6f);
     }
 
     @Test
@@ -528,7 +532,9 @@ class UniformPackerTest {
     @Test
     void heatFromBodilyTemperature() {
         packOnly(Effects.INCREASED_BODILY_TEMPERATURE, 0.5f);
-        assertEquals(0.4f, warp(HEAT_AMOUNT), 1e-6f);
+        assertEquals(0.25f, warp(HEAT_AMOUNT), 1e-6f);
+        packOnly(Effects.INCREASED_BODILY_TEMPERATURE, 1f);
+        assertEquals(0.5f, warp(HEAT_AMOUNT), 1e-6f);
     }
 
     @Test

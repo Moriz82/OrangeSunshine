@@ -4,10 +4,15 @@
 // Conventions: uv is the 0 to 1 screen UV, aspect is width / height, t is Time in seconds, handMask is 1 on hand pixels,
 // depthLinear is the linear depth in blocks, lengths named (h) in the library arrive in h (the body scales x by 1 / aspect).
 
-// The noise offset of the Psychedelicraft heat_distortion program: two noise taps scrolled at rates r (Hz), -1 to 1.
-vec2 fx_heat_noise(vec2 uv, float t, vec4 r, sampler2D noiseTex) {
-    vec2 n1 = texture(noiseTex, uv * 4.0 + vec2(t * r.x, t * r.y)).rg;
-    vec2 n2 = texture(noiseTex, uv.yx * 4.0 + vec2(t * r.z, t * r.w)).rg;
+// How often the heat noise repeats over the frame (ruling P4-R16, Psychedelicraft 4). With HeatAmount 0.5 the offset
+// changes by less than one pixel from pixel to pixel, so a thin pillar wavers as one piece and never tears.
+const float FX_HEAT_SCALE = 1.4;
+
+// The noise offset of the Psychedelicraft heat_distortion program: two noise taps that repeat `scale` times over the
+// frame, scrolled at rates r (Hz), -1 to 1.
+vec2 fx_heat_noise(vec2 uv, float scale, float t, vec4 r, sampler2D noiseTex) {
+    vec2 n1 = texture(noiseTex, uv * scale + vec2(t * r.x, t * r.y)).rg;
+    vec2 n2 = texture(noiseTex, uv.yx * scale + vec2(t * r.z, t * r.w)).rg;
     return n1 + n2 - 1.0;
 }
 
@@ -24,7 +29,7 @@ vec2 fx_heat(
     if (amount <= 0.0) {
         return uv;
     }
-    return uv + fx_heat_noise(uv, t, vec4(0.25, 0.375, 0.40625, 0.46875), noiseTex) * amount * 0.05;
+    return uv + fx_heat_noise(uv, FX_HEAT_SCALE, t, vec4(0.25, 0.375, 0.40625, 0.46875), noiseTex) * amount * 0.05;
 }
 
 // heat, Psychedelicraft underwater_distortion (ruling P4-R15, I15): the same noise program at the slower water rates
@@ -39,7 +44,7 @@ vec2 fx_water_wobble(
     if (amount <= 0.0) {
         return uv;
     }
-    return uv + fx_heat_noise(uv, t, vec4(0.203125, 0.296875, 0.3125, 0.375), noiseTex) * amount * 0.5;
+    return uv + fx_heat_noise(uv, 4.0, t, vec4(0.203125, 0.296875, 0.3125, 0.375), noiseTex) * amount * 0.5;
 }
 
 // ---- Ported reference: post/heat_distortion.fsh (comment only, Plan 4 Tasks 8 to 11 port it) ----
