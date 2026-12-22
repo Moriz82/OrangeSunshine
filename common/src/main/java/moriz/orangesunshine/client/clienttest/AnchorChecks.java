@@ -5,7 +5,8 @@ package moriz.orangesunshine.client.clienttest;
  * four shots: sober and drugged at pose A, then drugged and sober at pose B after a turn or a move. The sober pair
  * gives the motion of the scene (which pixel at B shows the world point of which pixel at A). A world-anchored term
  * at B matches its own state at A moved by that motion ({@code moved}), a screen-anchored one matches its state at
- * the same pixel ({@code still}). A check passes when {@code moved < 0.5 * still}.
+ * the same pixel ({@code still}). A check passes when {@code moved < 0.5 * still}. The warp check uses the median
+ * squared error over the grid points, the recolour check the mean over the pixels.
  * <ul>
  * <li>{@link #warp}: for displacement terms (drifting). The displacement field of each pose is measured by block
  * matching the drugged shot against the sober one.</li>
@@ -67,8 +68,8 @@ public final class AnchorChecks {
         Field motion = match(b0, a0, motionRadius);
         Field fieldA = match(a, a0, warpRadius);
         Field fieldB = match(b, b0, warpRadius);
-        double moved = 0;
-        double still = 0;
+        double[] moved = new double[fieldB.valid().length];
+        double[] still = new double[fieldB.valid().length];
         int n = 0;
         for (int i = 0; i < fieldB.valid().length; i++) {
             if (!fieldB.valid()[i] || !motion.valid()[i] || !fieldA.valid()[i]) {
@@ -80,11 +81,18 @@ public final class AnchorChecks {
             if (j < 0 || !fieldA.valid()[j]) {
                 continue;
             }
-            moved += sq(fieldB.dx()[i] - fieldA.dx()[j]) + sq(fieldB.dy()[i] - fieldA.dy()[j]);
-            still += sq(fieldB.dx()[i] - fieldA.dx()[i]) + sq(fieldB.dy()[i] - fieldA.dy()[i]);
+            moved[n] = sq(fieldB.dx()[i] - fieldA.dx()[j]) + sq(fieldB.dy()[i] - fieldA.dy()[j]);
+            still[n] = sq(fieldB.dx()[i] - fieldA.dx()[i]) + sq(fieldB.dy()[i] - fieldA.dy()[i]);
             n++;
         }
-        return n == 0 ? new Result(0, 0, 0) : new Result(moved / n, still / n, n);
+        // Medians: a wrong match on a repeating block texture gives a few errors of 10 to 20 pixels that would decide a mean.
+        return n == 0 ? new Result(0, 0, 0) : new Result(median(moved, n), median(still, n), n);
+    }
+
+    private static double median(double[] values, int n) {
+        double[] v = java.util.Arrays.copyOf(values, n);
+        java.util.Arrays.sort(v);
+        return n % 2 == 1 ? v[n / 2] : 0.5 * (v[n / 2 - 1] + v[n / 2]);
     }
 
     /** A recolouring term: the residuals of the two poses compared through the scene motion of the sober pair. */
