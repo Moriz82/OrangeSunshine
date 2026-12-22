@@ -8,7 +8,10 @@ import moriz.orangesunshine.client.effect.EffectFrame;
  * does no GPU work.
  */
 public interface DrugRenderBackend {
-    /** Takes the depth snapshot when the plan uses depth. Called in {@code GameRenderer.renderLevel} before the hand. */
+    /**
+     * Takes the depth snapshot when the plan uses depth, and with it a copy of the colour when the warp pass runs. Called
+     * in {@code GameRenderer.renderLevel} before the hand.
+     */
     void captureDepth(EffectFrame frame, PassPlan plan);
 
     /** Runs the planned screen passes on the main target. Called after the level, before the GUI. */

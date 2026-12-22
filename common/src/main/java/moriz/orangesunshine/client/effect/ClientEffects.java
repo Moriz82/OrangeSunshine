@@ -92,7 +92,7 @@ public final class ClientEffects {
         FRAME.setView(farPlane, MOTION.speed(), MOTION.turnRate());
     }
 
-    /** Copies the level depth before the hand is drawn, when the plan uses depth. */
+    /** Copies the level depth, and for the warp pass its colour, before the hand is drawn, when the plan uses depth. */
     public static void captureDepth() {
         BACKEND.captureDepth(FRAME, PLAN);
     }

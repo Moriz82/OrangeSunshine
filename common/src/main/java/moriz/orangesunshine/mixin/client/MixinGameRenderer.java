@@ -48,10 +48,11 @@ abstract class MixinGameRenderer {
     }
 
     /**
-     * The depth snapshot (library section 4.2). Anchor, checked against 1.21.11 (Mojang mappings, NeoForge 21.11.48
+     * The snapshot of the depth and the colour of the level without the hand (library section 4.2). Anchor, checked against 1.21.11 (Mojang mappings, NeoForge 21.11.48
      * sources): {@code GameRenderer.renderLevel} has one {@code CommandEncoder.clearDepthTexture} call, right after
      * {@code LevelRenderer.renderLevel} and right before {@code renderItemInHand}, so the main depth still holds the
-     * level here and holds only the hand at post time. Locals: {@code Matrix4f} ordinal 0 is the projection after
+     * level here and holds only the hand at post time. The frame graph of the level has run by then, with the Fabulous
+     * transparency chain in it, so the main colour is complete. Locals: {@code Matrix4f} ordinal 0 is the projection after
      * {@code bobHurt}, {@code bobView} and the nausea warp (the matrix the level was drawn with), and the one
      * {@code Quaternionf} is {@code mainCamera.rotation().conjugate()}, the view rotation of {@code matrix4f1}.
      * NeoForge adds only a {@code RenderLevelStageEvent} post in this method and no {@code Matrix4f} local.

@@ -29,11 +29,8 @@ vec2 fx_layer_source(vec2 uv, float n, float nearScale, vec2 slide) {
     return 0.5 + (uv - 0.5) / (1.0 + nearScale * n) + slide * (1.0 - 2.0 * n);
 }
 
-// The nearness of the surface at a source uv, -1 on the hand, which is no source for a world pixel (ruling P4-R21, N3).
-float fx_source_nearness(vec2 src, float nearScale, sampler2D depthTex, sampler2D handTex, float farPlane) {
-    if (textureLod(handTex, src, 0.0).r < 1.0) {
-        return -1.0;
-    }
+// The nearness of the surface at a source uv. Behind the hand it is the surface that the hand covers.
+float fx_source_nearness(vec2 src, float nearScale, sampler2D depthTex, float farPlane) {
     return fx_nearness(fx_linearize(textureLod(depthTex, src, 0.0).r, FX_NEAR_PLANE, farPlane), nearScale);
 }
 
@@ -41,19 +38,18 @@ float fx_source_nearness(vec2 src, float nearScale, sampler2D depthTex, sampler2
 // 1 to 0 and stops at the first source whose own nearness reaches n: the nearest surface that moves onto the pixel. A
 // source nearness between two steps is tried as well, so the search does not step over a thin object or an outer edge.
 // The halvings then narrow the step. When it ends in a jump between two layers, no surface moves onto the pixel. It
-// shows the farther layer beside the gap, folded back at the jump. The callers shrink the warp toward the hand
-// (fx_hand_room), so a source on the hand is an exception, and the world beside the hand stands in for it. The search
-// reads at most 23 sources, each with one depth tap and one hand tap.
+// shows the farther layer beside the gap, folded back at the jump. The hand plays no part: a source under it is as good
+// as any other, because SceneSnap holds its colour (ruling P4-R25, B2). The search reads at most 23 sources, with one
+// depth tap each.
 vec2 fx_layer_search(
     vec2 uv,
     float nearScale,
     vec2 slide,
     sampler2D depthTex,
-    sampler2D handTex,
     float farPlane
 ) {
     float hi = 1.0;
-    float atHi = fx_source_nearness(fx_layer_source(uv, 1.0, nearScale, slide), nearScale, depthTex, handTex, farPlane);
+    float atHi = fx_source_nearness(fx_layer_source(uv, 1.0, nearScale, slide), nearScale, depthTex, farPlane);
     if (atHi >= 1.0) {
         return fx_layer_source(uv, 1.0, nearScale, slide);
     }
@@ -62,7 +58,7 @@ vec2 fx_layer_search(
     for (int i = FX_LAYER_STEPS - 1; i >= 0; i--) {
         lo = float(i) / float(FX_LAYER_STEPS);
         if (atHi > lo) {
-            float own = fx_source_nearness(fx_layer_source(uv, atHi, nearScale, slide), nearScale, depthTex, handTex,
+            float own = fx_source_nearness(fx_layer_source(uv, atHi, nearScale, slide), nearScale, depthTex,
                     farPlane);
             if (own >= atHi - 0.5 * FX_LAYER_JUMP) {
                 lo = atHi;
@@ -70,7 +66,7 @@ vec2 fx_layer_search(
                 break;
             }
         }
-        atLo = fx_source_nearness(fx_layer_source(uv, lo, nearScale, slide), nearScale, depthTex, handTex, farPlane);
+        atLo = fx_source_nearness(fx_layer_source(uv, lo, nearScale, slide), nearScale, depthTex, farPlane);
         if (atLo >= lo) {
             break;
         }
@@ -81,7 +77,7 @@ vec2 fx_layer_search(
     }
     for (int i = 0; i < FX_LAYER_REFINE; i++) {
         float mid = 0.5 * (lo + hi);
-        float atMid = fx_source_nearness(fx_layer_source(uv, mid, nearScale, slide), nearScale, depthTex, handTex,
+        float atMid = fx_source_nearness(fx_layer_source(uv, mid, nearScale, slide), nearScale, depthTex,
                 farPlane);
         if (atMid >= mid) {
             lo = mid;
@@ -91,39 +87,26 @@ vec2 fx_layer_search(
             atHi = atMid;
         }
     }
-    if (max(atLo, atHi) < 0.0) {
-        return uv;
-    }
-    if (min(atLo, atHi) >= 0.0 && abs(atLo - atHi) <= FX_LAYER_JUMP) {
+    if (abs(atLo - atHi) <= FX_LAYER_JUMP) {
         float gLo = atLo - lo;
         float gHi = hi - atHi;
         return fx_layer_source(uv, mix(lo, hi, gLo / max(gLo + gHi, 1e-5)), nearScale, slide);
     }
-    bool farSide = atHi >= 0.0;
-    float edge = farSide ? hi : lo;
-    float own = farSide ? atHi : atLo;
-    float back = abs(edge - own) * FX_LAYER_MIRROR;
-    vec2 fill = fx_layer_source(uv, farSide ? edge + back : edge - back, nearScale, slide);
-    if (farSide) {
-        // The background keeps its own height beside an object and its own column above or below one, so a horizon
-        // stays straight behind it. A second reading of the nearness follows a floor that comes closer.
-        vec2 rest = fx_layer_source(uv, own, nearScale, slide);
-        vec2 beside = vec2(fill.x, rest.y);
-        float found = fx_source_nearness(beside, nearScale, depthTex, handTex, farPlane);
-        if (found >= 0.0 && abs(found - own) <= 2.0 * FX_LAYER_JUMP) {
-            return vec2(fill.x, fx_layer_source(uv, found, nearScale, slide).y);
-        }
-        vec2 over = vec2(rest.x, fill.y);
-        found = fx_source_nearness(over, nearScale, depthTex, handTex, farPlane);
-        if (found >= 0.0 && abs(found - own) <= 2.0 * FX_LAYER_JUMP) {
-            return vec2(fx_layer_source(uv, found, nearScale, slide).x, fill.y);
-        }
+    float back = abs(hi - atHi) * FX_LAYER_MIRROR;
+    vec2 fill = fx_layer_source(uv, hi + back, nearScale, slide);
+    // The background keeps its own height beside an object and its own column above or below one, so a horizon stays
+    // straight behind it. A second reading of the nearness follows a floor that comes closer.
+    vec2 rest = fx_layer_source(uv, atHi, nearScale, slide);
+    float found = fx_source_nearness(vec2(fill.x, rest.y), nearScale, depthTex, farPlane);
+    if (abs(found - atHi) <= 2.0 * FX_LAYER_JUMP) {
+        return vec2(fill.x, fx_layer_source(uv, found, nearScale, slide).y);
     }
-    float there = fx_source_nearness(fill, nearScale, depthTex, handTex, farPlane);
-    if (there < 0.0 || abs(there - own) > 2.0 * FX_LAYER_JUMP) {
-        fill = fx_layer_source(uv, edge, nearScale, slide);
+    found = fx_source_nearness(vec2(rest.x, fill.y), nearScale, depthTex, farPlane);
+    if (abs(found - atHi) <= 2.0 * FX_LAYER_JUMP) {
+        return vec2(fx_layer_source(uv, found, nearScale, slide).x, fill.y);
     }
-    return fill;
+    float there = fx_source_nearness(fill, nearScale, depthTex, farPlane);
+    return abs(there - atHi) > 2.0 * FX_LAYER_JUMP ? fx_layer_source(uv, hi, nearScale, slide) : fill;
 }
 
 // depth_warp, library visual/depth_perception_distortions (F1): parallax. The layer at the focus rests, nearer layers
@@ -136,7 +119,6 @@ vec2 fx_depth_warp(
     float aspect,
     float t,
     sampler2D depthTex,
-    sampler2D handTex,
     float farPlane,
     float handMask
 ) {
@@ -145,7 +127,7 @@ vec2 fx_depth_warp(
     }
     vec2 slide = vec2(1.0 / aspect, 0.1) * amount * sin(t * (FX_TAU / 16.0));
     slide *= min(vec2(1.0), min(uv, 1.0 - uv) / max(2.0 * abs(slide), 1e-6));
-    return fx_layer_search(uv, 0.0, slide, depthTex, handTex, farPlane);
+    return fx_layer_search(uv, 0.0, slide, depthTex, farPlane);
 }
 
 // depth_warp, library visual/perspective_distortions (F1): uv' = c + (uv - c) / (1 + nearScale * w(depth)), w larger for
@@ -154,14 +136,13 @@ vec2 fx_depth_scale(
     vec2 uv,
     float nearScale,
     sampler2D depthTex,
-    sampler2D handTex,
     float farPlane,
     float handMask
 ) {
     if (nearScale <= 0.0 || handMask > 0.5) {
         return uv;
     }
-    return fx_layer_search(uv, nearScale, vec2(0.0), depthTex, handTex, farPlane);
+    return fx_layer_search(uv, nearScale, vec2(0.0), depthTex, farPlane);
 }
 
 // depth_warp, library visual/object_activation (F1): radial breathing about the screen centre (crosshair), weighted by

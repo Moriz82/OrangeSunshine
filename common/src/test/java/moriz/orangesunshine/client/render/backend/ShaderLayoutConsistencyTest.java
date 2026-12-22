@@ -152,10 +152,10 @@ class ShaderLayoutConsistencyTest {
 
     @Test
     void wrappersDeclareTheSectionThreeSamplers() throws IOException {
-        // Library section 3: InSampler, DepthSampler, HandDepthSampler, NoiseSampler, FlowSampler, BlurSampler,
+        // Library section 3: InSampler, SceneSampler, DepthSampler, HandDepthSampler, NoiseSampler, FlowSampler, BlurSampler,
         // AfterSampler, HistorySampler. BitsSampler is gone with the digital look.
         Map<String, List<String>> expected = Map.of(
-                "os_warp", List.of("InSampler", "DepthSampler", "HandDepthSampler", "NoiseSampler", "FlowSampler"),
+                "os_warp", List.of("InSampler", "SceneSampler", "DepthSampler", "HandDepthSampler", "NoiseSampler", "FlowSampler"),
                 "os_composite", List.of("InSampler", "DepthSampler", "HandDepthSampler", "BlurSampler", "AfterSampler"),
                 // The reduced pass reads no noise texture (Task 5 review), so it declares no NoiseSampler.
                 "os_composite_reduced", List.of("InSampler", "FlowSampler"),

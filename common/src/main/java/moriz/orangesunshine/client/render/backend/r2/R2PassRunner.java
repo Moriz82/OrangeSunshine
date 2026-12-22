@@ -88,6 +88,7 @@ final class R2PassRunner {
             GpuTextureView in = current;
             try (RenderPass pass = full(encoder, WARP_LABEL, mainColor, targets, fullPasses, R2Pipelines.WARP, stats)) {
                 pass.bindTexture("InSampler", in, linear);
+                pass.bindTexture("SceneSampler", targets.sceneSnapView(), linear);
                 pass.bindTexture("DepthSampler", targets.depthSnapView(), nearest);
                 pass.bindTexture("HandDepthSampler", handDepth, nearest);
                 pass.bindTexture("NoiseSampler", noise, repeat);

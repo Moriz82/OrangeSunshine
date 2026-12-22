@@ -78,13 +78,14 @@ const int FX_FADE_REFINE = 3;
 const int FX_FADE_TAPS = 16;
 
 // world, ruling P4-R21 (I3): how much of a world-anchored offset `off` (uv) a pixel takes, 0 to 1. The offset shrinks
-// continuously toward the first edge ahead of the pixel: another layer, the foot of another surface, the hand, the sky
-// or the frame border. With the distance e to that edge (1 pixel margin, so the linear colour tap stays on the
+// continuously toward the first edge ahead of the pixel: another layer, the foot of another surface, the sky or the
+// frame border. With the distance e to that edge (1 pixel margin, so the linear colour tap stays on the
 // surface) and the offset length L, the factor is 1.5 x - 0.5 x^3 at x = e / (3 L): the full offset from 3 L on, and
 // never more than 0.5 e. The slope along the offset is at most 0.5, so no part of a surface shows twice.
 // surface is fx_footprint at the pixel. Along a plane 1 / depth is linear. Where it falls behind the plane without a
 // jump the surface folds away from the viewer (the top edge of a block) and the march goes on. Where it rises above
-// the plane another surface stands in front. It takes at most 16 depth taps and 16 hand taps, and 2 depth taps at a fold.
+// the plane another surface stands in front.
+// The hand is no edge: DepthSnap and SceneSnap hold the world behind it. At most 18 depth taps.
 float fx_fade_offset(
     vec2 uv,
     vec2 off,
@@ -92,7 +93,6 @@ float fx_fade_offset(
     vec3 surface,
     vec2 invSize,
     sampler2D depthTex,
-    sampler2D handTex,
     float farPlane
 ) {
     float len = length(off / invSize);
@@ -117,7 +117,7 @@ float fx_fade_offset(
         float s = halvings < 0 ? min(inside + stepLen, reach) : 0.5 * (inside + outside);
         vec2 src = uv + off * s;
         vec2 px = floor(src / invSize);
-        float q = textureLod(handTex, src, 0.0).r < 1.0 ? 1e6 : fx_inverse_depth(src, depthTex, farPlane);
+        float q = fx_inverse_depth(src, depthTex, farPlane);
         vec2 run = px - insidePx;
         if (abs(q - insideQ - dot(slope, run)) <= 3e-4 + 3e-6 * length(run)) {
             inside = s;
@@ -203,76 +203,29 @@ float fx_hand_mask(
     return handDepth < 1.0 ? 1.0 : 0.0;
 }
 
-// The distance (h) from the hand at which the depth warps reach their full strength. It is wide enough that a warp of up
-// to 0.6 toward the screen centre neither folds nor reads a source on the hand.
-const float FX_HAND_ROOM = 0.65;
-
-// The four directions of one hand outline: along the axes (axes 1) or along the diagonals (axes 0), as dot products of a
-// point in units of h with (1, 0), (-1, 0), (0, 1), (0, -1) or with the same directions turned by 45 degrees.
-vec4 fx_hand_dots(vec2 p, float axes) {
-    vec2 q = axes > 0.5 ? p : vec2(p.x + p.y, p.y - p.x) * 0.70710678;
-    return vec4(q.x, -q.x, q.y, -q.y);
-}
-
-// world, ruling P4-R21 (N3): how far the hand reaches in four directions, in the half of the screen that starts at uv.x
-// = left. A half without a hand reaches -1000. For the vertex stage: it scans 32 by 36 points, then 12 by 12 points
-// around the farthest hit of each direction, 1728 taps in total.
-vec4 fx_hand_reach(float left, float axes, sampler2D handTex) {
-    vec2 size = vec2(textureSize(handTex, 0));
-    vec2 scale = vec2(size.x / size.y, 1.0);
-    vec2 cell = vec2(0.5 / 32.0, 1.0 / 36.0);
-    vec4 reach = vec4(-1000.0);
-    vec2 at[4] = vec2[4](vec2(0.0), vec2(0.0), vec2(0.0), vec2(0.0));
-    for (int i = 0; i < 32 * 36; i++) {
-        vec2 uv = vec2(left, 0.0) + (vec2(float(i % 32), float(i / 32)) + 0.5) * cell;
-        if (textureLod(handTex, uv, 0.0).r < 1.0) {
-            vec4 d = fx_hand_dots(uv * scale, axes);
-            for (int k = 0; k < 4; k++) {
-                if (d[k] > reach[k]) {
-                    reach[k] = d[k];
-                    at[k] = uv;
-                }
-            }
-        }
-    }
-    if (reach.x < -999.0) {
-        return reach;
-    }
-    for (int k = 0; k < 4; k++) {
-        for (int i = 0; i < 12 * 12; i++) {
-            vec2 uv = at[k] + ((vec2(float(i % 12), float(i / 12)) + 0.5) / 6.0 - 1.0) * cell;
-            if (textureLod(handTex, clamp(uv, 0.0, 1.0), 0.0).r < 1.0) {
-                reach[k] = max(reach[k], fx_hand_dots(uv * scale, axes)[k]);
-            }
-        }
-    }
-    return reach;
-}
-
-// world, ruling P4-R21 (N3): the strength of the depth warps at uv, 0 at the outline of the hand and 1 from FX_HAND_ROOM
-// on. The image behind the hand does not exist, so a warp that pulls the world out from behind the hand must fill it
-// with a patch. This factor shrinks the warp smoothly instead. a and b are the outline of one half (fx_hand_reach).
-float fx_hand_room(vec2 uv, vec4 a, vec4 b, float aspect) {
-    vec2 p = uv * vec2(aspect, 1.0);
-    vec4 d = max(fx_hand_dots(p, 1.0) - a, fx_hand_dots(p, 0.0) - b);
-    return smoothstep(0.01, FX_HAND_ROOM, max(max(d.x, d.y), max(d.z, d.w)));
-}
-
-// world, ruling P4-R21 (N3): uv, or the centre of its pixel when the linear colour tap at uv would mix two layers: the
-// hand and the world, or depths that differ by more than ground seen from a low eye does over 2 pixels.
-vec2 fx_one_layer(vec2 uv, sampler2D depthTex, sampler2D handTex, vec2 invSize, float farPlane) {
+// world, ruling P4-R25 (B2): true where a linear colour tap at uv would mix in a pixel of the hand. The picture behind the
+// hand is in SceneSampler, the main colour before the hand was drawn.
+bool fx_hand_near(vec2 uv, sampler2D handTex, vec2 invSize) {
     vec2 low = (floor(uv / invSize - 0.5) + 0.5) * invSize;
     float hand = 1.0;
-    float near = 1.0;
-    float far = 0.0;
     for (int i = 0; i < 4; i++) {
-        vec2 at = low + vec2(float(i & 1), float(i >> 1)) * invSize;
-        float q = fx_inverse_depth(at, depthTex, farPlane);
-        near = i == 0 ? q : max(near, q);
-        far = i == 0 ? q : min(far, q);
-        hand = min(hand, textureLod(handTex, at, 0.0).r);
+        hand = min(hand, textureLod(handTex, low + vec2(float(i & 1), float(i >> 1)) * invSize, 0.0).r);
     }
-    bool mixed = hand < 1.0 || 1.0 / far - 1.0 / near > 0.1 + 2.0 * invSize.y / (near * near);
+    return hand < 1.0;
+}
+
+// world, ruling P4-R21 (N3): uv, or the centre of its pixel when the linear colour tap at uv would mix two layers:
+// depths that differ by more than ground seen from a low eye does over 2 pixels.
+vec2 fx_one_layer(vec2 uv, sampler2D depthTex, vec2 invSize, float farPlane) {
+    vec2 low = (floor(uv / invSize - 0.5) + 0.5) * invSize;
+    float near = 0.0;
+    float far = 1e6;
+    for (int i = 0; i < 4; i++) {
+        float q = fx_inverse_depth(low + vec2(float(i & 1), float(i >> 1)) * invSize, depthTex, farPlane);
+        near = max(near, q);
+        far = min(far, q);
+    }
+    bool mixed = 1.0 / far - 1.0 / near > 0.1 + 2.0 * invSize.y / (near * near);
     return mixed ? (floor(uv / invSize) + 0.5) * invSize : uv;
 }
 

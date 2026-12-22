@@ -12,14 +12,14 @@ import net.minecraft.resources.Identifier;
 
 /**
  * The seven screen pipelines of the R2 backend (library section 2). Each one draws the vanilla full-screen triangle
- * ({@code core/screenquad}, for the warp pass {@code post/os_warp.vsh}, which also finds the outline of the hand) with a
- * wrapper fragment shader in {@code shaders/post/}, no depth test, no depth write and no blend. Every pipeline names exactly the samplers and std140 blocks its shader reads, in source order
+ * ({@code core/screenquad}) with a wrapper fragment shader in {@code shaders/post/}, no depth test, no depth write and no
+ * blend. Every pipeline names exactly the samplers and std140 blocks its shader reads, in source order
  * ({@code R2PipelinesTest}). {@link #warmUp} compiles them after every resource reload.
  */
 public final class R2Pipelines {
     public static final RenderPipeline WARP = pipeline("os_warp",
-            Identifier.fromNamespaceAndPath(OrangeSunshine.MOD_ID, "post/os_warp"),
-            new String[] {"InSampler", "DepthSampler", "HandDepthSampler", "NoiseSampler", "FlowSampler"}, "OsView", "OsWarp");
+            new String[] {"InSampler", "SceneSampler", "DepthSampler", "HandDepthSampler", "NoiseSampler", "FlowSampler"},
+            "OsView", "OsWarp");
     public static final RenderPipeline COMPOSITE = pipeline("os_composite",
             new String[] {"InSampler", "DepthSampler", "HandDepthSampler", "BlurSampler", "AfterSampler"}, "OsView", "OsComposite");
     public static final RenderPipeline COMPOSITE_REDUCED = pipeline("os_composite_reduced",
@@ -38,13 +38,9 @@ public final class R2Pipelines {
     }
 
     static RenderPipeline pipeline(String name, String[] samplers, String... blocks) {
-        return pipeline(name, Identifier.withDefaultNamespace("core/screenquad"), samplers, blocks);
-    }
-
-    private static RenderPipeline pipeline(String name, Identifier vertexShader, String[] samplers, String... blocks) {
         RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
                 .withLocation(Identifier.fromNamespaceAndPath(OrangeSunshine.MOD_ID, "pipeline/" + name))
-                .withVertexShader(vertexShader)
+                .withVertexShader("core/screenquad")
                 .withFragmentShader(Identifier.fromNamespaceAndPath(OrangeSunshine.MOD_ID, "post/" + name));
         for (String sampler : samplers) {
             builder.withSampler(sampler);

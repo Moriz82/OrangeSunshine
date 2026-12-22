@@ -15,6 +15,7 @@
 #moj_import <orangesunshine:fx/lens.glsl>
 
 uniform sampler2D InSampler;
+uniform sampler2D SceneSampler;
 uniform sampler2D DepthSampler;
 uniform sampler2D HandDepthSampler;
 uniform sampler2D NoiseSampler;
@@ -80,16 +81,40 @@ layout(std140) uniform OsWarp {
 } W;
 
 in vec2 texCoord;
-// The outline of the hand in the left and the right half of the screen (os_warp.vsh, fx_hand_reach).
-flat in vec4 handLeft;
-flat in vec4 handLeftDiagonal;
-flat in vec4 handRight;
-flat in vec4 handRightDiagonal;
 out vec4 fragColor;
 
-// The scene colour at uv through double vision (ruling P4-R15, I13). Every scene tap of the pass uses it.
-vec3 os_scene(vec2 uv, float aspect) {
-    return fx_double_scene(uv, InSampler, aspect, W.Time, W.DoubleAlpha, W.DoubleDist, W.DoubleAngle);
+// What a pixel shows: the source uv after every term, the uv after the screen terms alone, and whether the depth and
+// surface terms apply to it (they never do on the hand).
+struct Shown {
+    vec2 source;
+    vec2 screen;
+    bool world;
+};
+
+// The scene colour of a pixel, `shift` away for the copies of double vision, vibration and flow. The hand stays where the
+// screen terms put it, so a copy that meets it there shows it unmoved. A source under the hand is read from
+// SceneSampler, the picture before the hand was drawn (ruling P4-R25, B2). Every other tap reads InSampler, which also
+// has the screen overlays.
+vec3 os_tap(Shown p, vec2 shift, vec2 invSize) {
+    vec2 at = fx_mirror_uv(p.source + shift);
+    if (p.world) {
+        vec2 copyAt = fx_mirror_uv(p.screen + shift);
+        if (shift != vec2(0.0) && textureLod(HandDepthSampler, copyAt, 0.0).r < 1.0) {
+            at = copyAt;
+        } else if (fx_hand_near(at, HandDepthSampler, invSize)) {
+            return textureLod(SceneSampler, at, 0.0).rgb;
+        }
+    }
+    return textureLod(InSampler, at, 0.0).rgb;
+}
+
+// os_tap through double vision (ruling P4-R15, I13). Every scene tap of the pass uses it.
+vec3 os_scene(Shown p, vec2 shift, vec2 invSize, float aspect) {
+    if (W.DoubleAlpha <= 0.0 || W.DoubleDist <= 0.0) {
+        return os_tap(p, shift, invSize);
+    }
+    vec4 copies = fx_double_uv(shift, aspect, W.Time, W.DoubleAlpha, W.DoubleDist, W.DoubleAngle);
+    return mix(os_tap(p, copies.xy, invSize), os_tap(p, copies.zw, invSize), W.DoubleAlpha);
 }
 
 void main() {
@@ -116,16 +141,14 @@ void main() {
     uv = fx_mirror_uv(uv);
 
     // 2. Depth and surface terms at the shown surface. None moves a hand pixel, and none makes a world pixel show the
-    // hand (I1).
+    // hand (I1). They read the world behind the hand, so the hand does not change them (ruling P4-R25, B2).
     float keepMask = 0.0;
+    Shown shown = Shown(uv, uv, false);
     if (W.UseDepth > 0.5) {
         float handMask = fx_hand_mask(texture(HandDepthSampler, uv).r);
         vec2 g = uv;
-        float room = min(fx_hand_room(uv, handLeft, handLeftDiagonal, aspect),
-                fx_hand_room(uv, handRight, handRightDiagonal, aspect));
-        g = fx_depth_scale(g, W.NearScale * room, DepthSampler, HandDepthSampler, V.FarPlane, handMask);
-        g = fx_depth_warp(g, W.DepthWarp * room, aspect, W.Time, DepthSampler, HandDepthSampler, V.FarPlane,
-                handMask);
+        g = fx_depth_scale(g, W.NearScale, DepthSampler, V.FarPlane, handMask);
+        g = fx_depth_warp(g, W.DepthWarp, aspect, W.Time, DepthSampler, V.FarPlane, handMask);
         g = fx_object_breathe(g, W.BreatheTarget, W.BreatheAmount, W.Time, DepthSampler, V.FarPlane, handMask);
         g = fx_mirror_uv(g);
         float depth = texture(DepthSampler, g).r;
@@ -134,20 +157,21 @@ void main() {
             vec3 worldPos = fx_world_pos(g, DepthSampler, V.InvViewProj, V.CameraPosFrac);
             vec3 surface = fx_footprint(g, DepthSampler, V.InvViewProj, invSize);
             vec2 off = fx_visual_drifting(g, worldPos, surface.x, W.DriftAmp, W.DriftLevel,
-                    vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), InSampler, invSize, aspect, keepMask);
+                    vec4(W.DriftSmall, W.DriftLarge, W.DriftLargeMix, W.DriftPhase), SceneSampler, invSize, aspect, keepMask);
             off += fx_object_bend(g, worldPos, surface.x, aspect, W.BendAmount, W.DriftLarge, W.DriftPhase, invSize.y,
                     keepMask);
             if (keepMask < 0.5) {
                 off *= fx_fade_offset(g, off, fx_linearize(depth, FX_NEAR_PLANE, V.FarPlane), surface, invSize,
-                        DepthSampler, HandDepthSampler, V.FarPlane);
+                        DepthSampler, V.FarPlane);
             }
             g = fx_mirror_uv(g + off);
         }
-        if (handMask < 0.5) {
-            g = fx_hand_mask(texture(HandDepthSampler, g).r) > 0.5 ? uv
-                    : fx_one_layer(g, DepthSampler, HandDepthSampler, invSize, V.FarPlane);
+        shown.world = handMask < 0.5;
+        if (shown.world) {
+            g = fx_one_layer(g, DepthSampler, invSize, V.FarPlane);
         }
         uv = g;
+        shown.source = g;
     }
 
     // 3. Colour terms. The two-phase water flow takes two scene taps (I15).
@@ -155,13 +179,14 @@ void main() {
     if (W.FlowAmount > 0.0) {
         float weightA;
         vec4 flow = fx_flow_uv(uv, W.Time, W.FlowAmount, FlowSampler, aspect, weightA);
-        c = os_scene(flow.xy, aspect) * weightA + os_scene(flow.zw, aspect) * (1.0 - weightA);
+        c = os_scene(shown, flow.xy - uv, invSize, aspect) * weightA
+                + os_scene(shown, flow.zw - uv, invSize, aspect) * (1.0 - weightA);
     } else {
-        c = os_scene(uv, aspect);
+        c = os_scene(shown, vec2(0.0), invSize, aspect);
     }
     if (W.Vibrate > 0.0 && W.VibrateTaps > 1.0) {
-        c = fx_vibrate(c, os_scene(fx_vibrate_back(uv, aspect, W.Time, W.Vibrate), aspect), W.Vibrate,
-                W.VibrateTaps);
+        c = fx_vibrate(c, os_scene(shown, fx_vibrate_back(vec2(0.0), aspect, W.Time, W.Vibrate), invSize, aspect),
+                W.Vibrate, W.VibrateTaps);
     }
     if (W.SymAmount > 0.0) {
         // SymAmount is a uniform, so the plane derivatives run in uniform control flow. The world position is read
@@ -169,8 +194,9 @@ void main() {
         vec3 symPos = fx_world_pos(uv, DepthSampler, V.InvViewProj, V.CameraPosFrac);
         int plane = fx_plane_of(uv, DepthSampler, V.InvViewProj, V.CameraPosFrac, invSize);
         float symDepth = texture(DepthSampler, uv).r;
-        float symKeep = max(fx_hand_mask(texture(HandDepthSampler, uv).r), max(keepMask, fx_sky_mask(symDepth)));
-        c = fx_symmetry(c, uv, InSampler, DepthSampler, HandDepthSampler, symKeep, symPos, plane, V.ViewProj,
+        float symKeep = max(keepMask, fx_sky_mask(symDepth));
+        c = fx_symmetry(c, uv, InSampler, SceneSampler, DepthSampler, HandDepthSampler, invSize, symKeep, symPos,
+                plane, V.ViewProj,
                 V.InvViewProj, V.CameraPosFrac, W.SymAmount, W.SymTileLevel, W.SymAxes,
                 vec4(W.DoubleAlpha, W.DoubleDist, W.DoubleAngle, W.Time), aspect);
     }
