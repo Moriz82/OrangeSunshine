@@ -9,9 +9,11 @@ import java.util.Map;
 import moriz.orangesunshine.OrangeSunshine;
 import moriz.orangesunshine.client.PSClientConfig;
 import moriz.orangesunshine.client.clienttest.EffectScene.Variant;
+import moriz.orangesunshine.client.effect.ClientEffects;
 import moriz.orangesunshine.effect.EffectKey;
 import moriz.orangesunshine.effect.Effects;
 import moriz.orangesunshine.test.PlaytestResults;
+import net.minecraft.client.CameraType;
 
 /**
  * The shots of the Task 8 fix round 1 (ruling P4-R15): object activation on a free-standing block (review I9), heat
@@ -30,15 +32,39 @@ public final class WarpShotScenarios {
      * alone makes there. Relative, because the dim blue underwater scene has little contrast.
      */
     static final double WATER_VISIBLE_SHARE = 0.25;
+    /**
+     * Ruling P4-R21: the rows of the far outline pose as shares of the frame height. The red and the yellow wool pillar
+     * stand in front of the sky there, and no floor tile or other block of their colours reaches these rows.
+     */
+    static final double OUTLINE_TOP = 0.25;
+    static final double OUTLINE_BOTTOM = 0.41;
+
+    /** One outline shot: {@code key} at {@code intensity} and shader time {@code time}. */
+    private record OutlineShot(EffectKey key, float intensity, float time) {
+    }
+
+    private static final List<OutlineShot> OUTLINE_SHOTS = List.of(
+            new OutlineShot(Effects.VISUAL_DRIFTING, 0.5f, 1f),
+            new OutlineShot(Effects.VISUAL_DRIFTING, 1f, 1f),
+            new OutlineShot(Effects.OBJECT_ALTERATION, 0.5f, 1f),
+            new OutlineShot(Effects.OBJECT_ALTERATION, 1f, 1f),
+            new OutlineShot(Effects.PERSPECTIVE_DISTORTIONS, 0.5f, 1f),
+            new OutlineShot(Effects.PERSPECTIVE_DISTORTIONS, 1f, 1f),
+            // The parallax swings with sin(2 pi t / 16): its peaks are at 4 s and 12 s.
+            new OutlineShot(Effects.DEPTH_PERCEPTION_DISTORTIONS, 0.5f, 4f),
+            new OutlineShot(Effects.DEPTH_PERCEPTION_DISTORTIONS, 1f, 4f),
+            new OutlineShot(Effects.DEPTH_PERCEPTION_DISTORTIONS, 1f, 12f));
 
     private WarpShotScenarios() {
     }
 
     public static void run(PlaytestResults results, ScenarioSupport support) {
         results.run("objectActivationSwellsAndShrinks", () -> objectActivation(support));
+        results.run("objectActivationMeasuresFromTheCamera", () -> crosshairFromCamera(support));
         results.run("heatKeepsItsStrengthWithDepth", () -> heatWithDepth(support));
         results.run("doubleVisionStaysOnEveryTile", () -> doubleWithSymmetry(support));
         results.run("driftingUnderWater", () -> underWater(support));
+        results.run("outlinesStayWhole", () -> outlines(support));
     }
 
     /**
@@ -73,6 +99,47 @@ public final class WarpShotScenarios {
             }
         } finally {
             support.fixShaderTime(Float.NaN);
+            support.setUp(Variant.DAY);
+        }
+        return problems;
+    }
+
+    /**
+     * Ruling P4-R21 (N4): in every camera view the breathing distance is the view depth of the block under the
+     * crosshair. Stone walls stand south and north of the player, and the camera looks along z.
+     */
+    static List<String> crosshairFromCamera(ScenarioSupport support) {
+        List<String> problems = new ArrayList<>();
+        ScenarioHost host = support.host();
+        support.setUp(Variant.DAY);
+        try {
+            host.command("fill -3 5 6 3 9 6 minecraft:stone");
+            host.command("fill -3 5 -4 3 9 -4 minecraft:stone");
+            EffectScene.look(host, 0f, 0f);
+            support.override(Map.of(Effects.OBJECT_ACTIVATION, 1f));
+            for (CameraType type : CameraType.values()) {
+                host.onClient(client -> {
+                    client.options.setCameraType(type);
+                    return null;
+                });
+                host.waitTicks(3);
+                double[] measured = host.onClient(client -> {
+                    var camera = client.gameRenderer.getMainCamera();
+                    double wall = camera.forwardVector().z() > 0 ? 6 - camera.position().z : camera.position().z + 3;
+                    return new double[] {ClientEffects.frame().crosshairDistance(), wall, camera.position().z};
+                });
+                OrangeSunshine.LOGGER.info("[playtest] {} crosshair distance {}, wall depth {}, camera z {}", type,
+                        measured[0], measured[1], measured[2]);
+                if (!(Math.abs(measured[0] - measured[1]) <= 0.05)) {
+                    problems.add(String.format(Locale.ROOT, "%s: the crosshair distance is %.2f, the wall is %.2f blocks from the camera",
+                            type, measured[0], measured[1]));
+                }
+            }
+        } finally {
+            host.onClient(client -> {
+                client.options.setCameraType(CameraType.FIRST_PERSON);
+                return null;
+            });
             support.setUp(Variant.DAY);
         }
         return problems;
@@ -201,5 +268,55 @@ public final class WarpShotScenarios {
             support.setUp(Variant.DAY);
         }
         return problems;
+    }
+
+    /**
+     * Ruling P4-R21 (I3, I6): a red and a yellow wool pillar stay one piece under every displacement term, in two
+     * poses. In {@code DAY} they are the far pillars of the structure, without the glass and the leaves in front of
+     * them, so nothing covers them. In the near pose they stand 5 blocks away on plain grass, where a near object
+     * grows and slides most, and every row of the frame counts.
+     */
+    static List<String> outlines(ScenarioSupport support) {
+        List<String> problems = new ArrayList<>();
+        ScenarioHost host = support.host();
+        support.setUp(Variant.DAY);
+        try {
+            host.command("fill -3 5 12 3 6 12 minecraft:air");
+            outlinePose(support, "far", OUTLINE_TOP, OUTLINE_BOTTOM, problems);
+            host.command("fill -12 5 -4 12 12 24 minecraft:air");
+            host.command("fill -12 4 -4 12 4 24 minecraft:grass_block");
+            host.command("fill 2 5 5 2 7 5 minecraft:yellow_wool");
+            host.command("fill -2 5 5 -2 7 5 minecraft:red_wool");
+            outlinePose(support, "near", 0, 1, problems);
+        } finally {
+            support.fixShaderTime(Float.NaN);
+            support.setUp(Variant.DAY);
+        }
+        return problems;
+    }
+
+    private static void outlinePose(ScenarioSupport support, String pose, double from, double to, List<String> problems) {
+        ScenarioHost host = support.host();
+        host.waitTicks(5);
+        host.waitUntil(() -> host.onClient(client -> client.levelRenderer.hasRenderedAllSections()), 200);
+        support.clearOverrides();
+        Image sober = support.shot("outline_" + pose + "_sober");
+        int top = (int) Math.round(from * sober.height());
+        int bottom = (int) Math.round(to * sober.height());
+        for (OutlineShot o : OUTLINE_SHOTS) {
+            support.fixShaderTime(o.time());
+            String name = String.format(Locale.ROOT, "outline_%s_%s_%s_t%s", pose, o.key().id().getPath().replace("visual/", ""),
+                    ScenarioSupport.format(o.intensity()), ScenarioSupport.format(o.time()));
+            Image shot = support.shot(o.key(), o.intensity(), name);
+            OutlineChecks.Rows red = OutlineChecks.compare(sober, shot, OutlineChecks.RED_WOOL, top, bottom);
+            OutlineChecks.Rows yellow = OutlineChecks.compare(sober, shot, OutlineChecks.YELLOW_WOOL, top, bottom);
+            OrangeSunshine.LOGGER.info("[playtest] {} red pillar {}, yellow pillar {}", name, red, yellow);
+            if (!red.whole()) {
+                problems.add(name + ": the red pillar is torn: " + red);
+            }
+            if (!yellow.whole()) {
+                problems.add(name + ": the yellow pillar is torn: " + yellow);
+            }
+        }
     }
 }

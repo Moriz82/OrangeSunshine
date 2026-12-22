@@ -305,6 +305,31 @@ public final class EffectScene {
         commands.add("setblock -2 5 6 minecraft:lantern");
     }
 
+    /**
+     * The block light at one place of {@link Variant#NIGHT_LIGHTS} as the client and the server know it, and the least
+     * value the client must have.
+     */
+    record LightProbe(String place, int x, int y, int z, int expected, int client, int server) {
+    }
+
+    /** Reads the block light beside the lights of {@link Variant#NIGHT_LIGHTS} and on the grass at the frame bottom. */
+    static List<LightProbe> nightProbes(ScenarioHost host) {
+        return List.of(
+                probe(host, "above the near lantern", -2, 6, 6, 14),
+                probe(host, "above the near torch", 0, 6, 5, 13),
+                probe(host, "above the far lantern", 1, 6, 12, 14),
+                probe(host, "on the grass at the frame bottom", 0, 5, 2, 11));
+    }
+
+    private static LightProbe probe(ScenarioHost host, String place, int x, int y, int z, int expected) {
+        BlockPos pos = new BlockPos(x, y, z);
+        return host.onClient(client -> {
+            IntegratedServer server = client.getSingleplayerServer();
+            return new LightProbe(place, x, y, z, expected, client.level.getBrightness(LightLayer.BLOCK, pos),
+                    server == null ? -1 : server.overworld().getBrightness(LightLayer.BLOCK, pos));
+        });
+    }
+
     private static void teleport(ScenarioHost host, Vec3 camera, float pitch) {
         host.command(String.format(Locale.ROOT, "tp @s %s %s %s 0 %s", camera.x, camera.y, camera.z, pitch));
         host.waitUntil(() -> host.onClient(client -> client.player.position().distanceTo(camera) < 0.01
