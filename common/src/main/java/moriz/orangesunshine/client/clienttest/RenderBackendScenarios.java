@@ -48,7 +48,11 @@ public final class RenderBackendScenarios {
     static final float EMPTY_HAND_SHARE = 0.01f;
     /** Above this share the readback saw the first-person hand (or held item), so the mask is not always empty. */
     static final float HAND_DRAWN_SHARE = 0.001f;
-    static final double SYMMETRY_VISIBLE = 1e-4;
+    /**
+     * The least change of the frame that counts as visible symmetry. The idle arm sway of the player model alone
+     * changed a third-person frame by up to 5e-4, and symmetry on a floor in view changes it by about 5e-3 or more.
+     */
+    static final double SYMMETRY_VISIBLE = 2e-3;
     /** The temporary folder pack of {@link #brokenShaderOverrideSwitchesOff}. Nothing ships it. */
     static final String BROKEN_PACK = "orangesunshine_test_broken_shader";
     static final String BROKEN_PACK_ID = "file/" + BROKEN_PACK;
@@ -357,6 +361,8 @@ public final class RenderBackendScenarios {
                     client.options.setCameraType(c);
                     return null;
                 });
+                // The front camera looks back along the view, so the player looks up to keep the floor in its frame.
+                EffectScene.look(host, 0f, c == CameraType.THIRD_PERSON_FRONT ? -45f : 45f);
                 Image sober = soberShot(support, c);
                 support.override(Map.of(Effects.SYMMETRICAL_TEXTURE_REPETITION, 1f));
                 host.waitFrames(3);
