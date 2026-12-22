@@ -14,7 +14,14 @@ import net.minecraft.client.CloudStatus;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Options;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
 import net.minecraft.server.level.ParticleStatus;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -144,7 +151,7 @@ public final class EffectScene {
         if (variant == Variant.MOTION) {
             host.command("tick unfreeze");
         }
-        waitForWorld(host, camera);
+        waitForWorld(host, camera, variant == Variant.SURFACES_FAR);
     }
 
     /** {@link Variant#MOTION}: moves the armour stand by command each tick for {@code ticks} ticks, back and forth over x -3.5 to 4.5. */
@@ -309,7 +316,7 @@ public final class EffectScene {
      * light engine has run every task queued for the camera chunk, the client light engine has no pending work, and
      * the sections the light changed are rebuilt. Each wait fails with its name at its cap.
      */
-    private static void waitForWorld(ScenarioHost host, Vec3 camera) {
+    private static void waitForWorld(ScenarioHost host, Vec3 camera, boolean far) {
         int cx = (int) Math.floor(camera.x) >> 4;
         int cz = (int) Math.floor(camera.z) >> 4;
         waitFor(host, "the camera chunk sections render", () -> host.onClient(client -> client.level != null
@@ -320,14 +327,50 @@ public final class EffectScene {
                     : server.overworld().getChunkSource().getLightEngine().waitForPendingTasks(cx, cz);
         });
         waitFor(host, "the server light engine finishes the camera chunk", serverLight::isDone, RENDER_TICKS);
+        if (far) {
+            resendFarLight(host);
+        }
         // The light updates reach the client with the next chunk broadcasts.
         host.waitTicks(SETTLE_TICKS);
         waitFor(host, "the client light engine has no pending work", () -> host.onClient(client ->
                 !client.level.getLightEngine().hasLightWork()), RENDER_TICKS);
+        // Fabric: a freshly generated far chunk can reach the client before its sky light (review M11, a black
+        // SURFACES_FAR floor). The top of the column under the camera is open to the sky, so it needs sky light.
+        BlockPos column = BlockPos.containing(camera.x, 0, camera.z);
+        waitFor(host, "the client has sky light on the ground under the camera", () -> host.onClient(client -> {
+            int top = client.level.getHeight(Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ());
+            return client.level.getBrightness(LightLayer.SKY, column.atY(top)) > 0;
+        }), RENDER_TICKS * 3);
         host.waitTicks(SETTLE_TICKS);
         waitFor(host, "the relit sections render", () -> host.onClient(client ->
                 client.levelRenderer.hasRenderedAllSections()), RENDER_TICKS);
         host.waitFrames(3);
+    }
+
+    /**
+     * Fabric (review M11): the freshly generated far chunks reach the client before the server has their sky light, and
+     * no light update follows, so the floor stays black until the chunks are sent again. The server sends every light
+     * section of the far floor and strip chunks once its light engine is done.
+     */
+    private static void resendFarLight(ScenarioHost host) {
+        CompletableFuture<?> sent = host.onClient(client -> {
+            IntegratedServer server = client.getSingleplayerServer();
+            if (server == null) {
+                return CompletableFuture.completedFuture(null);
+            }
+            return server.submit(() -> {
+                ServerLevel level = server.overworld();
+                for (ServerPlayer player : level.players()) {
+                    for (int cx = (FAR_X - 8) >> 4; cx <= (FAR_STRIP_END_X + 8) >> 4; cx++) {
+                        for (int cz = (FAR_Z - 8) >> 4; cz <= (FAR_Z + 16) >> 4; cz++) {
+                            player.connection.send(new ClientboundLightUpdatePacket(new ChunkPos(cx, cz),
+                                    level.getChunkSource().getLightEngine(), null, null));
+                        }
+                    }
+                }
+            });
+        });
+        waitFor(host, "the server sends the far light", sent::isDone, RENDER_TICKS);
     }
 
     private static void waitFor(ScenarioHost host, String what, BooleanSupplier condition, int maxTicks) {
