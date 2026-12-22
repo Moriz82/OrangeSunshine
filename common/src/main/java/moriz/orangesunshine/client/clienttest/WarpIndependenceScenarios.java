@@ -31,12 +31,8 @@ public final class WarpIndependenceScenarios {
     static final int LINE_BORDER = 4;
     /** A channel difference (of 255) that counts as a change, above the rounding of the 8-bit targets. */
     static final int CHANGED = 2;
-    /**
-     * The outline widens the block in the depth buffer by 1 to 2 pixels, so the picture beside the block may shift by a part
-     * of a pixel. A pixel counts as moved when its colour is not among the 3 x 3 pixels around it in the other picture, in
-     * both directions. This share of the outline pixels may do so away from the lines.
-     */
-    static final double MAX_MOVED_SHARE = 0.03;
+    /** Pixels away from the lines that may change in one picture, for rounding (ruling P4-R26). */
+    static final int MAX_OUTSIDE = 10;
     /** Positive control: the outline covers at least this many pixels. */
     static final int MIN_LINE_PIXELS = 300;
 
@@ -155,9 +151,12 @@ public final class WarpIndependenceScenarios {
             EffectScene.look(host, 0f, 25f);
             host.waitUntil(() -> host.onClient(client -> client.levelRenderer.hasRenderedAllSections()), 200);
             outlinePose(support, "block", problems);
+            setFabulous(host, true);
+            outlinePose(support, "block_fabulous", problems);
         } finally {
             ScenePins.keepDepth = false;
             showOutline(host, true);
+            setFabulous(host, false);
             hold(host, Hand.NONE);
             support.fixShaderTime(Float.NaN);
             support.setUp(Variant.DAY);
@@ -186,21 +185,17 @@ public final class WarpIndependenceScenarios {
             boolean[] near = WorldAnchorScenarios.dilate(line, w, without.height(), LINE_BORDER);
             boolean[] changed = changed(with, without);
             int outside = 0;
-            int moved = 0;
             for (int i = 0; i < changed.length; i++) {
-                if (changed[i] && !near[i]) {
-                    outside++;
-                    moved += movedAt(with, without, i) && movedAt(without, with, i) ? 1 : 0;
-                }
+                outside += changed[i] && !near[i] ? 1 : 0;
             }
             int linePixels = count(line);
-            OrangeSunshine.LOGGER.info("[playtest] {}: outline pixels {}, pixels changed by the outline {}, of them {} away from its lines, {} moved more than a pixel",
-                    name, linePixels, count(changed), outside, moved);
+            OrangeSunshine.LOGGER.info("[playtest] {}: outline pixels {}, pixels changed by the outline {}, of them {} away from its lines",
+                    name, linePixels, count(changed), outside);
             if (linePixels < MIN_LINE_PIXELS) {
                 problems.add(name + ": the outline covers only " + linePixels + " pixels");
             }
-            if (moved > MAX_MOVED_SHARE * linePixels) {
-                problems.add(name + ": the outline moves " + moved + " pixels away from its " + linePixels + " line pixels");
+            if (outside > MAX_OUTSIDE) {
+                problems.add(name + ": the outline changes " + outside + " pixels away from its lines");
             }
         }
     }
@@ -289,27 +284,6 @@ public final class WarpIndependenceScenarios {
             out[i] = differs(a.argb()[i], b.argb()[i], CHANGED);
         }
         return out;
-    }
-
-    /** True when a channel of {@code a} at pixel {@code i} lies outside the range of the 3 x 3 pixels of {@code b} there. */
-    private static boolean movedAt(Image a, Image b, int i) {
-        int w = a.width();
-        for (int shift = 0; shift <= 16; shift += 8) {
-            int low = 255;
-            int high = 0;
-            for (int y = Math.max(0, i / w - 1); y <= Math.min(a.height() - 1, i / w + 1); y++) {
-                for (int x = Math.max(0, i % w - 1); x <= Math.min(w - 1, i % w + 1); x++) {
-                    int c = b.argb()[y * w + x] >> shift & 0xFF;
-                    low = Math.min(low, c);
-                    high = Math.max(high, c);
-                }
-            }
-            int c = a.argb()[i] >> shift & 0xFF;
-            if (c < low - CHANGED || c > high + CHANGED) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private static boolean differs(int p, int q, int limit) {
