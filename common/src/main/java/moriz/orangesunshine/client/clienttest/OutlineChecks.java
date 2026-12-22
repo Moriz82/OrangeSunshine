@@ -9,7 +9,10 @@ import java.util.function.IntPredicate;
  * Pure Java on {@link Image} pixels, so the unit tests prove it with negative controls. Test code only.
  */
 public final class OutlineChecks {
-    /** The largest share of the crossed rows that may have more runs than the sober frame. */
+    /**
+     * The largest share of the crossed rows that may have more runs than the sober frame. One row is always allowed
+     * (ruling P4-R25): a far object crosses about 40 rows, so the share alone would allow none.
+     */
     static final double MAX_BROKEN_SHARE = 0.02;
     /** The largest share of the crossed rows that may have lost the object (its top may move down a little). */
     static final double MAX_LOST_SHARE = 0.1;
@@ -33,7 +36,7 @@ public final class OutlineChecks {
      */
     public record Rows(int crossed, int broken, int lost, int mostRuns) {
         boolean whole() {
-            return crossed > 0 && broken <= MAX_BROKEN_SHARE * crossed && lost <= MAX_LOST_SHARE * crossed;
+            return crossed > 0 && broken <= Math.max(1, MAX_BROKEN_SHARE * crossed) && lost <= MAX_LOST_SHARE * crossed;
         }
     }
 

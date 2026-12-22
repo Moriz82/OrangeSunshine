@@ -91,6 +91,15 @@ class OutlineChecksTest {
         assertFalse(red(px).whole());
     }
 
+    /** An object of 43 rows, as in the far pose, may break in one row and not in two (ruling P4-R25). */
+    @Test
+    void smallObjectMayBreakInOneRow() {
+        assertTrue(new Rows(43, 1, 0, 2).whole());
+        assertFalse(new Rows(43, 2, 0, 2).whole());
+        assertTrue(new Rows(206, 4, 0, 2).whole());
+        assertFalse(new Rows(206, 5, 0, 2).whole());
+    }
+
     @Test
     void goneObjectFails() {
         int[] px = new int[W * H];
