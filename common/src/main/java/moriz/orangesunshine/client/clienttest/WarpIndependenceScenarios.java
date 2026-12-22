@@ -35,6 +35,20 @@ public final class WarpIndependenceScenarios {
     static final int MAX_OUTSIDE = 10;
     /** Positive control: the outline covers at least this many pixels. */
     static final int MIN_LINE_PIXELS = 300;
+    /**
+     * The outline changes at least this share of the pixels that it changes in the sober picture (ruling P4-R27).
+     * Measured on Fabric: 0.62 for a chest whose lines are lost, 1.19 or more for every whole outline.
+     */
+    static final double MIN_OUTLINE_SHARE = 0.9;
+    /** A pixel that the outline darkens by more than this luminance is on a line, and not on moved stone texture. */
+    static final double DARK_LINE = 0.08;
+
+    /** An effect and its intensity in an outline pose. */
+    private record Case(EffectKey key, float intensity) {
+    }
+
+    private static final List<Case> SURFACE_CASES = List.of(new Case(Effects.VISUAL_DRIFTING, 0.5f),
+            new Case(Effects.VISUAL_DRIFTING, 1f), new Case(Effects.OBJECT_ALTERATION, 1f));
 
     /** A frame after the screen passes and its hand pixels. */
     private record Frame(Image image, boolean[] hand) {
@@ -136,7 +150,8 @@ public final class WarpIndependenceScenarios {
     /**
      * Review B1: drifting and alteration with the vanilla outline of the block under the crosshair and without it, on a
      * floor and on a free-standing block. The lines move with the surface, so a third frame shows where they belong:
-     * it has the outline in its colour and not in the depth that the warp reads.
+     * it has the outline in its colour and not in the depth that the warp reads. The outline must also stay visible
+     * (ruling P4-R27). Fabulous graphics sort it by depth against a chest, which is not in the depth it starts from.
      */
     static List<String> outline(ScenarioSupport support) {
         List<String> problems = new ArrayList<>();
@@ -144,15 +159,27 @@ public final class WarpIndependenceScenarios {
         try {
             support.setUp(Variant.SURFACES);
             support.fixShaderTime(EffectScreenshotScenarios.SHOT_TIME);
-            outlinePose(support, "floor", problems);
+            outlinePose(support, "floor", SURFACE_CASES, problems);
             support.setUp(Variant.DAY);
             host.command("fill -1 4 9 1 4 11 minecraft:bricks");
             host.command("setblock 0 5 3 minecraft:stone_bricks");
             EffectScene.look(host, 0f, 25f);
             host.waitUntil(() -> host.onClient(client -> client.levelRenderer.hasRenderedAllSections()), 200);
-            outlinePose(support, "block", problems);
+            outlinePose(support, "block", SURFACE_CASES, problems);
             setFabulous(host, true);
-            outlinePose(support, "block_fabulous", problems);
+            outlinePose(support, "block_fabulous", SURFACE_CASES, problems);
+            host.command("setblock 0 5 3 minecraft:chest[facing=north]");
+            List<Case> drifting = List.of(new Case(Effects.VISUAL_DRIFTING, 1f));
+            outlinePose(support, "block_fabulous_chest", drifting, problems);
+            setFabulous(host, false);
+            outlinePose(support, "block_chest", drifting, problems);
+            // Below level 4 the texture mask of drifting reads the colour of the lines. This wall only shows how that
+            // looks on a plain surface: its counts are logged and have no limit.
+            host.command("setblock 0 5 3 minecraft:air");
+            host.command("fill -12 5 4 12 12 4 minecraft:stone");
+            EffectScene.look(host, 0f, 0f);
+            host.waitUntil(() -> host.onClient(client -> client.levelRenderer.hasRenderedAllSections()), 200);
+            outlinePose(support, "wall", List.of(new Case(Effects.VISUAL_DRIFTING, 0.75f)), new ArrayList<>());
         } finally {
             ScenePins.keepDepth = false;
             showOutline(host, true);
@@ -164,12 +191,15 @@ public final class WarpIndependenceScenarios {
         return problems;
     }
 
-    private static void outlinePose(ScenarioSupport support, String pose, List<String> problems) {
+    private static void outlinePose(ScenarioSupport support, String pose, List<Case> cases, List<String> problems) {
         ScenarioHost host = support.host();
-        record Case(EffectKey key, float intensity) {
-        }
-        for (Case c : List.of(new Case(Effects.VISUAL_DRIFTING, 0.5f), new Case(Effects.VISUAL_DRIFTING, 1f),
-                new Case(Effects.OBJECT_ALTERATION, 1f))) {
+        support.clearOverrides();
+        showOutline(host, false);
+        Image soberWithout = capture(support, Hand.REST, "block_outline_" + pose + "_sober_without").image();
+        showOutline(host, true);
+        Image soberWith = capture(support, Hand.REST, "block_outline_" + pose + "_sober_with").image();
+        int soberPixels = count(changed(soberWith, soberWithout));
+        for (Case c : cases) {
             support.override(Map.of(c.key(), c.intensity()));
             String name = "block_outline_" + pose + "_" + c.key().id().getPath().replace("visual/", "") + "_"
                     + ScenarioSupport.format(c.intensity()) + "_";
@@ -184,18 +214,31 @@ public final class WarpIndependenceScenarios {
             boolean[] line = changed(lines, without);
             boolean[] near = WorldAnchorScenarios.dilate(line, w, without.height(), LINE_BORDER);
             boolean[] changed = changed(with, without);
+            boolean[] dark = new boolean[changed.length];
+            for (int i = 0; i < dark.length; i++) {
+                dark[i] = ImageMetrics.luminance(without.argb()[i]) - ImageMetrics.luminance(with.argb()[i]) > DARK_LINE;
+            }
+            boolean[] nearDark = WorldAnchorScenarios.dilate(dark, w, without.height(), LINE_BORDER);
             int outside = 0;
+            int besideDark = 0;
             for (int i = 0; i < changed.length; i++) {
                 outside += changed[i] && !near[i] ? 1 : 0;
+                besideDark += changed[i] && !nearDark[i] ? 1 : 0;
             }
             int linePixels = count(line);
-            OrangeSunshine.LOGGER.info("[playtest] {}: outline pixels {}, pixels changed by the outline {}, of them {} away from its lines",
-                    name, linePixels, count(changed), outside);
+            double share = count(changed) / (double) soberPixels;
+            OrangeSunshine.LOGGER.info("[playtest] {}: outline pixels {}, pixels changed by the outline {}, of them {} away from its lines"
+                            + " and {} away from its {} dark pixels, {} of the {} pixels of the sober outline",
+                    name, linePixels, count(changed), outside, besideDark, count(dark), share, soberPixels);
             if (linePixels < MIN_LINE_PIXELS) {
                 problems.add(name + ": the outline covers only " + linePixels + " pixels");
             }
             if (outside > MAX_OUTSIDE) {
                 problems.add(name + ": the outline changes " + outside + " pixels away from its lines");
+            }
+            if (!(share >= MIN_OUTLINE_SHARE)) {
+                problems.add(String.format(Locale.ROOT, "%s: the outline is lost: it has %.2f of the pixels of the sober outline, limit %.2f",
+                        name, share, MIN_OUTLINE_SHARE));
             }
         }
     }
